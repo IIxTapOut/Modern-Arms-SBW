@@ -126,6 +126,22 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         return MercenaryRole.byId(entityData.get(ROLE));
     }
 
+    /** Im Söldner-Team (und sein Fahrzeug mit ihm), damit die SBW-Geschütze der Basis ihn als Gegner sehen. */
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (tickCount % 20 == 3) {
+            MercTeam.join(this);
+            if (getVehicle() instanceof com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity v) MercTeam.join(v);
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy()) MercTeam.leave(this);
+        super.remove(reason);
+    }
+
     public void setRole(MercenaryRole role) {
         entityData.set(ROLE, role.ordinal());
         roleFixed = true;
