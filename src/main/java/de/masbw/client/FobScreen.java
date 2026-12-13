@@ -69,12 +69,13 @@ public class FobScreen extends Screen {
             Component label = idx == 3 && data.getCompound("missions").contains("active")
                     ? Component.translatable(key).append(" ▶") : Component.translatable(key);
             Button b = Button.builder(label, btn -> {
-                {
+                if (idx == 3) Minecraft.getInstance().setScreen(new MissionScreen(table, data));
+                else {
                     lastTab = idx;
                     Minecraft.getInstance().setScreen(new FobScreen(table, data, 0));
                 }
             }).bounds(x0 + i * (w + 2), top, w, 18).build();
-            b.active = idx != current && idx != 3;   // Aufträge: kommen in einer späteren Etappe
+            b.active = idx != current;
             add.accept(b);
         }
     }
@@ -82,6 +83,10 @@ public class FobScreen extends Screen {
     /** Opens the menu, or refreshes it in place (same page) if it is already open. */
     public static void open(BlockPos table, CompoundTag data) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof MissionScreen) {
+            mc.setScreen(new MissionScreen(table, data));
+            return;
+        }
         int page = mc.screen instanceof FobScreen s ? s.page : 0;
         mc.setScreen(new FobScreen(table, data, page));
     }

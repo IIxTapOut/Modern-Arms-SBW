@@ -83,6 +83,9 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue OUTPOST_DEFENSE = B
             .comment("Außenposten haben zwei Lasertürme und zwei eigene Wachen.")
             .define("outpostDefense", true);
+    public static final ModConfigSpec.DoubleValue MISSION_REWARD = B
+            .comment("Faktor auf die Smaragde, die Aufträge bringen.")
+            .defineInRange("missionRewardMultiplier", 1.0, 0.25, 4.0);
     public static final ModConfigSpec.BooleanValue RECON = B
             .comment("Aufklärung: Die Basis erkundet das Land 500 Blöcke um sich herum, es erscheint auf der Militärkarte.")
             .define("recon", true);
