@@ -99,6 +99,8 @@ configurations {
     // Die Mods für den eigenen mods-Ordner, so wie sie von Modrinth/CurseForge kommen (nicht umbenannt)
     pflichtMods { canBeConsumed = false; canBeResolved = true; transitive = false }
     empfohleneMods { canBeConsumed = false; canBeResolved = true; transitive = false }
+    // nur mit einer Grafikkarte, die OpenGL 4.6 kann (sonst startet Forge gar nicht): extra Ordner
+    zusatzMods { canBeConsumed = false; canBeResolved = true; transitive = false }
 }
 
 dependencies {
@@ -134,23 +136,34 @@ dependencies {
     empfohleneMods "maven.modrinth:playeranimator:${playeranimator_version}"
     empfohleneMods "maven.modrinth:embeddium:${embeddium_version}"
     empfohleneMods "maven.modrinth:oculus:${oculus_version}"
-    empfohleneMods "maven.modrinth:mixinbooster:${mixinbooster_version}"
-    empfohleneMods "curse.maven:accelerated-rendering-1314021:${accelerated_rendering_file}"
+    zusatzMods "maven.modrinth:mixinbooster:${mixinbooster_version}"
+    zusatzMods "curse.maven:accelerated-rendering-1314021:${accelerated_rendering_file}"
 }
 
 // ./gradlew modsOrdner: legt in build/mods alles ab, was in den mods-Ordner des Spiels gehört: dieses Addon (für das
-// Spiel umbenannt, reobfJar), die Pflicht-Mods und die empfohlenen. LIESMICH.txt sagt, was wozu gehört.
-tasks.register('modsOrdner', Copy) {
+// Spiel umbenannt, reobfJar), die Pflicht-Mods und die empfohlenen. In build/mods-zusatz liegen Accelerated Rendering und
+// MixinBooster: die nur dazu, wenn die Grafikkarte OpenGL 4.6 kann. LIESMICH.txt sagt, was wozu gehört.
+tasks.register('modsOrdner') {
     group = 'build'
     description = 'Sammelt das Addon und alle Mods, die es braucht oder die empfohlen sind, in build/mods.'
-    into layout.buildDirectory.dir('mods')
-    from tasks.named('reobfJar')
-    from configurations.pflichtMods
-    from configurations.empfohleneMods
-    doFirst { delete layout.buildDirectory.dir('mods') }
+    dependsOn tasks.named('reobfJar')
+    def ziel = layout.buildDirectory.dir('mods')
+    def zusatz = layout.buildDirectory.dir('mods-zusatz')
+    outputs.dirs ziel, zusatz
     doLast {
-        def liste = new File(destinationDir, 'LIESMICH.txt')
-        liste.text = """Alle Dateien in diesen Ordner kopieren: .minecraft/mods (Forge ${minecraft_version}-${forge_version}).
+        delete ziel, zusatz
+        copy {
+            into ziel
+            from tasks.named('reobfJar')
+            from configurations.pflichtMods
+            from configurations.empfohleneMods
+        }
+        copy {
+            into zusatz
+            from configurations.zusatzMods
+        }
+        def liste = ziel.get().file('LIESMICH.txt').asFile
+        liste.text = """Alle .jar-Dateien in diesem Ordner in den mods-Ordner des Spiels kopieren (Minecraft ${minecraft_version}, Forge ${forge_version}).
 
 Pflicht:
 ${configurations.pflichtMods.resolve().collect { '  ' + it.name }.join('\n')}
@@ -158,8 +171,12 @@ ${configurations.pflichtMods.resolve().collect { '  ' + it.name }.join('\n')}
 Empfohlen (dürfen weg, wenn sie Ärger machen):
 ${configurations.empfohleneMods.resolve().collect { '  ' + it.name }.join('\n')}
 
-Oculus braucht Embeddium. Accelerated Rendering braucht OpenGL 4.6 und beschleunigt GeckoLib-Modelle
-(SBW, Vintage Vehicle Pack) nur zusammen mit MixinBooster.
+Oculus (Shader) braucht Embeddium; beide liegen hier.
+
+Zusatz im Ordner mods-zusatz (nur mit einer Grafikkarte, die OpenGL 4.6 kann - sonst startet das Spiel nicht;
+auf dem Mac nie): Accelerated Rendering zeichnet Wesen und Fahrzeuge schneller, die GeckoLib-Modelle von SBW und
+dem Vintage Vehicle Pack nur zusammen mit MixinBooster. Beide gehören dann mit in den mods-Ordner.
+${configurations.zusatzMods.resolve().collect { '  ' + it.name }.join('\n')}
 """
     }
 }

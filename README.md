@@ -20,11 +20,12 @@ Minecraft **1.20.1** mit **Forge 47.4** (getestet mit 47.4.29).
 | Patchouli, Cloth Config | 1.20.1-85 / 11.1 | empfohlen (SBW-Handbuch, Einstellungen) |
 | Player Animator | 1.0.2 | empfohlen (TaCZ-Animationen in der dritten Person) |
 | Embeddium + Oculus | 0.3.31 / 1.8.0 | empfohlen (Shader, von TaCZ empfohlen) |
-| Accelerated Rendering + MixinBooster | 1.0.9 / 0.1.3 | empfohlen (schnelleres Zeichnen; braucht OpenGL 4.6) |
+| Accelerated Rendering + MixinBooster | 1.0.9 / 0.1.3 | Zusatz, nur mit OpenGL 4.6 (sonst startet Forge nicht, auf dem Mac nie) |
 
-**Alles auf einmal:** `./gradlew modsOrdner` legt das Addon und alle Mods oben in `build/mods` ab. Den Inhalt in den
-`mods`-Ordner kopieren; `LIESMICH.txt` dort sagt, was Pflicht und was empfohlen ist. Die empfohlenen dürfen weg, wenn
-sie Ärger machen (Accelerated Rendering ist noch eine Alpha).
+**Alles auf einmal:** `./gradlew modsOrdner` legt das Addon, die Pflicht- und die empfohlenen Mods in `build/mods` ab:
+den Inhalt in den `mods`-Ordner kopieren. Accelerated Rendering und MixinBooster liegen getrennt in
+`build/mods-zusatz`; die nur dazulegen, wenn die Grafikkarte OpenGL 4.6 kann. `LIESMICH.txt` sagt, was wozu gehört.
+Getestet: Das Spiel startet mit allen Pflicht- und empfohlenen Mods bis ins Hauptmenü.
 
 **Was ausgeblendet ist** (ohne SBW zu ändern: kein Rezept, kein Bauplan in der Beute, nicht im Kreativinventar und
 nicht im Terminal der Basis; was du schon hast, behältst du):
