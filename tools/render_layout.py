@@ -195,8 +195,8 @@ for piece, name in NAMES.items():
         label(name, (x0 + x1) / 2, (z0 + z1) / 2, FB)
 
 # defences
-ROLE = {'defense_mg': ((255, 70, 70), 'Laserturm', 72), 'defense_cram': ((255, 230, 40), 'HPJ-11', 256),
-        'defense_sam': ((255, 230, 40), 'HPJ-11', 256), 'defense_at': ((180, 90, 255), 'Wellenturm', 128)}
+ROLE = {'defense_mg': ((255, 70, 70), 'MG-Stellung', 60), 'defense_cram': ((255, 230, 40), 'HPJ-11', 256),
+        'defense_sam': ((255, 230, 40), 'HPJ-11', 256), 'defense_at': ((180, 90, 255), 'Panzerabwehr', 160)}
 for df in plan['defenses']:
     col, name, rng = ROLE[df['type']]
     x, _, z = df['pos']
@@ -260,8 +260,8 @@ for (col, name, rng) in ({v[1]: v for v in ROLE.values()}).values():
     cd.ellipse([lx, ly, lx + 16, ly + 16], fill=col)
     cd.text((lx + 26, ly), '%s: %d Blöcke' % (name, rng), font=F, fill=(230, 230, 230))
     ly += 26
-for t in ['Laserturm: Infanterie, Monster', 'HPJ-11: Granaten, Raketen,', '  Hubschrauber, Fahrzeuge',
-          'Wellenturm: Fahrzeuge,', '  Hubschrauber (Explosion 10)', '', 'Alle zielen selbst, sobald ein', 'Gegner in Sicht ist.']:
+for t in ['MG-Stellung: ein MG-Schütze,', '  gegen Söldner und Monster', 'HPJ-11: Granaten, Raketen,', '  Hubschrauber, Fahrzeuge',
+          'Panzerabwehr: gelenkte Flug-', '  körper gegen Fahrzeuge', '', 'HPJ-11 und Panzerabwehr zielen', 'selbst, sobald ein Gegner in', 'Sicht ist.']:
     cd.text((lx, ly), t, font=FS, fill=(190, 190, 180))
     ly += 16
 # a scale bar of 100 blocks

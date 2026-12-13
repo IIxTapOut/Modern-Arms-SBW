@@ -1,52 +1,91 @@
 package de.masbw.fob;
 
+import com.atsuishio.superbwarfare.data.gun.GunData;
+import com.atsuishio.superbwarfare.data.gun.ShootParameters;
 import com.atsuishio.superbwarfare.entity.vehicle.base.AutoAimableEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import de.masbw.MaSbw;
+import de.masbw.combat.SbwGuns;
+import de.masbw.entity.MercTeam;
+import de.masbw.entity.SoldierEntity;
+import de.masbw.entity.SoldierRole;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
- * Die festen Verteidigungsanlagen der Basis, am Lagetisch gebaut: SBW-Geschütze auf den Stellungen am Zaun. Sie zielen
- * selbst (SBW-Turm-KI) für den Besitzer der Basis auf Monster, auf Söldner und deren Fahrzeuge ({@link
- * de.masbw.entity.MercTeam}); der HPJ-11 schießt auch Mörsergranaten und Raketen ab, die auf ihn zufliegen. Strom kommt
- * aus dem Diesel der Basis ({@link FobPower}), die Granaten des HPJ-11 aus dem Munitionsvorrat. Ein Spieler kann sich
- * an jedes Geschütz setzen und selbst schießen. Ein zerstörtes Geschütz wird nach einer ruhigen Weile neu aufgestellt.
+ * Die festen Verteidigungsanlagen der Basis, am Lagetisch gebaut. Alles ohne Science-Fiction:
+ * <ul>
+ *     <li><b>MG-Stellungen</b>: je ein MG-Schütze der Basis auf der Plattform (eigene Wache, zählt nicht zum Limit),
+ *     schießt mit seinem SBW-MG auf Söldner und Monster; ein Gefallener wird nach einer ruhigen Weile ersetzt.</li>
+ *     <li><b>Nahbereichsschutz und Flugabwehr</b>: SBW-HPJ-11 (30-mm-Gatling mit Radar), zielt selbst (SBW-Turm-KI),
+ *     holt Granaten und Raketen herunter, trifft Hubschrauber und Fahrzeuge.</li>
+ *     <li><b>Panzerabwehr</b>: ferngesteuerte Lenkflugkörper-Stellung auf einem SBW-TOW-Gestell. Die Feuerleitung der
+ *     Basis sucht Fahrzeuge mit Söldnerbesatzung (und große Monster) in Sichtlinie und schießt einen gelenkten
+ *     Javelin-Flugkörper auf sie, alle {@link #AT_RELOAD} Ticks einen. Jeder Schuss kostet Munition und Strom
+ *     (Diesel) der Basis. Setzt sich ein Spieler an das Gestell, schießt er selbst.</li>
+ * </ul>
+ * Strom kommt aus dem Diesel ({@link FobPower}), Granaten und Flugkörper aus dem Munitionsvorrat. Ein zerstörtes
+ * Geschütz wird nach einer ruhigen Weile neu aufgestellt.
  */
 @EventBusSubscriber(modid = MaSbw.MODID)
 public final class FobDefense {
     public static final int CHECK = 100;
-    /** Ticks Ruhe, bevor ein zerstörtes Geschütz neu aufgestellt wird. */
+    /** Ticks Ruhe, bevor ein zerstörtes Geschütz neu aufgestellt oder ein gefallener MG-Schütze ersetzt wird. */
     public static final int REBUILD = 1200;
+    /** Wachen der Basis (garrison-Nummer): nicht im Trupp, nicht im Limit, nicht per Funk zu befehligen. */
+    public static final int BASE_CREW = -2;
+    /** Panzerabwehr: Reichweite, kürzeste Entfernung, Ticks zwischen zwei Schüssen, Kosten je Schuss. */
+    public static final double AT_RANGE = 160, AT_MIN = 10, AT_AMMO = 2, AT_DIESEL = 3;
+    public static final int AT_RELOAD = 160, AT_LOOK = 10;
+    /**
+     * Tandem-Hohlladung: was ein Treffer der Panzerabwehr zusätzlich zur SBW-Wirkung von der Hülle nimmt (Anteil der
+     * vollen Hülle; SBW rechnet Lenkflugkörper gegen Fahrzeuge sehr schwach). Ein Pickup ist nach zwei Treffern hin,
+     * ein Kampfpanzer nach vier.
+     */
+    public static final float AT_WARHEAD = 0.3f;
+    /** Leben, ab dem ein Monster groß genug für die Panzerabwehr ist (Verwüster, Wärter). */
+    public static final float BIG_MONSTER = 60f;
 
     /** Was auf welcher Art Stellung steht. */
     public enum Role {
-        /** MG-Stellungen am Zaun, an den Flanken, am Flugfeld und am Silo: Laserturm gegen Infanterie und Monster. */
-        MG("defense_mg", "laser_tower", 72),
-        /** Nahbereichsschutz: HPJ-11, 30-mm-Gatling, holt Granaten und Raketen aus der Luft. */
+        /** MG-Stellungen: ein MG-Schütze. */
+        MG("defense_mg", null, 60),
+        /** Nahbereichsschutz: HPJ-11. */
         CRAM("defense_cram", "hpj_11", 256),
-        /** Flugabwehr am Flugfeld: ebenfalls HPJ-11. */
+        /** Flugabwehr: HPJ-11. */
         SAM("defense_sam", "hpj_11", 256),
-        /** Panzerabwehr: Wellenturm, schwerer Treffer mit großer Explosion gegen Fahrzeuge. */
-        AT("defense_at", "waveforce_tower", 128);
+        /** Panzerabwehr: TOW-Gestell mit Feuerleitung der Basis. */
+        AT("defense_at", "tow", (int) AT_RANGE);
 
-        public final String plan, sbw;
+        public final String plan;
+        @Nullable public final String sbw;
         public final int range;
 
-        Role(String plan, String sbw, int range) {
+        Role(String plan, @Nullable String sbw, int range) {
             this.plan = plan;
             this.sbw = sbw;
             this.range = range;
@@ -58,28 +97,44 @@ public final class FobDefense {
             return null;
         }
 
+        @Nullable
         public EntityType<?> type() {
-            return SbwVehicles.type(sbw);
+            return sbw == null ? null : SbwVehicles.type(sbw);
         }
     }
 
-    /** Zerstörte Geschütze: seit wann, um sie nach einer Weile neu aufzustellen. */
+    /** Zerstörte Geschütze und gefallene Schützen: seit wann, um sie nach einer Weile zu ersetzen. */
     private static final Map<String, Long> MISSING = new HashMap<>();
+    /** Panzerabwehr: die Gestelle der Basis und wann jedes wieder schießen darf. */
+    private static final Map<UUID, Long> AT_POSTS = new HashMap<>();
+    private static final Map<UUID, ItemStack> LAUNCHERS = new HashMap<>();
+    /** Flugkörper in der Luft: wen sie treffen sollen und wo sie zuletzt waren. */
+    private record Flight(UUID target, Vec3[] last) {}
+    private static final Map<UUID, Flight> FLIGHTS = new HashMap<>();
+    /** Für die Tests: abgefeuerte Flugkörper. */
+    public static int launched;
 
     private FobDefense() {}
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
-        if (e.getServer().getTickCount() % CHECK != 0) return;
         ServerLevel level = e.getServer().overworld();
+        int t = e.getServer().getTickCount();
+        if (!FLIGHTS.isEmpty()) follow(level);
+        if (t % AT_LOOK == 5 && !AT_POSTS.isEmpty()) antiTank(level);
+        if (t % CHECK != 0) return;
         if (!FobManager.data(level).founded()) return;
         place(level, false);
         tend(level);
     }
 
+    static String crewId(FobPlan.Defense df) {
+        return "base:" + df.id();
+    }
+
     /**
-     * Stellt die Geschütze der gebauten Anlagen auf: neue sofort, zerstörte nach einer ruhigen Weile (now: sofort).
-     * Gibt zurück, wie viele aufgestellt wurden. Öffentlich für die Tests.
+     * Stellt die Geschütze und Schützen der gebauten Anlagen auf: neue sofort, ersetzt nach einer ruhigen Weile (now:
+     * sofort). Gibt zurück, wie viele aufgestellt wurden. Öffentlich für die Tests.
      */
     public static int place(ServerLevel level, boolean now) {
         FobManager.Data d = FobManager.data(level);
@@ -89,12 +144,13 @@ public final class FobDefense {
         for (FobPlan.Defense df : plan.defenses) {
             if (!d.stages.contains(df.stage())) continue;
             Role role = Role.of(df.type());
-            if (role == null || role.type() == null) continue;
+            if (role == null) continue;
             BlockPos at = FobManager.world(level, df.pos()[0], df.pos()[1], df.pos()[2]);
             if (!level.isLoaded(at) || !level.areEntitiesLoaded(ChunkPos.asLong(at))) continue;
-            AutoAimableEntity t = standing(level, at, role);
-            if (t != null && !t.isWreck()) {
+            Entity up = role == Role.MG ? crew(level, at, crewId(df)) : standing(level, at, role);
+            if (up != null && !(up instanceof VehicleEntity v && v.isWreck())) {
                 MISSING.remove(df.id());
+                if (role == Role.AT) AT_POSTS.putIfAbsent(up.getUUID(), 0L);
                 continue;
             }
             if (d.defenses.contains(df.id()) && !now) {
@@ -104,11 +160,13 @@ public final class FobDefense {
                 }
                 long since = MISSING.computeIfAbsent(df.id(), k -> time);
                 if (time - since < REBUILD) continue;
-                tell(level, Component.translatable("message.masbw.defense.rebuilt",
-                        Component.translatable("entity.superbwarfare." + role.sbw)).withStyle(ChatFormatting.GREEN));
+                tell(level, Component.translatable(role == Role.MG ? "message.masbw.defense.crew_replaced" : "message.masbw.defense.rebuilt",
+                        role == Role.MG ? Component.translatable("entity.masbw.soldier") : Component.translatable("entity.superbwarfare." + role.sbw))
+                        .withStyle(ChatFormatting.GREEN));
             }
-            if (t != null) t.discard();                         // das Wrack räumen
-            if (spawn(level, df, role, at) != null) {
+            if (up != null) up.discard();                       // das Wrack räumen
+            Entity made = role == Role.MG ? spawnCrew(level, df, at) : spawn(level, df, role, at);
+            if (made != null) {
                 put++;
                 MISSING.remove(df.id());
                 if (d.defenses.add(df.id())) d.setDirty();
@@ -117,15 +175,17 @@ public final class FobDefense {
         return put;
     }
 
-    /** Hält die Geschütze bereit: Besitzer und Bereitschaft, Reparatur und Granaten (Strom: FobPower). */
+    /** Hält die Geschütze bereit: Besitzer und Bereitschaft, Reparatur und Munition (Strom: FobPower). */
     public static void tend(ServerLevel level) {
-        java.util.UUID owner = FobManager.owner(level);
-        for (AutoAimableEntity t : level.getEntitiesOfClass(AutoAimableEntity.class, FobManager.area(level), x -> x.isAlive() && !x.isWreck())) {
-            if (!posted(t)) continue;
-            if (owner != null && !owner.equals(t.getOwnerUUID())) t.setOwnerUUID(owner);
-            if (!t.getActive()) t.setActive(true);
-            if (!FobAlarm.on(level)) FobServices.service(t, List.of("repair", "arm"));
-            else FobServices.service(t, List.of("arm"));
+        UUID owner = FobManager.owner(level);
+        for (VehicleEntity t : level.getEntitiesOfClass(VehicleEntity.class, FobManager.area(level), x -> x.isAlive() && !x.isWreck() && posted(x))) {
+            if (t instanceof AutoAimableEntity a) {
+                if (owner != null && !owner.equals(a.getOwnerUUID())) a.setOwnerUUID(owner);
+                if (!a.getActive()) a.setActive(true);
+            } else if (t.getType() == Role.AT.type()) {
+                AT_POSTS.putIfAbsent(t.getUUID(), 0L);
+            }
+            FobServices.service(t, FobAlarm.on(level) ? List.of("arm") : List.of("repair", "arm"));
         }
     }
 
@@ -136,32 +196,160 @@ public final class FobDefense {
 
     /** Das Geschütz auf seiner Stellung, wenn es steht (auch als Wrack). */
     @Nullable
-    public static AutoAimableEntity standing(ServerLevel level, BlockPos at, Role role) {
-        List<AutoAimableEntity> l = level.getEntitiesOfClass(AutoAimableEntity.class, new AABB(at).inflate(2.5),
-                v -> v.getType() == role.type() && v.isAlive());
+    public static VehicleEntity standing(ServerLevel level, BlockPos at, Role role) {
+        EntityType<?> type = role.type();
+        if (type == null) return null;
+        List<VehicleEntity> l = level.getEntitiesOfClass(VehicleEntity.class, new AABB(at).inflate(2.5), v -> v.getType() == type && v.isAlive());
         return l.isEmpty() ? null : l.get(0);
     }
 
+    /** Der MG-Schütze einer Stellung (lebend, in der Nähe seines Postens). */
     @Nullable
-    private static AutoAimableEntity spawn(ServerLevel level, FobPlan.Defense df, Role role, BlockPos at) {
-        if (!(role.type().create(level) instanceof AutoAimableEntity t)) return null;
+    public static SoldierEntity crew(ServerLevel level, BlockPos at, String post) {
+        List<SoldierEntity> l = level.getEntitiesOfClass(SoldierEntity.class, new AABB(at).inflate(24),
+                s -> s.isAlive() && post.equals(s.guardPost()));
+        return l.isEmpty() ? null : l.get(0);
+    }
+
+    /** Ein MG-Schütze für eine Stellung: steht auf der Plattform und bleibt dort. */
+    public static SoldierEntity spawnCrew(ServerLevel level, @Nullable UUID owner, int garrison, String post, Vec3 at, float yaw) {
+        SoldierEntity s = SoldierEntity.garrison(level, owner, garrison, SoldierRole.MACHINE_GUNNER, at, yaw);
+        s.orderGuard(post, at);
+        s.setPersistenceRequired();
+        return s;
+    }
+
+    private static SoldierEntity spawnCrew(ServerLevel level, FobPlan.Defense df, BlockPos at) {
+        return spawnCrew(level, FobManager.owner(level), BASE_CREW, crewId(df), Vec3.atBottomCenterOf(at), yaw(level, df));
+    }
+
+    private static float yaw(ServerLevel level, FobPlan.Defense df) {
         BlockPos o = FobManager.world(level, 0, 0, 0), dir = FobManager.world(level, df.out()[0], 0, df.out()[1]);
-        float yaw = (float) Math.toDegrees(Math.atan2(-(dir.getX() - o.getX()), dir.getZ() - o.getZ()));
-        t.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0f);
+        return (float) Math.toDegrees(Math.atan2(-(dir.getX() - o.getX()), dir.getZ() - o.getZ()));
+    }
+
+    @Nullable
+    private static VehicleEntity spawn(ServerLevel level, FobPlan.Defense df, Role role, BlockPos at) {
+        EntityType<?> type = role.type();
+        if (type == null || !(type.create(level) instanceof VehicleEntity t)) return null;
+        t.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw(level, df), 0f);
         t.getPersistentData().putBoolean("masbw_post", true);
-        java.util.UUID owner = FobManager.owner(level);
-        if (owner != null) t.setOwnerUUID(owner);
-        t.setActive(true);
+        if (t instanceof AutoAimableEntity a) {
+            UUID owner = FobManager.owner(level);
+            if (owner != null) a.setOwnerUUID(owner);
+            a.setActive(true);
+        }
         // ein neues Geschütz kommt voll geladen; danach füllt die Basis nach
-        t.setEnergy(t.getMaxEnergy());
+        if (t.getMaxEnergy() > 0) t.setEnergy(t.getMaxEnergy());
         level.addFreshEntity(t);
-        FobServices.service(t, List.of("arm"));
-        FobServices.service(t, List.of("arm"));
-        FobServices.service(t, List.of("arm"));
+        for (int i = 0; i < 3; i++) FobServices.service(t, List.of("arm"));
+        if (role == Role.AT) AT_POSTS.put(t.getUUID(), 0L);
         return t;
     }
 
-    /** Für den Lagetisch: stehende Geschütze und geplante (der gebauten Anlagen). */
+    // ------------------------------------------------------------------ Panzerabwehr: die Feuerleitung
+
+    /** Ein Gegner für die Panzerabwehr: ein Fahrzeug mit feindlicher Besatzung oder ein großes Monster. */
+    public static boolean armourTarget(Entity e, Entity post) {
+        if (e instanceof VehicleEntity v) return v.isAlive() && !v.isWreck() && (MercTeam.crewed(v) || SoldierEntity.hostileCrew(v, post));
+        return e instanceof LivingEntity l && e instanceof Enemy && l.isAlive() && l.getMaxHealth() >= BIG_MONSTER && !l.isPassenger();
+    }
+
+    /** Alle Gestelle: ein Ziel suchen und, wenn geladen und bezahlt, einen Flugkörper darauf schießen. */
+    static void antiTank(ServerLevel level) {
+        long now = level.getGameTime();
+        for (var it = AT_POSTS.entrySet().iterator(); it.hasNext(); ) {
+            var en = it.next();
+            Entity e = level.getEntity(en.getKey());
+            if (e == null) continue;                            // nicht geladen: bleibt vorgemerkt
+            if (!(e instanceof VehicleEntity t) || !t.isAlive() || t.isWreck()) {
+                it.remove();
+                LAUNCHERS.remove(en.getKey());
+                continue;
+            }
+            if (now < en.getValue() || t.isVehicle()) continue;  // lädt nach, oder ein Spieler sitzt daran
+            Entity target = pick(level, t);
+            if (target == null) continue;
+            if (fire(level, t, target)) en.setValue(now + AT_RELOAD);
+        }
+    }
+
+    /** Das nächste Ziel in Reichweite und Sichtlinie. */
+    @Nullable
+    static Entity pick(ServerLevel level, VehicleEntity t) {
+        Vec3 from = muzzle(t);
+        Entity best = null;
+        double bd = AT_RANGE * AT_RANGE;
+        for (Entity e : level.getEntities(t, new AABB(from, from).inflate(AT_RANGE, 64, AT_RANGE), x -> armourTarget(x, t))) {
+            Vec3 c = e.getBoundingBox().getCenter();
+            double dd = c.distanceToSqr(from);
+            if (dd > bd || dd < AT_MIN * AT_MIN) continue;
+            if (level.clip(new ClipContext(from, c, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, t)).getType() == HitResult.Type.BLOCK)
+                continue;
+            best = e;
+            bd = dd;
+        }
+        return best;
+    }
+
+    static Vec3 muzzle(VehicleEntity t) {
+        return t.position().add(0, 1.3, 0);
+    }
+
+    /** Ein gelenkter Flugkörper auf das Ziel: kostet Munition und Strom der Basis. Gibt zurück, ob er flog. */
+    public static boolean fire(ServerLevel level, VehicleEntity t, Entity target) {
+        if (FobAmmo.needed() && !FobAmmo.take(level, AT_AMMO)) return false;
+        if (FobFuel.needed() && FobFuel.take(level, AT_DIESEL) < AT_DIESEL * 0.99) return false;
+        ItemStack launcher = LAUNCHERS.computeIfAbsent(t.getUUID(), k -> SbwGuns.create("javelin", 1f));
+        if (launcher.isEmpty()) return false;
+        GunData d = GunData.from(launcher);
+        SbwGuns.topUp(d);
+        Vec3 from = muzzle(t), c = target.getBoundingBox().getCenter();
+        // ab 40 Blöcken Überkopfangriff: der Flugkörper steigt und stößt von oben auf das dünne Dach (SBW rechnet die
+        // Panzerung nach dem Auftreffwinkel); näher dran im Direktflug, sonst schlägt er vor dem Ziel ein
+        d.selectedFireMode.set(from.distanceTo(c) >= 40 ? 1 : 0);
+        Vec3 dir = c.subtract(from).normalize().add(0, 0.15, 0).normalize();
+        // die Startvorrichtung dreht sich zum Ziel (der SBW-Werfer startet in Blickrichtung des Schützen, hier des Gestells)
+        t.setYRot((float) Math.toDegrees(Math.atan2(-dir.x, dir.z)));
+        t.setXRot((float) -Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, dir.y)))));
+        if (!d.hasEnoughAmmoToShoot(t)) d.reloadAmmo(null);
+        d.shoot(new ShootParameters(t, t, level, from.add(dir.scale(1.2)), dir, d, 0, true, target.getUUID(), c));
+        d.save();
+        // den eben gestarteten Flugkörper verfolgen (für den Gefechtskopf)
+        var missileType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("superbwarfare:javelin_missile"));
+        for (Entity m : level.getEntities((Entity) null, new AABB(from, from).inflate(4), x -> x.getType() == missileType && x.tickCount < 2
+                && !FLIGHTS.containsKey(x.getUUID())))
+            FLIGHTS.put(m.getUUID(), new Flight(target.getUUID(), new Vec3[]{m.position()}));
+        launched++;
+        return true;
+    }
+
+    /** Jeden Tick: wo die Flugkörper sind; ist einer weg und lag zuletzt am Ziel, wirkt der Gefechtskopf. */
+    private static void follow(ServerLevel level) {
+        for (var it = FLIGHTS.entrySet().iterator(); it.hasNext(); ) {
+            var en = it.next();
+            Entity m = level.getEntity(en.getKey());
+            if (m != null && m.isAlive()) {
+                en.getValue().last()[0] = m.position();
+                continue;
+            }
+            it.remove();
+            Entity target = level.getEntity(en.getValue().target());
+            if (target == null || !target.isAlive()) continue;
+            Vec3 at = en.getValue().last()[0];
+            if (target.getBoundingBox().inflate(7, 10, 7).contains(at)) warhead(target);
+        }
+    }
+
+    /** Die Wirkung der Hohlladung zusätzlich zum SBW-Treffer. */
+    static void warhead(Entity target) {
+        if (target instanceof VehicleEntity v && !v.isWreck()) v.setHealth(v.getHealth() - v.getMaxHealth() * AT_WARHEAD);
+        else if (target instanceof LivingEntity l) l.hurt(l.damageSources().explosion(null, null), 60f);
+    }
+
+    // ------------------------------------------------------------------ Lagetisch
+
+    /** Für den Lagetisch: stehende Geschütze und Schützen und geplante (der gebauten Anlagen). */
     public static int[] status(ServerLevel level) {
         FobManager.Data d = FobManager.data(level);
         int up = 0, all = 0;
@@ -171,8 +359,12 @@ public final class FobDefense {
             if (role == null) continue;
             all++;
             BlockPos at = FobManager.world(level, df.pos()[0], df.pos()[1], df.pos()[2]);
-            AutoAimableEntity t = level.isLoaded(at) ? standing(level, at, role) : null;
-            if (!level.isLoaded(at) || t != null && !t.isWreck()) up++;
+            if (!level.isLoaded(at)) {
+                up++;
+                continue;
+            }
+            Entity e = role == Role.MG ? crew(level, at, crewId(df)) : standing(level, at, role);
+            if (e != null && !(e instanceof VehicleEntity v && v.isWreck())) up++;
         }
         return new int[]{up, all};
     }
@@ -181,8 +373,25 @@ public final class FobDefense {
         for (var p : level.players()) if (FobPeace.inBase(level, p.blockPosition())) p.displayClientMessage(c, false);
     }
 
-    /** Für die Tests: Zeitgeber vergessen. */
+    /** Für die Tests: Zeitgeber und Gestelle vergessen. */
     public static void reset() {
         MISSING.clear();
+        AT_POSTS.clear();
+        LAUNCHERS.clear();
+        FLIGHTS.clear();
+    }
+
+    /** Für die Tests: ein Gestell der Feuerleitung bekannt machen. */
+    public static void watch(VehicleEntity t) {
+        AT_POSTS.put(t.getUUID(), 0L);
+    }
+
+    /** Für die Tests: eine Runde der Feuerleitung. */
+    public static void antiTankNow(ServerLevel level) {
+        antiTank(level);
+    }
+
+    static List<UUID> atPosts() {
+        return new ArrayList<>(AT_POSTS.keySet());
     }
 }

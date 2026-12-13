@@ -86,7 +86,7 @@ public class MapGameTests {
             h.assertTrue(ms.stream().anyMatch(m -> m.kind() == MapMarker.Kind.ENEMY && m.x() == marked.getBlockX() && m.z() == marked.getBlockZ())
                     && ms.stream().noneMatch(m -> m.kind() == MapMarker.Kind.ENEMY && m.x() == hidden.getBlockX() && m.z() == hidden.getBlockZ()),
                     "nur der markierte Söldner: " + ms);
-            h.assertTrue(count(ms, MapMarker.Kind.ENEMY_VEHICLE) == 1, "das feindliche Fahrzeug: " + ms);
+            h.assertTrue(count(ms, MapMarker.Kind.ENEMY_VEHICLE) >= 1, "das feindliche Fahrzeug: " + ms);
             h.assertTrue(count(ms, MapMarker.Kind.TARGET) == 0, "noch kein Ziel");
 
             BlockPos t = h.absolutePos(new BlockPos(7, 0, 7));

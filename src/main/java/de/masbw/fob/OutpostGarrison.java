@@ -3,7 +3,6 @@ package de.masbw.fob;
 import de.masbw.entity.SoldierEntity;
 import de.masbw.registry.ModEntities;
 import de.masbw.entity.SoldierRole;
-import com.atsuishio.superbwarfare.entity.vehicle.base.AutoAimableEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -16,9 +15,8 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * The defence of an outpost, much lighter than the base's: two SBW laser towers (beside the entrance and on the
- * watchtower; they aim on their own, power comes from the base's diesel) and two guards of its own, who do not count
- * against the player's soldiers. No anti-tank, anti-aircraft or
+ * The defence of an outpost, much lighter than the base's: two MG posts (beside the entrance and on the watchtower),
+ * each manned by a machine gunner, and two guards of its own; none of them count against the player's soldiers. No anti-tank, anti-aircraft or
  * close-in defence, no alarm. A destroyed post is put up again after a while, a fallen guard replaced; all of it only
  * while the outpost works (its radio stands) and only round outposts somebody is near (loaded).
  */
@@ -60,13 +58,17 @@ public final class OutpostGarrison {
         return o.worldVec(m[0], m[1], m[2]);
     }
 
-    @Nullable
-    public static AutoAimableEntity post(ServerLevel level, Outposts.Outpost o, int i) {
-        AutoAimableEntity t = FobDefense.standing(level, BlockPos.containing(postAt(o, i)), FobDefense.Role.MG);
-        return t == null || t.isWreck() ? null : t;
+    static String mgId(Outposts.Outpost o, int i) {
+        return "outpost:" + o.id + ":mg:" + i;
     }
 
-    /** How many of the posts stand. */
+    /** Der MG-Schütze der Stellung i, wenn er lebt. */
+    @Nullable
+    public static SoldierEntity post(ServerLevel level, Outposts.Outpost o, int i) {
+        return FobDefense.crew(level, BlockPos.containing(postAt(o, i)), mgId(o, i));
+    }
+
+    /** How many of the posts are manned. */
     public static int postsUp(ServerLevel level, Outposts.Outpost o) {
         int n = 0;
         for (int i = 0; i < Outposts.MG.length; i++) if (!level.isLoaded(BlockPos.containing(postAt(o, i))) || post(level, o, i) != null) n++;
@@ -76,16 +78,9 @@ public final class OutpostGarrison {
     private static boolean posts(ServerLevel level, Outposts.Outpost o, long now) {
         boolean changed = false;
         for (int i = 0; i < Outposts.MG.length; i++) {
-            AutoAimableEntity up = post(level, o, i);
+            SoldierEntity up = post(level, o, i);
             if (up != null) {
-                // Besitzer, Strom und Bereitschaft wie in der Basis (Strom aus dem Diesel der Basis)
-                if (o.owner != null && !o.owner.equals(up.getOwnerUUID())) up.setOwnerUUID(o.owner);
-                if (!up.getActive()) up.setActive(true);
-                if (up.getEnergy() < up.getMaxEnergy()) {
-                    double litres = (up.getMaxEnergy() - up.getEnergy()) / FobPower.FE_PER_LITRE;
-                    double got = FobFuel.needed() ? FobFuel.take(level, litres) : litres;
-                    up.setEnergy(Math.min(up.getMaxEnergy(), up.getEnergy() + (int) (got * FobPower.FE_PER_LITRE)));
-                }
+                keepOnPost(up, postAt(o, i));
                 if (o.postMissing[i] != 0) {
                     o.postMissing[i] = 0;
                     changed = true;
@@ -100,29 +95,14 @@ public final class OutpostGarrison {
                 }
                 if (now - o.postMissing[i] < POST_REBUILD) continue;
             }
-            AutoAimableEntity wreck = FobDefense.standing(level, BlockPos.containing(postAt(o, i)), FobDefense.Role.MG);
-            if (wreck != null) wreck.discard();
-            if (spawnPost(level, o, i) == null) continue;
+            double[] m = Outposts.MG[i];
+            FobDefense.spawnCrew(level, o.owner, o.id, mgId(o, i), postAt(o, i), o.yaw(m[3], m[4]));
             if (!first) tell(level, o, Component.translatable("message.masbw.outpost.post_rebuilt", o.name()).withStyle(ChatFormatting.GREEN));
             o.postsPut |= 1 << i;
             o.postMissing[i] = 0;
             changed = true;
         }
         return changed;
-    }
-
-    @Nullable
-    static AutoAimableEntity spawnPost(ServerLevel level, Outposts.Outpost o, int i) {
-        if (!(FobDefense.Role.MG.type().create(level) instanceof AutoAimableEntity v)) return null;
-        double[] m = Outposts.MG[i];
-        Vec3 at = postAt(o, i);
-        v.moveTo(at.x, at.y, at.z, o.yaw(m[3], m[4]), 0f);
-        v.getPersistentData().putBoolean("masbw_post", true);
-        if (o.owner != null) v.setOwnerUUID(o.owner);
-        v.setActive(true);
-        v.setEnergy(v.getMaxEnergy());
-        level.addFreshEntity(v);
-        return v;
     }
 
     // ------------------------------------------------------------------ the guards
@@ -142,7 +122,9 @@ public final class OutpostGarrison {
     }
 
     private static boolean guards(ServerLevel level, Outposts.Outpost o, long now) {
-        List<SoldierEntity> there = garrison(level, o);
+        List<SoldierEntity> there = new java.util.ArrayList<>(garrison(level, o));
+        // die MG-Schützen haben ihre eigenen Stellungen
+        there.removeIf(s -> s.guardPost() != null && s.guardPost().startsWith("outpost:" + o.id + ":mg:"));
         boolean[] manned = new boolean[Outposts.GUARDS.length];
         for (SoldierEntity s : there) {
             String id = s.guardPost();

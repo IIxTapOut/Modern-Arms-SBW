@@ -1,7 +1,6 @@
 package de.masbw.devtest;
 
 import com.atsuishio.superbwarfare.block.entity.ChargingStationBlockEntity;
-import com.atsuishio.superbwarfare.entity.vehicle.base.AutoAimableEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import de.masbw.MaSbw;
 import de.masbw.entity.MercTeam;
@@ -84,45 +83,88 @@ public class SupplyGameTests {
     }
 
     /**
-     * Ein SBW-Laserturm der Basis (Besitzer, Strom) schießt selbst auf einen Söldner im Söldner-Team und auf einen
-     * Wüstenzombie; einen eigenen Soldaten lässt er in Ruhe.
+     * Panzerabwehr: die Feuerleitung findet einen Pickup mit Söldner am Steuer und schießt einen gelenkten Flugkörper
+     * darauf; der Pickup nimmt schweren Schaden. Ein leerer Pickup (erbeutet) ist kein Ziel.
      */
-    @GameTest(template = "range", timeoutTicks = 400, batch = "supply_tower", skyAccess = true)
-    public static void laserTowerShootsMercenaries(GameTestHelper h) {
+    @GameTest(template = "range", timeoutTicks = 300, batch = "supply_at", skyAccess = true)
+    public static void antiTankPostHitsAnEnemyVehicle(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
-        var owner = net.neoforged.neoforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "basis"));
-        Vec3 pa = CombatGameTests.at(h, 1, 1);
-        owner.moveTo(pa.x, pa.y, pa.z);
-        sl.addNewPlayer(owner);
-        AutoAimableEntity t = (AutoAimableEntity) SbwVehicles.type("laser_tower").create(sl);
-        Vec3 ta = CombatGameTests.at(h, 4, 1);
-        t.moveTo(ta.x, ta.y, ta.z, 0f, 0f);
-        t.setOwnerUUID(owner.getUUID());
-        t.setActive(true);
-        t.setEnergy(t.getMaxEnergy());
-        sl.addFreshEntity(t);
-        MercenaryEntity m = ModRegistry.MERCENARY.get().create(sl);
-        Vec3 ma = CombatGameTests.at(h, 2, 11);
-        m.moveTo(ma.x, ma.y, ma.z);
-        m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(ma)), MobSpawnType.STRUCTURE, null);
-        m.setNoAi(true);
-        sl.addFreshEntity(m);
-        MercTeam.join(m);
-        Husk z = EntityType.HUSK.create(sl);
-        Vec3 za = CombatGameTests.at(h, 6, 11);
-        z.moveTo(za.x, za.y, za.z);
-        z.setNoAi(true);
-        sl.addFreshEntity(z);
-        var soldier = de.masbw.entity.SoldierEntity.create(sl, de.masbw.entity.SoldierRole.RIFLEMAN, CombatGameTests.at(h, 4, 7), owner.getUUID());
-        soldier.setNoAi(true);
-        float mh = m.getMaxHealth(), zh = z.getMaxHealth(), sh = soldier.getHealth();
+        de.masbw.fob.FobDefense.reset();
+        VehicleEntity tow = (VehicleEntity) SbwVehicles.type("tow").create(sl);
+        Vec3 ta = CombatGameTests.at(h, 4, 0);
+        tow.moveTo(ta.x, ta.y, ta.z, 0f, 0f);
+        tow.getPersistentData().putBoolean("masbw_post", true);
+        sl.addFreshEntity(tow);
+        VehicleEntity empty = (VehicleEntity) SbwVehicles.type("sodayo_pick_up").create(sl);
+        Vec3 ea = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 12))).add(0, 0, 4);
+        empty.moveTo(ea.x, ea.y + 0.5, ea.z + 4, 90f, 0f);
+        sl.addFreshEntity(empty);
+        VehicleEntity truck = (VehicleEntity) SbwVehicles.type("sodayo_pick_up").create(sl);
+        Vec3 va = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 12)));
+        truck.moveTo(va.x, va.y + 0.5, va.z, 90f, 0f);
+        sl.addFreshEntity(truck);
+        MercenaryEntity driver = ModRegistry.MERCENARY.get().create(sl);
+        driver.moveTo(va.x, va.y + 1, va.z);
+        driver.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(va)), MobSpawnType.STRUCTURE, null);
+        driver.setNoAi(true);
+        sl.addFreshEntity(driver);
+        driver.startRiding(truck, true);
+        MercTeam.join(driver);
+        MercTeam.join(truck);
+        float full = truck.getHealth();
+        int before = de.masbw.fob.FobDefense.launched;
         h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue((!m.isAlive() || m.getHealth() < mh) && (!z.isAlive() || z.getHealth() < zh),
-                        "Söldner " + m.getHealth() + "/" + mh + ", Zombie " + z.getHealth() + "/" + zh + ", Energie " + t.getEnergy()))
+                .thenExecuteAfter(5, () -> {
+                    FobAmmo.set(sl, 100);
+                    FobFuel.set(sl, 100);
+                    h.assertTrue(de.masbw.fob.FobDefense.armourTarget(truck, tow), "der Pickup mit Söldner ist ein Ziel");
+                    h.assertTrue(!de.masbw.fob.FobDefense.armourTarget(empty, tow), "ein leerer Pickup nicht");
+                    de.masbw.fob.FobDefense.watch(tow);
+                    de.masbw.fob.FobDefense.antiTankNow(sl);
+                    h.assertTrue(de.masbw.fob.FobDefense.launched == before + 1, "ein Flugkörper ist gestartet");
+                })
+                .thenWaitUntil(() -> {
+                    h.assertTrue(!truck.isAlive() || truck.isWreck() || truck.getHealth() < full * 0.7f,
+                        "getroffen: " + truck.getHealth() + "/" + full);
+                })
                 .thenExecute(() -> {
-                    h.assertTrue(soldier.getHealth() >= sh, "der eigene Soldat bleibt heil: " + soldier.getHealth());
-                    for (var e : List.of(t, m, z, soldier)) e.discard();
-                    sl.removePlayerImmediately(owner, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                    for (var e : List.<net.minecraft.world.entity.Entity>of(tow, truck, empty, driver)) e.discard();
+                    de.masbw.fob.FobDefense.reset();
+                })
+                .thenSucceed();
+    }
+
+    /** MG-Stellungen: die Basis stellt auf jede Stellung einen MG-Schützen, der nicht zum Trupp zählt. */
+    @GameTest(template = "range", timeoutTicks = 80, batch = "supply_mg")
+    public static void mgPostsAreManned(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0));
+        Object[] old = FobManager.pretendBase(sl, home, home.getY());
+        de.masbw.fob.FobDefense.reset();
+        FobManager.pretendStage(sl, "defense_mg_1", true);
+        var plan = de.masbw.fob.FobPlan.get(sl.getServer());
+        var df = plan.defenses.stream().filter(x -> x.stage().equals("defense_mg_1")).findFirst().orElseThrow();
+        BlockPos at = FobManager.world(sl, df.pos()[0], df.pos()[1], df.pos()[2]);
+        // das Land der Stellung (55 Blöcke weiter) muss mit seinen Wesen geladen sein
+        sl.setChunkForced(at.getX() >> 4, at.getZ() >> 4, true);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(sl.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)), "Land geladen"))
+                .thenExecute(() -> {
+                    for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                        sl.setBlockAndUpdate(at.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                    h.assertTrue(de.masbw.fob.FobDefense.place(sl, true) >= 1, "aufgestellt");
+                })
+                .thenExecuteAfter(2, () -> {
+                    var crew = de.masbw.fob.FobDefense.crew(sl, at, "base:" + df.id());
+                    h.assertTrue(crew != null, "die Stellung ist besetzt");
+                    h.assertTrue(crew.role() == de.masbw.entity.SoldierRole.MACHINE_GUNNER && de.masbw.combat.SbwGuns.isGun(crew.getMainHandItem()),
+                            "ein MG-Schütze mit SBW-MG");
+                    h.assertTrue(crew.garrison() == de.masbw.fob.FobDefense.BASE_CREW, "eine Wache der Basis");
+                    h.assertTrue(de.masbw.fob.FobDefense.place(sl, true) == 0, "besetzt bleibt besetzt");
+                    crew.discard();
+                    sl.setChunkForced(at.getX() >> 4, at.getZ() >> 4, false);
+                    de.masbw.fob.FobDefense.reset();
+                    FobManager.restoreBase(sl, old);
                 })
                 .thenSucceed();
     }
