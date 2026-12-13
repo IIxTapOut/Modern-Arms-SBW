@@ -269,6 +269,38 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   Richtung und Entfernung zum Ziel. Ziehen verschiebt die Karte, das Mausrad zoomt, die Leertaste springt zu dir.
 * Wo du schon warst, wird auf der Festplatte gespeichert (`masbw/maps`), auch über Neustarts hinweg.
 
+### Stadtkarte, Sperrzonen und Zombies
+
+* **Mosslorn** (verlassene Großstadt von Planet Minecraft, Java 1.20): Die Karte liegt nicht im Paket, weil ihr Autor das
+  Weitergeben der Welt nicht erlaubt. `Mosslorn-holen.bat` (im Ordner `karte` des Mod-Pakets) lädt sie von seiner
+  Google-Drive-Freigabe (etwa 550 MB) und entpackt sie in `saves/Mosslorn`. Fragt nach dem `saves`-Ordner: Enter nimmt
+  den normalen Launcher, sonst den Ordner einer CurseForge- oder Prism-Instanz angeben. Der Distant-Horizons-Speicher
+  und die Spielerdaten des Autors bleiben weg. Für `runClient` macht `./gradlew karteHolen` dasselbe.
+* **Sperrzone:** Erkennt das Addon beim ersten Start die Karte (ihr Datenpaket `mosslorn_loot`), legt es die Stadt
+  (x −700 bis 680, z −620 bis 930) als Sperrzone fest. Darin entstehen keine Aufträge (48 Blöcke Abstand) und keine
+  Außenposten (40 Blöcke Abstand), und die Basis lässt sich nicht so planen, dass sie hineinragt. Außerhalb erzeugt die
+  Karte normales Gelände; dort baust du. Für andere Karten (Operator): `/masbw sperrzone neu <x1> <z1> <x2> <z2>`,
+  `hier <radius>` (8–5000 um dich), `liste`, `weg <nr>`, `leeren`.
+* **Stadtbeute:** Die Kisten und Fässer der Stadt bekommen zu ihrer eigenen Beute mit 75 % Wahrscheinlichkeit 1–3 Funde
+  dazu, je nach Art der Kiste:
+
+  | Kiste | vor allem |
+  |---|---|
+  | Wohnung, ohne Art | TaCZ-Munition (8–30 Schuss), Essen, Material |
+  | Büro | Munition, Smaragde, Material |
+  | Küche, Kühlschrank, Fisch | Essen |
+  | Bad | Medkits (SBW) |
+  | Auto | Munition, Material, Granaten, mal ein Aufsatz oder eine Waffe |
+  | Bücher | Smaragde, Aufsätze |
+  | Megastruktur | Munition, Aufsätze, Waffen (18 %), Granaten, goldene Äpfel |
+
+  Gefundene Waffen sind Pistolen oder einfache Langwaffen mit teilweise gefülltem Magazin. Behälter ohne eigene Beute in einer
+  Sperrzone werden beim ersten Öffnen gefüllt, selbst gestellte nie. Abschaltbar und einstellbar auf der Seite
+  *Ressourcen* (`cityLoot`, `cityLootChance`).
+* **Zombies:** Zombies greifen auch Söldner und deine Soldaten an, und beide schießen zurück (*Gegner*, `zombiesVsAll`).
+  Im Mod-Paket liegen dazu optional **Zombie Awareness** (Zombies riechen Blut, hören Schüsse, sehen Licht) und
+  **The Hordes** (in manchen Nächten zieht eine Horde zur Basis), mit CoroUtil und Atlas Lib, die sie brauchen.
+
 ## Einstellungen
 
 **Menü mit Schwierigkeit:** Es ist erreichbar über den Knopf *Konfiguration* in der Mod-Liste, über *Modern Arms SBW –
@@ -295,7 +327,10 @@ Alles steht auch in `config/masbw-common.toml`.
 ./gradlew modsOrdner           # Addon und alle Mods (Pflicht und empfohlen) nach build/mods
 ./gradlew runClient            # Spiel mit SBW, Vintage Vehicle Pack, TaCZ und allem, was sie brauchen
 ./gradlew runGameTestServer    # automatische Tests ohne Fenster (in einer flachen Testwelt)
+./gradlew karteHolen           # Mosslorn nach run/saves (für runClient)
 ```
+
+`-PmitZombies` lädt bei `runClient` und `runGameTestServer` Zombie Awareness und The Hordes mit.
 
 Alle Mods kommen über das Modrinth-Maven, Accelerated Rendering über CurseForge (Curse Maven). Die Versionen stehen in
 `gradle.properties` (Modrinth-Versions-IDs).
@@ -309,7 +344,8 @@ Landeplätze. Bausätze verändern Hülle, Schaden und Täuschkörper. Die Verso
 Fahrzeuge und die Basis; das Kartenziel geht nur mit Karte; die Aufklärung erkundet von der Mitte aus. Die Basis lädt SBW-Ladestationen und
 SBW-Akkus aus ihrem Strom. Aufmunitionieren füllt jede Granatsorte. MG-Stellungen werden besetzt. Die Panzerabwehr trifft
 ein Fahrzeug mit Söldnerbesatzung, aber kein leeres. Günstige Munitionsrezepte laden. Die Schwierigkeit setzt ihre Werte. Silo: Tor, Start, Flug, Langstrecke außer Sicht, Einschlag gegen drei M1A2. Außenposten: Plan,
-Regeln, Versorgung in der Halle, Nachschub, Verlust. Aufträge: Angebote, Lager, Rettung.
+Regeln, Versorgung in der Halle, Nachschub, Verlust. Aufträge: Angebote, Lager, Rettung. In einer Sperrzone entsteht
+kein Auftrag; Fässer der Stadt und die Beutetabellen der Karte bekommen Stadtbeute; Zombies und Söldner bekämpfen sich.
 
 Die Bilder der Basis erzeugt `python3 tools/render_layout.py <minecraft-resources.jar> <sbw.jar> docs/img` aus dem Plan.
 
