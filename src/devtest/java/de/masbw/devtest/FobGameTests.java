@@ -1,0 +1,157 @@
+package de.masbw.devtest;
+
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import de.masbw.MaSbw;
+import de.masbw.fob.FobPiece;
+import de.masbw.fob.FobPlan;
+import de.masbw.fob.FobServices;
+import de.masbw.fob.SbwKits;
+import de.masbw.fob.SbwVehicles;
+import de.masbw.fob.VehicleWorkshop;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** Die Basis mit SBW: Plan und Gebäude laden, jedes SBW-Fahrzeug findet seinen Platz, Bausätze und Versorgung wirken. */
+@GameTestHolder(MaSbw.MODID)
+@PrefixGameTestTemplate(false)
+public class FobGameTests {
+    /** Jedes Stück jeder Stufe liest sich mit bekannten Blockzuständen; Gebäude mit echten Kosten und bekannten Vorstufen. */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_plan")
+    public static void fobPlanAndPiecesLoad(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        FobPlan plan = FobPlan.get(server);
+        h.assertTrue(plan.zones.containsKey("core") && plan.zones.containsKey("airfield"), "Zonen im Plan");
+        h.assertTrue(plan.stages.containsKey("found") && !plan.stages.get("found").isEmpty(), "Gründungsstufe");
+        for (var stage : plan.stages.values()) {
+            for (String entry : stage) {
+                String name = entry.contains("@") ? entry.substring(0, entry.indexOf('@')) : entry;
+                FobPiece p = FobPiece.get(server, name);
+                h.assertTrue(p.size() > 0, name + " hat Blöcke");
+                h.assertTrue(p.bad == 0, name + " hat " + p.bad + " unbekannte Blockzustände");
+            }
+        }
+        for (FobPlan.Building b : plan.buildings) {
+            for (String r : b.requires()) h.assertTrue(plan.stages.containsKey(r), b.id() + " braucht unbekanntes " + r);
+            if (b.planned()) continue;
+            h.assertTrue(plan.stages.containsKey(b.id()) && !plan.stages.get(b.id()).isEmpty(), b.id() + " hat Stücke");
+            for (var c : b.cost().entrySet()) {
+                var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(c.getKey()));
+                h.assertTrue(item != net.minecraft.world.item.Items.AIR && c.getValue() > 0, b.id() + " kostet " + c.getKey());
+            }
+        }
+        h.succeed();
+    }
+
+    /**
+     * Jedes SBW-Fahrzeug aus den Bauplänen: wo es in der voll ausgebauten Basis Platz hat (Halle, Abstellplatz,
+     * Fahrzeugpark, Landeplatz, Hangar, große Abstellfläche) – oder dass es verladen kommt. Schreibt die Tabelle ins Log.
+     * Alle Kampf- und Schützenpanzer passen in die Halle, alle Hubschrauber auf die Landeplätze, A-10 und Ju 87 in einen Hangar.
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_fit")
+    public static void sbwVehiclesFitTheBase(GameTestHelper h) {
+        var sl = h.getLevel();
+        FobPlan plan = FobPlan.get(sl.getServer());
+        String[] names = {"Abstellplatz", "Halle", "Landeplatz", "Hangar", "Große Fläche", "Fahrzeugpark"};
+        StringBuilder log = new StringBuilder("\nSBW-PLATZ id laenge breite hoehe rotor -> platz\n");
+        List<String> problems = new ArrayList<>();
+        for (var r : SbwVehicles.recipes(sl)) {
+            EntityType<?> t = SbwVehicles.resultType(r);
+            var size = SbwVehicles.size(sl, t);
+            String where = "verladen";
+            for (String kind : new String[]{"ground", "rotor", "fixed"}) {
+                if (!VehicleWorkshop.builds(kind, r) || VehicleWorkshop.crated(r)) continue;
+                List<VehicleWorkshop.Spot> spots = new ArrayList<>();
+                switch (kind) {
+                    case "ground" -> {
+                        spots.addAll(VehicleWorkshop.planSpots(plan, "motor_pool_2"));
+                        spots.addAll(VehicleWorkshop.planSpots(plan, "vehicle_park_1"));
+                    }
+                    case "rotor" -> spots.addAll(VehicleWorkshop.planSpots(plan, "helipads_1"));
+                    default -> spots.addAll(VehicleWorkshop.planSpots(plan, "airfield_1"));
+                }
+                for (var s : spots) if (s.fits(size)) {
+                    where = names[s.kind()];
+                    break;
+                }
+            }
+            String id = SbwVehicles.id(t);
+            log.append(String.format(Locale.ROOT, "SBW-PLATZ %s %.1f %.1f %.1f %.1f -> %s%n", id, size.length(), size.width(), size.height(), size.rotor(), where));
+            var k = SbwVehicles.kindOf(t);
+            boolean armour = k == com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType.APC
+                    || (k == com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType.TANK && size.length() < 14);
+            if (armour && !where.equals("Halle")) problems.add(id + " passt nicht in die Halle (" + where + ")");
+            if (SbwVehicles.helicopter(t) && !where.equals("Landeplatz")) problems.add(id + " passt auf keinen Landeplatz");
+            if ((id.equals("a_10a") || id.equals("ju_87")) && !where.equals("Hangar")) problems.add(id + " passt in keinen Hangar");
+        }
+        MaSbw.LOG.info(log.toString());
+        h.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        h.succeed();
+    }
+
+    /** Bausätze: Zusatzpanzerung gibt mehr Hülle, Reaktivpanzerung weniger Schaden je Treffer, Nebel macht Täuschkörper. */
+    @GameTest(template = "range", timeoutTicks = 40, batch = "fob_kits")
+    public static void kitsChangeTheVehicle(GameTestHelper h) {
+        var sl = h.getLevel();
+        Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
+        EntityType<?> t = SbwVehicles.type("bradley");
+        VehicleEntity a = (VehicleEntity) t.create(sl), b = (VehicleEntity) t.create(sl);
+        a.moveTo(at.x, at.y, at.z);
+        b.moveTo(at.x, at.y + 8, at.z);
+        sl.addFreshEntity(a);
+        sl.addFreshEntity(b);
+        float base = a.getMaxHealth();
+        h.runAtTickTime(2, () -> {
+            SbwKits.fit(a, SbwKits.Kit.APPLIQUE);
+            h.assertTrue(Math.abs(a.getMaxHealth() - base * 1.25f) < 1f, "Zusatzpanzerung: " + base + " -> " + a.getMaxHealth());
+            h.assertTrue(a.getHealth() > base * 1.2f, "volle Hülle bleibt voll: " + a.getHealth());
+            SbwKits.fit(a, SbwKits.Kit.SMOKE);
+            h.assertTrue(a.hasDecoy(), "Nebelwurfanlage gibt Täuschkörper");
+            SbwKits.fit(a, SbwKits.Kit.ERA);
+            float ha = a.getHealth(), hb = b.getHealth();
+            // SBW nimmt Schaden ohne Verursacher nicht an: ein Wüstenzombie als Werfer
+            var husk = EntityType.HUSK.create(sl);
+            var src = sl.damageSources().explosion(husk, husk);
+            a.hurt(src, 40f);
+            b.hurt(src, 40f);
+            float da = ha - a.getHealth(), db = hb - b.getHealth();
+            h.assertTrue(db > 0 && da < db * 0.9f, "Reaktivpanzerung: Schaden " + da + " statt " + db);
+            h.assertTrue(SbwKits.fitted(a).size() == 3, "drei Bausätze gemerkt");
+            h.succeed();
+        });
+    }
+
+    /** Versorgung: ein beschädigtes SBW-Fahrzeug wird repariert, Munition landet im Laderaum. */
+    @GameTest(template = "range", timeoutTicks = 40, batch = "fob_service")
+    public static void serviceRepairsAndLoads(GameTestHelper h) {
+        var sl = h.getLevel();
+        Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
+        VehicleEntity v = (VehicleEntity) SbwVehicles.type("bradley").create(sl);
+        v.moveTo(at.x, at.y, at.z);
+        sl.addFreshEntity(v);
+        h.runAtTickTime(2, () -> {
+            v.setHealth(v.getMaxHealth() * 0.5f);
+            float before = v.getHealth();
+            FobServices.service(v, List.of("repair"));
+            h.assertTrue(v.getHealth() > before, "repariert: " + before + " -> " + v.getHealth());
+            var ammo = net.minecraft.world.item.ItemStack.EMPTY;
+            for (var d : v.getGunDataMap().values()) {
+                var st = d.selectedAmmoConsumer(d.get(com.atsuishio.superbwarfare.data.gun.GunProp.AMMO_CONSUMER)).stack();
+                if (!st.isEmpty()) ammo = st;
+            }
+            h.assertTrue(!ammo.isEmpty(), "der Bradley hat eine Waffe mit Munition");
+            int left = FobServices.insert(v, ammo.copyWithCount(10));
+            h.assertTrue(left == 0, "Munition passt in den Laderaum");
+            h.succeed();
+        });
+    }
+}
