@@ -189,7 +189,7 @@ public class SupplyGameTests {
                     r.getId() + " macht SBW-Munition: " + out);
             n++;
         }
-        h.assertTrue(!de.masbw.Config.CHEAP_AMMO.get() || n >= 19, "günstige Rezepte geladen: " + n);
+        h.assertTrue(!de.masbw.Config.CHEAP_AMMO.get() || n >= 15, "günstige Rezepte geladen: " + n);
         h.succeed();
     }
 }

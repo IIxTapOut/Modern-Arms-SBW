@@ -42,6 +42,12 @@ public class HiddenGameTests {
         h.assertTrue(!Hidden.item(BuiltInRegistries.ITEM.get(new ResourceLocation("superbwarfare", "javelin"))), "der Javelin bleibt");
         h.assertTrue(!Hidden.item(BuiltInRegistries.ITEM.get(new ResourceLocation("superbwarfare", "igla_9k38"))), "die Igla bleibt");
         h.assertTrue(!Hidden.item(BuiltInRegistries.ITEM.get(new ResourceLocation("superbwarfare", "repair_tool"))), "das Reparaturwerkzeug bleibt");
+        // Zubehör der ausgeblendeten Waffen geht, was Fahrzeuge laden, bleibt
+        for (String gone : new String[]{"handgun_ammo", "shotgun_ammo", "grenade_40mm", "taser_electrode", "empty_perk", "ap_bullet", "lucky_container"})
+            h.assertTrue(Hidden.item(BuiltInRegistries.ITEM.get(new ResourceLocation("superbwarfare", gone))), gone + " ist ausgeblendet");
+        for (String keep : new String[]{"rifle_ammo", "heavy_ammo", "rpg_rocket_standard", "javelin_missile", "small_shell_he"})
+            h.assertTrue(!Hidden.item(BuiltInRegistries.ITEM.get(new ResourceLocation("superbwarfare", keep))), keep + " bleibt");
+        h.assertTrue(Hidden.vehicle("vvp:nh_90"), "das NH90 ohne Fahrzeugdaten ist ausgeblendet");
         h.succeed();
     }
 

@@ -27,7 +27,8 @@ import java.util.Set;
 /**
  * Was von Superb Warfare ausgeblendet wird, ohne SBW zu ändern: die futuristischen Fahrzeuge, die SBW-Fassungen der
  * Fahrzeuge, die das Vintage Vehicle Pack besser hat, und die Handwaffen, die TaCZ ersetzt (es bleiben Javelin und Igla,
- * die TaCZ nicht hat, und das Reparaturwerkzeug, das keine Waffe ist).
+ * die TaCZ nicht hat, und das Reparaturwerkzeug, das keine Waffe ist), samt ihrem Zubehör ({@link #EXTRA_ITEMS}).
+ * Dazu kaputte Fahrzeuge anderer Mods ({@link #BROKEN}).
  * <p>
  * Ausgeblendet heißt: kein Rezept (auch kein Bauplan am Montagetisch), nicht in der Beute (eigener Beute-Modifikator nach
  * denen von SBW), nicht im Kreativinventar, nicht im Fahrzeugterminal der Basis. Wer so ein Ding schon hat, behält es.
@@ -46,23 +47,43 @@ public final class Hidden {
     /** SBW-"Waffen", die bleiben: Javelin, Igla, das Reparaturwerkzeug und die interne Fahrzeugwaffe. */
     public static final Set<String> KEEP_GUNS = Set.of("javelin", "igla_9k38", "repair_tool", "vehicle_gun");
 
+    /**
+     * Zubehör, das nur den ausgeblendeten SBW-Handwaffen dient, und SBW-Spaßinhalte: Pistolen-, Scharfschützen- und
+     * Schrotmunition samt Kisten, Taser-Elektroden, 40-mm-Granaten (M79/M32), die Tandem-RPG-Rakete, der Umschmiedetisch
+     * und die Perks. Gewehr- und schwere Munition bleiben: Fahrzeug-MGs laden sie. Die Standard-RPG-Rakete bleibt: Die
+     * Pautina verschießt sie. Dazu die Spaß-Waffe BEAST, die Spawn-Eier der Spaß-Wesen (die spawnen bei SBW ohnehin
+     * nicht von selbst) und der Glückscontainer aus dem Kreativinventar (er würfelt auch ausgeblendete Fahrzeuge aus).
+     */
+    public static final Set<String> EXTRA_ITEMS = Set.of(
+            "handgun_ammo", "sniper_ammo", "shotgun_ammo", "handgun_ammo_box", "sniper_ammo_box", "shotgun_ammo_box",
+            "taser_electrode", "grenade_40mm", "rpg_rocket_tbg", "reforging_table", "empty_perk",
+            "ammo_perk_data_chip", "functional_perk_data_chip", "damage_perk_data_chip",
+            "beast", "senpai_spawn_egg", "steel_coil_spawn_egg", "lucky_container");
+
+    /**
+     * Fahrzeuge anderer Mods, die kaputt ankommen: das NH90 des Vintage Vehicle Pack 0.2.1 hat keine Fahrzeugdaten (die
+     * Datei heißt nh90, das Fahrzeug nh_90) und wäre ein Kasten ohne Sitze und Rotor. Mit einem VVP-Update prüfen.
+     */
+    public static final Set<String> BROKEN = Set.of("vvp:nh_90");
+
     public static boolean vehicle(@Nullable EntityType<?> type) {
         if (type == null) return false;
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-        return id.getNamespace().equals(SBW) && VEHICLES.contains(id.getPath());
+        return (id.getNamespace().equals(SBW) && VEHICLES.contains(id.getPath())) || BROKEN.contains(id.toString());
     }
 
     public static boolean vehicle(String id) {
         ResourceLocation rl = ResourceLocation.tryParse(id);
-        return rl != null && rl.getNamespace().equals(SBW) && VEHICLES.contains(rl.getPath());
+        return rl != null && ((rl.getNamespace().equals(SBW) && VEHICLES.contains(rl.getPath())) || BROKEN.contains(rl.toString()));
     }
 
     /** Eine ausgeblendete SBW-Waffe, ihr Bauplan oder der Bauplan eines ausgeblendeten Fahrzeugs. */
     public static boolean item(Item it) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(it);
-        if (!id.getNamespace().equals(SBW)) return false;
+        if (!id.getNamespace().equals(SBW)) return id.getNamespace().equals("vvp") && BROKEN.contains(id.toString());
         String p = id.getPath();
         if (it instanceof GunItem) return !KEEP_GUNS.contains(p);
+        if (EXTRA_ITEMS.contains(p) || it instanceof com.atsuishio.superbwarfare.item.misc.PerkItem) return true;
         if (p.endsWith("_blueprint")) {
             String of = p.substring(0, p.length() - "_blueprint".length());
             if (VEHICLES.contains(of)) return true;
