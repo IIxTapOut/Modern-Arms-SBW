@@ -211,6 +211,9 @@ public class MercenaryEntity extends Monster implements ArmedMob {
             }
         });
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+        // Zombies: ein Söldner wehrt sich und hält sein Lager frei (wenn eingeschaltet)
+        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.monster.Zombie.class, 10, true, false,
+                z -> de.masbw.Config.ZOMBIES_VS_ALL.get()));
         targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.npc.AbstractVillager.class, 10, true, false,
                 e -> raidCenter != null));
     }

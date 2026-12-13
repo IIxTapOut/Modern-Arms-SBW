@@ -99,6 +99,8 @@ configurations {
     // Die Mods für den eigenen mods-Ordner, so wie sie von Modrinth/CurseForge kommen (nicht umbenannt)
     pflichtMods { canBeConsumed = false; canBeResolved = true; transitive = false }
     empfohleneMods { canBeConsumed = false; canBeResolved = true; transitive = false }
+    // Zombies: schlauere Zombies und Hordennächte (optional, passen zum Addon)
+    zombieMods { canBeConsumed = false; canBeResolved = true; transitive = false }
     // nur mit einer Grafikkarte, die OpenGL 4.6 kann (sonst startet Forge gar nicht): extra Ordner
     zusatzMods { canBeConsumed = false; canBeResolved = true; transitive = false }
 }
@@ -136,6 +138,10 @@ dependencies {
     empfohleneMods "maven.modrinth:playeranimator:${playeranimator_version}"
     empfohleneMods "maven.modrinth:embeddium:${embeddium_version}"
     empfohleneMods "maven.modrinth:oculus:${oculus_version}"
+    zombieMods "maven.modrinth:zombie-awareness:${zombie_awareness_version}"
+    zombieMods "maven.modrinth:coroutil:${coroutil_version}"
+    zombieMods "maven.modrinth:the-hordes:${hordes_version}"
+    zombieMods "maven.modrinth:atlas-lib:${atlas_lib_version}"
     zusatzMods "maven.modrinth:mixinbooster:${mixinbooster_version}"
     zusatzMods "curse.maven:accelerated-rendering-1314021:${accelerated_rendering_file}"
 }
@@ -149,7 +155,8 @@ tasks.register('modsOrdner') {
     dependsOn tasks.named('reobfJar')
     def ziel = layout.buildDirectory.dir('mods')
     def zusatz = layout.buildDirectory.dir('mods-zusatz')
-    outputs.dirs ziel, zusatz
+    def karte = layout.buildDirectory.dir('karte')
+    outputs.dirs ziel, zusatz, karte
     doLast {
         delete ziel, zusatz
         copy {
@@ -157,10 +164,16 @@ tasks.register('modsOrdner') {
             from tasks.named('reobfJar')
             from configurations.pflichtMods
             from configurations.empfohleneMods
+            from configurations.zombieMods
         }
         copy {
             into zusatz
             from configurations.zusatzMods
+        }
+        delete karte
+        copy {
+            into karte
+            from 'tools/karte'
         }
         def liste = ziel.get().file('LIESMICH.txt').asFile
         liste.text = """Alle .jar-Dateien in diesem Ordner in den mods-Ordner des Spiels kopieren (Minecraft ${minecraft_version}, Forge ${forge_version}).
@@ -173,11 +186,49 @@ ${configurations.empfohleneMods.resolve().collect { '  ' + it.name }.join('\n')}
 
 Oculus (Shader) braucht Embeddium; beide liegen hier.
 
+Zombies (optional, dürfen weg): Zombie Awareness macht Zombies schlauer (riechen Blut, hören Schüsse, sehen Licht),
+The Hordes schickt in manchen Nächten Horden gegen die Basis. CoroUtil und Atlas Lib brauchen die beiden.
+${configurations.zombieMods.resolve().collect { '  ' + it.name }.join('\n')}
+
 Zusatz im Ordner mods-zusatz (nur mit einer Grafikkarte, die OpenGL 4.6 kann - sonst startet das Spiel nicht;
 auf dem Mac nie): Accelerated Rendering zeichnet Wesen und Fahrzeuge schneller, die GeckoLib-Modelle von SBW und
 dem Vintage Vehicle Pack nur zusammen mit MixinBooster. Beide gehören dann mit in den mods-Ordner.
 ${configurations.zusatzMods.resolve().collect { '  ' + it.name }.join('\n')}
 """
+    }
+}
+
+// ./gradlew karteHolen: lädt die Karte Mosslorn von der Google-Drive-Freigabe ihres Autors nach run/saves/Mosslorn
+// (für runClient). Die Karte kommt nie ins Repo oder ins Mod-Paket: Der Autor erlaubt kein Weitergeben der Welt.
+// Für das richtige Spiel macht das tools/karte/Mosslorn-holen.bat dasselbe (liegt nach modsOrdner in build/karte).
+tasks.register('karteHolen') {
+    group = 'run'
+    description = 'Lädt die Karte Mosslorn (Minecraft 1.20) nach run/saves/Mosslorn.'
+    doLast {
+        def ziel = file('run/saves/Mosslorn')
+        if (ziel.exists()) { logger.lifecycle("${ziel} gibt es schon"); return }
+        def zip = layout.buildDirectory.file('tmp/Mosslorn-1.20.zip').get().asFile
+        if (!zip.exists() || zip.length() < 500_000_000L) {
+            zip.parentFile.mkdirs()
+            logger.lifecycle('Lade Mosslorn (etwa 550 MB) ...')
+            def url = new URL('https://drive.usercontent.google.com/download?id=1qtO2RXSSyv2U3cDzH8oRjTnnlsY0ootW&export=download&confirm=t')
+            url.withInputStream { ein -> zip.withOutputStream { aus -> aus << ein } }
+        }
+        if (zip.length() < 100_000_000L) { zip.delete(); throw new GradleException('Google Drive hat nicht die Karte geliefert') }
+        // Der erste Ordner im Zip ("§aMosslorn v4.0_java1.20-1.20.6") fällt weg, dazu Dinge, die nicht in einen Spielstand gehören
+        def weg = ['data/DistantHorizons.sqlite', 'playerdata/', 'stats/', 'advancements/', 'session.lock', 'uid.dat', 'paper-world.yml', 'CLICKME']
+        new java.util.zip.ZipFile(zip).withCloseable { z ->
+            z.entries().each { e ->
+                def teile = e.name.split('/', 2)
+                if (teile.length < 2 || teile[1].isEmpty() || weg.any { teile[1].startsWith(it) }) return
+                def f = new File(ziel, teile[1])
+                if (e.directory) { f.mkdirs(); return }
+                f.parentFile.mkdirs()
+                z.getInputStream(e).withCloseable { ein -> f.withOutputStream { aus -> aus << ein } }
+            }
+        }
+        zip.delete()
+        logger.lifecycle("Fertig: ${ziel}")
     }
 }
 
@@ -187,6 +238,7 @@ tasks.register('testWelt') {
         def dir = file('run-gametest')
         dir.mkdirs()
         delete new File(dir, 'world')
+        delete new File(dir, 'config/masbw-common.toml')   // jedes Mal mit den Standardwerten
         def props = new File(dir, 'server.properties')
         def lines = props.exists() ? props.readLines().findAll { !it.startsWith('level-type=') && !it.startsWith('generator-settings=') } : []
         lines << 'level-type=minecraft\\:flat'
@@ -195,3 +247,13 @@ tasks.register('testWelt') {
     }
 }
 tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn 'testWelt' }
+
+// ./gradlew runGameTestServer -PmitZombies (oder runClient): die Zombie-Mods mitladen, um das Zusammenspiel zu prüfen
+if (project.hasProperty('mitZombies')) {
+    dependencies {
+        modRuntimeOnly "maven.modrinth:zombie-awareness:${zombie_awareness_version}"
+        modRuntimeOnly "maven.modrinth:coroutil:${coroutil_version}"
+        modRuntimeOnly "maven.modrinth:the-hordes:${hordes_version}"
+        modRuntimeOnly "maven.modrinth:atlas-lib:${atlas_lib_version}"
+    }
+}
