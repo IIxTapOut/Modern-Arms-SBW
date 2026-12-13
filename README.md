@@ -180,7 +180,7 @@ nach dem Neuladen. Die Teile sieht man am Modell nicht.
 | Feldreparatur | alle | repariert sich langsam selbst (1 % pro Sekunde) |
 | Zusatzbatterie | alle | +50 % Energie |
 
-**Versorgung:** Siehe *Diesel, Strom und Munition* oben. Ein Fahrzeug auf einem Platz wird repariert, geladen und
+**Versorgung:** Siehe *Strom und Munition* oben. Ein Fahrzeug auf einem Platz wird repariert, geladen und
 aufmunitioniert.
 
 ### Außenposten
