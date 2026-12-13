@@ -1,0 +1,371 @@
+package de.masbw.entity;
+
+import com.atsuishio.superbwarfare.data.gun.GunType;
+import de.masbw.Config;
+import de.masbw.combat.ArmedMob;
+import de.masbw.combat.GunFightGoal;
+import de.masbw.combat.SbwGuns;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
+
+import java.util.EnumSet;
+import java.util.List;
+
+/**
+ * Bewaffneter Söldner mit einer SBW-Waffe. Kämpft wie ein Soldat (Abstand, Ausweichen, Deckung, Flanke, Granaten),
+ * zielt aber schlechter, und seine Waffe macht weniger Schaden (einstellbar) – gefährlich, aber schlagbar.
+ */
+public class MercenaryEntity extends Monster implements ArmedMob {
+    private static final List<String> PISTOLS = List.of("glock_17", "m_1911", "mp_443", "glock_18");
+    private static final List<String> SMGS = List.of("mp_5", "vector");
+    private static final List<String> RIFLES = List.of("ak_47", "ak_12", "sks", "qbz_95", "m_4");
+    private static final List<String> SHOTGUNS = List.of("m_870", "homemade_shotgun", "aa_12");
+
+    private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(MercenaryEntity.class, EntityDataSerializers.INT);
+    private boolean roleFixed;
+    private int bandages, grenades;
+
+    public MercenaryEntity(EntityType<? extends MercenaryEntity> type, Level level) {
+        super(type, level);
+        this.xpReward = 8;
+        setCanPickUpLoot(false);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 24.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.3)
+                .add(Attributes.FOLLOW_RANGE, 40.0)
+                .add(Attributes.ARMOR, 2.0);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder b) {
+        super.defineSynchedData(b);
+        b.define(ROLE, 0);
+    }
+
+    public MercenaryRole role() {
+        return MercenaryRole.byId(entityData.get(ROLE));
+    }
+
+    public void setRole(MercenaryRole role) {
+        entityData.set(ROLE, role.ordinal());
+        roleFixed = true;
+        applyRoleAttributes();
+    }
+
+    private void applyRoleAttributes() {
+        MercenaryRole r = role();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(r.health);
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(r.speed);
+        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(r == MercenaryRole.SNIPER ? 72.0 : 40.0);
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(r == MercenaryRole.HEAVY ? 0.4 : 0.0);
+        if (getHealth() > getMaxHealth() || tickCount == 0) setHealth(getMaxHealth());
+    }
+
+    /** Offizier: funkt das Ziel an alle Söldner in Hörweite. */
+    void alertSquad(LivingEntity target) {
+        if (!(level() instanceof ServerLevel sl)) return;
+        int n = 0;
+        for (MercenaryEntity m : sl.getEntitiesOfClass(MercenaryEntity.class, getBoundingBox().inflate(32))) {
+            if (m != this && m.getTarget() == null) {
+                m.setTarget(target);
+                n++;
+            }
+        }
+        if (n > 0) level().playSound(null, getX(), getY(), getZ(), SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 1f, 0.8f);
+    }
+
+    @Override
+    public boolean isAlliedTo(Entity other) {
+        return other instanceof MercenaryEntity || super.isAlliedTo(other);
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        var d = super.getDefaultDimensions(pose);
+        return pose == Pose.CROUCHING ? d.scale(1f, 0.82f) : d;
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new MedicGoal(this));
+        goalSelector.addGoal(2, new GunFightGoal(this));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12f));
+        goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, MercenaryEntity.class).setAlertOthers());
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
+            @Override
+            protected AABB getTargetSearchArea(double r) {
+                return mob.getBoundingBox().inflate(r, SoldierEntity.SEARCH_HEIGHT, r);
+            }
+        });
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+    }
+
+    // ------------------------------------------------------------------ Ausrüstung
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData data) {
+        SpawnGroupData r = super.finalizeSpawn(level, difficulty, reason, data);
+        if (reason == MobSpawnType.STRUCTURE) setPersistenceRequired();
+        RandomSource rnd = level.getRandom();
+        if (!roleFixed) entityData.set(ROLE, (reason == MobSpawnType.STRUCTURE || reason == MobSpawnType.EVENT ? MercenaryRole.random(rnd)
+                : rnd.nextFloat() < 0.7f ? MercenaryRole.RIFLEMAN : MercenaryRole.random(rnd)).ordinal());
+        applyRoleAttributes();
+        MercenaryRole role = role();
+        float dmg = Config.MERCENARY_DAMAGE.get().floatValue();
+        if (getMainHandItem().isEmpty()) setItemSlot(EquipmentSlot.MAINHAND, SbwGuns.pick(role.guns == null ? randomPool(rnd) : role.guns, rnd, dmg));
+        if (role == MercenaryRole.MEDIC) bandages = 3;
+        setDropChance(EquipmentSlot.MAINHAND, 0f); // die Waffe fällt über dropCustomDeathLoot (ohne Söldner-Abschwächung)
+        float hard = difficulty.getSpecialMultiplier();
+        if (role == MercenaryRole.HEAVY || rnd.nextFloat() < 0.25f + 0.15f * hard) {
+            setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            setDropChance(EquipmentSlot.HEAD, 0.05f);
+        }
+        if (role == MercenaryRole.SNIPER || role == MercenaryRole.OFFICER) setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        if (role == MercenaryRole.HEAVY || rnd.nextFloat() < 0.08f + 0.12f * hard) {
+            setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
+            setDropChance(EquipmentSlot.CHEST, 0.04f);
+        }
+        grenades = rnd.nextFloat() < 0.45f ? 1 + (rnd.nextFloat() < 0.3f ? 1 : 0) : 0;
+        return r;
+    }
+
+    private static List<String> randomPool(RandomSource rnd) {
+        int roll = rnd.nextInt(100);
+        return roll < 25 ? PISTOLS : roll < 50 ? SMGS : roll < 85 ? RIFLES : SHOTGUNS;
+    }
+
+    @Override
+    public int grenades() {
+        return grenades;
+    }
+
+    @Override
+    public void setGrenades(int n) {
+        grenades = n;
+    }
+
+    // ------------------------------------------------------------------ ArmedMob
+
+    @Override
+    public PathfinderMob self() {
+        return this;
+    }
+
+    @Override
+    public float spread(boolean moving) {
+        return role().spread + (moving ? 1.0f : 0f);
+    }
+
+    @Override
+    public float[] band() {
+        GunType t = SbwGuns.type(getMainHandItem());
+        return switch (t) {
+            case HANDGUN -> new float[]{6, 14};
+            case SMG -> new float[]{5, 13};
+            case SHOTGUN -> new float[]{3, 7};
+            default -> switch (role()) {
+                case SNIPER -> new float[]{22, 55};
+                case HEAVY -> new float[]{9, 24};
+                default -> new float[]{10, 24};
+            };
+        };
+    }
+
+    @Override
+    public boolean sniper() {
+        return role() == MercenaryRole.SNIPER;
+    }
+
+    @Override
+    public int burst(RandomSource rnd) {
+        return role() == MercenaryRole.HEAVY ? 7 + rnd.nextInt(8) : 3 + rnd.nextInt(4);
+    }
+
+    @Override
+    public void engaged(LivingEntity target) {
+        if (role() == MercenaryRole.OFFICER) alertSquad(target);
+    }
+
+    // ------------------------------------------------------------------ Beute
+
+    private static ItemStack sbw(String id, int n) {
+        Item it = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(SbwGuns.SBW, id));
+        return it == Items.AIR ? ItemStack.EMPTY : new ItemStack(it, n);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        RandomSource rnd = getRandom();
+        ItemStack gun = getMainHandItem();
+        if (SbwGuns.isGun(gun)) {
+            String ammo = switch (SbwGuns.type(gun)) {
+                case HANDGUN, SMG -> "handgun_ammo";
+                case SHOTGUN -> "shotgun_ammo";
+                case SNIPER -> "sniper_ammo";
+                default -> "rifle_ammo";
+            };
+            if (rnd.nextFloat() < 0.7f) spawnAtLocation(sbw(ammo, 3 + rnd.nextInt(8)));
+            // die Waffe selbst: selten, und nur vom Spieler erlegt
+            if (recentlyHit && rnd.nextFloat() < (role() == MercenaryRole.OFFICER ? 0.15f : 0.06f)) spawnAtLocation(SbwGuns.forDrop(gun));
+        }
+        if (grenades > 0 && rnd.nextFloat() < 0.5f) spawnAtLocation(sbw("hand_grenade", 1));
+        if (role() == MercenaryRole.MEDIC && rnd.nextFloat() < 0.25f) spawnAtLocation(sbw("medical_kit", 1));
+        if (role() == MercenaryRole.OFFICER && rnd.nextFloat() < 0.5f) spawnAtLocation(new ItemStack(Items.EMERALD, 1 + rnd.nextInt(3)));
+        else if (rnd.nextFloat() < 0.12f) spawnAtLocation(new ItemStack(Items.EMERALD));
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Grenades", grenades);
+        tag.putString("Role", role().id());
+        tag.putInt("Bandages", bandages);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        grenades = tag.getInt("Grenades");
+        bandages = tag.getInt("Bandages");
+        for (MercenaryRole r : MercenaryRole.values()) {
+            if (r.id().equals(tag.getString("Role"))) {
+                entityData.set(ROLE, r.ordinal());
+                roleFixed = true;
+            }
+        }
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return null;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.PILLAGER_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.PILLAGER_DEATH;
+    }
+
+    /** Sanitäter: läuft zu einem schwer getroffenen Kameraden (oder sich selbst) und verbindet ihn, auch im Gefecht. */
+    static class MedicGoal extends Goal {
+        private final MercenaryEntity mob;
+        private MercenaryEntity patient;
+        private int time, work;
+
+        MedicGoal(MercenaryEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.role() != MercenaryRole.MEDIC || mob.bandages <= 0 || (mob.tickCount + mob.getId()) % 10 != 0) return false;
+            patient = null;
+            double best = Double.MAX_VALUE;
+            for (MercenaryEntity m : mob.level().getEntitiesOfClass(MercenaryEntity.class, mob.getBoundingBox().inflate(16))) {
+                if (!m.isAlive() || m.getHealth() > m.getMaxHealth() * 0.6f) continue;
+                double d = m.distanceToSqr(mob);
+                if (d < best) {
+                    best = d;
+                    patient = m;
+                }
+            }
+            return patient != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return patient != null && patient.isAlive() && mob.bandages > 0 && time < 200 && patient.getHealth() < patient.getMaxHealth() * 0.95f;
+        }
+
+        @Override
+        public void start() {
+            time = work = 0;
+        }
+
+        @Override
+        public void stop() {
+            patient = null;
+            mob.getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (patient == null || !patient.isAlive()) return;
+            time++;
+            mob.getLookControl().setLookAt(patient, 30f, 30f);
+            if (patient != mob && mob.distanceToSqr(patient) > 2.5 * 2.5) {
+                mob.getNavigation().moveTo(patient, 1.25);
+                work = 0;
+                return;
+            }
+            mob.getNavigation().stop();
+            if (patient != mob) patient.getNavigation().stop();
+            if (++work >= 25) {
+                patient.heal(10f);
+                mob.bandages--;
+                work = 0;
+                mob.swing(InteractionHand.OFF_HAND);
+                mob.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.HOSTILE, 1f, 1.1f);
+                if (mob.level() instanceof ServerLevel sl)
+                    sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.3, patient.getZ(), 3, 0.3, 0.2, 0.3, 0);
+            }
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "masbw:block/barracks",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "masbw:block/barracks",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "masbw:block/barracks",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "masbw:block/barracks",
+      "y": 270
+    }
+  }
+}

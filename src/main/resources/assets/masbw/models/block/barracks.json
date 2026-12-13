@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "masbw:block/barracks_top",
+    "front": "masbw:block/barracks_front",
+    "side": "masbw:block/barracks_side"
+  }
+}
