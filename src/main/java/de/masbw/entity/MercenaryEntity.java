@@ -64,6 +64,43 @@ public class MercenaryEntity extends Monster implements ArmedMob {
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(MercenaryEntity.class, EntityDataSerializers.INT);
     private boolean roleFixed;
     private int bandages, grenades;
+    /** Ziel eines Überfalls (Dorf, Basis): ohne Gegner drängt er dorthin. */
+    @org.jetbrains.annotations.Nullable
+    private net.minecraft.core.BlockPos raidCenter;
+    /** Mitte eines Rings, auf dem er patrouilliert (Mörsertrupp, Fahrzeugbesatzung), mit Radius; null: keine Patrouille. */
+    @org.jetbrains.annotations.Nullable
+    private net.minecraft.world.phys.Vec3 patrolCenter;
+    private double patrolRadius;
+
+    @org.jetbrains.annotations.Nullable
+    public net.minecraft.core.BlockPos raidCenter() {
+        return raidCenter;
+    }
+
+    public void setRaidCenter(@org.jetbrains.annotations.Nullable net.minecraft.core.BlockPos center) {
+        raidCenter = center;
+        if (center != null) setPersistenceRequired();
+    }
+
+    public void setPatrol(@org.jetbrains.annotations.Nullable net.minecraft.world.phys.Vec3 center, double radius) {
+        patrolCenter = center;
+        patrolRadius = radius;
+        if (center != null) setPersistenceRequired();
+    }
+
+    public boolean patrolling() {
+        return patrolCenter != null;
+    }
+
+    @Override
+    public net.minecraft.world.phys.Vec3 post() {
+        return patrolCenter;
+    }
+
+    @Override
+    public double postRadius() {
+        return patrolCenter != null ? Math.max(3, patrolRadius) : GunFightGoal.POST_RADIUS;
+    }
 
     public MercenaryEntity(EntityType<? extends MercenaryEntity> type, Level level) {
         super(type, level);
@@ -133,6 +170,7 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MedicGoal(this));
         goalSelector.addGoal(2, new GunFightGoal(this));
+        goalSelector.addGoal(4, new RaidMoveGoal(this));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -143,7 +181,17 @@ public class MercenaryEntity extends Monster implements ArmedMob {
                 return mob.getBoundingBox().inflate(r, SoldierEntity.SEARCH_HEIGHT, r);
             }
         });
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+        // im Angriff (Überfall, Angriff auf die Basis, Mörsertrupp) gehen sie auch auf die Soldaten des Spielers los
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, SoldierEntity.class, 10, true, false,
+                e -> raidCenter != null || patrolCenter != null) {
+            @Override
+            protected AABB getTargetSearchArea(double r) {
+                return mob.getBoundingBox().inflate(r, SoldierEntity.SEARCH_HEIGHT, r);
+            }
+        });
+        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+        targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.npc.AbstractVillager.class, 10, true, false,
+                e -> raidCenter != null));
     }
 
     // ------------------------------------------------------------------ Ausrüstung
@@ -267,6 +315,13 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         tag.putInt("Grenades", grenades);
         tag.putString("Role", role().id());
         tag.putInt("Bandages", bandages);
+        if (raidCenter != null) tag.putLong("RaidCenter", raidCenter.asLong());
+        if (patrolCenter != null) {
+            tag.putDouble("PatrolX", patrolCenter.x);
+            tag.putDouble("PatrolY", patrolCenter.y);
+            tag.putDouble("PatrolZ", patrolCenter.z);
+            tag.putDouble("PatrolRadius", patrolRadius);
+        }
     }
 
     @Override
@@ -274,6 +329,9 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         super.readAdditionalSaveData(tag);
         grenades = tag.getInt("Grenades");
         bandages = tag.getInt("Bandages");
+        raidCenter = tag.contains("RaidCenter") ? net.minecraft.core.BlockPos.of(tag.getLong("RaidCenter")) : null;
+        if (tag.contains("PatrolRadius"))
+            setPatrol(new net.minecraft.world.phys.Vec3(tag.getDouble("PatrolX"), tag.getDouble("PatrolY"), tag.getDouble("PatrolZ")), tag.getDouble("PatrolRadius"));
         for (MercenaryRole r : MercenaryRole.values()) {
             if (r.id().equals(tag.getString("Role"))) {
                 entityData.set(ROLE, r.ordinal());
@@ -295,6 +353,36 @@ public class MercenaryEntity extends Monster implements ArmedMob {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.PILLAGER_DEATH;
+    }
+
+    /** Wer überfällt und keinen Gegner hat, drängt zum Ziel des Überfalls; wer patrouilliert, kehrt auf seinen Ring zurück. */
+    static class RaidMoveGoal extends Goal {
+        private final MercenaryEntity mob;
+
+        RaidMoveGoal(MercenaryEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.getTarget() != null) return false;
+            if (mob.patrolCenter != null) return mob.position().distanceTo(mob.patrolCenter) > mob.patrolRadius + 2;
+            return mob.raidCenter != null && !mob.raidCenter.closerToCenterThan(mob.position(), 6);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse() && !mob.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            net.minecraft.world.phys.Vec3 to = mob.patrolCenter != null ? mob.patrolCenter : net.minecraft.world.phys.Vec3.atBottomCenterOf(mob.raidCenter);
+            var p = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosTowards(mob, 16, 7, to, Math.PI / 2);
+            if (p == null || mob.patrolCenter != null) p = to;
+            mob.getNavigation().moveTo(p.x, p.y, p.z, 1.0);
+        }
     }
 
     /** Sanitäter: läuft zu einem schwer getroffenen Kameraden (oder sich selbst) und verbindet ihn, auch im Gefecht. */

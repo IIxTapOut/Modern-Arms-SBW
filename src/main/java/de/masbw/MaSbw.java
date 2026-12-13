@@ -36,6 +36,12 @@ public class MaSbw {
     public MaSbw(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         ModRegistry.register(bus);
+        de.masbw.registry.ModBlocks.REGISTER.register(bus);
+        de.masbw.registry.ModBlocks.BLOCK_ENTITIES.register(bus);
+        de.masbw.registry.ModItems.REGISTER.register(bus);
+        de.masbw.registry.ModComponents.REGISTER.register(bus);
+        de.masbw.registry.ModSounds.REGISTER.register(bus);
+        de.masbw.registry.ModEntities.REGISTER.register(bus);
         bus.addListener(MaSbw::attributes);
         bus.addListener(MaSbw::spawnPlacements);
         bus.addListener(MaSbw::payloads);
@@ -60,5 +66,21 @@ public class MaSbw {
         r.playToServer(RecruitPayload.TYPE, RecruitPayload.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> RecruitPayload.handle(sp, p));
         });
+        // Basis: Lagetisch (Bauen, Vorschau, Menü) und Fahrzeug-Terminal
+        r.playToServer(de.masbw.fob.FobPayloads.Build.TYPE, de.masbw.fob.FobPayloads.Build.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.fob.FobManager.buildRequested(sp, p.table(), p.id()));
+        });
+        r.playToServer(de.masbw.fob.FobPayloads.PreviewRequest.TYPE, de.masbw.fob.FobPayloads.PreviewRequest.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.fob.FobManager.previewRequested(sp, p.table(), p.id()));
+        });
+        r.playToClient(de.masbw.fob.FobPayloads.Preview.TYPE, de.masbw.fob.FobPayloads.Preview.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.FobClientHooks.preview(p)));
+        r.playToClient(de.masbw.fob.FobPayloads.Menu.TYPE, de.masbw.fob.FobPayloads.Menu.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.FobClientHooks.menu(p)));
+        r.playToServer(de.masbw.fob.VehicleWorkshop.Action.TYPE, de.masbw.fob.VehicleWorkshop.Action.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.fob.VehicleWorkshop.handle(sp, p));
+        });
+        r.playToClient(de.masbw.fob.VehicleWorkshop.Open.TYPE, de.masbw.fob.VehicleWorkshop.Open.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.FobClientHooks.workshop(p)));
     }
 }

@@ -29,6 +29,9 @@ public final class ClientHooks {
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModRegistry.SOLDIER.get(), SoldierRenderer::new);
         e.registerEntityRenderer(ModRegistry.MERCENARY.get(), MercenaryRenderer::new);
+        e.registerEntityRenderer(de.masbw.registry.ModEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.SLIDING_GATE_BE.get(), GateRenderers.SlidingGate::new);
+        e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.BOOM_BARRIER_BE.get(), GateRenderers.Barrier::new);
     }
 
     public static void openBarracks(BlockPos pos) {

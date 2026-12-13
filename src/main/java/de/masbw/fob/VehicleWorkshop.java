@@ -1,0 +1,493 @@
+package de.masbw.fob;
+
+import com.atsuishio.superbwarfare.data.vehicle.VehicleData;
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.recipe.vehicle.VehicleAssemblingRecipe;
+import de.masbw.MaSbw;
+import de.masbw.registry.ModBlocks;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Die Fahrzeug-Terminals der Basis, für SBW-Fahrzeuge. Wo ein Terminal steht, entscheidet, was es baut: in der
+ * Fahrzeughalle und der Fahrbereitschaft Bodenfahrzeuge (Kampfpanzer erst mit der ausgebauten Halle), an den
+ * Landeplätzen Hubschrauber, im Tower Flugzeuge. Gebaut wird nach den Bauplänen des SBW-Montagetischs, mit denselben
+ * Teilen (aus dem Inventar, was fehlt aus dem Nachschublager). Das Fahrzeug steht sofort auf dem ersten freien Platz,
+ * auf den es passt – gerechnet mit den echten SBW-Maßen samt Rohr, Rotor und Spannweite. Was nirgends hinpasst (Boote,
+ * Geschütze, AC-130, Kirov) gibt das Terminal verladen als SBW-Container heraus: aufstellen, wo Platz ist.
+ * Im Reiter „Aufrüsten“ kommen Bausätze ({@link SbwKits}) in die Fahrzeuge auf den Plätzen.
+ */
+public final class VehicleWorkshop {
+    private static final double REACH = 8.0;
+
+    private VehicleWorkshop() {}
+
+    /** Eine Zeile der Stückliste: irgendein Gegenstand der Zutat, n Stück. */
+    public record Cost(Ingredient ingredient, int n) {}
+
+    // ------------------------------------------------------------------ Pakete
+
+    /** Server an Client: Terminal öffnen (oder auffrischen). */
+    public record Open(BlockPos pos, CompoundTag data) implements CustomPacketPayload {
+        public static final Type<Open> TYPE = new Type<>(MaSbw.id("workshop_open"));
+        public static final StreamCodec<ByteBuf, Open> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, Open::pos, ByteBufCodecs.COMPOUND_TAG, Open::data, Open::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Client an Server: 0 = Fahrzeug {@code id} bauen; 1 = Bausatz {@code id} in Fahrzeug {@code entity} einbauen. */
+    public record Action(BlockPos pos, int action, String id, int entity) implements CustomPacketPayload {
+        public static final Type<Action> TYPE = new Type<>(MaSbw.id("workshop_action"));
+        public static final StreamCodec<ByteBuf, Action> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, Action::pos, ByteBufCodecs.VAR_INT, Action::action, ByteBufCodecs.STRING_UTF8, Action::id,
+                ByteBufCodecs.VAR_INT, Action::entity, Action::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    // ------------------------------------------------------------------ Regeln
+
+    /** Die Anlage, für die ein Terminal an dieser Stelle arbeitet (Fahrzeughalle, Landeplätze, Flugfeld), oder null. */
+    @Nullable
+    public static FobPlan.Facility facilityAt(ServerLevel level, BlockPos pos) {
+        int[] pp = FobManager.toPlan(level, pos);
+        for (FobPlan.Facility f : FobPlan.get(level.getServer()).facilities.values())
+            if (f.contains(pp[0], pp[1])) return f;
+        return null;
+    }
+
+    @Nullable
+    public static FobPlan.Facility facility(ServerLevel level, String id) {
+        return FobPlan.get(level.getServer()).facilities.get(id);
+    }
+
+    /** 0: nicht gebaut; sonst die Ausbaustufe (1, 2 ...). */
+    public static int levelOf(ServerLevel level, @Nullable FobPlan.Facility f) {
+        if (f == null) return 0;
+        var st = FobManager.stages(level);
+        for (int i = f.stages().size() - 1; i >= 0; i--) if (st.contains(f.stages().get(i))) return i + 1;
+        return 0;
+    }
+
+    /** Ob eine Anlage dieser Art das Fahrzeug baut: Bodenfahrzeuge (dazu verladen: Boote, Geschütze), Hubschrauber, Flugzeuge. */
+    public static boolean builds(String kind, VehicleAssemblingRecipe r) {
+        EntityType<?> t = SbwVehicles.resultType(r);
+        if (t == null) return false;
+        return switch (kind) {
+            case "ground" -> switch (r.category) {
+                case LAND, CIVILIAN, WATER, DEFENSE -> !SbwVehicles.helicopter(t) && !SbwVehicles.fixedWing(t);
+                default -> false;
+            };
+            case "rotor" -> SbwVehicles.helicopter(t);
+            case "fixed" -> SbwVehicles.fixedWing(t);
+            default -> false;
+        };
+    }
+
+    /** Boote und Geschütze kommen immer verladen heraus (die Basis muss nicht am Wasser liegen). */
+    public static boolean crated(VehicleAssemblingRecipe r) {
+        return r.category == VehicleAssemblingRecipe.Category.WATER || r.category == VehicleAssemblingRecipe.Category.DEFENSE;
+    }
+
+    /** Hallenstufe, die ein Fahrzeug braucht: Kampfpanzer und Panzerhaubitzen die ausgebaute Halle mit dem Kran. */
+    public static int levelFor(EntityType<?> t) {
+        return SbwVehicles.heavy(t) ? 2 : 1;
+    }
+
+    /** Die Stückliste eines Bauplans: Zutaten mal Baukosten-Faktor. */
+    public static List<Cost> costOf(VehicleAssemblingRecipe r) {
+        List<Cost> out = new ArrayList<>();
+        double f = de.masbw.Config.BUILD_COST.get();
+        for (var in : r.inputs) {
+            int n = FobManager.scaled(in.count, f);
+            if (n > 0) out.add(new Cost(in.getIngredient(), n));
+        }
+        return out;
+    }
+
+    private static int count(ServerPlayer p, Ingredient ing) {
+        int n = 0;
+        for (ItemStack st : p.getInventory().items) if (ing.test(st)) n += st.getCount();
+        return n;
+    }
+
+    private static int inDepot(ServerLevel level, Ingredient ing) {
+        int n = 0;
+        for (Container c : FobRepair.depot(level))
+            for (int i = 0; i < c.getContainerSize(); i++) if (ing.test(c.getItem(i))) n += c.getItem(i).getCount();
+        return n;
+    }
+
+    /** Bezahlt aus dem Inventar und, was fehlt, aus dem Nachschublager (im Kreativmodus nichts). */
+    static boolean pay(ServerPlayer p, List<Cost> cost) {
+        if (p.getAbilities().instabuild) return true;
+        ServerLevel level = p.serverLevel();
+        for (Cost c : cost) if (count(p, c.ingredient()) + inDepot(level, c.ingredient()) < c.n()) return false;
+        int fromStore = 0;
+        for (Cost c : cost) {
+            int n = c.n();
+            for (ItemStack st : p.getInventory().items) {
+                if (n <= 0) break;
+                if (!c.ingredient().test(st)) continue;
+                int k = Math.min(n, st.getCount());
+                st.shrink(k);
+                n -= k;
+            }
+            for (Container box : FobRepair.depot(level)) {
+                for (int i = 0; i < box.getContainerSize() && n > 0; i++) {
+                    ItemStack st = box.getItem(i);
+                    if (!c.ingredient().test(st)) continue;
+                    int k = Math.min(n, st.getCount());
+                    st.shrink(k);
+                    box.setChanged();
+                    n -= k;
+                    fromStore += k;
+                }
+            }
+        }
+        if (fromStore > 0)
+            p.displayClientMessage(Component.translatable("message.masbw.fob.from_depot", fromStore).withStyle(ChatFormatting.GRAY), false);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ die Plätze in der Welt
+
+    /**
+     * Ein Platz, auf den ein Terminal Fahrzeuge stellt: Fläche in der Welt, Blickrichtung (Nase), Raum. Arten:
+     * 0 Abstellplatz, 1 Hallenplatz, 2 Landeplatz, 3 Hangar, 4 große Abstellfläche, 5 Stellplatz im Fahrzeugpark.
+     */
+    public record Spot(AABB box, float yaw, Vec3 nose, double along, double across, double maxHeight, int kind, int number) {
+        /**
+         * Ob ein Fahrzeug passt, Nase in Richtung des Platzes. Unter einem Dach zählt alles samt Rotor; im Freien darf
+         * es einen Block überstehen und ein Rotor vier (er dreht über Gras und niedrigen Dingen).
+         */
+        public boolean fits(SbwVehicles.Size s) {
+            if (maxHeight > 0) return s.reach() <= along - 0.1 && s.span() <= across - 0.1 && s.height() <= maxHeight;
+            return s.length() <= along + 1 && s.width() <= across + 1 && s.rotor() <= Math.max(along, across) + 4;
+        }
+
+        public boolean holds(VehicleEntity v) {
+            return box.contains(v.position().add(0, 0.5, 0));
+        }
+    }
+
+    /** Die Plätze einer Anlage, wie sie gebaut ist, in der Welt, in der Reihenfolge, in der sie belegt werden. */
+    public static List<Spot> spots(ServerLevel level, @Nullable FobPlan.Facility f) {
+        int lv = levelOf(level, f);
+        List<Spot> out = new ArrayList<>();
+        if (lv == 0) return out;
+        int[] counts = new int[8];
+        FobPlan plan = FobPlan.get(level.getServer());
+        var built = FobManager.stages(level);
+        List<int[]> all = new ArrayList<>(plan.spots.getOrDefault(f.stages().get(lv - 1), List.of()));
+        for (String extra : f.extras()) if (built.contains(extra)) all.addAll(plan.spots.getOrDefault(extra, List.of()));
+        for (int[] s : all) {
+            BlockPos a = FobManager.world(level, s[0], 0, s[1]), c = FobManager.world(level, s[2], 0, s[3]);
+            double h = s[6] > 0 ? s[6] / 10.0 : 0;
+            AABB box = new AABB(Math.min(a.getX(), c.getX()), a.getY(), Math.min(a.getZ(), c.getZ()),
+                    Math.max(a.getX(), c.getX()) + 1, a.getY() + (h > 0 ? 7 : 16), Math.max(a.getZ(), c.getZ()) + 1);
+            // die Nase, in die Welt gedreht wie der Plan
+            BlockPos o = FobManager.world(level, 0, 0, 0), d = FobManager.world(level, s[4], 0, s[5]);
+            Vec3 nose = new Vec3(d.getX() - o.getX(), 0, d.getZ() - o.getZ()).normalize();
+            float yaw = (float) Math.toDegrees(Math.atan2(-nose.x, nose.z));
+            int sx = s[2] - s[0] + 1, sz = s[3] - s[1] + 1;
+            double along = s[5] != 0 ? sz : sx, across = s[5] != 0 ? sx : sz;
+            int kind = Math.max(0, Math.min(7, s[7]));
+            out.add(new Spot(box, yaw, nose, along, across, h, kind, ++counts[kind]));
+        }
+        return out;
+    }
+
+    /** Die Plätze einer Ausbaustufe nur aus dem Plan (ohne Welt), Nase nach Süden: für Prüfungen und Tests. */
+    public static List<Spot> planSpots(FobPlan plan, String stage) {
+        List<Spot> out = new ArrayList<>();
+        int[] counts = new int[8];
+        for (int[] s : plan.spots.getOrDefault(stage, List.of())) {
+            int sx = s[2] - s[0] + 1, sz = s[3] - s[1] + 1;
+            double along = s[5] != 0 ? sz : sx, across = s[5] != 0 ? sx : sz;
+            int kind = Math.max(0, Math.min(7, s[7]));
+            out.add(new Spot(new AABB(0, 0, 0, 1, 1, 1), 0f, new Vec3(0, 0, 1), along, across, s[6] > 0 ? s[6] / 10.0 : 0, kind, ++counts[kind]));
+        }
+        return out;
+    }
+
+    /** Die Fahrzeuge auf den Plätzen einer Anlage, Platz für Platz. */
+    public static List<VehicleEntity> vehiclesAt(ServerLevel level, @Nullable FobPlan.Facility f) {
+        List<VehicleEntity> out = new ArrayList<>();
+        for (Spot s : spots(level, f))
+            for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, s.box()))
+                if (s.holds(v) && !out.contains(v)) out.add(v);
+        return out;
+    }
+
+    @Nullable
+    private static Spot spotOf(List<Spot> spots, VehicleEntity v) {
+        for (Spot s : spots) if (s.holds(v)) return s;
+        return null;
+    }
+
+    private static boolean free(ServerLevel level, Spot s) {
+        return level.getEntitiesOfClass(VehicleEntity.class, s.box()).isEmpty();
+    }
+
+    public static boolean roomFor(ServerLevel level, @Nullable FobPlan.Facility f, EntityType<?> type) {
+        SbwVehicles.Size size = SbwVehicles.size(level, type);
+        for (Spot s : spots(level, f)) if (s.fits(size) && free(level, s)) return true;
+        return false;
+    }
+
+    public static boolean everFits(ServerLevel level, @Nullable FobPlan.Facility f, EntityType<?> type) {
+        SbwVehicles.Size size = SbwVehicles.size(level, type);
+        for (Spot s : spots(level, f)) if (s.fits(size)) return true;
+        return false;
+    }
+
+    /** Wo die Mitte des Fahrzeugs auf diesem Platz hin muss, damit die Hülle mittig steht (Rohr vorn, Heck hinten). */
+    public static Vec3 placeOn(Spot s, SbwVehicles.Size size) {
+        Vec3 c = s.box().getBottomCenter();
+        return c.add(s.nose().scale((size.back() - size.front()) / 2));
+    }
+
+    /** Was das Fahrzeug auf diesem Platz an Raum braucht (für die Prüfung auf Blöcke im Weg). */
+    static AABB room(Spot s, Vec3 at, SbwVehicles.Size size) {
+        boolean alongX = Math.abs(s.nose().x) > 0.5;
+        double hl = size.length() / 2, hw = size.width() / 2;
+        double dx = alongX ? hl : hw, dz = alongX ? hw : hl;
+        return new AABB(at.x - dx, at.y + 0.05, at.z - dz, at.x + dx, at.y + Math.max(1, size.height()), at.z + dz).deflate(0.15);
+    }
+
+    /** Stellt ein neues Fahrzeug auf den ersten freien Platz, auf den es passt, Nase in Richtung des Platzes; sonst null. */
+    @Nullable
+    public static VehicleEntity rollOut(ServerLevel level, @Nullable FobPlan.Facility f, EntityType<?> type) {
+        SbwVehicles.Size size = SbwVehicles.size(level, type);
+        for (Spot s : spots(level, f)) {
+            if (!s.fits(size) || !free(level, s)) continue;
+            Vec3 at = placeOn(s, size);
+            if (!level.noBlockCollision(null, room(s, at, size))) continue;
+            if (!(type.create(level) instanceof VehicleEntity v)) return null;
+            v.moveTo(at.x, at.y, at.z, s.yaw(), 0f);
+            v.setYHeadRot(s.yaw());
+            level.addFreshEntity(v);
+            return v;
+        }
+        return null;
+    }
+
+    @Nullable
+    public static VehicleEntity rollOut(ServerLevel level, EntityType<?> type) {
+        return rollOut(level, facility(level, "motor"), type);
+    }
+
+    // ------------------------------------------------------------------ Menü
+
+    private static boolean atTerminal(ServerPlayer p, BlockPos pos) {
+        return p.serverLevel().getBlockState(pos).is(ModBlocks.VEHICLE_TERMINAL.get())
+                && p.position().distanceToSqr(Vec3.atCenterOf(pos)) <= REACH * REACH;
+    }
+
+    private static ListTag costTag(List<Cost> cost) {
+        ListTag l = new ListTag();
+        for (Cost c : cost) {
+            CompoundTag t = new CompoundTag();
+            ListTag items = new ListTag();
+            for (ItemStack s : c.ingredient().getItems()) items.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(s.getItem()).toString()));
+            t.put("items", items);
+            t.putInt("n", c.n());
+            l.add(t);
+        }
+        return l;
+    }
+
+    private static ListTag stackCost(List<ItemStack> cost) {
+        ListTag l = new ListTag();
+        for (ItemStack s : cost) {
+            if (s.isEmpty()) continue;
+            CompoundTag t = new CompoundTag();
+            ListTag items = new ListTag();
+            items.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(s.getItem()).toString()));
+            t.put("items", items);
+            t.putInt("n", FobManager.scaled(s.getCount(), de.masbw.Config.BUILD_COST.get()));
+            l.add(t);
+        }
+        return l;
+    }
+
+    private static List<Cost> kitCost(SbwKits.Kit k) {
+        List<Cost> out = new ArrayList<>();
+        for (ItemStack s : k.cost()) {
+            if (s.isEmpty()) continue;
+            int n = FobManager.scaled(s.getCount(), de.masbw.Config.BUILD_COST.get());
+            if (n > 0) out.add(new Cost(Ingredient.of(s.getItem()), n));
+        }
+        return out;
+    }
+
+    public static void open(ServerPlayer p, BlockPos pos) {
+        ServerLevel level = p.serverLevel();
+        FobPlan.Facility f = facilityAt(level, pos);
+        int lv = levelOf(level, f);
+        if (f == null || lv == 0) {
+            p.displayClientMessage(Component.translatable("message.masbw.workshop.no_hall").withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
+        CompoundTag t = new CompoundTag();
+        t.putString("fac", f.id());
+        t.putInt("level", lv);
+        ListTag build = new ListTag();
+        for (VehicleAssemblingRecipe r : SbwVehicles.recipes(level)) {
+            if (!builds(f.kind(), r)) continue;
+            EntityType<?> type = SbwVehicles.resultType(r);
+            List<Cost> cost = costOf(r);
+            SbwVehicles.Size size = SbwVehicles.size(level, type);
+            CompoundTag e = new CompoundTag();
+            e.putString("type", BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+            e.putInt("need", f.kind().equals("ground") ? levelFor(type) : 1);
+            boolean fits = everFits(level, f, type);
+            e.putBoolean("fits", fits);
+            e.putBoolean("crate", crated(r) || !fits);
+            e.put("cost", costTag(cost));
+            e.putFloat("len", (float) size.length());
+            e.putFloat("wid", (float) size.width());
+            e.putFloat("hgt", (float) size.height());
+            e.putFloat("rotor", (float) size.rotor());
+            try {
+                var d = VehicleData.getDefault(type);
+                e.putFloat("hull", d.getMaxHealth());
+                e.putInt("energy", d.getMaxEnergy());
+                e.putInt("seats", d.seats().size());
+            } catch (Exception ignored) {
+            }
+            build.add(e);
+        }
+        t.put("build", build);
+        ListTag veh = new ListTag();
+        List<Spot> spots = spots(level, f);
+        for (VehicleEntity v : vehiclesAt(level, f)) {
+            CompoundTag e = new CompoundTag();
+            e.putInt("eid", v.getId());
+            e.putString("type", BuiltInRegistries.ENTITY_TYPE.getKey(v.getType()).toString());
+            Spot at = spotOf(spots, v);
+            e.putInt("bay", at == null ? 0 : at.number());
+            e.putInt("kind", at == null ? 0 : at.kind());
+            e.putFloat("health", v.getHealth());
+            e.put("stats", SbwKits.stats(v));
+            ListTag kits = new ListTag();
+            for (SbwKits.Kit k : SbwKits.Kit.values()) {
+                if (!k.fits(v.getType())) continue;
+                CompoundTag kt = new CompoundTag();
+                kt.putString("id", k.id());
+                kt.putBoolean("has", SbwKits.has(v, k));
+                kt.put("cost", stackCost(k.cost()));
+                kits.add(kt);
+            }
+            e.put("kits", kits);
+            veh.add(e);
+        }
+        t.put("veh", veh);
+        PacketDistributor.sendToPlayer(p, new Open(pos, t));
+    }
+
+    public static void handle(ServerPlayer p, Action a) {
+        if (!atTerminal(p, a.pos())) return;
+        ServerLevel level = p.serverLevel();
+        FobPlan.Facility f = facilityAt(level, a.pos());
+        int lv = levelOf(level, f);
+        if (f == null || lv == 0) return;
+        if (a.action() == 0) {
+            VehicleAssemblingRecipe r = null;
+            for (VehicleAssemblingRecipe x : SbwVehicles.recipes(level)) {
+                EntityType<?> tt = SbwVehicles.resultType(x);
+                if (tt != null && BuiltInRegistries.ENTITY_TYPE.getKey(tt).toString().equals(a.id()) && builds(f.kind(), x)) r = x;
+            }
+            if (r == null) return;
+            EntityType<?> type = SbwVehicles.resultType(r);
+            Component name = type.getDescription();
+            if (f.kind().equals("ground") && lv < levelFor(type) && !crated(r)) {
+                p.displayClientMessage(Component.translatable("message.masbw.workshop.needs_level").withStyle(ChatFormatting.RED), true);
+                return;
+            }
+            List<Cost> cost = costOf(r);
+            if (crated(r) || !everFits(level, f, type)) {
+                // verladen: der SBW-Container mit dem Fahrzeug, zum Aufstellen, wo Platz ist
+                if (!pay(p, cost)) {
+                    p.displayClientMessage(Component.translatable("message.masbw.fob.too_poor").withStyle(ChatFormatting.RED), true);
+                    return;
+                }
+                ItemStack crate = r.result.getResult().copy();
+                if (!p.getInventory().add(crate)) p.drop(crate, false);
+                level.playSound(null, a.pos(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 0.7f);
+                p.displayClientMessage(Component.translatable("message.masbw.workshop.crated", name).withStyle(ChatFormatting.GREEN), true);
+                open(p, a.pos());
+                return;
+            }
+            if (!roomFor(level, f, type)) {
+                p.displayClientMessage(Component.translatable("message.masbw.workshop.full").withStyle(ChatFormatting.RED), true);
+                return;
+            }
+            if (!pay(p, cost)) {
+                p.displayClientMessage(Component.translatable("message.masbw.fob.too_poor").withStyle(ChatFormatting.RED), true);
+                return;
+            }
+            VehicleEntity v = rollOut(level, f, type);
+            if (v == null) {
+                // nichts verloren: dann eben verladen
+                ItemStack crate = r.result.getResult().copy();
+                if (!p.getInventory().add(crate)) p.drop(crate, false);
+                p.displayClientMessage(Component.translatable("message.masbw.workshop.blocked", name).withStyle(ChatFormatting.GOLD), true);
+                open(p, a.pos());
+                return;
+            }
+            level.playSound(null, v.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 0.7f);
+            Spot at = spotOf(spots(level, f), v);
+            p.displayClientMessage(Component.translatable("message.masbw.workshop.built", name,
+                    Component.translatable("screen.masbw.workshop.spot" + (at == null ? 0 : at.kind()), at == null ? 0 : at.number()))
+                    .withStyle(ChatFormatting.GREEN), true);
+        } else if (a.action() == 1) {
+            SbwKits.Kit k = null;
+            for (SbwKits.Kit x : SbwKits.Kit.values()) if (x.id().equals(a.id())) k = x;
+            VehicleEntity v = null;
+            for (VehicleEntity x : vehiclesAt(level, f)) if (x.getId() == a.entity()) v = x;
+            if (k == null || v == null || !k.fits(v.getType()) || SbwKits.has(v, k)) return;
+            if (!pay(p, kitCost(k))) {
+                p.displayClientMessage(Component.translatable("message.masbw.fob.too_poor").withStyle(ChatFormatting.RED), true);
+                return;
+            }
+            SbwKits.fit(v, k);
+            level.playSound(null, v.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 1.1f);
+            p.displayClientMessage(Component.translatable("message.masbw.workshop.kit_fitted",
+                    Component.translatable("kit.masbw." + k.id()), v.getType().getDescription()).withStyle(ChatFormatting.GREEN), true);
+        }
+        open(p, a.pos());
+    }
+}

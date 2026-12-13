@@ -95,6 +95,9 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     private UUID ownerId;
     @Nullable
     private Vec3 post;
+    /** Wachposten der Basis (FobGuards), auf dem er steht; null: kein Wachdienst. */
+    @Nullable
+    private String guardPost;
     @Nullable
     private VehicleEntity boardTarget;
     private int grenades = 1, medicCooldown, rockets, rocketCooldown, radioCooldown;
@@ -236,14 +239,47 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         return entityData.get(ORDER) == 1 ? Order.HOLD : Order.FOLLOW;
     }
 
+    @Nullable
+    public Vec3 holdPosition() {
+        return post;
+    }
+
+    /** Kommandeur ist, wer ihn angeworben hat. */
+    public boolean commandedBy(Player p) {
+        return garrison() == 0 && p.getUUID().equals(ownerId);
+    }
+
+    /** Besatzung eines Außenpostens (kommt später); 0: gehört zum Trupp seines Kommandeurs. */
+    public int garrison() {
+        return 0;
+    }
+
     public void orderFollow() {
         entityData.set(ORDER, Order.FOLLOW.ordinal());
+        guardPost = null;
         post = null;
         boardTarget = null;
     }
 
+    /** Auf Wache an einem Posten der Basis: hält genau dort und verlässt ihn auch im Gefecht nicht. */
+    public void orderGuard(String id, Vec3 at) {
+        orderHold(at);
+        guardPost = id;
+    }
+
+    @Nullable
+    public String guardPost() {
+        return order() == Order.HOLD ? guardPost : null;
+    }
+
+    @Override
+    public double postRadius() {
+        return guardPost() != null ? 1.0 : GunFightGoal.POST_RADIUS;
+    }
+
     public void orderHold(Vec3 at) {
         entityData.set(ORDER, Order.HOLD.ordinal());
+        guardPost = null;
         post = at;
         boardTarget = null;
         if (!isPassenger() && position().distanceToSqr(at) > 1.5) getNavigation().moveTo(at.x, at.y, at.z, 1.15);
@@ -372,6 +408,10 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     public int rockets() {
         return rockets;
+    }
+
+    public void addRocket() {
+        rockets = Math.min(MAX_ROCKETS, rockets + 1);
     }
 
     /** Ein SBW-Fahrzeug mit feindlicher Besatzung. */
@@ -637,6 +677,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         if (wounded) tag.putBoolean("Wounded", true);
         tag.putString("Role", role().id());
         tag.putString("Order", order().name());
+        if (guardPost != null) tag.putString("GuardPost", guardPost);
         if (post != null) {
             tag.putDouble("PostX", post.x);
             tag.putDouble("PostY", post.y);
@@ -655,6 +696,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         for (SoldierRole r : SoldierRole.values()) if (r.id().equals(tag.getString("Role"))) entityData.set(ROLE, r.ordinal());
         entityData.set(ORDER, "HOLD".equals(tag.getString("Order")) ? 1 : 0);
         post = tag.contains("PostX") ? new Vec3(tag.getDouble("PostX"), tag.getDouble("PostY"), tag.getDouble("PostZ")) : null;
+        guardPost = tag.contains("GuardPost") ? tag.getString("GuardPost") : null;
         grenades = tag.getInt("Grenades");
         rockets = tag.getInt("Rockets");
         radioCooldown = tag.getInt("RadioCooldown");

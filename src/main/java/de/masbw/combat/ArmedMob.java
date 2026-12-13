@@ -74,6 +74,20 @@ public interface ArmedMob {
         return SoundSource.HOSTILE;
     }
 
+    /** Ein einzelner Schuss mit der SBW-Waffe auf einen Punkt (Schießstand: ohne Ziel, Reserve bleibt voll). */
+    static boolean fireAt(PathfinderMob mob, Vec3 aim, float spread) {
+        if (!(mob.level() instanceof ServerLevel sl) || !SbwGuns.isGun(mob.getMainHandItem())) return false;
+        var d = com.atsuishio.superbwarfare.data.gun.GunData.from(mob.getMainHandItem());
+        SbwGuns.topUp(d);
+        if (!d.hasEnoughAmmoToShoot(mob)) d.reloadAmmo(null);
+        Vec3 eye = mob.getEyePosition();
+        mob.getLookControl().setLookAt(aim.x, aim.y, aim.z, 360f, 360f);
+        d.shoot(new com.atsuishio.superbwarfare.data.gun.ShootParameters(mob, mob, sl, eye, aim.subtract(eye).normalize(), d, spread,
+                false, null, null));
+        d.save();
+        return true;
+    }
+
     /** Wirft eine SBW-Splittergranate, so dass sie in der Nähe des Punkts landet. */
     static void lob(PathfinderMob mob, Vec3 at, SoundSource src) {
         if (!(mob.level() instanceof ServerLevel sl)) return;

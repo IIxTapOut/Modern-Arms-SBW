@@ -33,5 +33,47 @@ public final class Config {
             .comment("Kugeln fliegen durch die eigenen Leute (du und deine Soldaten; Söldner untereinander).")
             .define("noFriendlyFire", true);
 
+    public static final ModConfigSpec.BooleanValue MERCENARY_RAIDS = B
+            .comment("Söldnertrupps überfallen ab und zu das Dorf, in dem sich ein Spieler aufhält.")
+            .define("mercenaryRaids", true);
+    public static final ModConfigSpec.DoubleValue RAID_CHANCE = B
+            .comment("Chance je 30 Sekunden im Dorf, dass ein Überfall beginnt (höchstens einer je Spieler alle 3 Tage).")
+            .defineInRange("raidChance", 0.03, 0.0, 1.0);
+
+    // ------------------------------------------------------------------ Basis
+    public static final ModConfigSpec.BooleanValue BASE_ATTACKS = B
+            .comment("Söldner greifen ab und zu die Basis an (nur während du dort bist).")
+            .define("baseAttacks", true);
+    public static final ModConfigSpec.IntValue BASE_ATTACK_DAYS = B
+            .comment("Tage (Spielzeit) zwischen zwei Angriffen auf die Basis, im Schnitt.")
+            .defineInRange("baseAttackDays", 3, 1, 30);
+    public static final ModConfigSpec.EnumValue<de.masbw.fob.FobAttacks.Intensity> BASE_ATTACK_STRENGTH = B
+            .comment("Stärke der Angriffe: LIGHT, NORMAL, STRONG, EXTREME.")
+            .defineEnum("baseAttackStrength", de.masbw.fob.FobAttacks.Intensity.LIGHT);
+    public static final ModConfigSpec.BooleanValue BASE_NO_MONSTERS = B
+            .comment("In der Basis spawnen keine Monster von selbst.")
+            .define("noMonstersInBase", true);
+    public static final ModConfigSpec.BooleanValue BASE_DIESEL = B
+            .comment("Die Basis läuft mit Diesel: Aggregate verbrauchen nachts, Tankstellen laden Fahrzeuge daraus.")
+            .define("baseDiesel", true);
+    public static final ModConfigSpec.BooleanValue BASE_AMMO = B
+            .comment("Die Basis zählt Munition: Aufmunitionieren nimmt aus dem Vorrat des Munitionslagers.")
+            .define("baseAmmo", true);
+    public static final ModConfigSpec.BooleanValue BASE_REPAIR = B
+            .comment("Pioniere setzen zerstörte Blöcke der Basis wieder ein (Material aus dem Nachschublager).")
+            .define("baseRepair", true);
+    public static final ModConfigSpec.BooleanValue BASE_LIFE = B
+            .comment("Leben in der Basis: Soldaten ohne Auftrag haben einen Tagesablauf (Wecken, Antreten, Schießstand, Freizeit).")
+            .define("baseLife", true);
+    public static final ModConfigSpec.BooleanValue BASE_RADIO = B
+            .comment("Die Lautsprecher an den Flutlichtmasten spielen Musik.")
+            .define("baseRadio", true);
+    public static final ModConfigSpec.BooleanValue RADIO_CALLS = B
+            .comment("Meldungen der Basis kommen als Funkspruch (mit kurzem Funkgeräusch).")
+            .define("radioCalls", true);
+    public static final ModConfigSpec.DoubleValue BUILD_COST = B
+            .comment("Faktor auf die Baukosten der Basis und die Teile am Fahrzeug-Terminal (0 = kostenlos).")
+            .defineInRange("buildCostMultiplier", 1.0, 0.0, 4.0);
+
     public static final ModConfigSpec SPEC = B.build();
 }
