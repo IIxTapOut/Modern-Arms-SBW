@@ -77,22 +77,30 @@ Die Basis aus Modern Arms, umgebaut auf SBW-Fahrzeuge, SBW-Energie und SBW-Gesch
   keinen Blockschaden, und Angriffe lassen sich im Lagetisch oder in der Config abschalten.
 * **Werkbänke:** In der Fahrzeughalle steht der SBW-Umschmiedetisch, im Gefechtsstand eine SBW-Ladestation.
 
-#### Diesel, Strom und Munition
+#### Strom und Munition
 
-Alles läuft über die Systeme der Basis, ohne dass du selbst tanken oder laden musst:
+SBW-Fahrzeuge und -Geschütze laufen mit Energie (FE), Diesel gibt es nicht mehr. Die Basis zählt ihren Strom in
+**MFE** (Millionen FE). Alles läuft über die Systeme der Basis, ohne dass du selbst laden musst:
 
-* **Diesel:** Jede Basis startet mit 1000 Litern, bis zur Raffinerie kommen 4 Liter alle 5 Sekunden aus der Heimat
-  nach (bis 1000). Die **Raffinerie** fördert dann 180 Liter pro Minute aus ihren Ölquellen, ganz ohne Zutaten, dazu
-  2 Liter je Einheit Biomasse aus den Futterkisten. Das Tanklager fasst 3000 Liter, mit Raffinerie 15000.
-* **Strom (FE):** SBW-Fahrzeuge und -Geschütze fahren und zielen mit Energie. Die Aggregate der Basis machen aus
-  1 Liter Diesel 200 000 FE: **50 Liter laden einen Kampfpanzer voll** (10 Mio. FE). Unter **jedem Fahrzeugplatz liegt
-  eine SBW-Ladestation im Boden** (in den Hallen, im Fahrzeugpark, auf dem Abstellplatz, den Landeplätzen und im
-  Flugfeld). Die Basis hält jede SBW-Ladestation auf ihrem Gelände voll, auch eine, die du selbst aufstellst, und die
-  Station lädt wie in SBW üblich alles in 8 Blöcken Umkreis.
+* **Strom:** Jede Basis startet mit **200 MFE**. Bis zur Raffinerie kommen 0,8 MFE alle 5 Sekunden aus der Heimat
+  nach (bis 200). Die **Raffinerie** fördert Öl und macht in ihrem Kraftwerk **36 MFE pro Minute** daraus, ganz ohne
+  Zutaten, dazu 0,4 MFE je Einheit Biomasse aus den Beschickungskisten. Der Speicher fasst 600 MFE, mit Raffinerie
+  3000. **Ein Kampfpanzer lädt mit 10 MFE voll.**
+* **Ladestationen:** Unter **jedem Fahrzeugplatz liegt eine SBW-Ladestation im Boden** (Hallen, Fahrzeugpark,
+  Abstellplatz, Landeplätze, Flugfeld). Die Basis hält jede SBW-Ladestation auf ihrem Gelände voll, auch eine, die du
+  selbst aufstellst. Die Station lädt wie in SBW üblich alles in 8 Blöcken Umkreis.
+* **Ladesäulen** (früher Zapfsäulen): Mit einem Gerät mit Akku in der Hand (SBW-Akkupacks, Drohnen, Energiewaffen)
+  lädt ein Rechtsklick es aus dem Strom der Basis.
+* **Biogas-Generator** (der kleine Block, früher Diesel-Destille): Er macht aus Biomasse und Hitze von unten Strom. Auf
+  dem Gelände der Basis gibt er ihn an ihren Speicher ab, sonst lädt man direkt an ihm.
 * **Munition:** Der Vorrat der Basis zählt Punkte (Start 400, Lager 1000, mit Fabrik 3000). Bis zur
   **Munitionsfabrik** kommen 5 Punkte alle 10 Sekunden aus der Heimat. Die Fabrik macht dann **12 Punkte alle 10
-  Sekunden ganz ohne Zutaten** (nur etwas Diesel), mit Schwarzpulver und Metall in den Eingangskisten bis zu 128 Punkte
+  Sekunden ganz ohne Zutaten** (nur etwas Strom), mit Schwarzpulver und Metall in den Eingangskisten bis zu 128 Punkte
   mehr. Eine volle Ladung einer Munitionssorte kostet 3 Punkte.
+* **Günstige SBW-Munition** (Einstellung, an): SBW macht Munition aus Stahl, Kupferplatten, Zündhütchen, Wolfram und
+  Gefechtsköpfen, das ist im Überleben kaum zu bezahlen. Zusätzlich gibt es formlose Rezepte aus Eisen, Kupfer,
+  Schwarzpulver und TNT, zum Beispiel Eisen + Kupfer + Schwarzpulver = 48 Gewehrpatronen, 3 Eisen + Schwarzpulver + TNT
+  = 4 Sprenggranaten für Panzer, 3 Eisen + Redstone + TNT + Feuerwerksrakete = 2 Javelin. Insgesamt sind es 22 Sorten.
 * **Automatisch versorgt:** Ein Fahrzeug, das still auf einem Platz steht (Hallenbucht, Fahrzeugpark, Abstellplatz,
   Landeplatz, Hangar), wird alle 2 Sekunden **repariert** (10 % der Hülle), **geladen** (25 % der Energie) und
   **aufmunitioniert**: Für **jede Munitionssorte jeder Waffe** (beim M1A2 also Wuchtgeschoss, Sprenggranate und
@@ -101,19 +109,26 @@ Alles läuft über die Systeme der Basis, ohne dass du selbst tanken oder laden 
 
 #### Verteidigung
 
-Am Lagetisch baust du feste Stellungen. Auf ihnen stellt die Basis **SBW-Geschütze** auf, die **selbst zielen**: auf
-Monster, auf Söldner und auf Fahrzeuge mit Söldnerbesatzung (die Söldner stehen dafür im Scoreboard-Team
-`masbw_soeldner`). Eigene Soldaten, Dorfbewohner und Mitspieler lassen sie in Ruhe. Die Geschütze gehören dem Gründer
-der Basis, ihr Strom kommt aus dem Diesel, die Granaten des HPJ-11 aus dem Munitionsvorrat. Außerhalb eines Alarms
-werden sie repariert. Ein zerstörtes Geschütz steht nach einer Minute Ruhe wieder. Du kannst dich jederzeit an ein
-Geschütz setzen und selbst schießen.
+Am Lagetisch baust du feste Stellungen, alles ohne Science-Fiction. Alle Anlagen kämpfen gegen Monster, Söldner und
+Fahrzeuge mit Söldnerbesatzung (die Söldner stehen dafür im Scoreboard-Team `masbw_soeldner`). Eigene Soldaten,
+Dorfbewohner und Mitspieler lassen sie in Ruhe. Ein gefallener Schütze oder ein zerstörtes Geschütz wird nach einer
+Minute Ruhe ersetzt.
 
-| Anlage | Geschütz | Zahl | Reichweite | Wofür |
+| Anlage | Was dort steht | Zahl | Reichweite | Wofür |
 |---|---|---|---|---|
-| Laserstellungen (vorn, hinten, Flanken, Flugfeld, Silo) | SBW-Laserturm | 4 + 4 + 2 + 1 | 72 | Infanterie, Monster; nur Strom |
-| Nahbereichsschutz | SBW-HPJ-11 (30-mm-Gatling) | 2 | 256 | holt Mörsergranaten und Raketen herunter, trifft Hubschrauber und Fahrzeuge |
+| MG-Stellungen (vorn, hinten, Flanken, Flugfeld, Silo) | ein MG-Schütze der Basis auf der Plattform, mit SBW-MG | 4 + 4 + 2 + 1 | ca. 60 | Söldner und Monster |
+| Nahbereichsschutz | SBW-HPJ-11 (30-mm-Gatling mit Radar), zielt selbst | 2 | 256 | holt Mörsergranaten und Raketen herunter, trifft Hubschrauber und Fahrzeuge |
 | Flugabwehr | SBW-HPJ-11 | 2 | 256 | Hubschrauber und alles aus der Luft, an der Rückseite zum Flugfeld |
-| Panzerabwehr | SBW-Wellenturm | 2 | 128 | schwerer Treffer (350 + Explosion mit Radius 10) gegen Fahrzeuge |
+| Panzerabwehr | ferngesteuerte Lenkflugkörper-Stellung auf einem SBW-TOW-Gestell | 2 | 160 | gelenkte Javelin-Flugkörper gegen feindliche Fahrzeuge und große Monster |
+
+* **MG-Schützen:** Sie zählen nicht zum Soldatenlimit und lassen sich nicht per Funk befehligen. Sie bleiben auf ihrer
+  Plattform.
+* **HPJ-11:** Er gehört dem Gründer der Basis und schießt nur, solange dieser online ist. Strom und 30-mm-Granaten
+  kommen aus der Basis.
+* **Panzerabwehr:** Die Feuerleitung sucht ein Ziel in Sichtlinie (10 bis 160 Blöcke) und schießt alle 8 Sekunden
+  einen Flugkörper. Ab 40 Blöcken greift er von oben an. Jeder Schuss kostet 2 Munitionspunkte und 0,6 MFE. Die
+  Tandem-Hohlladung nimmt zusätzlich 30 % der Hülle: Ein Pickup ist nach zwei Treffern hin, ein Kampfpanzer nach vier.
+  Setzt sich ein Spieler an das Gestell, schießt er selbst.
 
 ![Reichweite der Geschütze](docs/img/basis_reichweiten.png)
 
@@ -127,7 +142,7 @@ und seinem Modell:
   TNT`): Das Silo fasst einen. Mit der Rakete in der Hand **Rechtsklick aufs Startpult** lädt sie.
 * **Startpult:** Es zeigt die Militärkarte mit Mindest- und Höchstreichweite (**200 bis 8000 Blöcke**). Rechtsklick auf
   die Karte setzt das Ziel, oder du übernimmst dein Kartenziel. Dann Startfreigabe und **STARTEN**. Jeder Start kostet
-  20 Liter Diesel.
+  4 MFE Strom.
 * **Ablauf:** Der Deckel fährt auf, der Booster zündet, die Rakete steigt aus dem Schacht. Sie kippt zum Ziel, klappt
   die Flügel aus und fliegt mindestens 45 Blöcke über Grund. Außer Sicht fliegt sie ungesehen weiter und taucht 320
   Blöcke vor dem Ziel wieder auf. Zum Schluss stürzt sie sich steil darauf.
@@ -176,12 +191,12 @@ aufmunitioniert.
 * **Aufbau:** HESCO-Ring mit Wachturm, **zwei Fahrzeughallen** (14 x 11 innen, Tore 5 hoch, für jeden SBW-Panzer),
   ein **Landeplatz**, eine Unterkunft mit dem **Funkgerät** und ein Nachschubhof.
 * **Versorgung wie in der Basis:** In den Hallen und auf dem Landeplatz liegt je eine SBW-Ladestation im Boden. Fahrzeuge
-  dort werden repariert, geladen und aufmunitioniert, und zwar aus dem Diesel und der Munition der Basis.
-* **Nachschub:** Alle 5 Minuten schickt jeder arbeitende Außenposten Diesel und Munition an die Basis. Ausgewogen sind
-  das 300 Liter und 120 Punkte, mit Schwerpunkt Diesel 500 Liter und 40 Punkte, mit Schwerpunkt Munition 100 Liter
-  und 200 Punkte. Den Schwerpunkt stellst du am Funkgerät ein.
-* **Verteidigung:** Zwei SBW-Lasertürme (am Eingang und auf dem Wachturm) und zwei eigene Wachen, die nicht zum
-  Soldatenlimit zählen. Jeder Außenposten erlaubt 2 Soldaten mehr.
+  dort werden repariert, geladen und aufmunitioniert, und zwar aus dem Strom und der Munition der Basis.
+* **Nachschub:** Alle 5 Minuten schickt jeder arbeitende Außenposten Strom und Munition an die Basis. Ausgewogen sind
+  das 60 MFE und 120 Punkte, mit Schwerpunkt Strom 100 MFE und 40 Punkte, mit Schwerpunkt Munition 20 MFE und 200
+  Punkte. Den Schwerpunkt stellst du am Funkgerät ein.
+* **Verteidigung:** Zwei MG-Stellungen mit je einem MG-Schützen (am Eingang und auf dem Wachturm) und zwei eigene
+  Wachen. Keiner von ihnen zählt zum Soldatenlimit. Jeder Außenposten erlaubt 2 Soldaten mehr.
 * **Aufklärung:** Rund um jeden Außenposten werden 250 Blöcke für die Militärkarte erkundet.
 * Ohne Funkgerät ist der Außenposten verloren, bis wieder eines an seinem Platz steht.
 
@@ -221,10 +236,22 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
 
 ## Einstellungen
 
-`config/masbw-common.toml`: Söldner an/aus, Schaden der Söldner- und Soldatenwaffen, Streuung aller KI-Schützen,
-Soldatenlimit, Verwundet statt tot, Flankieren, kein Eigenbeschuss, Söldnerüberfälle, Basisangriffe (an/aus,
-Abstand in Tagen, Stärke), Basisdienste (Diesel, Munition, Reparatur, Basisleben, Funk), Baukosten-Faktor, Aufklärung, Außenposten (Anzahl,
-Nachschub, Verteidigung) und Lohn der Aufträge.
+**Menü mit Schwierigkeit:** Es ist erreichbar über den Knopf *Konfiguration* in der Mod-Liste, über *Modern Arms SBW –
+Einstellungen* im Pausenmenü oder über eine Taste (in den Steuerungseinstellungen belegen).
+
+* **Schwierigkeit:**
+
+  | Stufe | Söldnerschaden | Soldatenschaden | Basisangriffe | Soldaten | Baukosten | Lohn |
+  |---|---|---|---|---|---|---|
+  | Entspannt | ×0,35 | ×1,2 | alle 5 Tage, leicht | 12 | ×0,75 | ×1,25 |
+  | Normal | ×0,45 | ×1,0 | alle 3 Tage, normal | 8 | ×1,0 | ×1,0 |
+  | Schwer | ×0,8 | ×0,8 | alle 2 Tage, schwer | 6 | ×1,25 | ×0,8 |
+  | Eigene | lässt alle Werte, wie du sie einstellst | | | | | |
+
+* **Vier Seiten:** Kampf, Gegner, Basis, Ressourcen. Dort stellst du jeden Wert einzeln ein.
+* **Wer ändern darf:** Im Mehrspieler nur Operatoren. Im Einzelspieler darfst du es immer.
+
+Alles steht auch in `config/masbw-common.toml`.
 
 ## Bauen und Testen
 
@@ -242,9 +269,9 @@ fallen gelassen wieder normal. Ein Schütze trifft einen Zombie. Ein MG-Schütze
 durch einen Kameraden hindurch ins Ziel. Alle Stücke des Basisplans laden ohne unbekannte Blöcke. Jedes SBW-Fahrzeug
 wird vermessen und bekommt einen Platz (oder den Container); Panzer passen in die Halle, Hubschrauber auf die
 Landeplätze. Bausätze verändern Hülle, Schaden und Täuschkörper. Die Versorgung repariert und belädt. Die Karte zeigt eigene Soldaten, nur markierte Söldner, feindliche
-Fahrzeuge und die Basis; das Kartenziel geht nur mit Karte; die Aufklärung erkundet von der Mitte aus. Die Basis lädt SBW-Ladestationen aus
-Diesel. Aufmunitionieren füllt jede Granatsorte. Ein Laserturm der Basis trifft Söldner und Monster, aber keine
-eigenen Soldaten. Silo: Tor, Start, Flug, Langstrecke außer Sicht, Einschlag gegen drei M1A2. Außenposten: Plan,
+Fahrzeuge und die Basis; das Kartenziel geht nur mit Karte; die Aufklärung erkundet von der Mitte aus. Die Basis lädt SBW-Ladestationen und
+SBW-Akkus aus ihrem Strom. Aufmunitionieren füllt jede Granatsorte. MG-Stellungen werden besetzt. Die Panzerabwehr trifft
+ein Fahrzeug mit Söldnerbesatzung, aber kein leeres. Günstige Munitionsrezepte laden. Die Schwierigkeit setzt ihre Werte. Silo: Tor, Start, Flug, Langstrecke außer Sicht, Einschlag gegen drei M1A2. Außenposten: Plan,
 Regeln, Versorgung in der Halle, Nachschub, Verlust. Aufträge: Angebote, Lager, Rettung.
 
 Die Bilder der Basis erzeugt `python3 tools/render_layout.py <minecraft-resources.jar> <sbw.jar> docs/img` aus dem Plan.
