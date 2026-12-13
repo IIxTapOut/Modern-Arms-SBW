@@ -133,15 +133,25 @@ public final class FobServices {
                 // jede Munitionssorte der Waffe (Spreng-, Hohlladungs-, Phosphorgranaten ...), nicht nur die gewählte
                 for (var c : consumers) {
                     var ammo = c.stack();
+                    // MGs mit "@RifleAmmo"/"@HeavyAmmo": SBW zieht die Patronen aus Gewehr- oder schwerer Munition im
+                    // Laderaum (ein Stück sind mehrere Schuss)
+                    int perItem = 1;
+                    if (c.getType() == com.atsuishio.superbwarfare.data.gun.AmmoConsumer.AmmoConsumeType.PLAYER_AMMO
+                            && c.getPlayerAmmoType() != null) {
+                        var sup = c.getPlayerAmmoType().getItem();
+                        ammo = new net.minecraft.world.item.ItemStack(sup);
+                        perItem = Math.max(1, sup.getAmmoToAdd());
+                    }
                     if (ammo == null || ammo.isEmpty()) continue;   // Energiewaffen, oder ohne Munition
-                    int want = mag * ARM_MAGS, have = count(v, ammo);
+                    int want = mag * ARM_MAGS, have = perItem == 1 ? count(v, ammo) : c.count(d, v);
                     if (have >= want) continue;
                     int add = Math.min(want - have, Math.max(1, Math.round(want * ARM)));
                     if (sl != null && FobAmmo.needed() && !FobAmmo.take(sl, add / (double) want * POINTS_PER_LOAD)) {
                         noAmmo = true;
                         continue;
                     }
-                    if (insert(v, ammo.copyWithCount(add)) < add) armed = true;
+                    int items = (add + perItem - 1) / perItem;
+                    if (insert(v, ammo.copyWithCount(items)) < items) armed = true;
                 }
             }
             if (armed) {

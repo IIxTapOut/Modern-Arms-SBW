@@ -149,6 +149,46 @@ public class FobGameTests {
         });
     }
 
+    /** Aufmunitionieren füllt jede Munitionssorte, auch das MG mit Gewehrmunition ("@RifleAmmo", M1A2) und schwerer Munition. */
+    @GameTest(template = "range", timeoutTicks = 40, batch = "fob_arm")
+    public static void serviceArmsEveryGun(GameTestHelper h) {
+        var sl = h.getLevel();
+        Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
+        List<VehicleEntity> vs = new ArrayList<>();
+        for (String id : new String[]{"superbwarfare:m_1a_2", "superbwarfare:lav_150", "vvp:bradley"}) {
+            VehicleEntity v = (VehicleEntity) SbwVehicles.type(id).create(sl);
+            v.moveTo(at.x + vs.size() * 12, at.y, at.z);
+            sl.addFreshEntity(v);
+            vs.add(v);
+        }
+        h.runAtTickTime(2, () -> {
+            double old = de.masbw.fob.FobAmmo.stock(sl);
+            de.masbw.fob.FobAmmo.set(sl, 100000);
+            try {
+                List<String> empty = new ArrayList<>();
+                int mg = 0;
+                for (VehicleEntity v : vs) {
+                    for (int i = 0; i < 20; i++) FobServices.service(v, List.of("arm"));
+                    for (var d : v.getGunDataMap().values()) {
+                        var cs = d.get(com.atsuishio.superbwarfare.data.gun.GunProp.AMMO_CONSUMER);
+                        if (cs == null) continue;
+                        for (var c : cs) {
+                            boolean player = c.getType() == com.atsuishio.superbwarfare.data.gun.AmmoConsumer.AmmoConsumeType.PLAYER_AMMO;
+                            if (!player && (c.stack() == null || c.stack().isEmpty())) continue;
+                            if (player) mg++;
+                            if (c.count(d, v) <= 0) empty.add(SbwVehicles.id(v.getType()) + ":" + c.getAmmo());
+                        }
+                    }
+                }
+                h.assertTrue(mg >= 2, "MGs mit Gewehr- oder schwerer Munition gefunden: " + mg);
+                h.assertTrue(empty.isEmpty(), "ohne Munition geblieben: " + empty);
+            } finally {
+                de.masbw.fob.FobAmmo.set(sl, old);
+            }
+            h.succeed();
+        });
+    }
+
     /** Versorgung: ein beschädigtes SBW-Fahrzeug wird repariert, Munition landet im Laderaum. */
     @GameTest(template = "range", timeoutTicks = 40, batch = "fob_service")
     public static void serviceRepairsAndLoads(GameTestHelper h) {
