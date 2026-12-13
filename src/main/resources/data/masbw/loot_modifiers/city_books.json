@@ -1,0 +1,10 @@
+{
+  "type": "masbw:city_loot",
+  "theme": "books",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "mosslorn:chests/crate_books"
+    }
+  ]
+}

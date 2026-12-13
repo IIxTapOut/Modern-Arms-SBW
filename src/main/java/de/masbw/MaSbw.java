@@ -38,6 +38,7 @@ public class MaSbw {
 
     static {
         LOOT_MODIFIERS.register("hide_sbw", de.masbw.compat.HideLoot.CODEC);
+        LOOT_MODIFIERS.register("city_loot", de.masbw.world.CityLootModifier.CODEC);
     }
 
     public MaSbw() {

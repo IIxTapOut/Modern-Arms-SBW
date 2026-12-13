@@ -1,6 +1,16 @@
 {
   "replace": false,
   "entries": [
-    "masbw:hide_sbw"
+    "masbw:hide_sbw",
+    "masbw:city_house",
+    "masbw:city_house_1",
+    "masbw:city_office",
+    "masbw:city_kitchen",
+    "masbw:city_kitchen_1",
+    "masbw:city_kitchen_2",
+    "masbw:city_bathroom",
+    "masbw:city_car",
+    "masbw:city_books",
+    "masbw:city_mega"
   ]
 }
