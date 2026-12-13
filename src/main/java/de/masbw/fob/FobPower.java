@@ -1,0 +1,88 @@
+package de.masbw.fob;
+
+import com.atsuishio.superbwarfare.block.entity.ChargingStationBlockEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.base.AutoAimableEntity;
+import de.masbw.MaSbw;
+import de.masbw.entity.SoldierEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Strom der Basis für SBW: Die Stromaggregate machen aus dem Diesel der Basis (den die Raffinerie liefert) Energie (FE)
+ * und speisen damit jede SBW-Ladestation auf dem Gelände der Basis, auch selbst aufgestellte. Die Ladestationen laden,
+ * wie in SBW üblich, alles in 8 Blöcken Umkreis: Fahrzeuge, Geschütze, Akkus. Unter jedem Fahrzeugplatz liegt eine im
+ * Boden. Dazu halten die Aggregate die Energie der SBW-Geschütze der Basis (Laser- und Wellentürme, HPJ-11) voll.
+ * Ohne Diesel-Pflicht (Einstellung) kostet der Strom nichts.
+ */
+@EventBusSubscriber(modid = MaSbw.MODID)
+public final class FobPower {
+    public static final int INTERVAL = 20;
+    /** Energie aus einem Liter Diesel: 50 Liter laden einen Kampfpanzer (10 Mio. FE) voll. */
+    public static final double FE_PER_LITRE = 200_000;
+
+    private FobPower() {}
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post e) {
+        if (e.getServer().getTickCount() % INTERVAL != 11) return;
+        ServerLevel level = e.getServer().overworld();
+        if (!FobManager.data(level).founded()) return;
+        feed(level);
+    }
+
+    /** Eine Runde: alle Ladestationen und Geschütze der Basis auffüllen. Gibt die verbrauchten Liter zurück (für Tests). */
+    public static double feed(ServerLevel level) {
+        AABB area = FobManager.area(level);
+        double used = 0;
+        for (ChargingStationBlockEntity cs : stations(level, area)) {
+            IEnergyStorage es = cs.getEnergyStorage(null);
+            used += fill(level, es.getMaxEnergyStored() - es.getEnergyStored(), fe -> es.receiveEnergy(fe, false));
+            cs.setChanged();
+        }
+        for (AutoAimableEntity t : level.getEntitiesOfClass(AutoAimableEntity.class, area, t -> t.isAlive() && !t.isWreck()
+                && !SoldierEntity.hostileCrew(t, t))) {
+            int room = t.getMaxEnergy() - t.getEnergy();
+            used += fill(level, room, fe -> {
+                t.setEnergy(t.getEnergy() + fe);
+                return fe;
+            });
+        }
+        return used;
+    }
+
+    /** Füllt bis zu `room` FE nach, bezahlt mit Diesel. Gibt die Liter zurück. */
+    private static double fill(ServerLevel level, int room, java.util.function.IntUnaryOperator put) {
+        if (room <= 0) return 0;
+        double litres = room / FE_PER_LITRE;
+        double got = FobFuel.needed() ? FobFuel.take(level, litres) : litres;
+        if (got <= 0) return 0;
+        int fe = (int) Math.min(room, Math.round(got * FE_PER_LITRE));
+        put.applyAsInt(fe);
+        return FobFuel.needed() ? got : 0;
+    }
+
+    /** Die SBW-Ladestationen in einem Gebiet (nur geladenes Land). */
+    public static List<ChargingStationBlockEntity> stations(ServerLevel level, AABB area) {
+        List<ChargingStationBlockEntity> out = new ArrayList<>();
+        int cx0 = (int) Math.floor(area.minX) >> 4, cz0 = (int) Math.floor(area.minZ) >> 4;
+        int cx1 = (int) Math.floor(area.maxX) >> 4, cz1 = (int) Math.floor(area.maxZ) >> 4;
+        for (int cx = cx0; cx <= cx1; cx++) {
+            for (int cz = cz0; cz <= cz1; cz++) {
+                LevelChunk ch = level.getChunkSource().getChunkNow(cx, cz);
+                if (ch == null) continue;
+                for (BlockEntity be : ch.getBlockEntities().values())
+                    if (be instanceof ChargingStationBlockEntity cs && area.contains(be.getBlockPos().getCenter())) out.add(cs);
+            }
+        }
+        return out;
+    }
+}

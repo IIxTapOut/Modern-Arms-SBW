@@ -35,12 +35,14 @@ import java.util.Map;
 public final class FobAmmo {
     public static final int INTERVAL = 200;
     /** Points a base starts with; what the store holds; what the factory's own store adds. */
-    public static final double START = 200, STORE = 400, FACTORY_STORE = 800;
+    public static final double START = 400, STORE = 1000, FACTORY_STORE = 2000;
     /** Points per set of one gunpowder and one metal; sets the factory works per round (10 s); diesel per point. */
-    public static final int PER_SET = 6, SETS = 4;
-    public static final double DIESEL_PER_POINT = 0.1;
+    public static final int PER_SET = 16, SETS = 8;
+    public static final double DIESEL_PER_POINT = 0.05;
+    /** Punkte, die die Fabrik je Runde ganz ohne Zutaten herstellt (nur aus Diesel): SBW-Addon, damit es einfach bleibt. */
+    public static final double FACTORY_BASE = 12;
     /** Points that come in from home per round while there is no factory (only up to the start amount). */
-    public static final double TRICKLE = 2;
+    public static final double TRICKLE = 5;
 
     /** What the factory did in its last round, for the situation table. */
     public enum State { NONE, RUNNING, NO_POWDER, NO_METAL, NO_DIESEL, FULL }
@@ -153,6 +155,10 @@ public final class FobAmmo {
         }
         double made = 0;
         State state = State.RUNNING;
+        // die Grundlast: Munition aus den Vorräten der Fabrik, nur gegen Diesel
+        double base = Math.min(FACTORY_BASE, capacity(level) - stock(level));
+        if (base > 0 && (!FobFuel.needed() || FobFuel.take(level, base * DIESEL_PER_POINT) >= base * DIESEL_PER_POINT * 0.99))
+            made += put(level, base);
         for (int set = 0; set < SETS; set++) {
             if (capacity(level) - stock(level) < PER_SET) {
                 state = State.FULL;

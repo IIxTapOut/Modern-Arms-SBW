@@ -74,6 +74,8 @@ public final class FobManager {
         @Nullable Job job;
         /** Game time from which the next attack on the base may come (0: not set yet). */
         long nextAttack;
+        /** Wer die Basis gegründet hat: ihm gehören die Geschütze der Basis (SBW zielt für seinen Besitzer). */
+        @Nullable java.util.UUID owner;
         /** Floodlight masts put up so far (FobLights): a mast taken down is not put up again. */
         final Set<String> masts = new LinkedHashSet<>();
         /** Defence posts put up so far (FobDefense): one gone missing after that was destroyed and is rebuilt. */
@@ -101,6 +103,7 @@ public final class FobManager {
             t.getList("levelled", Tag.TAG_STRING).forEach(s -> d.levelled.add(s.getAsString()));
             if (t.contains("job")) d.job = Job.load(t.getCompound("job"));
             d.nextAttack = t.getLong("nextAttack");
+            if (t.hasUUID("owner")) d.owner = t.getUUID("owner");
             t.getList("masts", Tag.TAG_STRING).forEach(x -> d.masts.add(x.getAsString()));
             t.getList("defenses", Tag.TAG_STRING).forEach(x -> d.defenses.add(x.getAsString()));
             d.diesel = t.contains("diesel") ? t.getDouble("diesel") : -1;
@@ -131,6 +134,7 @@ public final class FobManager {
             t.put("levelled", l);
             if (job != null) t.put("job", job.save());
             t.putLong("nextAttack", nextAttack);
+            if (owner != null) t.putUUID("owner", owner);
             ListTag m = new ListTag();
             masts.forEach(x -> m.add(StringTag.valueOf(x)));
             t.put("masts", m);
@@ -412,6 +416,7 @@ public final class FobManager {
     private static void complete(ServerLevel level, FobPlan plan, Data d, Job j) {
         d.job = null;
         d.founded = true;
+        if (d.owner == null && j.owner != null) d.owner = j.owner;
         d.origin = j.origin;
         d.rot = j.rot;
         d.baseY = j.baseY;
@@ -1299,6 +1304,33 @@ public final class FobManager {
     }
 
     /** For tests: plan point to world (ground level + 1 + y). */
+    /** Wem die Basis gehört (der Gründer); ohne Eintrag der erste Spieler, der online ist. */
+    @Nullable
+    public static java.util.UUID owner(ServerLevel level) {
+        Data d = data(level);
+        if (d.owner == null && !level.getServer().getPlayerList().getPlayers().isEmpty()) {
+            d.owner = level.getServer().getPlayerList().getPlayers().get(0).getUUID();
+            d.setDirty();
+        }
+        return d.owner;
+    }
+
+    /** Das ganze Gelände der Basis in der Welt (alle Zonen des Plans), von unten bis weit nach oben. */
+    public static net.minecraft.world.phys.AABB area(ServerLevel level) {
+        FobPlan plan = FobPlan.get(level.getServer());
+        int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+        for (int[] z : plan.zones.values()) {
+            for (BlockPos c : new BlockPos[]{world(level, z[0], 0, z[1]), world(level, z[2], 0, z[3])}) {
+                x0 = Math.min(x0, c.getX());
+                z0 = Math.min(z0, c.getZ());
+                x1 = Math.max(x1, c.getX());
+                z1 = Math.max(z1, c.getZ());
+            }
+        }
+        int y = data(level).baseY;
+        return new net.minecraft.world.phys.AABB(x0, y - 24, z0, x1 + 1, y + 64, z1 + 1);
+    }
+
     public static BlockPos world(ServerLevel level, int px, int py, int pz) {
         Data d = data(level);
         return new BlockPos(wx(d.origin, d.rot, px, pz), d.baseY + 1 + py, wz(d.origin, d.rot, px, pz));

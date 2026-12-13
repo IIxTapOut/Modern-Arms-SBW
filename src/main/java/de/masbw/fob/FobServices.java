@@ -29,18 +29,20 @@ import java.util.List;
  * Free: the buildings are paid for. A vehicle must stand still to be served.
  *
  * <p>SBW-Fahrzeuge fahren mit Energie (FE): die Tankstellen laden sie aus dem Diesel der Basis
- * ({@link #LITRES_PER_CHARGE} Liter für eine volle Ladung). Aufmunitionieren legt die Munition jeder Fahrzeugwaffe in
+ * ({@link #LITRES_PER_CHARGE} Liter für 10 Mio. FE, eine Kampfpanzer-Ladung). Aufmunitionieren legt die Munition jeder Fahrzeugwaffe in
  * den Laderaum des Fahrzeugs.
  */
 @EventBusSubscriber(modid = MaSbw.MODID)
 public final class FobServices {
     public static final int INTERVAL = 40;
     /** Per visit (two seconds): a share of the hull, of the tank, of each weapon's load. */
-    public static final float REPAIR = 0.05f, FUEL = 0.1f, ARM = 0.15f;
+    public static final float REPAIR = 0.1f, FUEL = 0.25f, ARM = 0.35f;
     /** Diesel aus dem Tanklager für eine volle Energieladung eines SBW-Fahrzeugs. */
-    public static final double LITRES_PER_CHARGE = 100;
+    public static final double LITRES_PER_CHARGE = 1e7 / FobPower.FE_PER_LITRE;
+    /** Punkte aus dem Munitionsvorrat für eine volle Ladung einer Fahrzeugwaffe (eine Munitionssorte). */
+    public static final double POINTS_PER_LOAD = 3;
     /** Wie viele Schuss je Waffe im Laderaum liegen sollen (ein Vielfaches ihres Magazins). */
-    public static final int ARM_MAGS = 3;
+    public static final int ARM_MAGS = 4;
 
     private FobServices() {}
 
@@ -110,10 +112,10 @@ public final class FobServices {
         if (does.contains("fuel") && maxE > 0 && v.getEnergyStorage() != null && v.getEnergy() < maxE) {
             // aus dem Tanklager der Basis: Diesel wird zu Energie
             int want = Math.min((int) Math.ceil(maxE * FUEL), maxE - v.getEnergy());
-            double litres = want / (double) maxE * LITRES_PER_CHARGE;
-            double got = v.level() instanceof ServerLevel sl ? FobFuel.take(sl, litres) : litres;
+            double litres = want / FobPower.FE_PER_LITRE;
+            double got = v.level() instanceof ServerLevel sl && FobFuel.needed() ? FobFuel.take(sl, litres) : litres;
             if (got > 0) {
-                v.setEnergy(v.getEnergy() + (int) Math.round(got / LITRES_PER_CHARGE * maxE));
+                v.setEnergy(Math.min(maxE, v.getEnergy() + (int) Math.round(got * FobPower.FE_PER_LITRE)));
                 done.add("fuel");
                 v.level().playSound(null, v.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.3f, 1.6f);
             } else {
@@ -124,18 +126,22 @@ public final class FobServices {
             boolean armed = false;
             ServerLevel sl = v.level() instanceof ServerLevel s ? s : null;
             for (var d : v.getGunDataMap().values()) {
-                var ammo = d.selectedAmmoConsumer(d.get(com.atsuishio.superbwarfare.data.gun.GunProp.AMMO_CONSUMER)).stack();
-                if (ammo.isEmpty()) continue;                       // Energiewaffen, oder ohne Munition
                 int mag = Math.max(1, d.get(com.atsuishio.superbwarfare.data.gun.GunProp.MAGAZINE));
-                int want = mag * ARM_MAGS, have = count(v, ammo);
-                if (have >= want) continue;
-                int add = Math.min(want - have, Math.max(1, Math.round(want * ARM)));
-                // aus dem Munitionsvorrat der Basis: eine volle Ladung kostet 6 Punkte
-                if (sl != null && !FobAmmo.take(sl, add / (double) want * 6)) {
-                    noAmmo = true;
-                    continue;
+                var consumers = d.get(com.atsuishio.superbwarfare.data.gun.GunProp.AMMO_CONSUMER);
+                if (consumers == null) continue;
+                // jede Munitionssorte der Waffe (Spreng-, Hohlladungs-, Phosphorgranaten ...), nicht nur die gewählte
+                for (var c : consumers) {
+                    var ammo = c.stack();
+                    if (ammo == null || ammo.isEmpty()) continue;   // Energiewaffen, oder ohne Munition
+                    int want = mag * ARM_MAGS, have = count(v, ammo);
+                    if (have >= want) continue;
+                    int add = Math.min(want - have, Math.max(1, Math.round(want * ARM)));
+                    if (sl != null && FobAmmo.needed() && !FobAmmo.take(sl, add / (double) want * POINTS_PER_LOAD)) {
+                        noAmmo = true;
+                        continue;
+                    }
+                    if (insert(v, ammo.copyWithCount(add)) < add) armed = true;
                 }
-                if (insert(v, ammo.copyWithCount(add)) < add) armed = true;
             }
             if (armed) {
                 done.add("arm");

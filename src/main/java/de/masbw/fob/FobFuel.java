@@ -29,12 +29,12 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class FobFuel {
     public static final int INTERVAL = 100;
     /** Litres a base starts with; what the tanks of the base hold, and the refinery's tank farm on top. */
-    public static final double START = 600, TANKS = 1500, REFINERY_TANKS = 6000;
-    /** Litres the oil wells deliver per interval (90 a minute); litres per unit of biomass; most units per interval. */
-    public static final double CRUDE = 7.5, PER_BIOMASS = 1.5;
+    public static final double START = 1000, TANKS = 3000, REFINERY_TANKS = 12000;
+    /** Litres the oil wells deliver per interval (180 a minute); litres per unit of biomass; most units per interval. */
+    public static final double CRUDE = 15, PER_BIOMASS = 2;
     public static final int FEED = 64;
     /** Litres that come in from home per interval while there is no refinery (only up to the start amount). */
-    public static final double TRICKLE = 1.5;
+    public static final double TRICKLE = 4;
 
     private FobFuel() {}
 
