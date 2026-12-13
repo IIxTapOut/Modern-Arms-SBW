@@ -51,6 +51,8 @@ public class GunFightGoal extends Goal {
     /** Ticks, die er noch zur Seite tritt, weil ein Kamerad in der Schusslinie stand. */
     private int blocked;
     private boolean blockedLeft;
+    /** Nach dem Ausweichen eine Weile auf der freien Seite bleiben, statt zurück in die Linie zu tänzeln. */
+    private int sideStick;
 
     public GunFightGoal(ArmedMob armed) {
         this.armed = armed;
@@ -248,7 +250,10 @@ public class GunFightGoal extends Goal {
         Vec3 post = armed.post();
         if (blocked > 0) {
             // weg von der Linie zum Ziel, auf die Seite, auf der kein Kamerad steht
-            if (blocked == 20) blockedLeft = sideOfFriend() < 0;
+            if (blocked == 20) {
+                blockedLeft = sideOfFriend() < 0;
+                sideStick = 80;
+            }
             blocked--;
             mob.getNavigation().stop();
             mob.getMoveControl().strafe(0, blockedLeft ? 0.6f : -0.6f);
@@ -280,6 +285,12 @@ public class GunFightGoal extends Goal {
                 mob.getNavigation().moveTo(away.x, away.y, away.z, 1.1);
         } else {
             mob.getNavigation().stop();
+            if (sideStick > 0) {
+                // eben einem Kameraden aus der Linie gegangen: stehen bleiben und schießen, nicht zurücktänzeln
+                sideStick--;
+                mob.getMoveControl().strafe(0, 0);
+                return;
+            }
             if (--strafeTime <= 0) {
                 strafeTime = 20 + mob.getRandom().nextInt(30);
                 strafeLeft = mob.getRandom().nextBoolean();

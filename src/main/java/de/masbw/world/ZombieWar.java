@@ -23,8 +23,17 @@ public final class ZombieWar {
     @SubscribeEvent
     public static void join(EntityJoinLevelEvent e) {
         if (e.getLevel().isClientSide() || !(e.getEntity() instanceof Zombie z) || !Config.ZOMBIES_VS_ALL.get()) return;
+        // nur einmal je Zombie, auch wenn er die Welt wechselt oder neu dazukommt
+        for (var g : z.targetSelector.getAvailableGoals()) if (g.getGoal() instanceof Hunt) return;
         // gleiche Stufe wie Dorfbewohner (3): Spieler (2) bleiben das liebste Ziel
-        z.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(z, SoldierEntity.class, true));
-        z.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(z, MercenaryEntity.class, true));
+        z.targetSelector.addGoal(3, new Hunt<>(z, SoldierEntity.class));
+        z.targetSelector.addGoal(3, new Hunt<>(z, MercenaryEntity.class));
+    }
+
+    /** Unser Ziel-Ziel, erkennbar, damit es nicht doppelt dazukommt. */
+    static final class Hunt<T extends net.minecraft.world.entity.LivingEntity> extends NearestAttackableTargetGoal<T> {
+        Hunt(Zombie z, Class<T> type) {
+            super(z, type, true);
+        }
     }
 }
