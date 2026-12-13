@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PCP",
+    "TTT",
+    "TJT"
+  ],
+  "key": {
+    "P": {
+      "item": "superbwarfare:armor_plate"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "T": {
+      "item": "minecraft:tnt"
+    },
+    "J": {
+      "item": "superbwarfare:missile_engine"
+    }
+  },
+  "result": {
+    "id": "masbw:cruise_missile",
+    "count": 1
+  },
+  "group": "ammo"
+}

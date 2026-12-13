@@ -54,4 +54,8 @@ public final class ModItems {
             () -> new de.masbw.fob.JerryCanItem(new Item.Properties().stacksTo(1).component(ModComponents.FUEL.get(), 0)));
     public static final DeferredItem<de.masbw.map.MilitaryMapItem> MILITARY_MAP = REGISTER.registerItem("military_map",
             de.masbw.map.MilitaryMapItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<BlockItem> LAUNCH_CONSOLE = REGISTER.registerSimpleBlockItem(ModBlocks.LAUNCH_CONSOLE);
+    /** Marschflugkörper für das Raketensilo der Basis. */
+    public static final DeferredItem<de.masbw.silo.CruiseMissileItem> CRUISE_MISSILE = REGISTER.registerItem("cruise_missile",
+            de.masbw.silo.CruiseMissileItem::new, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE));
 }

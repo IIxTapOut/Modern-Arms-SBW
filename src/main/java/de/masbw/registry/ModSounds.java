@@ -27,4 +27,12 @@ public final class ModSounds {
     /** Musik der Basis, Stück für Stück (gestreamt). */
     public static final List<DeferredHolder<SoundEvent, SoundEvent>> BASE_MUSIC = List.of(reg("base_music_1"), reg("base_music_2"), reg("base_music_3"));
     public static final DeferredHolder<SoundEvent, SoundEvent> MORTAR_FIRE = reg("mortar_fire");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MORTAR_WHISTLE = reg("mortar_whistle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRUISE_ENGINE = reg("cruise_engine");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRUISE_IMPACT = reg("cruise_impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRUISE_FAR = reg("cruise_far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SILO_HATCH = reg("silo_hatch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SILO_KLAXON = reg("silo_klaxon");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SILO_LAUNCH = reg("silo_launch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRENADE_EXPLOSION = reg("grenade_explosion");
 }

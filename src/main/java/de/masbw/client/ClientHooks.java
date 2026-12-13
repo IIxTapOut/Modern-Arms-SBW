@@ -32,6 +32,14 @@ public final class ClientHooks {
         e.registerEntityRenderer(de.masbw.registry.ModEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.SLIDING_GATE_BE.get(), GateRenderers.SlidingGate::new);
         e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.BOOM_BARRIER_BE.get(), GateRenderers.Barrier::new);
+        e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.SILO_BE.get(), SiloRenderers.Pad::new);
+        e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.SILO_HATCH_BE.get(), SiloRenderers.Door::new);
+        e.registerEntityRenderer(de.masbw.registry.ModEntities.CRUISE_MISSILE.get(), SiloRenderers.Flight::new);
+    }
+
+    @SubscribeEvent
+    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
+        SiloRenderers.registerLayers(e);
     }
 
     @SubscribeEvent

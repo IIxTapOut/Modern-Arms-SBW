@@ -1,102 +1,188 @@
 {
- "mortar_fire": {
-  "subtitle": "subtitles.masbw.mortar_fire",
-  "sounds": [
-   {
-    "name": "masbw:vehicle/mortar_fire_1",
-    "attenuation_distance": 96
-   },
-   {
-    "name": "masbw:vehicle/mortar_fire_2",
-    "attenuation_distance": 96
-   },
-   {
-    "name": "masbw:vehicle/mortar_fire_3",
-    "attenuation_distance": 96
-   }
-  ]
- },
- "radio_alert": {
-  "subtitle": "subtitles.masbw.radio_alert",
-  "sounds": [
-   {
-    "name": "masbw:soldier/radio_alert",
-    "attenuation_distance": 16
-   }
-  ]
- },
- "base_music_2": {
-  "subtitle": "subtitles.masbw.base_music",
-  "sounds": [
-   {
-    "name": "masbw:fob/base_music_2",
-    "stream": true,
-    "attenuation_distance": 48
-   }
-  ]
- },
- "distant_rifle": {
-  "subtitle": "subtitles.masbw.distant_shot",
-  "sounds": [
-   {
-    "name": "masbw:shot/distant_rifle_1",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "masbw:shot/distant_rifle_2",
-    "attenuation_distance": 16
-   },
-   {
-    "name": "masbw:shot/distant_rifle_3",
-    "attenuation_distance": 16
-   }
-  ]
- },
- "base_music_1": {
-  "subtitle": "subtitles.masbw.base_music",
-  "sounds": [
-   {
-    "name": "masbw:fob/base_music_1",
-    "stream": true,
-    "attenuation_distance": 48
-   }
-  ]
- },
- "pa_chime": {
-  "subtitle": "subtitles.masbw.pa_chime",
-  "sounds": [
-   {
-    "name": "masbw:fob/pa_chime",
-    "attenuation_distance": 64
-   }
-  ]
- },
- "radio_short": {
-  "subtitle": "subtitles.masbw.radio_call",
-  "sounds": [
-   {
-    "name": "masbw:soldier/radio_short",
-    "attenuation_distance": 16
-   }
-  ]
- },
- "base_music_3": {
-  "subtitle": "subtitles.masbw.base_music",
-  "sounds": [
-   {
-    "name": "masbw:fob/base_music_3",
-    "stream": true,
-    "attenuation_distance": 48
-   }
-  ]
- },
- "siren": {
-  "subtitle": "subtitles.masbw.siren",
-  "sounds": [
-   {
-    "name": "masbw:fob/siren",
-    "attenuation_distance": 128
-   }
-  ]
- }
+  "mortar_fire": {
+    "subtitle": "subtitles.masbw.mortar_fire",
+    "sounds": [
+      {
+        "name": "masbw:vehicle/mortar_fire_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "masbw:vehicle/mortar_fire_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "masbw:vehicle/mortar_fire_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "radio_alert": {
+    "subtitle": "subtitles.masbw.radio_alert",
+    "sounds": [
+      {
+        "name": "masbw:soldier/radio_alert",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "base_music_2": {
+    "subtitle": "subtitles.masbw.base_music",
+    "sounds": [
+      {
+        "name": "masbw:fob/base_music_2",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "distant_rifle": {
+    "subtitle": "subtitles.masbw.distant_shot",
+    "sounds": [
+      {
+        "name": "masbw:shot/distant_rifle_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "masbw:shot/distant_rifle_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "masbw:shot/distant_rifle_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "base_music_1": {
+    "subtitle": "subtitles.masbw.base_music",
+    "sounds": [
+      {
+        "name": "masbw:fob/base_music_1",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "pa_chime": {
+    "subtitle": "subtitles.masbw.pa_chime",
+    "sounds": [
+      {
+        "name": "masbw:fob/pa_chime",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "radio_short": {
+    "subtitle": "subtitles.masbw.radio_call",
+    "sounds": [
+      {
+        "name": "masbw:soldier/radio_short",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "base_music_3": {
+    "subtitle": "subtitles.masbw.base_music",
+    "sounds": [
+      {
+        "name": "masbw:fob/base_music_3",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "siren": {
+    "subtitle": "subtitles.masbw.siren",
+    "sounds": [
+      {
+        "name": "masbw:fob/siren",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "mortar_whistle": {
+    "subtitle": "subtitles.masbw.mortar_whistle",
+    "sounds": [
+      {
+        "name": "masbw:vehicle/mortar_whistle_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "masbw:vehicle/mortar_whistle_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "cruise_engine": {
+    "subtitle": "subtitles.masbw.cruise_engine",
+    "sounds": [
+      {
+        "name": "masbw:silo/engine",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "cruise_impact": {
+    "subtitle": "subtitles.masbw.cruise_impact",
+    "sounds": [
+      {
+        "name": "masbw:silo/impact",
+        "attenuation_distance": 400,
+        "stream": true
+      }
+    ]
+  },
+  "cruise_far": {
+    "subtitle": "subtitles.masbw.cruise_far",
+    "sounds": [
+      {
+        "name": "masbw:silo/far",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "silo_hatch": {
+    "subtitle": "subtitles.masbw.silo_hatch",
+    "sounds": [
+      {
+        "name": "masbw:silo/hatch",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "silo_klaxon": {
+    "subtitle": "subtitles.masbw.silo_klaxon",
+    "sounds": [
+      {
+        "name": "masbw:silo/klaxon",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "silo_launch": {
+    "subtitle": "subtitles.masbw.silo_launch",
+    "sounds": [
+      {
+        "name": "masbw:silo/launch",
+        "attenuation_distance": 384,
+        "stream": true
+      }
+    ]
+  },
+  "grenade_explosion": {
+    "subtitle": "subtitles.masbw.explosion",
+    "sounds": [
+      {
+        "name": "masbw:grenade/explosion_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "masbw:grenade/explosion_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "masbw:grenade/explosion_3",
+        "attenuation_distance": 16
+      }
+    ]
+  }
 }
