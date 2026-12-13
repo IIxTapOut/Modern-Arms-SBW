@@ -217,7 +217,7 @@ for k, (col, name) in KIND.items():
     dr.text((lx + 26, ly), name, font=F, fill=(230, 230, 230))
     ly += 20
 sizes = ['Hallenbucht 14 x 9, 5,9 hoch', 'Fahrzeugpark 14 x 6, 5,8 hoch', 'Abstellplatz 24 lang (FH-77)',
-         'Landeplatz 15 x 15, Rotor bis +4', 'Hangar 16 x 16, 4 hoch']
+         'Landeplätze 15 x 16 und 15 x 22, Rotor +4 je Seite', 'Hangar 16 x 16, 4 hoch']
 for t in sizes:
     dr.text((lx + 4, ly), t, font=FS, fill=(190, 190, 180))
     ly += 16

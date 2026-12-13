@@ -44,7 +44,7 @@ PLOTS = {
     'ammo': (38, 46, 59, 70),             # Munitionslager hinter Erdwall, abseits
     'hq': (101, 40, 125, 58),             # Gefechtsstand in der Mitte
     'medical': (101, 61, 125, 70),        # Sanitätsstation neben den Landeplätzen
-    'helipads': (130, 40, 152, 70),       # zwei Hubschrauberlandeplätze
+    'helipads': (130, 40, 152, 78),       # zwei Hubschrauberlandeplätze (der kurze reicht über die Ringstraße)
 }
 # airfield (built later): hangars facing the runway, apron, parallel taxiway, the runway across the back
 # vehicle lot of the motor pool: between the cross road and the ammunition point, two stalls 12 long
@@ -63,7 +63,12 @@ AIRFIELD_PLAN = {
     'back_gate': (90, 79, 100, 79),
 }
 # helicopter landing zone: two pads 15 x 15 (the UH-60 rotor is 15.6 across), the operations hut beside them
-HELIPADS = [(135, 40, 149, 54), (135, 56, 149, 70)]
+# two pads 15 wide: a short one (16 long: AH-64, Mi-28, Cobra) and a long one for the transport and assault
+# helicopters (22 long: Mi-8 21.8, Mi-24 20.6, their rotors 25.9 and 23.5). The short one comes first: the long one
+# stays free for the big ones. It reaches over the back patrol track, which runs on across it. Masts, poles and lamps
+# stand outside the rotor circles.
+HELIPADS = [(135, 63, 149, 78), (135, 40, 149, 61)]
+HELI_GAP = 62
 # vehicle park: one row of twelve roofed stalls 12 x 5 (the missile truck is 10.8 long, the widest vehicle 3.4),
 # noses towards the lane, the lane joins the cross road through a gate in the camp's west fence
 PARK_STALLS = [(4, z, 17, z + 5) for z in range(6, 71, 7)]   # SBW: ten stalls 14 x 6 (M1A2 10.1 long, YX-100 6.1 wide)
@@ -2051,8 +2056,9 @@ def helipads(level=1):
     X0, Z0, X1, Z1 = PLOTS['helipads']
     for x in range(X0, X1 + 1):
         for z in range(Z0, Z1 + 1):
-            walk = x == X0 + 4 or z == 55
-            p.set(x, -1, z, PAVE if walk else 'grass_block')
+            walk = x == X0 + 4 or z == HELI_GAP
+            track = z in (FENCE['z1'] - 7, FENCE['z1'] - 6)          # the back patrol track runs on through
+            p.set(x, -1, z, PLATE if track else PAVE if walk else 'grass_block')
             for y in range(0, 6):
                 p.set(x, y, z, 'air')
     for (a, b, c, d) in HELIPADS:
@@ -2067,7 +2073,7 @@ def helipads(level=1):
     p.set(hx0 + 2, 0, hz0 + 1, 'barrel', {'facing': 'up'})
     p.set(hx0 + 1, 0, hz1 - 1, 'chest', {'facing': 'east'})
     sign_wall(p, hx1 + 1, 2, 54, 'east', ['FLUGBETRIEB', 'Hubschrauber', '', 'Terminal innen'])
-    antenna_mast(p, hx0 + 1, hz0 - 2, 6)
+    antenna_mast(p, hx0, hz1 + 2, 6)                 # behind the hut, clear of the rotors
     windsock(p, X0 + 1, Z0 + 2, (0, 1))
     # fuel point and fire point along the far side
     for z in range(Z0 + 2, Z0 + 9, 2):
@@ -2114,20 +2120,20 @@ def helipads_service():
         for y in range(0, 3):
             p.set(X1 - 2, y, z, 'scaffolding', {'bottom': 'false', 'distance': '0', 'waterlogged': 'false'})
 
-    # first pad (the fuel point takes the strip's northern half)
+    # the long pad (the fuel point takes the strip's northern half)
     container(50, 53, (51, 52))
     scaffold(49)
-    # second pad (the fire point near its far end)
-    container(57, 60, (58, 59))
-    scaffold(62)
-    scaffold(63)
-    p.set(X1 - 1, 0, 64, 'yellow_concrete')
-    p.set(X1 - 1, 1, 64, 'lever', {'face': 'floor', 'facing': 'west', 'powered': 'false'})
-    p.set(X1, 0, 64, 'yellow_concrete')
-    p.set(X1, 1, 64, 'iron_trapdoor', {'facing': 'west', 'half': 'bottom'})
-    for y in range(0, 5):
-        p.set(X1, y, 62, 'iron_bars')
-    p.set(X1, 5, 62, 'sea_lantern')
+    # the short pad (the fire point near its far end, beyond the patrol track)
+    container(65, 68, (66, 67))
+    scaffold(64)
+    scaffold(69)
+    p.set(X1 - 1, 0, 70, 'yellow_concrete')
+    p.set(X1 - 1, 1, 70, 'lever', {'face': 'floor', 'facing': 'west', 'powered': 'false'})
+    p.set(X1, 0, 70, 'yellow_concrete')
+    p.set(X1, 1, 70, 'iron_trapdoor', {'facing': 'west', 'half': 'bottom'})
+    for y in range(0, 5):                                    # the floodlight in the gap between the pads
+        p.set(X1, y, HELI_GAP, 'iron_bars')
+    p.set(X1, 5, HELI_GAP, 'sea_lantern')
     return p
 
 
@@ -2707,7 +2713,7 @@ MASTS = [(90, 12, 'east', 'found'), (100, 14, 'west', 'found'),            # ins
          (88, 75, 'east', 'found'), (102, 75, 'west', 'found'),            # the back gate
          (111, 77, 'north', 'power_1'),                                    # the generator yard
          (25, 20, 'west', 'vehicle_park_1'), (25, 40, 'west', 'vehicle_park_1'), (25, 66, 'west', 'vehicle_park_1'),
-         (151, 47, 'west', 'helipads_1'), (151, 63, 'west', 'helipads_1'),
+         (152, 39, 'west', 'helipads_1'), (152, 77, 'west', 'helipads_1'),
          (62, 103, 'south', 'airfield_1'), (84, 103, 'south', 'airfield_1'), (106, 103, 'south', 'airfield_1'),
          (128, 103, 'south', 'airfield_1')]
 MASTS += [(x, MIRROR_Z - z, 'north', 'airfield_2') for (x, z, f, st) in MASTS if st == 'airfield_1']
@@ -3311,7 +3317,7 @@ DEFENSES = [
     ('mg1', 'defense_mg_1', 'defense_mg', (55, 10), (0, -1)), ('mg2', 'defense_mg_1', 'defense_mg', (135, 10), (0, -1)),
     ('mg3', 'defense_mg_1', 'defense_mg', (78, 76), (0, 1)), ('mg4', 'defense_mg_1', 'defense_mg', (123, 76), (0, 1)),
     ('cram1', 'defense_cram_1', 'defense_cram', (32, 52), (-1, 0)), ('cram2', 'defense_cram_1', 'defense_cram', (157, 52), (1, 0)),
-    ('sam1', 'defense_sam_1', 'defense_sam', (45, 76), (0, 1)), ('sam2', 'defense_sam_1', 'defense_sam', (145, 76), (0, 1)),
+    ('sam1', 'defense_sam_1', 'defense_sam', (45, 76), (0, 1)), ('sam2', 'defense_sam_1', 'defense_sam', (157, 76), (0, 1)),   # east of the short pad, clear of its rotor
     ('at1', 'defense_at_1', 'defense_at', (32, 29), (-1, 0)), ('at2', 'defense_at_1', 'defense_at', (157, 29), (1, 0)),
     # second stage: the flanks of the camp, watching over the vehicle park and the ground before the east annex
     ('mg5', 'defense_flank_1', 'defense_mg', (32, 15), (-1, 0)), ('mg6', 'defense_flank_1', 'defense_mg', (32, 67), (-1, 0)),
