@@ -95,6 +95,15 @@ public class MaSbw {
         });
         r.playToClient(de.masbw.fob.OutpostPayloads.Open.TYPE, de.masbw.fob.OutpostPayloads.Open.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.RadioScreen.open(p.radio(), p.data())));
+        // Einstellungen und Schwierigkeit
+        r.playToServer(de.masbw.settings.Settings.Request.TYPE, de.masbw.settings.Settings.Request.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.settings.Settings.requested(sp));
+        });
+        r.playToServer(de.masbw.settings.Settings.Save.TYPE, de.masbw.settings.Settings.Save.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.settings.Settings.saved(sp, p.values()));
+        });
+        r.playToClient(de.masbw.settings.Settings.View.TYPE, de.masbw.settings.Settings.View.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.SettingsScreen.view(p)));
         // Militärkarte
         r.playToServer(de.masbw.map.MapPayloads.Request.TYPE, de.masbw.map.MapPayloads.Request.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.map.MapPayloads.Request.handle(sp, p));

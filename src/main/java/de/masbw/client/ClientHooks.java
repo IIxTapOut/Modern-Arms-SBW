@@ -45,6 +45,7 @@ public final class ClientHooks {
     @SubscribeEvent
     public static void keys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) {
         e.register(ModKeys.MAP);
+        e.register(ModKeys.SETTINGS);
     }
 
     @SubscribeEvent

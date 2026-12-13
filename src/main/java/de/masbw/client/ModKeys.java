@@ -12,4 +12,7 @@ public final class ModKeys {
     public static final String CATEGORY = "key.categories.masbw";
     public static final KeyMapping MAP = new KeyMapping("key.masbw.map", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+    /** Einstellungen und Schwierigkeit (ohne Taste: im Pausenmenü oder in der Mod-Liste). */
+    public static final KeyMapping SETTINGS = new KeyMapping("key.masbw.settings", KeyConflictContext.IN_GAME,
+            InputConstants.UNKNOWN, CATEGORY);
 }

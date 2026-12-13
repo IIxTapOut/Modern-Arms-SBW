@@ -4,6 +4,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Einstellungen (config/masbw-common.toml). Grundsatz: casual – die eigene Seite darf stärker sein als der Gegner. */
 public final class Config {
+    /** Schwierigkeit: LEICHT, NORMAL und SCHWER setzen die mit [Voreinstellung] markierten Werte; EIGEN lässt sie, wie sie sind. */
+    public enum Preset { CUSTOM, RELAXED, NORMAL, HARD }
+
     private Config() {}
 
     private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
@@ -96,5 +99,63 @@ public final class Config {
             .comment("Feindliche Stellungen kommen auf die Militärkarte, sobald jemand in ihre Nähe kommt.")
             .define("mapDiscovery", true);
 
+    public static final ModConfigSpec.EnumValue<Preset> PRESET = B
+            .comment("Schwierigkeit: RELAXED (leicht), NORMAL oder HARD (schwer) setzen Söldnerschaden, Überfälle, Basisangriffe,",
+                    "Soldatenlimit, Baukosten und Lohn der Aufträge; CUSTOM lässt die Werte, wie sie unten stehen")
+            .defineEnum("difficultyPreset", Preset.CUSTOM);
+
     public static final ModConfigSpec SPEC = B.build();
+
+    /** Setzt die Werte der gewählten Schwierigkeit (beim Laden und bei jeder Änderung); speichert nur bei einer Änderung. */
+    public static boolean applyPreset() {
+        Preset p = PRESET.get();
+        if (p == Preset.CUSTOM) return false;
+        boolean changed = false;
+        for (var e : presetValues(p).entrySet()) changed |= setRaw(e.getKey(), e.getValue());
+        if (changed) SPEC.save();
+        return changed;
+    }
+
+    /** Was eine Schwierigkeit setzt, Wert für Wert (leer für CUSTOM); das Menü zeigt es vor dem Speichern. */
+    public static java.util.Map<ModConfigSpec.ConfigValue<?>, Object> presetValues(Preset p) {
+        java.util.Map<ModConfigSpec.ConfigValue<?>, Object> m = new java.util.LinkedHashMap<>();
+        if (p == Preset.CUSTOM) return m;
+        boolean relaxed = p == Preset.RELAXED, hard = p == Preset.HARD;
+        m.put(MERCENARY_DAMAGE, relaxed ? 0.35 : hard ? 0.8 : 0.45);
+        m.put(SOLDIER_DAMAGE, relaxed ? 1.2 : hard ? 0.8 : 1.0);
+        m.put(RAID_CHANCE, relaxed ? 0.02 : hard ? 0.08 : 0.03);
+        m.put(BASE_ATTACK_DAYS, relaxed ? 5 : hard ? 2 : 3);
+        m.put(BASE_ATTACK_STRENGTH, relaxed ? de.masbw.fob.FobAttacks.Intensity.LIGHT
+                : hard ? de.masbw.fob.FobAttacks.Intensity.HEAVY : de.masbw.fob.FobAttacks.Intensity.NORMAL);
+        m.put(SOLDIER_LIMIT, relaxed ? 12 : hard ? 6 : 8);
+        m.put(BUILD_COST, relaxed ? 0.75 : hard ? 1.25 : 1.0);
+        m.put(MISSION_REWARD, relaxed ? 1.25 : hard ? 0.8 : 1.0);
+        return m;
+    }
+
+    /** Ob die Schwierigkeit diesen Wert setzt. */
+    public static boolean inPreset(ModConfigSpec.ConfigValue<?> v) {
+        return presetValues(Preset.NORMAL).containsKey(v);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean setRaw(ModConfigSpec.ConfigValue<?> v, Object to) {
+        var cv = (ModConfigSpec.ConfigValue<Object>) v;
+        if (java.util.Objects.equals(cv.get(), to)) return false;
+        cv.set(to);
+        return true;
+    }
+
+    @net.neoforged.fml.common.EventBusSubscriber(modid = MaSbw.MODID)
+    public static final class Events {
+        @net.neoforged.bus.api.SubscribeEvent
+        public static void loaded(net.neoforged.fml.event.config.ModConfigEvent.Loading e) {
+            if (e.getConfig().getSpec() == SPEC) applyPreset();
+        }
+
+        @net.neoforged.bus.api.SubscribeEvent
+        public static void reloaded(net.neoforged.fml.event.config.ModConfigEvent.Reloading e) {
+            if (e.getConfig().getSpec() == SPEC) applyPreset();
+        }
+    }
 }
