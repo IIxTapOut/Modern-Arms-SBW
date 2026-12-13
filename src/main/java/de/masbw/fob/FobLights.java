@@ -11,9 +11,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 /**
  * The power supply of the base: once the generator yard stands, floodlight masts go up at the gates, the crossroads,
@@ -30,7 +30,8 @@ public final class FobLights {
     private FobLights() {}
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (e.getServer().getTickCount() % INTERVAL != 0) return;
         ServerLevel level = e.getServer().overworld();
         FobManager.Data d = FobManager.data(level);

@@ -14,8 +14,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +45,7 @@ public class FobGameTests {
             if (b.planned()) continue;
             h.assertTrue(plan.stages.containsKey(b.id()) && !plan.stages.get(b.id()).isEmpty(), b.id() + " hat Stücke");
             for (var c : b.cost().entrySet()) {
-                var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(c.getKey()));
+                var item = BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation(c.getKey()));
                 h.assertTrue(item != net.minecraft.world.item.Items.AIR && c.getValue() > 0, b.id() + " kostet " + c.getKey());
             }
         }
@@ -93,6 +93,17 @@ public class FobGameTests {
             if (SbwVehicles.helicopter(t) && !where.equals("Landeplatz")) problems.add(id + " passt auf keinen Landeplatz");
             if ((id.equals("a_10a") || id.equals("ju_87")) && !where.equals("Hangar")) problems.add(id + " passt in keinen Hangar");
         }
+        // alle Fahrzeugarten, die es gibt: welche ohne Bauplan sind
+        var withRecipe = new java.util.HashSet<EntityType<?>>();
+        for (var r : SbwVehicles.recipes(sl)) withRecipe.add(SbwVehicles.resultType(r));
+        for (var t : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+            if (withRecipe.contains(t) || de.masbw.compat.Hidden.vehicle(t)) continue;
+            if (!(t.create(sl) instanceof VehicleEntity v)) continue;
+            v.discard();
+            var size = SbwVehicles.size(sl, t);
+            log.append(String.format(Locale.ROOT, "OHNE-REZEPT %s %s %.1f %.1f %.1f%n", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t),
+                    SbwVehicles.kindOf(t), size.length(), size.width(), size.height()));
+        }
         MaSbw.LOG.info(log.toString());
         h.assertTrue(problems.isEmpty(), String.join("; ", problems));
         h.succeed();
@@ -103,7 +114,7 @@ public class FobGameTests {
     public static void kitsChangeTheVehicle(GameTestHelper h) {
         var sl = h.getLevel();
         Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
-        EntityType<?> t = SbwVehicles.type("bradley");
+        EntityType<?> t = SbwVehicles.type("vvp:bradley");
         VehicleEntity a = (VehicleEntity) t.create(sl), b = (VehicleEntity) t.create(sl);
         a.moveTo(at.x, at.y, at.z);
         b.moveTo(at.x, at.y + 8, at.z);
@@ -135,7 +146,7 @@ public class FobGameTests {
     public static void serviceRepairsAndLoads(GameTestHelper h) {
         var sl = h.getLevel();
         Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
-        VehicleEntity v = (VehicleEntity) SbwVehicles.type("bradley").create(sl);
+        VehicleEntity v = (VehicleEntity) SbwVehicles.type("vvp:bradley").create(sl);
         v.moveTo(at.x, at.y, at.z);
         sl.addFreshEntity(v);
         h.runAtTickTime(2, () -> {

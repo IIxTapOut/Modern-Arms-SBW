@@ -9,9 +9,9 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import de.masbw.net.ByteBufCodecs;
+import de.masbw.net.StreamCodec;
+import de.masbw.net.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public record RecruitPayload(BlockPos pos, int role) implements CustomPacketPayload {
     public static final Type<RecruitPayload> TYPE = new Type<>(MaSbw.id("recruit"));
     public static final StreamCodec<ByteBuf, RecruitPayload> CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, RecruitPayload::pos,
+            de.masbw.net.ByteBufCodecs.BLOCK_POS, RecruitPayload::pos,
             ByteBufCodecs.VAR_INT, RecruitPayload::role,
             RecruitPayload::new);
 
@@ -76,7 +76,7 @@ public record RecruitPayload(BlockPos pos, int role) implements CustomPacketPayl
         s.setYRot(front.toYRot());
         s.setYHeadRot(front.toYRot());
         sp.serverLevel().playSound(null, pos, SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1f, 0.75f);
-        sp.serverLevel().playSound(null, pos, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.NEUTRAL, 1f, 0.9f);
+        sp.serverLevel().playSound(null, pos, SoundEvents.ARMOR_EQUIP_IRON, SoundSource.NEUTRAL, 1f, 0.9f);
         sp.displayClientMessage(Component.translatable("message.masbw.soldier.recruited",
                 Component.translatable("soldier_role.masbw." + role.id())), true);
         return s;

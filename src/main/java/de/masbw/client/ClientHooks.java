@@ -14,14 +14,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Client-Seite: Renderer und der Kasernen-Bildschirm. */
-@EventBusSubscriber(modid = MaSbw.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MaSbw.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class ClientHooks {
     private ClientHooks() {}
 
@@ -43,15 +42,15 @@ public final class ClientHooks {
     }
 
     @SubscribeEvent
-    public static void keys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) {
+    public static void keys(net.minecraftforge.client.event.RegisterKeyMappingsEvent e) {
         e.register(ModKeys.MAP);
         e.register(ModKeys.SETTINGS);
     }
 
     @SubscribeEvent
-    public static void layers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent e) {
-        e.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR, MaSbw.id("map_target"),
-                de.masbw.client.map.MapClient::renderHud);
+    public static void overlays(net.minecraftforge.client.event.RegisterGuiOverlaysEvent e) {
+        e.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.CROSSHAIR.id(), "map_target",
+                (gui, g, pt, w, h) -> de.masbw.client.map.MapClient.renderHud(g, pt));
     }
 
     public static void openBarracks(BlockPos pos) {
@@ -73,12 +72,12 @@ public final class ClientHooks {
         }
 
         @Override
-        protected void init() {
+        public void init() {
             int left = width / 2 - 170;
             for (SoldierRole r : SoldierRole.values()) {
                 int y = top() + r.ordinal() * ROW;
                 addRenderableWidget(Button.builder(Component.translatable("screen.masbw.barracks.hire", r.cost),
-                        b -> PacketDistributor.sendToServer(new RecruitPayload(pos, r.ordinal()))).bounds(left + 250, y + 6, 90, 20).build());
+                        b -> de.masbw.net.Net.sendToServer(new RecruitPayload(pos, r.ordinal()))).bounds(left + 250, y + 6, 90, 20).build());
             }
         }
 
@@ -91,14 +90,15 @@ public final class ClientHooks {
 
         private static ItemStack icon(SoldierRole r) {
             for (String id : r.guns) {
-                Item it = SbwGuns.item(id);
-                if (it != null) return new ItemStack(it);
+                ItemStack st = de.masbw.combat.TaczGuns.create(id, 1f);
+                if (!st.isEmpty()) return st;
             }
             return new ItemStack(Items.IRON_SWORD);
         }
 
         @Override
         public void render(GuiGraphics g, int mx, int my, float pt) {
+            renderBackground(g);
             super.render(g, mx, my, pt);
             int left = width / 2 - 170;
             g.drawCenteredString(font, title, width / 2, top() - 30, 0xFFE8C547);

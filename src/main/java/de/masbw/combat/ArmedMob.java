@@ -15,22 +15,22 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Ein Kämpfer mit einer SBW-Waffe (Söldner, Soldaten). {@link GunFightGoal} führt ihn; der Kämpfer sagt, auf welche
+ * Ein Kämpfer mit einer TaCZ-Waffe (Söldner, Soldaten). {@link GunFightGoal} führt ihn; der Kämpfer sagt, auf welche
  * Entfernung er am liebsten kämpft, wie lang seine Feuerstöße sind und ob er seinen Posten verlassen darf.
  */
 public interface ArmedMob {
     PathfinderMob self();
 
-    /** Trägt er eine SBW-Waffe in der Hand? */
+    /** Trägt er eine TaCZ-Waffe in der Hand? */
     default boolean armed() {
-        return SbwGuns.isGun(self().getMainHandItem());
+        return TaczGuns.isGun(self().getMainHandItem());
     }
 
     int grenades();
 
     void setGrenades(int n);
 
-    /** Streuung in Grad, die er dem SBW-Schuss mitgibt (beim Spieler: Hüfte ~ 2-6, Zielen ~ 0-1). */
+    /** Streuung in Grad, die er zur Streuung der TaCZ-Waffe dazugibt. */
     float spread(boolean moving);
 
     /** Bevorzugte Entfernung zum Ziel: {nächste, weiteste}. */
@@ -74,18 +74,13 @@ public interface ArmedMob {
         return SoundSource.HOSTILE;
     }
 
-    /** Ein einzelner Schuss mit der SBW-Waffe auf einen Punkt (Schießstand: ohne Ziel, Reserve bleibt voll). */
+    /** Ein einzelner Schuss mit der Waffe in der Hand auf einen Punkt (Schießstand: ohne Ziel, Reserve bleibt voll). */
     static boolean fireAt(PathfinderMob mob, Vec3 aim, float spread) {
-        if (!(mob.level() instanceof ServerLevel sl) || !SbwGuns.isGun(mob.getMainHandItem())) return false;
-        var d = com.atsuishio.superbwarfare.data.gun.GunData.from(mob.getMainHandItem());
-        SbwGuns.topUp(d);
-        if (!d.hasEnoughAmmoToShoot(mob)) d.reloadAmmo(null);
-        Vec3 eye = mob.getEyePosition();
+        if (!(mob.level() instanceof ServerLevel) || !TaczGuns.isGun(mob.getMainHandItem())) return false;
+        TaczGuns.tick(mob);
         mob.getLookControl().setLookAt(aim.x, aim.y, aim.z, 360f, 360f);
-        d.shoot(new com.atsuishio.superbwarfare.data.gun.ShootParameters(mob, mob, sl, eye, aim.subtract(eye).normalize(), d, spread,
-                false, null, null));
-        d.save();
-        return true;
+        if (!TaczGuns.ready(mob)) return false;
+        return TaczGuns.fire(mob, aim, spread, true);
     }
 
     /** Wirft eine SBW-Splittergranate, so dass sie in der Nähe des Punkts landet. */

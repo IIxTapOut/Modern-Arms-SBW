@@ -193,15 +193,15 @@ public class SiloHatchBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
+    public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         if (open >= 0) tag.putFloat("open", open);
         tag.putBoolean("want", want);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         float o = tag.contains("open") ? tag.getFloat("open") : -1;
         if (level != null && level.isClientSide && open >= 0 && o >= 0 && Math.abs(o - open) < 1f) prev = open;
         else prev = o;
@@ -210,12 +210,17 @@ public class SiloHatchBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider reg) {
-        return saveWithoutMetadata(reg);
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
     }
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return new net.minecraft.world.phys.AABB(getBlockPos()).inflate(REACH + 1, 2, REACH + 1);
     }
 }

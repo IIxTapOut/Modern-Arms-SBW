@@ -2,9 +2,7 @@ package de.masbw.client.ui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -20,8 +18,8 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
 
 /**
@@ -92,42 +90,57 @@ public final class Hologram {
         if (fade > 0 && --fade == 0) clear();
     }
 
-    /** A vertex sink that lights every vertex fully: a hologram glows, whatever the light where it stands. */
+    /** Eine Vertex-Senke, die jeden Punkt voll beleuchtet: ein Hologramm leuchtet, egal wie hell es dort ist. */
     private record Bright(VertexConsumer d) implements VertexConsumer {
         @Override
-        public VertexConsumer addVertex(float x, float y, float z) {
-            d.addVertex(x, y, z);
+        public VertexConsumer vertex(double x, double y, double z) {
+            d.vertex(x, y, z);
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int r, int g, int b, int a) {
-            d.setColor(r, g, b, a);
+        public VertexConsumer color(int r, int g, int b, int a) {
+            d.color(r, g, b, a);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv(float u, float v) {
-            d.setUv(u, v);
+        public VertexConsumer uv(float u, float v) {
+            d.uv(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv1(int u, int v) {
-            d.setUv1(u, v);
+        public VertexConsumer overlayCoords(int u, int v) {
+            d.overlayCoords(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv2(int u, int v) {
-            d.setUv2(240, 240);
+        public VertexConsumer uv2(int u, int v) {
+            d.uv2(240, 240);
             return this;
         }
 
         @Override
-        public VertexConsumer setNormal(float x, float y, float z) {
-            d.setNormal(x, y, z);
+        public VertexConsumer normal(float x, float y, float z) {
+            d.normal(x, y, z);
             return this;
+        }
+
+        @Override
+        public void endVertex() {
+            d.endVertex();
+        }
+
+        @Override
+        public void defaultColor(int r, int g, int b, int a) {
+            d.defaultColor(r, g, b, a);
+        }
+
+        @Override
+        public void unsetDefaultColor() {
+            d.unsetDefaultColor();
         }
     }
 
@@ -138,8 +151,9 @@ public final class Hologram {
         if (data == null || data.length == 0 || mc.level == null) return;
         var dispatcher = mc.getBlockRenderer();
         RandomSource r = RandomSource.create();
-        try (ByteBufferBuilder bytes = new ByteBufferBuilder(Math.max(4096, data.length / 2 * 256))) {
-            BufferBuilder bb = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+        {
+            BufferBuilder bb = new BufferBuilder(Math.max(4096, data.length / 2 * 256));
+            bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
             VertexConsumer out = new Bright(bb);
             PoseStack ps = new PoseStack();
             BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
@@ -158,7 +172,7 @@ public final class Hologram {
                 }
                 ps.popPose();
             }
-            MeshData mesh = bb.build();
+            BufferBuilder.RenderedBuffer mesh = bb.endOrDiscardIfEmpty();
             if (mesh == null) return;
             vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
             vbo.bind();
@@ -172,7 +186,7 @@ public final class Hologram {
         if (pending != null) bake();
         if (vbo == null) return;
         Vec3 cam = e.getCamera().getPosition();
-        float pulse = 0.5f + 0.5f * Mth.sin((age + e.getPartialTick().getGameTimeDeltaPartialTick(false)) * 0.12f);
+        float pulse = 0.5f + 0.5f * Mth.sin((age + e.getPartialTick()) * 0.12f);
         float alpha = (0.42f + 0.18f * pulse) * (fade < 0 ? 1f : fade / (float) FADE);
         RenderType rt = RenderType.translucent();
         rt.setupRenderState();
@@ -180,7 +194,7 @@ public final class Hologram {
         if (shader != null) {
             RenderSystem.setShaderColor(0.55f, 0.92f, 1.0f, alpha);
             if (shader.CHUNK_OFFSET != null) shader.CHUNK_OFFSET.set(0f, 0f, 0f);
-            Matrix4f mv = new Matrix4f(e.getModelViewMatrix()).translate(
+            Matrix4f mv = new Matrix4f(e.getPoseStack().last().pose()).translate(
                     (float) (origin.getX() - cam.x), (float) (origin.getY() - cam.y), (float) (origin.getZ() - cam.z));
             vbo.bind();
             vbo.drawWithShader(mv, e.getProjectionMatrix(), shader);

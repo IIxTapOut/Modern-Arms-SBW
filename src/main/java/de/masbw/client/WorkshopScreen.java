@@ -18,7 +18,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,7 +78,7 @@ public class WorkshopScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    public void init() {
         int l = left(), tp = top();
         addRenderableWidget(Button.builder(Component.translatable("screen.masbw.workshop.tab_build"), b -> switchTab(0))
                 .bounds(l, tp - 22, 100, 20).build()).active = tab != 0;
@@ -118,7 +117,7 @@ public class WorkshopScreen extends Screen {
             boolean crate = r.getBoolean("crate");
             boolean level = crate || data.getInt("level") >= r.getInt("need");
             Button b = Button.builder(Component.translatable(crate ? "screen.masbw.workshop.build_crate" : "screen.masbw.workshop.build"),
-                    x -> PacketDistributor.sendToServer(new VehicleWorkshop.Action(pos, 0, r.getString("type"), 0)))
+                    x -> de.masbw.net.Net.sendToServer(new VehicleWorkshop.Action(pos, 0, r.getString("type"), 0)))
                     .bounds(l + W - 124, tp + H - 24, 120, 20).build();
             b.active = level && (creative() || affordable(r.getList("cost", Tag.TAG_COMPOUND)));
             addRenderableWidget(b);
@@ -128,7 +127,7 @@ public class WorkshopScreen extends Screen {
                 CompoundTag k = kits.getCompound(i);
                 if (k.getBoolean("has")) continue;
                 Button b = Button.builder(Component.translatable("screen.masbw.workshop.fit"),
-                        x -> PacketDistributor.sendToServer(new VehicleWorkshop.Action(pos, 1, k.getString("id"), r.getInt("eid"))))
+                        x -> de.masbw.net.Net.sendToServer(new VehicleWorkshop.Action(pos, 1, k.getString("id"), r.getInt("eid"))))
                         .bounds(l + W - 64, tp + 92 + i * 24, 60, 20).build();
                 b.active = creative() || affordable(k.getList("cost", Tag.TAG_COMPOUND));
                 addRenderableWidget(b);
@@ -171,6 +170,7 @@ public class WorkshopScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g);
         super.render(g, mx, my, pt);
         int l = left(), tp = top();
         g.fill(l - 2, tp - 2, l + W + 2, tp + H + 2, 0xC0101010);
@@ -311,7 +311,7 @@ public class WorkshopScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
-        renderTransparentBackground(g);
+    public void renderBackground(GuiGraphics g) {
+        super.renderBackground(g);
     }
 }

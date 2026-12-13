@@ -198,16 +198,16 @@ public class SlidingGateBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
+    public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         if (progress >= 0) tag.putFloat("progress", progress);
         tag.putInt("length", length);
         tag.putBoolean("blocked", blocked);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         float p = tag.contains("progress") ? tag.getFloat("progress") : -1;
         // on the client a fresh value is taken over smoothly
         if (level != null && level.isClientSide && progress >= 0 && p >= 0 && Math.abs(p - progress) < 1.5f) prev = progress;
@@ -218,12 +218,20 @@ public class SlidingGateBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider reg) {
-        return saveWithoutMetadata(reg);
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
     }
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        net.minecraft.core.BlockPos p = getBlockPos();
+        net.minecraft.core.Direction f = out();
+        int len = Math.max(1, length()) + 1;
+        return new net.minecraft.world.phys.AABB(p).expandTowards(f.getStepX() * len, SlidingGateBlockEntity.MAX_HEIGHT, f.getStepZ() * len);
     }
 }

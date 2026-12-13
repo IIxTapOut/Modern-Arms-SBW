@@ -145,15 +145,15 @@ public class BoomBarrierBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
+    public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         if (angle >= 0) tag.putFloat("angle", angle);
         tag.putInt("length", length);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         float a = tag.contains("angle") ? tag.getFloat("angle") : -1;
         // the client keeps its own swing; it only takes over the angle when it has none yet
         if (!(level != null && level.isClientSide && angle >= 0)) angle = prev = a;
@@ -161,12 +161,17 @@ public class BoomBarrierBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider reg) {
-        return saveWithoutMetadata(reg);
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
     }
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return new net.minecraft.world.phys.AABB(getBlockPos()).inflate(BoomBarrierBlockEntity.DEFAULT_ARM + 3);
     }
 }

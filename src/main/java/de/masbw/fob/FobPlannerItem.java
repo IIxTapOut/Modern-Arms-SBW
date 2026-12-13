@@ -30,7 +30,7 @@ public class FobPlannerItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack st, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack st, @javax.annotation.Nullable net.minecraft.world.level.Level ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tooltip.masbw.fob_planner").withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 }

@@ -6,16 +6,16 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Was ein Söldner in seinem Trupp macht – jede Rolle mit eigenem Aussehen, eigenen SBW-Waffen und Verhalten:
+ * Was ein Söldner in seinem Trupp macht – jede Rolle mit eigenem Aussehen, eigenen TaCZ-Waffen und Verhalten:
  * Schütze (Allrounder), Scharfschütze (Ghillie, Zielfernrohr blitzt), Schwerer (MG, zäh), Sanitäter, Offizier
  * (funkt sein Ziel an alle Söldner in der Nähe).
  */
 public enum MercenaryRole {
     RIFLEMAN(55, null, 24, 0.30, 2.6f),
-    SNIPER(11, List.of("svd", "mosin_nagant", "k_98", "hunting_rifle"), 22, 0.30, 0.9f),
-    HEAVY(12, List.of("rpk", "m_60"), 36, 0.25, 3.2f),
-    MEDIC(12, List.of("mp_5", "glock_17"), 24, 0.32, 2.8f),
-    OFFICER(10, List.of("m_1911", "ak_12", "m_4"), 28, 0.30, 2.2f);
+    SNIPER(11, List.of("svd", "kar98", "m700"), 22, 0.30, 0.9f),
+    HEAVY(12, List.of("rpk", "pkm"), 36, 0.25, 3.2f),
+    MEDIC(12, List.of("ump45", "glock_17"), 24, 0.32, 2.8f),
+    OFFICER(10, List.of("m1911", "ak12", "ak74m"), 28, 0.30, 2.2f);
 
     public final int weight;
     /** null = allgemeiner Waffenpool (Pistole, MP, Gewehr, Flinte) */

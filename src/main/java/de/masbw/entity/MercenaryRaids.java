@@ -21,9 +21,9 @@ import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +55,7 @@ public final class MercenaryRaids {
         /** Where the attackers fell and what they fired (for the spoils crate). */
         public final List<BlockPos> fallen = new ArrayList<>();
         /** Die Munition, die die Gefallenen dabeihatten (für die Beutekiste). */
-        public final List<net.minecraft.world.item.Item> ammo = new ArrayList<>();
+        public final List<net.minecraft.world.item.ItemStack> ammo = new ArrayList<>();
         /** Where the spoils crate was left (after a won base attack). */
         public BlockPos spoils;
 
@@ -145,8 +145,9 @@ public final class MercenaryRaids {
     }
 
     @SubscribeEvent
-    public static void tick(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level)) return;
+    public static void tick(TickEvent.LevelTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        if (!(e.level instanceof ServerLevel level)) return;
         for (Raid r : new ArrayList<>(ACTIVE)) {
             if (r.level != level) continue;
             r.tick();
@@ -217,7 +218,7 @@ public final class MercenaryRaids {
             if (m == null) continue;
             m.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
             m.setRole(role);
-            m.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
+            m.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null, null);
             m.setPersistenceRequired();
             m.setRaidCenter(center);
             level.addFreshEntity(m);

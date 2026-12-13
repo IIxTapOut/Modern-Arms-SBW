@@ -31,9 +31,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -235,7 +235,7 @@ public final class Outposts {
         /** Game time of the next supply run. */
         long nextRun;
 
-        static Data load(CompoundTag t, HolderLookup.Provider reg) {
+        static Data load(CompoundTag t) {
             Data d = new Data();
             for (Tag e : t.getList("outposts", Tag.TAG_COMPOUND)) d.list.add(Outpost.load((CompoundTag) e));
             d.nextId = Math.max(1, t.getInt("nextId"));
@@ -244,7 +244,7 @@ public final class Outposts {
         }
 
         @Override
-        public CompoundTag save(CompoundTag t, HolderLookup.Provider reg) {
+        public CompoundTag save(CompoundTag t) {
             ListTag l = new ListTag();
             for (Outpost o : list) l.add(o.save());
             t.put("outposts", l);
@@ -256,7 +256,7 @@ public final class Outposts {
 
     public static Data data(ServerLevel level) {
         return level.getServer().overworld().getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null), "masbw_outposts");
+                .computeIfAbsent(Data::load, Data::new, "masbw_outposts");
     }
 
     public static List<Outpost> all(ServerLevel level) {
@@ -405,7 +405,7 @@ public final class Outposts {
     }
 
     private static Item item(String id) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        return BuiltInRegistries.ITEM.get(new ResourceLocation(id));
     }
 
     private static Component joined(List<Component> parts) {
@@ -567,7 +567,7 @@ public final class Outposts {
             if (tag != null) {
                 var be = level.getBlockEntity(m);
                 if (be != null) {
-                    be.loadWithComponents(tag, level.registryAccess());
+                    be.load(tag);
                     be.setChanged();
                     level.sendBlockUpdated(m, s, s, Block.UPDATE_CLIENTS);
                 }
@@ -601,7 +601,8 @@ public final class Outposts {
     // ------------------------------------------------------------------ ticking
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         ServerLevel level = e.getServer().overworld();
         long now = level.getGameTime();
         // the survey outline for whoever has one open

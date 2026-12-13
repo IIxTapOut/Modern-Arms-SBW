@@ -13,7 +13,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The radio of an outpost, drawn as a field radio: an olive set with a dark green screen. It shows how the outpost
@@ -63,11 +62,11 @@ public class RadioScreen extends Screen {
     }
 
     private void send(String action) {
-        PacketDistributor.sendToServer(new OutpostPayloads.Action(radio, action));
+        de.masbw.net.Net.sendToServer(new OutpostPayloads.Action(radio, action));
     }
 
     @Override
-    protected void init() {
+    public void init() {
         int l = left(), t = top();
         boolean here = data.getBoolean("respawn");
         Button respawn = Button.builder(Component.translatable("screen.masbw.radio.respawn",
@@ -121,8 +120,8 @@ public class RadioScreen extends Screen {
 
     /** The set itself goes under the buttons. */
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
-        super.renderBackground(g, mx, my, pt);
+    public void renderBackground(GuiGraphics g) {
+        super.renderBackground(g);
         int l = left(), t = top();
         // the set: olive casing with a darker rim, screws in the corners, a handle on top
         g.fill(l + W / 2 - 50, t - 6, l + W / 2 + 50, t, OLIVE_DARK);
@@ -141,6 +140,7 @@ public class RadioScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g);
         super.render(g, mx, my, pt);
         int l = left(), t = top();
         g.drawString(font, Component.translatable("screen.masbw.radio").getString().toUpperCase(java.util.Locale.ROOT), l + 12, t + 8, 0xFFE8E0B0, false);

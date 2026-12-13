@@ -1,6 +1,5 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -14,7 +13,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The alarm siren on the roof of the command post: a motor siren with its horn (it wails from {@link FobAlarm}). */
 public class SirenBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<SirenBlock> CODEC = simpleCodec(SirenBlock::new);
     private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 12, 13);
 
     public SirenBlock(Properties p) {
@@ -23,12 +21,7 @@ public class SirenBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING);
     }
 
@@ -38,7 +31,7 @@ public class SirenBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+    public VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return SHAPE;
     }
 }

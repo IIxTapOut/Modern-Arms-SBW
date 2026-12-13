@@ -4,20 +4,18 @@ import de.masbw.MaSbw;
 import de.masbw.client.ModKeys;
 import de.masbw.map.MapMarker;
 import de.masbw.map.MapPayloads;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.event.level.ChunkEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.ChunkEvent;
 
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -59,7 +57,7 @@ public final class MapClient {
     }
 
     public static void request(int action, int x, int z) {
-        if (Minecraft.getInstance().getConnection() != null) PacketDistributor.sendToServer(new MapPayloads.Request(action, x, z));
+        if (Minecraft.getInstance().getConnection() != null) de.masbw.net.Net.sendToServer(new MapPayloads.Request(action, x, z));
     }
 
     @SubscribeEvent
@@ -72,7 +70,8 @@ public final class MapClient {
     }
 
     @SubscribeEvent
-    public static void onTick(ClientTickEvent.Post e) {
+    public static void onTick(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         ticks++;
@@ -114,7 +113,7 @@ public final class MapClient {
     }
 
     /** Top of the screen: where the map target lies, while the map is carried. */
-    public static void renderHud(GuiGraphics g, DeltaTracker dt) {
+    public static void renderHud(GuiGraphics g, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.screen != null || !MapPayloads.carriesMap(mc.player)) return;
         MapMarker t = null;

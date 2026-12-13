@@ -24,10 +24,10 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.TickEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -96,7 +96,8 @@ public final class CruiseStrikes {
     }
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         MinecraftServer server = e.getServer();
         if (!LOST.isEmpty()) {
             List<Strike> lost = new ArrayList<>(LOST);
@@ -178,6 +179,7 @@ public final class CruiseStrikes {
      */
     public static void impact(ServerLevel sl, Vec3 c, @Nullable Entity source, @Nullable UUID owner) {
         impacts++;
+        if (Boolean.getBoolean("masbw.debugImpacts")) MaSbw.LOG.info("Einschlag bei {}", c, new Throwable());
         if (source instanceof CruiseMissileEntity && !WATCH.isEmpty()) DONE.add(source.getUUID());
         lastImpact = c;
         lastImpactTime = sl.getGameTime();
@@ -195,7 +197,7 @@ public final class CruiseStrikes {
         // die Explosion macht SBW: Schaden an Lebewesen und Fahrzeugen (über deren Hitboxen), Blockschaden nach der
         // SBW-Einstellung "explosion_destroy", der große Feuerpilz
         new CustomExplosion.Builder(direct).position(c).attacker(by).damage(WARHEAD_DAMAGE).radius(RADIUS)
-                .fireTime(100).withParticleType(ParticleTool.ParticleType.EPIC).explode();
+                .fireTime(100).withParticleType(ParticleTool.ParticleType.GIANT).explode();
         int blocks = 0;
         var r = sl.random;
         sl.playSound(null, c.x, c.y, c.z, ModSounds.CRUISE_IMPACT.get(), SoundSource.NEUTRAL, 32f, 0.9f + r.nextFloat() * 0.1f);
@@ -204,7 +206,7 @@ public final class CruiseStrikes {
             if (d < 300 || d > 3000) continue;
             // far off: a deep thud from that direction, a moment later
             Vec3 at = p.getEyePosition().add(c.subtract(p.getEyePosition()).normalize().scale(24));
-            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(ModSounds.CRUISE_FAR, SoundSource.NEUTRAL,
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.CRUISE_FAR.get()), SoundSource.NEUTRAL,
                     at.x, at.y, at.z, (float) Mth.clamp(2.2 - d / 1500, 0.4, 2), 1f, r.nextLong()));
         }
         if (shooter != null)

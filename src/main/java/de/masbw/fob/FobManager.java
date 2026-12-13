@@ -28,9 +28,9 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
@@ -93,7 +93,7 @@ public final class FobManager {
         /** Blocks of the base broken by blasts and shots, with what stood there (FobRepair). */
         final java.util.Map<BlockPos, BlockState> damage = new java.util.LinkedHashMap<>();
 
-        static Data load(CompoundTag t, HolderLookup.Provider reg) {
+        static Data load(CompoundTag t) {
             Data d = new Data();
             d.founded = t.getBoolean("founded");
             d.origin = BlockPos.of(t.getLong("origin"));
@@ -112,7 +112,7 @@ public final class FobManager {
             d.factoryState = t.getInt("factoryState");
             d.powder = t.getDouble("powder");
             d.metal = t.getDouble("metal");
-            var blocks = reg.lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK);
+            var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
             t.getList("damage", Tag.TAG_COMPOUND).forEach(x -> {
                 CompoundTag c = (CompoundTag) x;
                 d.damage.put(BlockPos.of(c.getLong("pos")), net.minecraft.nbt.NbtUtils.readBlockState(blocks, c.getCompound("state")));
@@ -121,7 +121,7 @@ public final class FobManager {
         }
 
         @Override
-        public CompoundTag save(CompoundTag t, HolderLookup.Provider reg) {
+        public CompoundTag save(CompoundTag t) {
             t.putBoolean("founded", founded);
             t.putLong("origin", origin.asLong());
             t.putInt("rot", rot.ordinal());
@@ -161,7 +161,7 @@ public final class FobManager {
 
     public static Data data(ServerLevel level) {
         ServerLevel ow = level.getServer().overworld();
-        return ow.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null), NAME);
+        return ow.getDataStorage().computeIfAbsent(Data::load, Data::new, NAME);
     }
 
     // ------------------------------------------------------------------ a job: survey, level, build
@@ -374,8 +374,9 @@ public final class FobManager {
     // ------------------------------------------------------------------ ticking
 
     @SubscribeEvent
-    public static void tick(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+    public static void tick(TickEvent.LevelTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        if (!(e.level instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         FobPlan plan = FobPlan.get(level.getServer());
         for (Iterator<Map.Entry<UUID, Job>> it = PREVIEWS.entrySet().iterator(); it.hasNext(); ) {
             var en = it.next();
@@ -766,7 +767,7 @@ public final class FobManager {
                 if (tag != null) {
                     var be = level.getBlockEntity(m);
                     if (be != null) {
-                        be.loadWithComponents(tag, level.registryAccess());
+                        be.load(tag);
                         be.setChanged();
                         level.sendBlockUpdated(m, s, s, Block.UPDATE_CLIENTS);
                     }
@@ -790,7 +791,7 @@ public final class FobManager {
                 if (in.isEmpty()) {
                     c.setItem(k, st.copy());
                     st.setCount(0);
-                } else if (ItemStack.isSameItemSameComponents(in, st) && in.getCount() < in.getMaxStackSize()) {
+                } else if (ItemStack.isSameItemSameTags(in, st) && in.getCount() < in.getMaxStackSize()) {
                     int n = Math.min(st.getCount(), in.getMaxStackSize() - in.getCount());
                     in.grow(n);
                     st.shrink(n);
@@ -906,7 +907,7 @@ public final class FobManager {
             list.add(e);
         }
         t.put("b", list);
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new FobPayloads.Menu(table, t));
+        de.masbw.net.Net.sendToPlayer(p, new FobPayloads.Menu(table, t));
     }
 
     /** Who may change the attack settings at the table: the owner of a single-player world, or an operator. */
@@ -983,7 +984,7 @@ public final class FobManager {
         if (p.getAbilities().instabuild) return true;
         ServerLevel level = p.serverLevel();
         for (var c : cost.entrySet()) {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey()));
+            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(c.getKey()));
             if (count(p, item) + FobLayout.inStore(level, item) < c.getValue()) {
                 p.displayClientMessage(Component.translatable("message.masbw.fob.too_poor").withStyle(ChatFormatting.RED), true);
                 return false;
@@ -991,7 +992,7 @@ public final class FobManager {
         }
         int fromStore = 0;
         for (var c : cost.entrySet()) {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.getKey()));
+            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(c.getKey()));
             int own = Math.min(count(p, item), c.getValue());
             take(p, item, own);
             if (c.getValue() > own) fromStore += FobLayout.takeFromStore(level, item, c.getValue() - own);
@@ -1011,7 +1012,7 @@ public final class FobManager {
         if (!level.getBlockState(table).is(de.masbw.registry.ModBlocks.FOB_COMMAND.get())
                 || p.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(table)) > TABLE_REACH * TABLE_REACH) return;
         FobPayloads.Preview pv = preview(level, table, id);
-        if (pv != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, pv);
+        if (pv != null) de.masbw.net.Net.sendToPlayer(p, pv);
     }
 
     /**

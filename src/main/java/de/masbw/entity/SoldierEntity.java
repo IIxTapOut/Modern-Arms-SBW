@@ -77,8 +77,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     /** Wie weit hoch und runter Soldaten und Söldner nach Zielen schauen (ein Turm ist 6 hoch). */
     public static final double SEARCH_HEIGHT = 16;
-    /** RPG: Raketen dabei, Reichweite, Mindestabstand, alle so viele Ticks außerhalb eines Gefechts eine neue. */
-    public static final int MAX_ROCKETS = 3, ROCKET_RANGE = 80, ROCKET_MIN = 8, ROCKET_RESUPPLY = 600;
+    /** Javelin: Flugkörper dabei, Reichweite, Mindestabstand, alle so viele Ticks außerhalb eines Gefechts ein neuer. */
+    public static final int MAX_ROCKETS = 3, ROCKET_RANGE = 80, ROCKET_MIN = 18, ROCKET_RESUPPLY = 600;
     public static final int ROCKET_AIM = 25, ROCKET_COOLDOWN = 80;
     /** Pionier: Suchradius für beschädigte Fahrzeuge, Ticks je Reparaturschritt, Anteil je Schritt. */
     public static final int REPAIR_RADIUS = 20, REPAIR_TICKS = 30;
@@ -124,11 +124,16 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {
-        super.defineSynchedData(b);
-        b.define(ROLE, 0);
-        b.define(ORDER, 0);
-        b.define(OWNER, Optional.empty());
+    public double getMyRidingOffset() {
+        return -0.6;
+    }
+
+    @Override
+    public void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ROLE, 0);
+        this.entityData.define(ORDER, 0);
+        this.entityData.define(OWNER, Optional.empty());
     }
 
     // ------------------------------------------------------------------ anwerben
@@ -149,7 +154,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         }
         s.setRole(role);
         s.equip(sl.getRandom());
-        s.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.MOB_SUMMONED, null);
+        s.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.MOB_SUMMONED, null, null);
         sl.addFreshEntity(s);
         return s;
     }
@@ -183,7 +188,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     private void equip(RandomSource rnd) {
         SoldierRole r = role();
-        setItemSlot(EquipmentSlot.MAINHAND, SbwGuns.pick(r.guns, rnd, Config.SOLDIER_DAMAGE.get().floatValue()));
+        setItemSlot(EquipmentSlot.MAINHAND, de.masbw.combat.TaczGuns.pick(r.guns, rnd, Config.SOLDIER_DAMAGE.get().floatValue()));
         if (r != SoldierRole.MARKSMAN) setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         if (r == SoldierRole.RIFLEMAN || r == SoldierRole.MACHINE_GUNNER || r == SoldierRole.ANTI_TANK)
             setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
@@ -268,7 +273,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         s.garrison = outpost;
         s.setRole(role);
         s.equip(sl.getRandom());
-        s.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.MOB_SUMMONED, null);
+        s.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.MOB_SUMMONED, null, null);
         sl.addFreshEntity(s);
         return s;
     }
@@ -326,14 +331,14 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     // ------------------------------------------------------------------ KI
 
     @Override
-    protected EntityDimensions getDefaultDimensions(Pose pose) {
-        var d = super.getDefaultDimensions(pose);
+    public EntityDimensions getDimensions(Pose pose) {
+        var d = super.getDimensions(pose);
         if (pose == Pose.SWIMMING) return d.scale(1f, 0.3f); // verwundet am Boden
         return pose == Pose.CROUCHING ? d.scale(1f, 0.82f) : d;
     }
 
     @Override
-    protected void registerGoals() {
+    public void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(0, new WoundedGoal(this));
         goalSelector.addGoal(1, new RescueGoal(this));
@@ -351,7 +356,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
                 e -> e instanceof Enemy && !(e instanceof SoldierEntity)) {
             @Override
-            protected AABB getTargetSearchArea(double r) {
+            public AABB getTargetSearchArea(double r) {
                 return mob.getBoundingBox().inflate(r, SEARCH_HEIGHT, r);
             }
         });
@@ -418,7 +423,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         if (patient.getHealth() < want) patient.setHealth(want);
         if (patient instanceof SoldierEntity w) w.setWounded(false);
         by.swing(InteractionHand.OFF_HAND);
-        by.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 1f, 1.1f);
+        by.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.NEUTRAL, 1f, 1.1f);
         if (by.level() instanceof ServerLevel sl)
             sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.3, patient.getZ(), 3, 0.3, 0.2, 0.3, 0);
     }
@@ -474,7 +479,10 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         return (hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceTo(c) < e.getBbWidth() * 0.6 + 1) && mayGrenade(c);
     }
 
-    /** Eine Rakete aus dem SBW-RPG auf die Mitte des Ziels, ein fahrendes Ziel vorgehalten. */
+    /**
+     * Ein Javelin (SBW) auf das Ziel: der Flugkörper sucht es selbst; ab 40 Blöcken im Überkopfangriff auf das dünne Dach,
+     * näher dran im Direktflug.
+     */
     void fireRocket(Entity target, ItemStack tube) {
         if (!(level() instanceof ServerLevel sl) || rockets <= 0 || !SbwGuns.isGun(tube)) return;
         GunData d = GunData.from(tube);
@@ -482,11 +490,14 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         if (!d.hasEnoughAmmoToShoot(this)) d.reloadAmmo(null);
         Vec3 eye = getEyePosition();
         Vec3 c = target.getBoundingBox().getCenter();
-        double t = c.distanceTo(eye) / 4.0; // die Rakete beschleunigt: grob 4 Blöcke je Tick im Mittel
-        Vec3 aim = c.add(target.getDeltaMovement().scale(t)).add(0, Math.min(3, c.distanceTo(eye) * 0.02), 0);
-        Vec3 dir = aim.subtract(eye).normalize();
+        d.selectedFireMode.set(c.distanceTo(eye) >= 40 ? 1 : 0);
+        Vec3 dir = c.subtract(eye).normalize();
+        // SBW hebt den Flugkörper beim Start um 0,3 an: so viel tiefer anlegen
+        Vec3 look = new Vec3(dir.x, dir.y - 0.3, dir.z).normalize();
         lookAt(target, 360f, 360f);
-        d.shoot(new ShootParameters(this, this, sl, eye, dir, d, 0.4, true, target.getUUID(), null));
+        setYRot((float) Math.toDegrees(Math.atan2(-look.x, look.z)));
+        setXRot((float) -Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, look.y)))));
+        d.shoot(new ShootParameters(this, this, sl, eye, dir, d, 0, true, target.getUUID(), c));
         d.save();
         rockets--;
         rocketCooldown = ROCKET_COOLDOWN;
@@ -631,25 +642,23 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     // ------------------------------------------------------------------ Interaktion
 
-    /** Kommandeur: leere Hand = folgen/halten umschalten; mit einer SBW-Waffe in der Hand tauscht er seine dagegen. */
+    /** Kommandeur: leere Hand = folgen/halten umschalten; mit einer TaCZ-Waffe in der Hand tauscht er seine dagegen. */
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!player.getUUID().equals(ownerId)) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
         boolean client = level().isClientSide;
-        if (SbwGuns.isGun(held)) {
+        if (de.masbw.combat.TaczGuns.isGun(held)) {
             if (!client) {
-                ItemStack mine = SbwGuns.forDrop(getMainHandItem());
+                ItemStack mine = de.masbw.combat.TaczGuns.forDrop(getMainHandItem());
                 ItemStack given = held.copy();
-                GunData d = GunData.from(given);
-                SbwGuns.topUp(d);
-                d.save();
-                setItemSlot(EquipmentSlot.MAINHAND, d.stack());
+                de.masbw.combat.TaczGuns.topUp(given);
+                setItemSlot(EquipmentSlot.MAINHAND, given);
                 setDropChance(EquipmentSlot.MAINHAND, 0f);
                 player.setItemInHand(hand, mine);
                 player.displayClientMessage(Component.translatable("message.masbw.soldier.swap", getDisplayName(),
                         getMainHandItem().getHoverName()), true);
-                playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 1f, 1f);
+                playSound(SoundEvents.ARMOR_EQUIP_IRON, 1f, 1f);
             }
             return InteractionResult.sidedSuccess(client);
         }
@@ -680,12 +689,12 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    public SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.PLAYER_HURT;
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    public SoundEvent getDeathSound() {
         return SoundEvents.PLAYER_DEATH;
     }
 
@@ -928,7 +937,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                 patient.heal(8f);
                 s.medicCooldown = 160;
                 s.swing(InteractionHand.OFF_HAND);
-                s.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 1f, 1.1f);
+                s.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.NEUTRAL, 1f, 1.1f);
                 if (s.level() instanceof ServerLevel sl)
                     sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.3, patient.getZ(), 3, 0.3, 0.2, 0.3, 0);
                 patient = null;
@@ -1072,7 +1081,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         }
     }
 
-    /** Panzerabwehr: bleibt stehen, schultert das SBW-RPG, zielt und feuert auf ein Fahrzeug mit Feindbesatzung. */
+    /** Panzerabwehr: bleibt stehen, schultert den Javelin (SBW), zielt und feuert auf ein Fahrzeug mit Feindbesatzung. */
     static class AntiTankGoal extends Goal {
         private final SoldierEntity s;
         private Entity aim;
@@ -1102,7 +1111,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             time = 0;
             s.getNavigation().stop();
             stowed = s.getMainHandItem().copy();
-            tube = SbwGuns.create("rpg", 1f);
+            tube = SbwGuns.create("javelin", 1f);
             if (!tube.isEmpty()) s.setItemSlot(EquipmentSlot.MAINHAND, tube);
         }
 
@@ -1210,7 +1219,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
         @Override
         public boolean canUse() {
-            if (!(s.owner() instanceof LivingEntity o)) return false;
+            if (!((Object) s.owner() instanceof LivingEntity o)) return false;
             LivingEntity by = o.getLastHurtByMob();
             if (by != null && o.getLastHurtByMobTimestamp() != lastHurtBy && usable(by)) {
                 found = by;

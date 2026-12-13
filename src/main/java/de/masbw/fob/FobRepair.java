@@ -23,11 +23,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.event.level.ExplosionEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.common.Tags;
+import net.minecraftforge.event.level.ExplosionEvent;
+import net.minecraftforge.event.TickEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -104,7 +104,8 @@ public final class FobRepair {
     // ------------------------------------------------------------------ mending
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (e.getServer().getTickCount() % INTERVAL != 0) return;
         ServerLevel level = e.getServer().overworld();
         FobManager.Data d = FobManager.data(level);
@@ -261,7 +262,7 @@ public final class FobRepair {
         if (exact == Items.AIR) return Items.AIR;
         List<Predicate<ItemStack>> tries = new ArrayList<>();
         tries.add(st -> st.is(exact));
-        if (want.is(Tags.Blocks.GLASS_BLOCKS) || want.is(Tags.Blocks.GLASS_PANES)) tries.add(st -> st.is(Items.GLASS));
+        if (want.is(Tags.Blocks.GLASS) || want.is(Tags.Blocks.GLASS_PANES)) tries.add(st -> st.is(Items.GLASS));
         else if (want.is(BlockTags.MINEABLE_WITH_PICKAXE)) tries.add(st -> st.is(Items.COBBLESTONE));
         else if (want.is(BlockTags.MINEABLE_WITH_AXE)) tries.add(st -> st.is(ItemTags.PLANKS));
         else if (want.is(BlockTags.MINEABLE_WITH_SHOVEL)) tries.add(st -> st.is(Items.DIRT) || st.is(Items.GRAVEL) || st.is(Items.SAND));

@@ -38,9 +38,9 @@ public final class BattleLoot {
     public static void fallen(MercenaryEntity m, MercenaryRaids.Raid raid, RandomSource rnd) {
         raid.fallen.add(m.blockPosition());
         var ammo = SbwSupplies.ammoFor(m.getMainHandItem());
-        if (ammo != Items.AIR) raid.ammo.add(ammo);
+        if (!ammo.isEmpty()) raid.ammo.add(ammo);
         if (!m.getMainHandItem().isEmpty() && rnd.nextFloat() < GUN_DROP) {
-            m.spawnAtLocation(de.masbw.combat.SbwGuns.forDrop(m.getMainHandItem()));
+            m.spawnAtLocation(de.masbw.combat.TaczGuns.forDrop(m.getMainHandItem()));
             m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
     }
@@ -78,8 +78,8 @@ public final class BattleLoot {
     public static List<ItemStack> contents(MercenaryRaids.Raid raid, RandomSource rnd) {
         List<ItemStack> out = new ArrayList<>();
         int n = raid.fallen.size();
-        List<net.minecraft.world.item.Item> ammo = raid.ammo.isEmpty() ? List.of(SbwSupplies.sbw("rifle_ammo")) : raid.ammo;
-        for (int i = 0; i < n; i++) add(out, new ItemStack(ammo.get(rnd.nextInt(ammo.size())), 10 + rnd.nextInt(15)));
+        List<ItemStack> ammo = raid.ammo.isEmpty() ? List.of(SbwSupplies.taczAmmo("556x45", 1)) : raid.ammo;
+        for (int i = 0; i < n; i++) add(out, ammo.get(rnd.nextInt(ammo.size())).copyWithCount(10 + rnd.nextInt(15)));
         add(out, new ItemStack(SbwSupplies.sbw("hand_grenade"), 1 + n / 3));
         if (n >= 4) add(out, new ItemStack(SbwSupplies.sbw("m18_smoke_grenade"), 1 + rnd.nextInt(2)));
         add(out, new ItemStack(Items.EMERALD, 2 + n + rnd.nextInt(3)));
@@ -93,7 +93,7 @@ public final class BattleLoot {
     /** Puts a stack in, topping up a matching one first. */
     static void add(List<ItemStack> out, ItemStack st) {
         for (ItemStack o : out) {
-            if (!ItemStack.isSameItemSameComponents(o, st)) continue;
+            if (!ItemStack.isSameItemSameTags(o, st)) continue;
             int move = Math.min(st.getCount(), o.getMaxStackSize() - o.getCount());
             o.grow(move);
             st.shrink(move);

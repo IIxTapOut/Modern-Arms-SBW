@@ -1,0 +1,22 @@
+{
+  "conditions": [
+    {
+      "type": "masbw:cheap_ammo"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "masbw_cheap_ammo",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:gunpowder"
+    }
+  ],
+  "result": {
+    "count": 64,
+    "item": "superbwarfare:handgun_ammo"
+  }
+}

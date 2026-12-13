@@ -1,6 +1,5 @@
 package de.masbw.silo;
 
-import com.mojang.serialization.MapCodec;
 import de.masbw.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -21,7 +20,6 @@ import javax.annotation.Nullable;
 
 /** The silo door's drive, flush in the apron; FACING points along the door (towards the shaft). */
 public class SiloHatchBlock extends BaseEntityBlock {
-    public static final MapCodec<SiloHatchBlock> CODEC = simpleCodec(SiloHatchBlock::new);
 
     public SiloHatchBlock(Properties p) {
         super(p);
@@ -29,12 +27,7 @@ public class SiloHatchBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(HorizontalDirectionalBlock.FACING);
     }
 
@@ -44,17 +37,17 @@ public class SiloHatchBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected BlockState rotate(BlockState s, Rotation r) {
+    public BlockState rotate(BlockState s, Rotation r) {
         return s.setValue(HorizontalDirectionalBlock.FACING, r.rotate(s.getValue(HorizontalDirectionalBlock.FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState s, Mirror m) {
+    public BlockState mirror(BlockState s, Mirror m) {
         return s.rotate(m.getRotation(s.getValue(HorizontalDirectionalBlock.FACING)));
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 
@@ -71,7 +64,7 @@ public class SiloHatchBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
         if (!state.is(now.getBlock()) && level.getBlockEntity(pos) instanceof SiloHatchBlockEntity h) h.clearLid();
         super.onRemove(state, level, pos, now, moved);
     }

@@ -57,22 +57,22 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    protected NonNullList<ItemStack> getItems() {
+    public NonNullList<ItemStack> getItems() {
         return items;
     }
 
     @Override
-    protected void setItems(NonNullList<ItemStack> items) {
+    public void setItems(NonNullList<ItemStack> items) {
         this.items = items;
     }
 
     @Override
-    protected Component getDefaultName() {
+    public Component getDefaultName() {
         return Component.translatable("container.masbw.supply_crate");
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int id, Inventory inv) {
+    public AbstractContainerMenu createMenu(int id, Inventory inv) {
         return ChestMenu.threeRows(id, inv, this);
     }
 
@@ -82,17 +82,17 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
-        if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items, reg);
+    public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items);
         tag.putInt("Smoke", smoke);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
-        if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items, reg);
+        if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items);
         smoke = tag.getInt("Smoke");
     }
 }

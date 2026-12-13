@@ -1,6 +1,5 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import de.masbw.registry.ModBlocks;
@@ -32,7 +31,6 @@ import net.minecraft.world.phys.BlockHitResult;
  * raise or lower it; sneak and right-click with an empty hand to change the length of the arm.
  */
 public class BoomBarrierBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    public static final MapCodec<BoomBarrierBlock> CODEC = simpleCodec(BoomBarrierBlock::new);
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     /** The longest arm: a road seven wide plus a block to spare. */
     public static final int MAX_ARM = 9;
@@ -43,12 +41,7 @@ public class BoomBarrierBlock extends HorizontalDirectionalBlock implements Enti
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING, OPEN);
     }
 
@@ -71,7 +64,7 @@ public class BoomBarrierBlock extends HorizontalDirectionalBlock implements Enti
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide) {
             if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof BoomBarrierBlockEntity be) {
                 int n = be.armLength() >= MAX_ARM ? 3 : be.armLength() + 1;
@@ -86,7 +79,7 @@ public class BoomBarrierBlock extends HorizontalDirectionalBlock implements Enti
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moving) {
         if (!state.is(now.getBlock())) {
             Direction f = state.getValue(FACING);
             for (int j = 1; j <= MAX_ARM; j++) {

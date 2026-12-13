@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.149'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.150'
 }
 
 version = mod_version
@@ -11,7 +11,7 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 sourceSets {
     devtest {
@@ -19,9 +19,13 @@ sourceSets {
         runtimeClasspath += sourceSets.main.output
     }
 }
+configurations {
+    devtestCompileClasspath.extendsFrom compileClasspath
+    devtestRuntimeClasspath.extendsFrom runtimeClasspath
+}
 
-neoForge {
-    version = project.neo_version
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
     addModdingDependenciesTo(sourceSets.devtest)
 
     runs {
@@ -37,7 +41,7 @@ neoForge {
             type = "gameTestServer"
             sourceSet = sourceSets.devtest
             gameDirectory = project.file('run-gametest')
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         }
         configureEach {
             logLevel = org.slf4j.event.Level.INFO
@@ -56,8 +60,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
-            neo_version_range      : neo_version_range,
+            forge_version          : forge_version,
+            forge_version_range    : forge_version_range,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
@@ -70,10 +74,11 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     into "build/generated/sources/modMetadata"
 }
 sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
+legacyForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '5000'
 }
 
 repositories {
@@ -82,17 +87,94 @@ repositories {
         forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
     }
+    // Accelerated Rendering gibt es nur noch auf CurseForge
+    exclusiveContent {
+        forRepository { maven { name = 'CurseMaven'; url = 'https://cursemaven.com' } }
+        filter { includeGroup 'curse.maven' }
+    }
+}
+
+configurations {
+    devtestModRuntime { canBeConsumed = false; canBeResolved = true }
+    // Die Mods für den eigenen mods-Ordner, so wie sie von Modrinth/CurseForge kommen (nicht umbenannt)
+    pflichtMods { canBeConsumed = false; canBeResolved = true; transitive = false }
+    empfohleneMods { canBeConsumed = false; canBeResolved = true; transitive = false }
 }
 
 dependencies {
-    // Superb Warfare: zur Laufzeit als eigener Mod im mods-Ordner, hier nur zum Kompilieren und für die Dev-Runs
-    compileOnly "maven.modrinth:superb-warfare:${sbw_version}"
-    runtimeOnly "maven.modrinth:superb-warfare:${sbw_version}"
-    runtimeOnly "maven.modrinth:kotlin-for-forge:${kff_version}"
-    devtestCompileOnly "maven.modrinth:superb-warfare:${sbw_version}"
-    devtestRuntimeOnly "maven.modrinth:superb-warfare:${sbw_version}"
-    devtestRuntimeOnly "maven.modrinth:kotlin-for-forge:${kff_version}"
-    devtestCompileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_version}"
+    // Superb Warfare, das Vintage Vehicle Pack und TaCZ: zur Laufzeit eigene Mods im mods-Ordner; hier zum Kompilieren
+    // (umbenannt auf die Mojang-Namen) und für die Dev-Runs
+    modImplementation "maven.modrinth:superb-warfare:${sbw_version}"
+    modImplementation "maven.modrinth:timeless-and-classics-zero:${tacz_version}"
+    modRuntimeOnly "maven.modrinth:sbw-vintage-vehicle-pack:${vvp_version}"
+    modRuntimeOnly "maven.modrinth:kotlin-for-forge:${kff_version}"
+    modRuntimeOnly "maven.modrinth:curios:${curios_version}"
+    modImplementation "maven.modrinth:geckolib:${geckolib_version}"
+    modRuntimeOnly "maven.modrinth:snassets-library-particles:${snassets_version}"
+    modRuntimeOnly "maven.modrinth:xaeros-world-map:${xaero_wm_version}"
+    modRuntimeOnly "maven.modrinth:patchouli:${patchouli_version}"
     // SBW ist in Kotlin geschrieben: Java braucht die Stdlib für Signaturen (Function0, Companion …)
     compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_version}"
+    devtestCompileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_version}"
 }
+
+dependencies {
+    // Pflicht: ohne diese startet das Spiel nicht
+    pflichtMods "maven.modrinth:superb-warfare:${sbw_version}"
+    pflichtMods "maven.modrinth:sbw-vintage-vehicle-pack:${vvp_version}"
+    pflichtMods "maven.modrinth:timeless-and-classics-zero:${tacz_version}"
+    pflichtMods "maven.modrinth:kotlin-for-forge:${kff_version}"
+    pflichtMods "maven.modrinth:curios:${curios_version}"
+    pflichtMods "maven.modrinth:geckolib:${geckolib_version}"
+    pflichtMods "maven.modrinth:snassets-library-particles:${snassets_version}"
+    pflichtMods "maven.modrinth:xaeros-world-map:${xaero_wm_version}"
+    // Empfohlen von SBW und TaCZ (optional, aber sinnvoll)
+    empfohleneMods "maven.modrinth:patchouli:${patchouli_version}"
+    empfohleneMods "maven.modrinth:cloth-config:${cloth_config_version}"
+    empfohleneMods "maven.modrinth:playeranimator:${playeranimator_version}"
+    empfohleneMods "maven.modrinth:embeddium:${embeddium_version}"
+    empfohleneMods "maven.modrinth:oculus:${oculus_version}"
+    empfohleneMods "maven.modrinth:mixinbooster:${mixinbooster_version}"
+    empfohleneMods "curse.maven:accelerated-rendering-1314021:${accelerated_rendering_file}"
+}
+
+// ./gradlew modsOrdner: legt in build/mods alles ab, was in den mods-Ordner des Spiels gehört: dieses Addon (für das
+// Spiel umbenannt, reobfJar), die Pflicht-Mods und die empfohlenen. LIESMICH.txt sagt, was wozu gehört.
+tasks.register('modsOrdner', Copy) {
+    group = 'build'
+    description = 'Sammelt das Addon und alle Mods, die es braucht oder die empfohlen sind, in build/mods.'
+    into layout.buildDirectory.dir('mods')
+    from tasks.named('reobfJar')
+    from configurations.pflichtMods
+    from configurations.empfohleneMods
+    doFirst { delete layout.buildDirectory.dir('mods') }
+    doLast {
+        def liste = new File(destinationDir, 'LIESMICH.txt')
+        liste.text = """Alle Dateien in diesen Ordner kopieren: .minecraft/mods (Forge ${minecraft_version}-${forge_version}).
+
+Pflicht:
+${configurations.pflichtMods.resolve().collect { '  ' + it.name }.join('\n')}
+
+Empfohlen (dürfen weg, wenn sie Ärger machen):
+${configurations.empfohleneMods.resolve().collect { '  ' + it.name }.join('\n')}
+
+Oculus braucht Embeddium. Accelerated Rendering braucht OpenGL 4.6 und beschleunigt GeckoLib-Modelle
+(SBW, Vintage Vehicle Pack) nur zusammen mit MixinBooster.
+"""
+    }
+}
+
+// Die Testwelt: flach (wie bei den Vanilla-Tests) und jedes Mal neu, damit die Tests nicht im Gestein landen
+tasks.register('testWelt') {
+    doLast {
+        def dir = file('run-gametest')
+        dir.mkdirs()
+        delete new File(dir, 'world')
+        def props = new File(dir, 'server.properties')
+        def lines = props.exists() ? props.readLines().findAll { !it.startsWith('level-type=') && !it.startsWith('generator-settings=') } : []
+        lines << 'level-type=minecraft\\:flat'
+        lines << 'generator-settings={}'
+        props.text = lines.join('\n') + '\n'
+    }
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn 'testWelt' }

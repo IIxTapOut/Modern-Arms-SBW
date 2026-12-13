@@ -1,6 +1,5 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -15,7 +14,6 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** A housing stacked on a sliding gate drive: each one makes the gate a block higher (up to four). */
 public class GateHousingBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<GateHousingBlock> CODEC = simpleCodec(GateHousingBlock::new);
 
     public GateHousingBlock(Properties p) {
         super(p);
@@ -23,12 +21,7 @@ public class GateHousingBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING);
     }
 
@@ -42,9 +35,9 @@ public class GateHousingBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         BlockPos drive = SlidingGateBlock.driveOf(level, pos);
         if (drive == null) return InteractionResult.PASS;
-        return level.getBlockState(drive).useWithoutItem(level, player, hit.withPosition(drive));
+        return level.getBlockState(drive).use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit.withPosition(drive));
     }
 }

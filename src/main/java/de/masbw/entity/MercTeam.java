@@ -8,9 +8,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 import java.util.ArrayList;
 import java.util.UUID;
@@ -61,7 +61,8 @@ public final class MercTeam {
 
     /** Alle zwei Sekunden: Fahrzeuge ohne Söldner und Einträge, die es nicht mehr gibt, raus aus dem Team. */
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (e.getServer().getTickCount() % 40 != 13) return;
         Scoreboard sb = e.getServer().getScoreboard();
         PlayerTeam t = sb.getPlayerTeam(NAME);

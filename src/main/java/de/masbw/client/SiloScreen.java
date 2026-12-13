@@ -14,7 +14,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The fire control at the silo's launch console: the military map centred on the silo with its least and greatest
@@ -50,17 +49,17 @@ public class SiloScreen extends MilitaryMapScreen {
     }
 
     @Override
-    protected boolean showsPlaces() {
+    public boolean showsPlaces() {
         return false;
     }
 
     @Override
-    protected int panel() {
+    public int panel() {
         return PANEL;
     }
 
     @Override
-    protected void init() {
+    public void init() {
         super.init();
         int px = width - PANEL - 2, w = PANEL - 8;
         int by = height - 30 - 4 * 22;
@@ -74,13 +73,13 @@ public class SiloScreen extends MilitaryMapScreen {
         launch = addRenderableWidget(Button.builder(Component.translatable("screen.masbw.silo.launch").withStyle(net.minecraft.ChatFormatting.RED),
                 b -> {
                     if (tx == null) return;
-                    PacketDistributor.sendToServer(new SiloPayloads.Order(console, 1, tx, tz));
+                    de.masbw.net.Net.sendToServer(new SiloPayloads.Order(console, 1, tx, tz));
                     armed = 0;
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.STONE_BUTTON_CLICK_ON, 0.5f));
                     update();
                 }).bounds(px, by + 44, w, 20).build());
         abort = addRenderableWidget(Button.builder(Component.translatable("screen.masbw.silo.abort"),
-                b -> PacketDistributor.sendToServer(new SiloPayloads.Order(console, 2, 0, 0))).bounds(px, by + 66, w, 20).build());
+                b -> de.masbw.net.Net.sendToServer(new SiloPayloads.Order(console, 2, 0, 0))).bounds(px, by + 66, w, 20).build());
         update();
     }
 
@@ -135,21 +134,21 @@ public class SiloScreen extends MilitaryMapScreen {
     public void tick() {
         super.tick();
         if (armed > 0 && --armed == 0) update();
-        if (++poll % 10 == 0) PacketDistributor.sendToServer(new SiloPayloads.Order(console, 0, 0, 0));
+        if (++poll % 10 == 0) de.masbw.net.Net.sendToServer(new SiloPayloads.Order(console, 0, 0, 0));
     }
 
     @Override
-    protected double fromX() {
+    public double fromX() {
         return data.getInt("sx") + 0.5;
     }
 
     @Override
-    protected double fromZ() {
+    public double fromZ() {
         return data.getInt("sz") + 0.5;
     }
 
     @Override
-    protected void rightClick(double mx, double my, int wx, int wz) {
+    public void rightClick(double mx, double my, int wx, int wz) {
         if (!idle()) return;
         tx = wx;
         tz = wz;
@@ -159,7 +158,7 @@ public class SiloScreen extends MilitaryMapScreen {
     }
 
     @Override
-    protected void drawOver(GuiGraphics g, int mx, int my) {
+    public void drawOver(GuiGraphics g, int mx, int my) {
         double sxs = sx(fromX()), sys = sy(fromZ());
         // the least and the greatest range
         ring(g, sxs, sys, data.getInt("min") * scale(), 0xAAD8322A);

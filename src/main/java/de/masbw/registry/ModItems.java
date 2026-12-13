@@ -1,62 +1,62 @@
 package de.masbw.registry;
 
+import net.minecraftforge.registries.RegistryObject;
 import de.masbw.MaSbw;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.DeferredRegister;
 
 /** Gegenstände der Basis: Blockitems, Stützpunkt-Planer, Kanister. */
 public final class ModItems {
     private ModItems() {}
 
-    public static final DeferredRegister.Items REGISTER = DeferredRegister.createItems(MaSbw.MODID);
+    public static final DeferredRegister<net.minecraft.world.item.Item> REGISTER = DeferredRegister.create(net.minecraft.core.registries.Registries.ITEM, MaSbw.MODID);
 
-    public static final DeferredItem<BlockItem> SANDBAGS = REGISTER.registerSimpleBlockItem(ModBlocks.SANDBAGS);
-    public static final DeferredItem<BlockItem> BARBED_WIRE = REGISTER.registerSimpleBlockItem(ModBlocks.BARBED_WIRE);
-    public static final DeferredItem<BlockItem> CHAIN_LINK_FENCE = REGISTER.registerSimpleBlockItem(ModBlocks.CHAIN_LINK_FENCE);
-    public static final DeferredItem<BlockItem> CHAIN_LINK_FENCE_TOP = REGISTER.registerSimpleBlockItem(ModBlocks.CHAIN_LINK_FENCE_TOP);
-    public static final DeferredItem<BlockItem> HESCO_BARRIER = REGISTER.registerSimpleBlockItem(ModBlocks.HESCO_BARRIER);
-    public static final DeferredItem<BlockItem> CORRUGATED_METAL = REGISTER.registerSimpleBlockItem(ModBlocks.CORRUGATED_METAL);
-    public static final DeferredItem<BlockItem> CORRUGATED_METAL_SLAB = REGISTER.registerSimpleBlockItem(ModBlocks.CORRUGATED_METAL_SLAB);
-    public static final DeferredItem<BlockItem> CORRUGATED_METAL_STAIRS = REGISTER.registerSimpleBlockItem(ModBlocks.CORRUGATED_METAL_STAIRS);
-    public static final DeferredItem<BlockItem> OLIVE_METAL = REGISTER.registerSimpleBlockItem(ModBlocks.OLIVE_METAL);
-    public static final DeferredItem<BlockItem> OLIVE_METAL_SLAB = REGISTER.registerSimpleBlockItem(ModBlocks.OLIVE_METAL_SLAB);
-    public static final DeferredItem<BlockItem> OLIVE_METAL_STAIRS = REGISTER.registerSimpleBlockItem(ModBlocks.OLIVE_METAL_STAIRS);
-    public static final DeferredItem<BlockItem> ASPHALT = REGISTER.registerSimpleBlockItem(ModBlocks.ASPHALT);
-    public static final DeferredItem<BlockItem> ASPHALT_LINE = REGISTER.registerSimpleBlockItem(ModBlocks.ASPHALT_LINE);
-    public static final DeferredItem<BlockItem> CONCRETE_PLATE = REGISTER.registerSimpleBlockItem(ModBlocks.CONCRETE_PLATE);
-    public static final DeferredItem<BlockItem> PAVING_STONES = REGISTER.registerSimpleBlockItem(ModBlocks.PAVING_STONES);
-    public static final DeferredItem<BlockItem> PLYWOOD = REGISTER.registerSimpleBlockItem(ModBlocks.PLYWOOD);
-    public static final DeferredItem<BlockItem> SITUATION_BOARD = REGISTER.registerSimpleBlockItem(ModBlocks.SITUATION_BOARD);
-    public static final DeferredItem<BlockItem> CHAIN_LINK_GATE = REGISTER.registerSimpleBlockItem(ModBlocks.CHAIN_LINK_GATE);
-    public static final DeferredItem<BlockItem> BOOM_BARRIER = REGISTER.registerSimpleBlockItem(ModBlocks.BOOM_BARRIER);
-    public static final DeferredItem<BlockItem> SLIDING_GATE = REGISTER.registerSimpleBlockItem(ModBlocks.SLIDING_GATE);
-    public static final DeferredItem<BlockItem> GATE_HOUSING = REGISTER.registerSimpleBlockItem(ModBlocks.GATE_HOUSING);
-    public static final DeferredItem<BlockItem> FLOODLIGHT = REGISTER.registerSimpleBlockItem(ModBlocks.FLOODLIGHT);
-    public static final DeferredItem<BlockItem> GENERATOR = REGISTER.registerSimpleBlockItem(ModBlocks.GENERATOR);
-    public static final DeferredItem<BlockItem> VEHICLE_TERMINAL = REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_TERMINAL);
-    public static final DeferredItem<BlockItem> T_WALL = REGISTER.registerSimpleBlockItem(ModBlocks.T_WALL);
-    public static final DeferredItem<BlockItem> T_WALL_BASE = REGISTER.registerSimpleBlockItem(ModBlocks.T_WALL_BASE);
-    public static final DeferredItem<BlockItem> FUEL_PUMP = REGISTER.registerSimpleBlockItem(ModBlocks.FUEL_PUMP);
-    public static final DeferredItem<BlockItem> RANGE_TARGET = REGISTER.registerSimpleBlockItem(ModBlocks.RANGE_TARGET);
-    public static final DeferredItem<BlockItem> PIPE = REGISTER.registerSimpleBlockItem(ModBlocks.PIPE);
-    public static final DeferredItem<BlockItem> WARNING_LIGHT = REGISTER.registerSimpleBlockItem(ModBlocks.WARNING_LIGHT);
-    public static final DeferredItem<BlockItem> SIREN = REGISTER.registerSimpleBlockItem(ModBlocks.SIREN);
-    public static final DeferredItem<BlockItem> LOUDSPEAKER = REGISTER.registerSimpleBlockItem(ModBlocks.LOUDSPEAKER);
-    public static final DeferredItem<BlockItem> FOB_COMMAND = REGISTER.registerSimpleBlockItem(ModBlocks.FOB_COMMAND);
-    public static final DeferredItem<BlockItem> SUPPLY_CRATE = REGISTER.registerSimpleBlockItem(ModBlocks.SUPPLY_CRATE);
-    public static final DeferredItem<BlockItem> REFINERY = REGISTER.registerSimpleBlockItem(ModBlocks.REFINERY);
-    public static final DeferredItem<BlockItem> AMMO_CRATE = REGISTER.registerSimpleBlockItem(ModBlocks.AMMO_CRATE);
-    public static final DeferredItem<de.masbw.fob.FobPlannerItem> FOB_PLANNER = REGISTER.registerItem("fob_planner",
+    public static final RegistryObject<BlockItem> SANDBAGS = Reg.blockItem(REGISTER, ModBlocks.SANDBAGS);
+    public static final RegistryObject<BlockItem> BARBED_WIRE = Reg.blockItem(REGISTER, ModBlocks.BARBED_WIRE);
+    public static final RegistryObject<BlockItem> CHAIN_LINK_FENCE = Reg.blockItem(REGISTER, ModBlocks.CHAIN_LINK_FENCE);
+    public static final RegistryObject<BlockItem> CHAIN_LINK_FENCE_TOP = Reg.blockItem(REGISTER, ModBlocks.CHAIN_LINK_FENCE_TOP);
+    public static final RegistryObject<BlockItem> HESCO_BARRIER = Reg.blockItem(REGISTER, ModBlocks.HESCO_BARRIER);
+    public static final RegistryObject<BlockItem> CORRUGATED_METAL = Reg.blockItem(REGISTER, ModBlocks.CORRUGATED_METAL);
+    public static final RegistryObject<BlockItem> CORRUGATED_METAL_SLAB = Reg.blockItem(REGISTER, ModBlocks.CORRUGATED_METAL_SLAB);
+    public static final RegistryObject<BlockItem> CORRUGATED_METAL_STAIRS = Reg.blockItem(REGISTER, ModBlocks.CORRUGATED_METAL_STAIRS);
+    public static final RegistryObject<BlockItem> OLIVE_METAL = Reg.blockItem(REGISTER, ModBlocks.OLIVE_METAL);
+    public static final RegistryObject<BlockItem> OLIVE_METAL_SLAB = Reg.blockItem(REGISTER, ModBlocks.OLIVE_METAL_SLAB);
+    public static final RegistryObject<BlockItem> OLIVE_METAL_STAIRS = Reg.blockItem(REGISTER, ModBlocks.OLIVE_METAL_STAIRS);
+    public static final RegistryObject<BlockItem> ASPHALT = Reg.blockItem(REGISTER, ModBlocks.ASPHALT);
+    public static final RegistryObject<BlockItem> ASPHALT_LINE = Reg.blockItem(REGISTER, ModBlocks.ASPHALT_LINE);
+    public static final RegistryObject<BlockItem> CONCRETE_PLATE = Reg.blockItem(REGISTER, ModBlocks.CONCRETE_PLATE);
+    public static final RegistryObject<BlockItem> PAVING_STONES = Reg.blockItem(REGISTER, ModBlocks.PAVING_STONES);
+    public static final RegistryObject<BlockItem> PLYWOOD = Reg.blockItem(REGISTER, ModBlocks.PLYWOOD);
+    public static final RegistryObject<BlockItem> SITUATION_BOARD = Reg.blockItem(REGISTER, ModBlocks.SITUATION_BOARD);
+    public static final RegistryObject<BlockItem> CHAIN_LINK_GATE = Reg.blockItem(REGISTER, ModBlocks.CHAIN_LINK_GATE);
+    public static final RegistryObject<BlockItem> BOOM_BARRIER = Reg.blockItem(REGISTER, ModBlocks.BOOM_BARRIER);
+    public static final RegistryObject<BlockItem> SLIDING_GATE = Reg.blockItem(REGISTER, ModBlocks.SLIDING_GATE);
+    public static final RegistryObject<BlockItem> GATE_HOUSING = Reg.blockItem(REGISTER, ModBlocks.GATE_HOUSING);
+    public static final RegistryObject<BlockItem> FLOODLIGHT = Reg.blockItem(REGISTER, ModBlocks.FLOODLIGHT);
+    public static final RegistryObject<BlockItem> GENERATOR = Reg.blockItem(REGISTER, ModBlocks.GENERATOR);
+    public static final RegistryObject<BlockItem> VEHICLE_TERMINAL = Reg.blockItem(REGISTER, ModBlocks.VEHICLE_TERMINAL);
+    public static final RegistryObject<BlockItem> T_WALL = Reg.blockItem(REGISTER, ModBlocks.T_WALL);
+    public static final RegistryObject<BlockItem> T_WALL_BASE = Reg.blockItem(REGISTER, ModBlocks.T_WALL_BASE);
+    public static final RegistryObject<BlockItem> FUEL_PUMP = Reg.blockItem(REGISTER, ModBlocks.FUEL_PUMP);
+    public static final RegistryObject<BlockItem> RANGE_TARGET = Reg.blockItem(REGISTER, ModBlocks.RANGE_TARGET);
+    public static final RegistryObject<BlockItem> PIPE = Reg.blockItem(REGISTER, ModBlocks.PIPE);
+    public static final RegistryObject<BlockItem> WARNING_LIGHT = Reg.blockItem(REGISTER, ModBlocks.WARNING_LIGHT);
+    public static final RegistryObject<BlockItem> SIREN = Reg.blockItem(REGISTER, ModBlocks.SIREN);
+    public static final RegistryObject<BlockItem> LOUDSPEAKER = Reg.blockItem(REGISTER, ModBlocks.LOUDSPEAKER);
+    public static final RegistryObject<BlockItem> FOB_COMMAND = Reg.blockItem(REGISTER, ModBlocks.FOB_COMMAND);
+    public static final RegistryObject<BlockItem> SUPPLY_CRATE = Reg.blockItem(REGISTER, ModBlocks.SUPPLY_CRATE);
+    public static final RegistryObject<BlockItem> REFINERY = Reg.blockItem(REGISTER, ModBlocks.REFINERY);
+    public static final RegistryObject<BlockItem> AMMO_CRATE = Reg.blockItem(REGISTER, ModBlocks.AMMO_CRATE);
+    public static final RegistryObject<de.masbw.fob.FobPlannerItem> FOB_PLANNER = Reg.item(REGISTER, "fob_planner",
             de.masbw.fob.FobPlannerItem::new, new Item.Properties().stacksTo(1));
-    public static final DeferredItem<de.masbw.map.MilitaryMapItem> MILITARY_MAP = REGISTER.registerItem("military_map",
+    public static final RegistryObject<de.masbw.map.MilitaryMapItem> MILITARY_MAP = Reg.item(REGISTER, "military_map",
             de.masbw.map.MilitaryMapItem::new, new Item.Properties().stacksTo(1));
-    public static final DeferredItem<BlockItem> LAUNCH_CONSOLE = REGISTER.registerSimpleBlockItem(ModBlocks.LAUNCH_CONSOLE);
+    public static final RegistryObject<BlockItem> LAUNCH_CONSOLE = Reg.blockItem(REGISTER, ModBlocks.LAUNCH_CONSOLE);
     /** Marschflugkörper für das Raketensilo der Basis. */
-    public static final DeferredItem<de.masbw.silo.CruiseMissileItem> CRUISE_MISSILE = REGISTER.registerItem("cruise_missile",
+    public static final RegistryObject<de.masbw.silo.CruiseMissileItem> CRUISE_MISSILE = Reg.item(REGISTER, "cruise_missile",
             de.masbw.silo.CruiseMissileItem::new, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE));
-    public static final DeferredItem<BlockItem> OUTPOST_RADIO = REGISTER.registerSimpleBlockItem(ModBlocks.OUTPOST_RADIO);
-    public static final DeferredItem<de.masbw.fob.OutpostPlannerItem> OUTPOST_PLANNER = REGISTER.registerItem("outpost_planner",
+    public static final RegistryObject<BlockItem> OUTPOST_RADIO = Reg.blockItem(REGISTER, ModBlocks.OUTPOST_RADIO);
+    public static final RegistryObject<de.masbw.fob.OutpostPlannerItem> OUTPOST_PLANNER = Reg.item(REGISTER, "outpost_planner",
             de.masbw.fob.OutpostPlannerItem::new, new Item.Properties().stacksTo(1));
 }

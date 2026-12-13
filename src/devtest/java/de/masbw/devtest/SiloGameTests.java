@@ -18,8 +18,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Das Raketensilo: sein Platz im Plan, das Schiebetor, ein Start, der Flug und der Gefechtskopf (gegen SBW-Panzer). */
 @GameTestHolder(MaSbw.MODID)
@@ -97,7 +97,7 @@ public class SiloGameTests {
      * A launch: no missile, no launch; out of range, no launch; then the door opens, the booster lights and the missile
      * climbs out of the shaft; the stand is empty, the door shuts after a while.
      */
-    @GameTest(template = RANGE, timeoutTicks = 900, batch = "silo_launch", skyAccess = true)
+    @GameTest(template = RANGE, timeoutTicks = 900, batch = "silo_launch")
     public static void launchSequence(GameTestHelper h) {
         var lvl = h.getLevel();
         de.masbw.fob.FobFuel.set(lvl, 200);
@@ -142,7 +142,7 @@ public class SiloGameTests {
     }
 
     /** A short flight, all of it in sight: up, over and down onto a tank 260 blocks away - which does not survive it. */
-    @GameTest(template = RANGE, timeoutTicks = 1200, batch = "silo_flight", skyAccess = true)
+    @GameTest(template = RANGE, timeoutTicks = 1200, batch = "silo_flight")
     public static void missileStrikesTarget(GameTestHelper h) {
         var lvl = h.getLevel();
         Vec3 from = h.absoluteVec(new Vec3(4.5, 8, 6.5));
@@ -183,7 +183,7 @@ public class SiloGameTests {
      * A long flight with nobody watching: the missile leaves the simulation once it is clear of the silo, is not in the
      * world for the middle of the flight, and comes back to go off on the target 1500 blocks away.
      */
-    @GameTest(template = RANGE, timeoutTicks = 4800, batch = "silo_far", skyAccess = true)
+    @GameTest(template = RANGE, timeoutTicks = 4800, batch = "silo_far")
     public static void longFlightOutOfSight(GameTestHelper h) {
         var lvl = h.getLevel();
         Vec3 from = h.absoluteVec(new Vec3(4.5, 8, 6.5));

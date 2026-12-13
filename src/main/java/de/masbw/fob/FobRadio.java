@@ -18,9 +18,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 import javax.annotation.Nullable;
 import java.util.HashSet;
@@ -38,11 +38,12 @@ public final class FobRadio extends SavedData {
     public final Set<String> speakers = new HashSet<>();
 
     public static FobRadio get(ServerLevel level) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(FobRadio::new, FobRadio::load, null), NAME);
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(FobRadio::load, FobRadio::new, NAME);
     }
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (e.getServer().getTickCount() % 200 != 51) return;
         ServerLevel level = e.getServer().overworld();
         FobManager.Data d = FobManager.data(level);
@@ -92,7 +93,7 @@ public final class FobRadio extends SavedData {
             if (!FobPeace.inBase(level, p.blockPosition())) continue;
             p.sendSystemMessage(msg);
             BlockPos sp = nearest(level, p.blockPosition());
-            if (sp != null) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(ModSounds.PA_CHIME,
+            if (sp != null) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.PA_CHIME.get()),
                     SoundSource.BLOCKS, sp.getX() + 0.5, sp.getY() + 0.5, sp.getZ() + 0.5, 3f, 1f, level.random.nextLong()));
             else p.playNotifySound(ModSounds.PA_CHIME.get(), SoundSource.BLOCKS, 0.6f, 1f);
             n++;
@@ -110,14 +111,14 @@ public final class FobRadio extends SavedData {
         return best;
     }
 
-    private static FobRadio load(CompoundTag t, HolderLookup.Provider reg) {
+    private static FobRadio load(CompoundTag t) {
         FobRadio r = new FobRadio();
         for (Tag x : t.getList("speakers", Tag.TAG_STRING)) r.speakers.add(x.getAsString());
         return r;
     }
 
     @Override
-    public CompoundTag save(CompoundTag t, HolderLookup.Provider reg) {
+    public CompoundTag save(CompoundTag t) {
         ListTag l = new ListTag();
         for (String s : speakers) l.add(StringTag.valueOf(s));
         t.put("speakers", l);

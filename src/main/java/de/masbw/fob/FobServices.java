@@ -15,9 +15,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +47,8 @@ public final class FobServices {
     private FobServices() {}
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (e.getServer().getTickCount() % INTERVAL != 0) return;
         for (ServerLevel level : e.getServer().getAllLevels()) {
             if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) continue;
@@ -145,7 +146,7 @@ public final class FobServices {
             }
             if (armed) {
                 done.add("arm");
-                v.level().playSound(null, v.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 0.5f, 0.9f);
+                v.level().playSound(null, v.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 0.5f, 0.9f);
             }
         }
         if (done.isEmpty()) {
@@ -175,7 +176,7 @@ public final class FobServices {
             if (in.isEmpty()) {
                 v.setItem(i, st.copy());
                 st.setCount(0);
-            } else if (net.minecraft.world.item.ItemStack.isSameItemSameComponents(in, st)) {
+            } else if (net.minecraft.world.item.ItemStack.isSameItemSameTags(in, st)) {
                 int move = Math.min(st.getCount(), in.getMaxStackSize() - in.getCount());
                 in.grow(move);
                 st.shrink(move);

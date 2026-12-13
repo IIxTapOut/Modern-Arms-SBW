@@ -11,8 +11,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Aufträge vom Lagetisch: Angebote, ein Söldnerlager ausheben, einen Piloten befreien. */
 @GameTestHolder(MaSbw.MODID)
@@ -20,7 +20,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class MissionGameTests {
     private static ServerPlayer player(GameTestHelper h, int x, int z) {
         ServerLevel sl = h.getLevel();
-        ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(sl,
+        ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.get(sl,
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "auftrag"));
         Vec3 a = CombatGameTests.at(h, x, z);
         p.moveTo(a.x, a.y, a.z);
@@ -110,7 +110,7 @@ public class MissionGameTests {
             p.moveTo(pilot.getX() + 1, pilot.getY(), pilot.getZ());
             Missions.update(sl);
             h.assertTrue(m.freed && p.getUUID().equals(pilot.getOwnerUUID()) && !pilot.isInvulnerable(), "befreit, folgt dem Retter");
-            h.assertTrue(de.masbw.combat.SbwGuns.isGun(pilot.getMainHandItem()), "mit SBW-Pistole: " + pilot.getMainHandItem());
+            h.assertTrue(de.masbw.combat.TaczGuns.isGun(pilot.getMainHandItem()), "mit TaCZ-Pistole: " + pilot.getMainHandItem());
             h.assertTrue(d.active == m, "erst erledigt, wenn der Pilot in der Basis ist");
             d.active = null;
             pilot.discard();

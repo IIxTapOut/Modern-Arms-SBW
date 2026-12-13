@@ -32,10 +32,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.TickEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -242,7 +242,7 @@ public final class Missions {
         /** Trucks, crews and patrols of missions that are over: they leave once nobody is near. */
         public final List<UUID> leftover = new ArrayList<>();
 
-        static Data load(CompoundTag t, HolderLookup.Provider reg) {
+        static Data load(CompoundTag t) {
             Data d = new Data();
             d.leftover.addAll(ids(t.getList("leftover", Tag.TAG_COMPOUND)));
             t.getList("offers", Tag.TAG_COMPOUND).forEach(x -> d.offers.add(Mission.load((CompoundTag) x)));
@@ -253,7 +253,7 @@ public final class Missions {
         }
 
         @Override
-        public CompoundTag save(CompoundTag t, HolderLookup.Provider reg) {
+        public CompoundTag save(CompoundTag t) {
             ListTag l = new ListTag();
             offers.forEach(m -> l.add(m.save()));
             t.put("offers", l);
@@ -267,7 +267,7 @@ public final class Missions {
 
     public static Data data(ServerLevel level) {
         ServerLevel ow = level.getServer().overworld();
-        return ow.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null), NAME);
+        return ow.getDataStorage().computeIfAbsent(Data::load, Data::new, NAME);
     }
 
     // ------------------------------------------------------------------ offers
@@ -405,8 +405,9 @@ public final class Missions {
     // ------------------------------------------------------------------ under way
 
     @SubscribeEvent
-    public static void tick(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % 20 != 0) return;
+    public static void tick(TickEvent.LevelTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        if (!(e.level instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % 20 != 0) return;
         if (!FobManager.data(level).founded) return;
         refresh(level, false);
         update(level);
@@ -426,7 +427,7 @@ public final class Missions {
             return true;
         });
         while (d.leftover.size() > 64) {
-            d.leftover.removeFirst();
+            d.leftover.remove(0);
             changed = true;
         }
         if (changed) d.setDirty();
@@ -456,7 +457,7 @@ public final class Missions {
             return;
         }
         // fallen or gone (killed with a command, fell into the void)
-        m.members.removeIf(id -> level.getEntity(id) instanceof Entity en && !en.isAlive());
+        m.members.removeIf(id -> (Object) level.getEntity(id) instanceof Entity en && !en.isAlive());
         switch (m.type) {
             case CAMP -> {
                 if (m.members.isEmpty()) end(level, d, true, null);
@@ -477,7 +478,7 @@ public final class Missions {
                     pilot.setInvulnerable(false);
                     pilot.setOwner(near);
                     pilot.orderFollow();
-                    pilot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, de.masbw.combat.SbwGuns.create("glock_17", 1f));
+                    pilot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, de.masbw.combat.TaczGuns.create("glock_17", 1f));
                     m.freed = true;
                     d.setDirty();
                     near.displayClientMessage(Component.translatable("message.masbw.mission.freed").withStyle(ChatFormatting.GREEN), false);
@@ -528,7 +529,7 @@ public final class Missions {
             }
         }
         // eine SBW-Drohne über einem Punkt markiert ihn (für den, der den Auftrag angenommen hat)
-        if (level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer p) {
+        if ((Object) level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer p) {
             for (int i = 0; i < m.points.length; i++) {
                 BlockPos pt = point(m, i);
                 if (!level.isLoaded(pt)) continue;
@@ -617,7 +618,7 @@ public final class Missions {
         m.truckAt = new long[m.trucks.size()];
         for (int i = 0; i < m.trucks.size(); i++) {
             m.leg[i] = 1;
-            if (level.getEntity(m.trucks.get(i)) instanceof Entity e) m.truckAt[i] = e.blockPosition().asLong();
+            if ((Object) level.getEntity(m.trucks.get(i)) instanceof Entity e) m.truckAt[i] = e.blockPosition().asLong();
         }
     }
 
@@ -691,7 +692,7 @@ public final class Missions {
                 BlockPos road = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at.x, 0, at.z));
                 for (MercenaryEntity merc : MercenaryRaids.squad(level, ground, MercenaryRaids.roles(m.squad), road)) m.members.add(merc.getUUID());
                 m.ambushed = true;
-                if (level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer p)
+                if ((Object) level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer p)
                     RadioCalls.say(p, Component.translatable("message.masbw.mission.ambush"), RadioCalls.Kind.CONTACT);
             }
         }
@@ -711,7 +712,7 @@ public final class Missions {
             if (level.getEntity(id) instanceof SoldierEntity s) s.heal(s.getMaxHealth());
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5,
                 20, 1, 0.5, 1, 0);
-        if (level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer p)
+        if ((Object) level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer p)
             RadioCalls.say(p, Component.translatable("message.masbw.mission.package_in", m.delivered, NEEDED), RadioCalls.Kind.GOOD);
         return true;
     }
@@ -859,7 +860,7 @@ public final class Missions {
                 if (at == null) at = ground;
                 pilot.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360f, 0f);
                 pilot.setRole(SoldierRole.RIFLEMAN);
-                pilot.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
+                pilot.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null, null);
                 pilot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                 pilot.setCustomName(Component.translatable("entity.masbw.pilot"));
                 pilot.setPersistenceRequired();
@@ -880,8 +881,8 @@ public final class Missions {
         BattleLoot.add(out, new ItemStack(SbwSupplies.sbw("m18_smoke_grenade"), 2));
         BattleLoot.add(out, new ItemStack(SbwSupplies.sbw("medical_kit"), 2));
         BattleLoot.add(out, new ItemStack(SbwSupplies.sbw("steel_ingot"), 4 + rnd.nextInt(4)));
-        String[] ammo = {"rifle_ammo", "handgun_ammo", "shotgun_ammo", "sniper_ammo", "heavy_ammo"};
-        for (int i = 0; i < 3; i++) BattleLoot.add(out, new ItemStack(SbwSupplies.sbw(ammo[rnd.nextInt(ammo.length)]), 20 + rnd.nextInt(20)));
+        var ammo = SbwSupplies.COMMON_AMMO;
+        for (int i = 0; i < 3; i++) BattleLoot.add(out, SbwSupplies.taczAmmo(ammo.get(rnd.nextInt(ammo.size())), 20 + rnd.nextInt(20)));
         return out;
     }
 
@@ -902,7 +903,7 @@ public final class Missions {
         d.active = null;
         d.nextRefresh = 0;
         if (m == null) return;
-        ServerPlayer p = m.player != null && level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer sp ? sp : null;
+        ServerPlayer p = m.player != null && (Object) level.getServer().getPlayerList().getPlayer(m.player) instanceof ServerPlayer sp ? sp : null;
         if (!success && m.pilot != null && !m.freed && level.getEntity(m.pilot) instanceof SoldierEntity pilot) pilot.discard();
         // trucks, crews and the patrol leave when nobody looks; unused packages go back
         d.leftover.addAll(m.trucks);
@@ -991,7 +992,7 @@ public final class Missions {
                 case CONVOY -> {
                     int best = 0, alive = 0;
                     for (int i = 0; i < m.trucks.size(); i++) {
-                        if (level.getEntity(m.trucks.get(i)) instanceof Entity e && e.isAlive()) {
+                        if ((Object) level.getEntity(m.trucks.get(i)) instanceof Entity e && e.isAlive()) {
                             alive++;
                             best = Math.max(best, (int) dist(e.blockPosition(), m.target));
                         }

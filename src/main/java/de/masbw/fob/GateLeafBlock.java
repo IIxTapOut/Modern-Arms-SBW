@@ -1,6 +1,5 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -24,7 +23,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * of the leading edge with its upright.
  */
 public class GateLeafBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<GateLeafBlock> CODEC = simpleCodec(GateLeafBlock::new);
     public static final BooleanProperty END = BooleanProperty.create("end");
     private static final VoxelShape ALONG_Z = Block.box(6, 0, 0, 10, 24, 16), ALONG_X = Block.box(0, 0, 6, 16, 24, 10);
     private static final VoxelShape OUTLINE_Z = Block.box(7, 0, 0, 9, 16, 16), OUTLINE_X = Block.box(0, 0, 7, 16, 16, 9);
@@ -35,44 +33,39 @@ public class GateLeafBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING, END);
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return state.getValue(FACING).getAxis() == Direction.Axis.Z ? OUTLINE_Z : OUTLINE_X;
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return state.getValue(FACING).getAxis() == Direction.Axis.Z ? ALONG_Z : ALONG_X;
     }
 
     @Override
-    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+    public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, PathComputationType type) {
         return false;
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return true;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         BlockPos drive = SlidingGateBlock.driveOf(level, pos);
         if (drive == null) return InteractionResult.PASS;
-        return level.getBlockState(drive).useWithoutItem(level, player, hit.withPosition(drive));
+        return level.getBlockState(drive).use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit.withPosition(drive));
     }
 }

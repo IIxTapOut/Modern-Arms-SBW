@@ -4,9 +4,9 @@ import de.masbw.MaSbw;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import de.masbw.net.ByteBufCodecs;
+import de.masbw.net.StreamCodec;
+import de.masbw.net.CustomPacketPayload;
 
 /** The build menu on the situation table: the state of the base goes to the client, a build order comes back. */
 public final class FobPayloads {
@@ -19,7 +19,7 @@ public final class FobPayloads {
     public record Menu(BlockPos table, CompoundTag data) implements CustomPacketPayload {
         public static final Type<Menu> TYPE = new Type<>(MaSbw.id("fob_menu"));
         public static final StreamCodec<ByteBuf, Menu> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, Menu::table, ByteBufCodecs.COMPOUND_TAG, Menu::data, Menu::new);
+                de.masbw.net.ByteBufCodecs.BLOCK_POS, Menu::table, ByteBufCodecs.COMPOUND_TAG, Menu::data, Menu::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -31,7 +31,7 @@ public final class FobPayloads {
     public record PreviewRequest(BlockPos table, String id) implements CustomPacketPayload {
         public static final Type<PreviewRequest> TYPE = new Type<>(MaSbw.id("fob_preview_request"));
         public static final StreamCodec<ByteBuf, PreviewRequest> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, PreviewRequest::table, ByteBufCodecs.STRING_UTF8, PreviewRequest::id, PreviewRequest::new);
+                de.masbw.net.ByteBufCodecs.BLOCK_POS, PreviewRequest::table, ByteBufCodecs.STRING_UTF8, PreviewRequest::id, PreviewRequest::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -68,7 +68,7 @@ public final class FobPayloads {
     public record Build(BlockPos table, String id) implements CustomPacketPayload {
         public static final Type<Build> TYPE = new Type<>(MaSbw.id("fob_build"));
         public static final StreamCodec<ByteBuf, Build> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, Build::table, ByteBufCodecs.STRING_UTF8, Build::id, Build::new);
+                de.masbw.net.ByteBufCodecs.BLOCK_POS, Build::table, ByteBufCodecs.STRING_UTF8, Build::id, Build::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

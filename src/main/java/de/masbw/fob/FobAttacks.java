@@ -17,9 +17,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,8 +51,11 @@ public final class FobAttacks {
     private FobAttacks() {}
 
     /** What an attack brings: men on foot, and the vehicles (each with its crew). */
-    /** Fahrzeuge der Söldner (SBW): ein Technical mit MG, ein leichter Radpanzer, ein Schützenpanzer, ein Kampfpanzer. */
-    public static final String JEEP = "sodayo_pick_up_hmg", MRAP = "lav_150", IFV = "bmp_2", TANK = "t_90a", HELICOPTER = "heli";
+    /**
+     * Fahrzeuge der Söldner: ein Technical mit MG, ein leichter Radpanzer, ein Schützenpanzer (der BMP-2 des Vintage
+     * Vehicle Pack), ein Kampfpanzer.
+     */
+    public static final String JEEP = "sodayo_pick_up_hmg", MRAP = "lav_150", IFV = "vvp:bmp_2", TANK = "t_90a", HELICOPTER = "heli";
 
     /** Männer zu Fuß und Fahrzeuge (SBW-IDs ohne Namensraum). */
     public record Strength(int infantry, List<String> vehicles) {}
@@ -98,7 +101,8 @@ public final class FobAttacks {
     }
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (e.getServer().getTickCount() % CHECK != 0) return;
         ServerLevel level = e.getServer().overworld();
         FobManager.Data d = FobManager.data(level);
@@ -318,7 +322,8 @@ public final class FobAttacks {
     // ------------------------------------------------------------------ during an attack: mortar and flares
 
     @SubscribeEvent
-    public static void extras(ServerTickEvent.Post e) {
+    public static void extras(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (EXTRAS.isEmpty() || e.getServer().getTickCount() % 20 != 0) return;
         ServerLevel level = e.getServer().overworld();
         long now = level.getGameTime();
@@ -398,12 +403,11 @@ public final class FobAttacks {
         level.addFreshEntity(shell);
     }
 
-    /** Ein neues SBW-Fahrzeug dieser Art (ohne Namensraum: SBW), oder null. */
+    /** Ein neues Fahrzeug dieser Art (ohne Namensraum: SBW), oder null. */
     @org.jetbrains.annotations.Nullable
     static VehicleEntity sbwVehicle(ServerLevel level, String id) {
-        var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(de.masbw.combat.SbwGuns.SBW, id));
-        return type.create(level) instanceof VehicleEntity v ? v : null;
+        var type = SbwVehicles.type(id);
+        return type != null && type.create(level) instanceof VehicleEntity v ? v : null;
     }
 
     /** For tests: forgets the attacks under way. */

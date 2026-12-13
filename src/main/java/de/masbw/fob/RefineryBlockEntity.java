@@ -136,7 +136,7 @@ public class RefineryBlockEntity extends BlockEntity implements WorldlyContainer
 
     /** Ein Gerät mit Energiespeicher aus dem eigenen Vorrat laden. */
     public void charge(Player player, ItemStack st) {
-        var es = st.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM);
+        var es = st.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).orElse(null);
         if (es == null) return;
         int room = es.getMaxEnergyStored() - es.getEnergyStored();
         int units = (int) Math.min(diesel, Math.ceil(room / (MFE_PER_UNIT * FobPower.FE_PER_UNIT)));
@@ -244,22 +244,22 @@ public class RefineryBlockEntity extends BlockEntity implements WorldlyContainer
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
+    public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putInt("Biomass", biomass);
         tag.putInt("Diesel", diesel);
         tag.putInt("Burn", burn);
         tag.putInt("Progress", progress);
-        ContainerHelper.saveAllItems(tag, input, reg);
+        ContainerHelper.saveAllItems(tag, input);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         biomass = tag.getInt("Biomass");
         diesel = tag.getInt("Diesel");
         burn = tag.getInt("Burn");
         progress = tag.getInt("Progress");
-        ContainerHelper.loadAllItems(tag, input, reg);
+        ContainerHelper.loadAllItems(tag, input);
     }
 }

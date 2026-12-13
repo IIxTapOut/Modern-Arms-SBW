@@ -33,8 +33,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Außenposten (Plan, Regeln, Bau, Versorgung der SBW-Fahrzeuge, Nachschub, Verlust). */
 @GameTestHolder(MaSbw.MODID)
@@ -133,14 +133,14 @@ public class OutpostGameTests {
                 stand.getX(), stand.getZ()), stand.getZ());
         Object[] old = FobManager.pretendBase(level, home, home.getY());
         double fuel0 = FobFuel.stock(level), ammo0 = FobAmmo.stock(level);
-        ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+        ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.get(level,
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "aussenposten"));
         try {
             var o = Outposts.buildNow(level, stand, Rotation.NONE);
             h.assertTrue(o.works(), "built and working: " + o.state);
             h.assertTrue(level.getBlockState(o.radio()).is(ModBlocks.OUTPOST_RADIO.get()), "the radio stands at " + o.radio());
             // a damaged tank in the first hall is repaired
-            var hall = Outposts.halls(o).getFirst();
+            var hall = Outposts.halls(o).get(0);
             var tank = (VehicleEntity) SbwVehicles.type("m_1a_2").create(level);
             Vec3 c = hall.getCenter();
             tank.moveTo(c.x, hall.minY + 1, c.z, 0f, 0f);
@@ -189,7 +189,7 @@ public class OutpostGameTests {
             Outposts.checkRadios(level, Outposts.data(level));
             h.assertTrue(o.works(), "working again with a radio back");
         } finally {
-            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, net.minecraft.world.phys.AABB.encapsulatingFullBlocks(home.offset(2900, -64, -100), home.offset(3100, 200, 100)), e -> e instanceof SoldierEntity || e instanceof VehicleEntity)) e.discard();
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(home.offset(2900, -64, -100), home.offset(3100, 200, 100)), e -> e instanceof SoldierEntity || e instanceof VehicleEntity)) e.discard();
             MapIntel.setTarget(p, null);
             FobFuel.set(level, fuel0);
             FobAmmo.set(level, ammo0);

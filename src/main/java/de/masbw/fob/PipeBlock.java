@@ -19,7 +19,7 @@ public class PipeBlock extends RotatedPillarBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+    public VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return switch (s.getValue(AXIS)) {
             case X -> X;
             case Y -> Y;
@@ -28,7 +28,7 @@ public class PipeBlock extends RotatedPillarBlock {
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState s, BlockGetter level, BlockPos pos) {
+    public boolean propagatesSkylightDown(BlockState s, BlockGetter level, BlockPos pos) {
         return true;
     }
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "M  ",
+    "MM ",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "masbw:corrugated_metal"
+    }
+  },
+  "result": {
+    "count": 4,
+    "item": "masbw:corrugated_metal_stairs"
+  }
+}

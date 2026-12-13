@@ -1,8 +1,8 @@
 package de.masbw.devtest;
 
-import com.atsuishio.superbwarfare.data.gun.GunData;
+import com.tacz.guns.api.item.IGun;
 import de.masbw.MaSbw;
-import de.masbw.combat.SbwGuns;
+import de.masbw.combat.TaczGuns;
 import de.masbw.entity.MercenaryEntity;
 import de.masbw.entity.SoldierEntity;
 import de.masbw.entity.SoldierRole;
@@ -16,8 +16,8 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.UUID;
 
@@ -39,23 +39,23 @@ public class CombatGameTests {
         return Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x, 1, z)));
     }
 
-    /** Jede Rolle bekommt eine SBW-Waffe mit vollem Magazin und Reserve. */
+    /** Jede Rolle bekommt eine TaCZ-Waffe mit vollem Magazin und Reserve. */
     @GameTest(template = RANGE, timeoutTicks = 20)
     public static void soldiersAreArmed(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
         for (SoldierRole r : SoldierRole.values()) {
             SoldierEntity s = SoldierEntity.create(sl, r, at(h, 4, 6), null);
             ItemStack gun = s.getMainHandItem();
-            h.assertTrue(SbwGuns.isGun(gun), r + " trägt eine SBW-Waffe, nicht " + gun);
-            GunData d = GunData.from(gun);
-            h.assertTrue(d.ammo.get() > 0, r + ": Magazin geladen (" + d.ammo.get() + ")");
-            h.assertTrue(d.virtualAmmo.get() > 0, r + ": Reserve dabei");
+            h.assertTrue(TaczGuns.isGun(gun), r + " trägt eine TaCZ-Waffe, nicht " + gun);
+            IGun g = IGun.getIGunOrNull(gun);
+            h.assertTrue(g.getCurrentAmmoCount(gun) > 0, r + ": Magazin geladen (" + g.getCurrentAmmoCount(gun) + ")");
+            h.assertTrue(g.getDummyAmmoAmount(gun) > 0, r + ": Reserve dabei");
             s.discard();
         }
         h.succeed();
     }
 
-    /** Ein frischer Söldner trägt eine abgeschwächte SBW-Waffe; fallen gelassen ist sie wieder eine normale. */
+    /** Ein frischer Söldner trägt eine abgeschwächte TaCZ-Waffe; fallen gelassen ist sie wieder eine normale. */
     @GameTest(template = RANGE, timeoutTicks = 20)
     public static void mercenaryArmed(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
@@ -63,18 +63,19 @@ public class CombatGameTests {
             MercenaryEntity m = ModRegistry.MERCENARY.get().create(sl);
             Vec3 p = at(h, 4, 6);
             m.moveTo(p.x, p.y, p.z);
-            m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(p)), MobSpawnType.NATURAL, null);
+            m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(p)), MobSpawnType.NATURAL, null, null);
             ItemStack gun = m.getMainHandItem();
-            h.assertTrue(SbwGuns.isGun(gun), m.role() + " trägt eine SBW-Waffe, nicht " + gun);
-            String over = GunData.from(gun).propertyOverrideString.get();
-            h.assertTrue(over.contains("Damage"), "Söldnerwaffe abgeschwächt: " + over);
-            h.assertTrue(GunData.from(SbwGuns.forDrop(gun)).propertyOverrideString.get().isEmpty(), "fallen gelassen: normale Waffe");
+            h.assertTrue(TaczGuns.isGun(gun), m.role() + " trägt eine TaCZ-Waffe, nicht " + gun);
+            h.assertTrue(TaczGuns.damageFactor(gun) < 1f, "Söldnerwaffe abgeschwächt: " + TaczGuns.damageFactor(gun));
+            ItemStack dropped = TaczGuns.forDrop(gun);
+            h.assertTrue(TaczGuns.damageFactor(dropped) == 1f && !IGun.getIGunOrNull(dropped).useDummyAmmo(dropped),
+                    "fallen gelassen: normale Waffe ohne Reserve");
             m.discard();
         }
         h.succeed();
     }
 
-    /** Ein Schütze bekämpft einen Zombie mit seiner SBW-Waffe – Schuss, Treffer, Nachladen laufen über SBW. */
+    /** Ein Schütze bekämpft einen Zombie mit seiner TaCZ-Waffe – Schuss, Treffer, Nachladen laufen über TaCZ. */
     @GameTest(template = RANGE, timeoutTicks = 400, batch = "zombie")
     public static void soldierShootsZombie(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
@@ -86,9 +87,9 @@ public class CombatGameTests {
         z.setNoAi(true);
         sl.addFreshEntity(z);
         s.setTarget(z);
-        int[] shots = {0}, last = {GunData.from(s.getMainHandItem()).ammo.get()};
+        int[] shots = {0}, last = {ammo(s)};
         h.onEachTick(() -> {
-            int a = GunData.from(s.getMainHandItem()).ammo.get();
+            int a = ammo(s);
             if (a < last[0]) shots[0] += last[0] - a;
             last[0] = a;
         });
@@ -96,6 +97,12 @@ public class CombatGameTests {
             h.assertTrue(shots[0] > 0, "der Soldat hat geschossen (Ziel " + s.getTarget() + ")");
             h.assertTrue(!z.isAlive() || z.getHealth() < z.getMaxHealth(), "der Zombie wurde getroffen (" + shots[0] + " Schuss)");
         });
+    }
+
+    private static int ammo(SoldierEntity s) {
+        ItemStack st = s.getMainHandItem();
+        IGun g = IGun.getIGunOrNull(st);
+        return g == null ? 0 : g.getCurrentAmmoCount(st) + (g.hasBulletInBarrel(st) ? 1 : 0);
     }
 
     /** Ein Soldat erledigt einen Söldner (der auf ihn losgeht). */
@@ -106,14 +113,14 @@ public class CombatGameTests {
         MercenaryEntity m = ModRegistry.MERCENARY.get().create(sl);
         Vec3 p = at(h, 4, 11);
         m.moveTo(p.x, p.y, p.z, 180f, 0f);
-        m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(p)), MobSpawnType.MOB_SUMMONED, null);
+        m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(p)), MobSpawnType.MOB_SUMMONED, null, null);
         sl.addFreshEntity(m);
         s.setTarget(m);
         m.setTarget(s);
         h.succeedWhen(() -> h.assertTrue(!m.isAlive(), "der Söldner fällt (Soldat " + s.getHealth() + " / Söldner " + m.getHealth() + ")"));
     }
 
-    /** Kugeln fliegen durch Kameraden: ein Soldat schießt durch einen anderen hindurch auf einen Zombie. */
+    /** Kein Beschuss der eigenen Leute: steht ein Kamerad in der Schusslinie, tritt der Schütze zur Seite und trifft dann. */
     @GameTest(template = RANGE, timeoutTicks = 300, batch = "friends")
     public static void noFriendlyFire(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
@@ -129,7 +136,7 @@ public class CombatGameTests {
         shooter.setTarget(z);
         h.onEachTick(() -> h.assertTrue(buddy.getHealth() >= buddy.getMaxHealth(),
                 "der Kamerad in der Schusslinie bleibt unverletzt: " + buddy.getHealth()));
-        // erst fertig, wenn durch ihn hindurch getroffen wurde
+        // erst fertig, wenn an ihm vorbei getroffen wurde
         h.succeedWhen(() -> h.assertTrue(!z.isAlive() || z.getHealth() < z.getMaxHealth(), "der Zombie hinter dem Kameraden wird getroffen"));
     }
 }

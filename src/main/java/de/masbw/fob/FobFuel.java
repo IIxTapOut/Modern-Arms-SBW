@@ -13,9 +13,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 /**
  * Der Strom der Basis (SBW-Energie), in MFE (Millionen FE) gezählt und im Energiespeicher der Basis gehalten. Jede
@@ -44,7 +44,8 @@ public final class FobFuel {
     }
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (e.getServer().getTickCount() % INTERVAL != 0) return;
         ServerLevel level = e.getServer().overworld();
         FobManager.Data d = FobManager.data(level);
@@ -153,7 +154,7 @@ public final class FobFuel {
      * geladenen MFE zurück.
      */
     public static double chargeItem(ServerLevel level, ItemStack st) {
-        var es = st.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM);
+        var es = st.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).orElse(null);
         if (es == null || !es.canReceive()) return -1;
         int room = es.getMaxEnergyStored() - es.getEnergyStored();
         if (room <= 0) return 0;

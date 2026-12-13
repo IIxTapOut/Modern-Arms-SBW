@@ -48,7 +48,7 @@ public class MilitaryMapScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    public void init() {
         x0 = 8;
         y0 = 20;
         x1 = width - 8 - panel();
@@ -178,12 +178,13 @@ public class MilitaryMapScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+    public void renderBackground(GuiGraphics g) {
         g.fill(0, 0, width, height, FRAME);
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g);
         super.render(g, mx, my, pt);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
@@ -567,7 +568,7 @@ public class MilitaryMapScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double sxAmount, double syAmount) {
+    public boolean mouseScrolled(double mx, double my, double syAmount) {
         int z = Mth.clamp(zoom + (syAmount > 0 ? 1 : syAmount < 0 ? -1 : 0), 0, ZOOMS.length - 1);
         if (z != zoom) {
             // keep the point under the cursor where it is

@@ -7,17 +7,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import de.masbw.net.ByteBufCodecs;
+import de.masbw.net.StreamCodec;
+import de.masbw.net.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 
 /**
  * The radio of an outpost: its menu (how the outpost stands, its garrison, the reconnaissance round it, what it sends
@@ -44,7 +44,7 @@ public final class OutpostPayloads {
     public record Open(BlockPos radio, CompoundTag data) implements CustomPacketPayload {
         public static final Type<Open> TYPE = new Type<>(MaSbw.id("outpost_radio"));
         public static final StreamCodec<ByteBuf, Open> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, Open::radio, ByteBufCodecs.COMPOUND_TAG, Open::data, Open::new);
+                de.masbw.net.ByteBufCodecs.BLOCK_POS, Open::radio, ByteBufCodecs.COMPOUND_TAG, Open::data, Open::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -56,7 +56,7 @@ public final class OutpostPayloads {
     public record Action(BlockPos radio, String action) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(MaSbw.id("outpost_radio_action"));
         public static final StreamCodec<ByteBuf, Action> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, Action::radio, ByteBufCodecs.STRING_UTF8, Action::action, Action::new);
+                de.masbw.net.ByteBufCodecs.BLOCK_POS, Action::radio, ByteBufCodecs.STRING_UTF8, Action::action, Action::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -107,7 +107,7 @@ public final class OutpostPayloads {
             p.displayClientMessage(Component.translatable("message.masbw.outpost.radio_alone").withStyle(ChatFormatting.GRAY), false);
             return;
         }
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new Open(radio, data(p, o)));
+        de.masbw.net.Net.sendToPlayer(p, new Open(radio, data(p, o)));
     }
 
     public static void handle(ServerPlayer p, Action a) {
@@ -136,7 +136,7 @@ public final class OutpostPayloads {
             p.displayClientMessage(Component.translatable(here ? "message.masbw.outpost.respawn_off" : "message.masbw.outpost.respawn_on",
                     o.name()).withStyle(ChatFormatting.GOLD), true);
         }
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new Open(a.radio(), data(p, o)));
+        de.masbw.net.Net.sendToPlayer(p, new Open(a.radio(), data(p, o)));
     }
 
     /** Who may set what an outpost sends: whoever founded it, an operator, the owner of a single-player world. */

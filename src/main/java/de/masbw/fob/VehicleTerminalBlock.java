@@ -1,6 +1,5 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,7 +15,6 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** The vehicle terminal in the motor pool: right-click to build vehicles into the bays and to fit upgrades. */
 public class VehicleTerminalBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<VehicleTerminalBlock> CODEC = simpleCodec(VehicleTerminalBlock::new);
 
     public VehicleTerminalBlock(Properties p) {
         super(p);
@@ -24,12 +22,7 @@ public class VehicleTerminalBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING);
     }
 
@@ -39,7 +32,7 @@ public class VehicleTerminalBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         if (player instanceof ServerPlayer sp) VehicleWorkshop.open(sp, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

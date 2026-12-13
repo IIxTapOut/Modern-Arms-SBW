@@ -6,9 +6,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Enemy;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.MobSpawnEvent;
 
 /**
  * No monsters spawn by themselves inside the base: the ground of the plan (camp, vehicle park, airfield) and a strip
@@ -24,7 +24,7 @@ public final class FobPeace {
     private FobPeace() {}
 
     @SubscribeEvent
-    public static void spawn(FinalizeSpawnEvent e) {
+    public static void spawn(MobSpawnEvent.FinalizeSpawn e) {
         if (!(e.getEntity() instanceof Enemy) || !Config.BASE_NO_MONSTERS.get()) return;
         MobSpawnType t = e.getSpawnType();
         if (t != MobSpawnType.NATURAL && t != MobSpawnType.PATROL

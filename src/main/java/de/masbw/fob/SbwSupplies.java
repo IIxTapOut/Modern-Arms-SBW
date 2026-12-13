@@ -3,6 +3,7 @@ package de.masbw.fob;
 import com.atsuishio.superbwarfare.data.gun.GunData;
 import com.atsuishio.superbwarfare.data.gun.GunProp;
 import de.masbw.combat.SbwGuns;
+import de.masbw.combat.TaczGuns;
 import de.masbw.entity.SoldierEntity;
 import de.masbw.entity.SoldierRole;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,13 +14,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Nachschub mit SBW-Munition: Munitionskisten der Basis und Beutekisten geben für jede SBW-Waffe, die jemand dabeihat,
- * die passende Munition. Ein Punkt Vorrat = zwei Magazine für eine Waffe (bei Werfern zwei Geschosse) oder eine Granate.
+ * Nachschub: Munitionskisten der Basis und Beutekisten geben für jede Waffe, die jemand dabeihat, die passende Munition -
+ * TaCZ-Patronen für die Handwaffen, SBW-Flugkörper für Javelin und Igla. Ein Punkt Vorrat = zwei Magazine für eine
+ * Waffe (bei Werfern zwei Flugkörper) oder eine Granate.
  */
 public final class SbwSupplies {
     private SbwSupplies() {}
@@ -32,57 +33,64 @@ public final class SbwSupplies {
     }
 
     public static final int MAGS_PER_POINT = 2, TOP_UP_MAGS = 4;
-
-    private static final Map<String, String> PLAYER_AMMO = Map.of(
-            "@HandgunAmmo", "handgun_ammo", "@RifleAmmo", "rifle_ammo", "@ShotgunAmmo", "shotgun_ammo",
-            "@SniperAmmo", "sniper_ammo", "@HeavyAmmo", "heavy_ammo");
+    /** Gängige Patronen für Kisten ohne bestimmte Waffe (TaCZ-Standardpaket). */
+    public static final List<String> COMMON_AMMO = List.of("556x45", "762x39", "9mm", "12g", "308", "545x39");
 
     public static Item sbw(String id) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(SbwGuns.SBW, id));
+        return BuiltInRegistries.ITEM.get(new ResourceLocation(SbwGuns.SBW, id));
     }
 
-    /** Die Munition, die diese SBW-Waffe verschießt (Luft, wenn unbekannt). */
-    public static Item ammoFor(ItemStack gun) {
-        if (!SbwGuns.isGun(gun)) return Items.AIR;
+    /** TaCZ-Patronen nach Namen (ohne Namensraum: tacz). */
+    public static ItemStack taczAmmo(String id, int n) {
+        return com.tacz.guns.api.item.builder.AmmoItemBuilder.create().setId(TaczGuns.id(id)).setCount(n).build();
+    }
+
+    /** Die Munition dieser Waffe, ein Stück (leer, wenn unbekannt): TaCZ-Patronen oder der SBW-Flugkörper. */
+    public static ItemStack ammoFor(ItemStack gun) {
+        if (TaczGuns.isGun(gun)) return TaczGuns.ammo(gun, 1);
+        if (!SbwGuns.isGun(gun)) return ItemStack.EMPTY;
         try {
             String a = GunData.from(gun).selectedAmmoConsumer(GunData.from(gun).get(GunProp.AMMO_CONSUMER)).getAmmo();
-            if (a == null || a.isEmpty()) return Items.AIR;
-            if (a.startsWith("@")) {
-                String id = PLAYER_AMMO.get(a);
-                return id == null ? Items.AIR : sbw(id);
-            }
+            if (a == null || a.isEmpty() || a.startsWith("@")) return ItemStack.EMPTY;
             ResourceLocation rl = ResourceLocation.tryParse(a.startsWith("#") ? a.substring(1) : a);
-            return rl == null ? Items.AIR : BuiltInRegistries.ITEM.get(rl);
+            Item it = rl == null ? Items.AIR : BuiltInRegistries.ITEM.get(rl);
+            return it == Items.AIR ? ItemStack.EMPTY : new ItemStack(it);
         } catch (Exception e) {
-            return Items.AIR;
+            return ItemStack.EMPTY;
         }
     }
 
-    public static int count(Inventory inv, Item item) {
+    public static int count(Inventory inv, ItemStack like) {
         int n = 0;
-        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(item)) n += inv.getItem(i).getCount();
+        for (int i = 0; i < inv.getContainerSize(); i++)
+            if (ItemStack.isSameItemSameTags(inv.getItem(i), like)) n += inv.getItem(i).getCount();
         return n;
     }
 
-    private static void give(Player p, Item item, int n) {
+    public static int count(Inventory inv, Item item) {
+        return count(inv, new ItemStack(item));
+    }
+
+    private static void give(Player p, ItemStack like, int n) {
         while (n > 0) {
-            ItemStack s = new ItemStack(item, Math.min(n, item.getDefaultMaxStackSize()));
+            ItemStack s = like.copyWithCount(Math.min(n, like.getMaxStackSize()));
             n -= s.getCount();
             if (!p.getInventory().add(s)) p.drop(s, false);
         }
     }
 
-    /** Munition für jede SBW-Waffe, die der Spieler trägt, und eine Granate, wenn er keine hat. Gibt die Punkte zurück. */
+    /** Munition für jede Waffe, die der Spieler trägt, und eine Granate, wenn er keine hat. Gibt die Punkte zurück. */
     public static int player(Player p, Stock stock) {
         int given = 0;
         Inventory inv = p.getInventory();
-        Set<Item> done = new HashSet<>();
+        List<ItemStack> done = new ArrayList<>();
         for (int i = 0; i < inv.getContainerSize() && stock.left() > 0; i++) {
             ItemStack gun = inv.getItem(i);
-            Item ammo = ammoFor(gun);
-            if (ammo == Items.AIR || !done.add(ammo)) continue;
-            int mag = Math.max(1, GunData.from(gun).get(GunProp.MAGAZINE));
-            boolean launcher = mag <= 2 && !ammo.toString().endsWith("_ammo");
+            ItemStack ammo = ammoFor(gun);
+            if (ammo.isEmpty() || done.stream().anyMatch(d -> ItemStack.isSameItemSameTags(d, ammo))) continue;
+            done.add(ammo);
+            boolean launcher = !TaczGuns.isGun(gun);
+            int mag = launcher ? 1 : Math.max(1, TaczGuns.magazine(gun));
             int per = launcher ? 2 : mag * MAGS_PER_POINT;
             if (count(inv, ammo) >= (launcher ? 4 : mag * TOP_UP_MAGS)) continue;
             give(p, ammo, per);
@@ -91,7 +99,7 @@ public final class SbwSupplies {
         }
         Item grenade = sbw("hand_grenade");
         if (stock.left() > 0 && grenade != Items.AIR && count(inv, grenade) == 0) {
-            give(p, grenade, 1);
+            give(p, new ItemStack(grenade), 1);
             stock.take();
             given++;
         }

@@ -15,7 +15,7 @@ public class CruiseMissileItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @javax.annotation.Nullable net.minecraft.world.level.Level ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tooltip.masbw.cruise_missile").withStyle(ChatFormatting.GRAY));
         tip.add(Component.translatable("tooltip.masbw.cruise_missile.range", SiloBlockEntity.MIN_RANGE, SiloBlockEntity.MAX_RANGE)
                 .withStyle(ChatFormatting.DARK_GRAY));

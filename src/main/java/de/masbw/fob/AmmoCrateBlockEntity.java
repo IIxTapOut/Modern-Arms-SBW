@@ -57,7 +57,7 @@ public class AmmoCrateBlockEntity extends BlockEntity {
             p.displayClientMessage(Component.translatable("message.masbw.ammo_crate.full", supplies), true);
             return;
         }
-        level.playSound(null, worldPosition, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 0.9f, 0.8f);
+        level.playSound(null, worldPosition, SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 0.9f, 0.8f);
         p.displayClientMessage(Component.translatable("message.masbw.ammo_crate.taken", supplies, MAX), true);
     }
 
@@ -98,19 +98,19 @@ public class AmmoCrateBlockEntity extends BlockEntity {
         }
         if (any) {
             be.setChanged();
-            level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 0.6f, 0.9f);
+            level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 0.6f, 0.9f);
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
+    public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putInt("Supplies", supplies);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         if (tag.contains("Supplies")) supplies = Math.max(0, Math.min(MAX, tag.getInt("Supplies")));
     }
 }

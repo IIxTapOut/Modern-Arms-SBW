@@ -16,13 +16,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,7 +67,7 @@ public class SettingsScreen extends Screen {
         SettingsScreen s = new SettingsScreen(parent, Settings.snapshot(), !remote, remote);
         if (remote) {
             s.waiting = true;
-            PacketDistributor.sendToServer(new Settings.Request());
+            de.masbw.net.Net.sendToServer(new Settings.Request());
         }
         return s;
     }
@@ -120,7 +119,7 @@ public class SettingsScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    public void init() {
         rows.clear();
         int x = px(), y = py(), w = pw();
         boolean live = editable && !waiting;
@@ -187,8 +186,7 @@ public class SettingsScreen extends Screen {
         defaults.active = live;
         addRenderableWidget(defaults);
         addRenderableWidget(Button.builder(Component.translatable("screen.masbw.settings.more"),
-                        b -> minecraft.setScreen(new net.neoforged.neoforge.client.gui.ConfigurationScreen(
-                                net.neoforged.fml.ModList.get().getModContainerById(MaSbw.MODID).orElseThrow(), this)))
+                        b -> net.minecraft.Util.getPlatform().openFile(net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().toFile()))
                 .bounds(x + 13 + bw, by, bw, 20)
                 .tooltip(Tooltip.create(Component.translatable("screen.masbw.settings.more.tip"))).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), b -> onClose()).bounds(x + 16 + 2 * bw, by, bw, 20).build());
@@ -226,7 +224,7 @@ public class SettingsScreen extends Screen {
         Slider(Settings.Entry e, int x, int y, int w) {
             super(x, y, w, 18, Component.empty(), 0);
             this.e = e;
-            ModConfigSpec.Range<?> r = e.value().getSpec().getRange();
+            ForgeConfigSpec.Range<?> r = de.masbw.settings.Settings.spec(e.value()).getRange();
             min = ((Number) r.getMin()).doubleValue();
             max = ((Number) r.getMax()).doubleValue();
             boolean whole = e.value().getDefault() instanceof Integer;
@@ -243,12 +241,12 @@ public class SettingsScreen extends Screen {
         }
 
         @Override
-        protected void updateMessage() {
+        public void updateMessage() {
             setMessage(shown(e, e.value().getDefault() instanceof Integer ? (Object) (int) Math.round(current()) : (Object) current()));
         }
 
         @Override
-        protected void applyValue() {
+        public void applyValue() {
             double v = current();
             set(e, e.value().getDefault() instanceof Integer ? (Object) (int) Math.round(v) : (Object) (Math.round(v * 100) / 100.0));
             for (Row r : rows) if (r.entry() == e) r.reset().active = !Objects.equals(value(e), e.value().getDefault());
@@ -285,7 +283,7 @@ public class SettingsScreen extends Screen {
     }
 
     private void save() {
-        if (remote) PacketDistributor.sendToServer(new Settings.Save(edits.copy()));
+        if (remote) de.masbw.net.Net.sendToServer(new Settings.Save(edits.copy()));
         else Settings.apply(edits);
         original = edits.copy();
         onClose();
@@ -296,7 +294,7 @@ public class SettingsScreen extends Screen {
     }
 
     private static Component tip(Settings.Entry e) {
-        String comment = e.value().getSpec().getComment();
+        String comment = de.masbw.settings.Settings.spec(e.value()).getComment();
         comment = comment == null ? "" : comment.replace("[preset] ", "").replace("\n", " ");
         MutableComponent c = Component.translatableWithFallback("masbw.configuration." + e.key() + ".tooltip", comment).copy();
         if (e.preset()) c.append("\n").append(Component.translatable("screen.masbw.settings.from_preset").withStyle(ChatFormatting.GOLD));
@@ -331,6 +329,7 @@ public class SettingsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g);
         super.render(g, mx, my, pt);
         int x = px(), y = py(), w = pw();
         g.drawCenteredString(font, title.copy().withStyle(ChatFormatting.BOLD), width / 2, y + 7, GOLD);
@@ -379,8 +378,8 @@ public class SettingsScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
-        super.renderBackground(g, mx, my, pt);
+    public void renderBackground(GuiGraphics g) {
+        super.renderBackground(g);
         int x = px(), y = py(), w = pw(), h = ph();
         g.fill(x - 2, y - 2, x + w + 2, y + h + 2, FRAME_D);
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, FRAME);
@@ -391,7 +390,7 @@ public class SettingsScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+    public boolean mouseScrolled(double mx, double my, double dy) {
         int max = Math.max(0, page().size() - visibleRows());
         int to = Mth.clamp(scroll - (int) Math.signum(dy), 0, max);
         if (to != scroll && my >= listTop() && my < listBottom()) {
@@ -399,7 +398,7 @@ public class SettingsScreen extends Screen {
             rebuildWidgets();
             return true;
         }
-        return super.mouseScrolled(mx, my, dx, dy);
+        return super.mouseScrolled(mx, my, dy);
     }
 
     @Override
@@ -416,7 +415,8 @@ public class SettingsScreen extends Screen {
 
     @SubscribeEvent
     public static void pauseMenu(ScreenEvent.Init.Post e) {
-        if (!(e.getScreen() instanceof PauseScreen ps) || !ps.showsPauseMenu()) return;
+        // F3+Esc pausiert ohne Menü: dann gibt es keine Knöpfe, unter die der neue passt
+        if (!(e.getScreen() instanceof PauseScreen ps) || e.getListenersList().isEmpty()) return;
         // under the menu's own buttons, as wide as the widest of them
         int bottom = 0, left = ps.width / 2 - 102, w = 204;
         for (var c : e.getListenersList()) {
@@ -434,7 +434,8 @@ public class SettingsScreen extends Screen {
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post e) {
+    public static void tick(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         while (ModKeys.SETTINGS.consumeClick()) if (mc.screen == null) mc.setScreen(open(null));

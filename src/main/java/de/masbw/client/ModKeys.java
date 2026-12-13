@@ -2,7 +2,7 @@ package de.masbw.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.minecraftforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
 /** Tasten des Addons. M ist bei SBW die taktische Karte, darum liegt die Militärkarte auf B. */

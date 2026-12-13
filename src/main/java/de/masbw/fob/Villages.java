@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
 import java.util.ArrayList;
@@ -23,7 +23,7 @@ import java.util.Set;
 public final class Villages {
     private Villages() {}
 
-    private static final ResourceLocation SET = ResourceLocation.withDefaultNamespace("villages");
+    private static final ResourceLocation SET = new ResourceLocation("villages");
 
     /** Middles of the villages between min and max blocks (flat) from the point, nearest first. */
     public static List<BlockPos> near(ServerLevel level, BlockPos at, int min, int max) {

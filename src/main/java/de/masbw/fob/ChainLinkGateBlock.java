@@ -28,7 +28,7 @@ public class ChainLinkGateBlock extends FenceGateBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         boolean open = !state.getValue(OPEN);
         if (!level.isClientSide) {
             setOpen(level, pos, open);

@@ -1,8 +1,8 @@
 package de.masbw.map;
 
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import de.masbw.net.ByteBufCodecs;
+import de.masbw.net.StreamCodec;
 
 /**
  * Something drawn on the military map: what it is, where, which way it faces (degrees, entities only), and a name for

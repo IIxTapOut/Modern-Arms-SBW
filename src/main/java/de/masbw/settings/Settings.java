@@ -6,11 +6,11 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import de.masbw.net.ByteBufCodecs;
+import de.masbw.net.StreamCodec;
+import de.masbw.net.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +27,7 @@ public final class Settings {
     public enum Tab { COMBAT, ENEMIES, BASE, RESOURCES }
 
     /** One setting on one page; key is its name in the config file. */
-    public record Entry(Tab tab, ModConfigSpec.ConfigValue<?> value) {
+    public record Entry(Tab tab, ForgeConfigSpec.ConfigValue<?> value) {
         public String key() {
             List<String> path = value.getPath();
             return path.get(path.size() - 1);
@@ -40,7 +40,7 @@ public final class Settings {
 
     public static final List<Entry> ENTRIES = new ArrayList<>();
 
-    private static void add(Tab t, ModConfigSpec.ConfigValue<?>... values) {
+    private static void add(Tab t, ForgeConfigSpec.ConfigValue<?>... values) {
         for (var v : values) ENTRIES.add(new Entry(t, v));
     }
 
@@ -80,7 +80,7 @@ public final class Settings {
     }
 
     /** The value of an entry in a tag, of the type the setting has; its default if the tag lacks it or it is wrong. */
-    public static Object get(CompoundTag t, ModConfigSpec.ConfigValue<?> v, String key) {
+    public static Object get(CompoundTag t, ForgeConfigSpec.ConfigValue<?> v, String key) {
         Object def = v.getDefault();
         if (!t.contains(key)) return def;
         if (def instanceof Boolean) return t.getBoolean(key);
@@ -98,18 +98,52 @@ public final class Settings {
         return Config.Preset.CUSTOM;
     }
 
+    /** Die Beschreibung eines Konfigwerts (Bereich, Kommentar, Prüfung). */
+    public static ForgeConfigSpec.ValueSpec spec(ForgeConfigSpec.ConfigValue<?> v) {
+        return Config.SPEC.getRaw(v.getPath());
+    }
+
     /**
      * Puts the values of the tag in (corrected into their range), then the preset, and saves the file. Returns how
      * many settings changed.
      */
+    /**
+     * Forge liest die Konfigurationsdatei nach jedem Speichern auf einem eigenen Faden neu ein. Folgen zwei Speichervorgänge
+     * dicht aufeinander, kann das Einlesen des ersten die Werte des zweiten überschreiben. Deshalb merkt sich das Menü,
+     * was es zuletzt gesetzt hat, und stellt es nach einem solchen Einlesen wieder her (siehe {@link #afterReload()}).
+     */
+    private static volatile CompoundTag lastApplied;
+    private static volatile long appliedAt;
+    private static final long GUARD_MS = 15_000;
+
+    /** Nach dem Einlesen der Datei durch Forge: kurz nach dem eigenen Speichern gilt, was das Menü gesetzt hat. */
+    public static synchronized void afterReload() {
+        CompoundTag want = lastApplied;
+        if (want == null || System.currentTimeMillis() - appliedAt > GUARD_MS) return;
+        if (snapshot().equals(want)) return;
+        set(want);
+        Config.SPEC.save();
+    }
+
     @SuppressWarnings("unchecked")
-    public static int apply(CompoundTag t) {
+    public static synchronized int apply(CompoundTag t) {
+        int changed = set(t);
+        Config.applyPreset();
+        if (changed > 0) Config.SPEC.save();
+        lastApplied = snapshot();
+        appliedAt = System.currentTimeMillis();
+        return changed;
+    }
+
+    /** Setzt die Werte (in ihren Bereich gebracht) und die Schwierigkeit, ohne zu speichern. */
+    @SuppressWarnings("unchecked")
+    private static int set(CompoundTag t) {
         int changed = 0;
         for (Entry e : ENTRIES) {
             if (!t.contains(e.key())) continue;
-            var v = (ModConfigSpec.ConfigValue<Object>) e.value();
+            var v = (ForgeConfigSpec.ConfigValue<Object>) e.value();
             Object to = get(t, v, e.key());
-            var spec = v.getSpec();
+            var spec = spec(v);
             if (spec != null && !spec.test(to)) to = spec.correct(to);
             if (java.util.Objects.equals(v.get(), to)) continue;
             v.set(to);
@@ -119,8 +153,6 @@ public final class Settings {
             Config.PRESET.set(preset(t));
             changed++;
         }
-        Config.applyPreset();
-        if (changed > 0) Config.SPEC.save();
         return changed;
     }
 
@@ -166,7 +198,7 @@ public final class Settings {
     }
 
     public static void requested(ServerPlayer p) {
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new View(snapshot(), mayEdit(p)));
+        de.masbw.net.Net.sendToPlayer(p, new View(snapshot(), mayEdit(p)));
     }
 
     public static void saved(ServerPlayer p, CompoundTag values) {

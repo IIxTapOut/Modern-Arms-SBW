@@ -13,9 +13,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import de.masbw.net.ByteBufCodecs;
+import de.masbw.net.StreamCodec;
+import de.masbw.net.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -26,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -55,7 +54,7 @@ public final class VehicleWorkshop {
     public record Open(BlockPos pos, CompoundTag data) implements CustomPacketPayload {
         public static final Type<Open> TYPE = new Type<>(MaSbw.id("workshop_open"));
         public static final StreamCodec<ByteBuf, Open> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, Open::pos, ByteBufCodecs.COMPOUND_TAG, Open::data, Open::new);
+                de.masbw.net.ByteBufCodecs.BLOCK_POS, Open::pos, ByteBufCodecs.COMPOUND_TAG, Open::data, Open::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -67,7 +66,7 @@ public final class VehicleWorkshop {
     public record Action(BlockPos pos, int action, String id, int entity) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(MaSbw.id("workshop_action"));
         public static final StreamCodec<ByteBuf, Action> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, Action::pos, ByteBufCodecs.VAR_INT, Action::action, ByteBufCodecs.STRING_UTF8, Action::id,
+                de.masbw.net.ByteBufCodecs.BLOCK_POS, Action::pos, ByteBufCodecs.VAR_INT, Action::action, ByteBufCodecs.STRING_UTF8, Action::id,
                 ByteBufCodecs.VAR_INT, Action::entity, Action::new);
 
         @Override
@@ -190,11 +189,12 @@ public final class VehicleWorkshop {
     public record Spot(AABB box, float yaw, Vec3 nose, double along, double across, double maxHeight, int kind, int number) {
         /**
          * Ob ein Fahrzeug passt, Nase in Richtung des Platzes. Unter einem Dach zählt alles samt Rotor; im Freien darf
-         * es einen Block überstehen und ein Rotor vier (er dreht über Gras und niedrigen Dingen).
+         * es einen Block überstehen und ein Rotor auf jeder Seite vier (er dreht über Gras, Wege und niedrige Dinge;
+         * Masten und Lampen der Landeplätze stehen weiter weg).
          */
         public boolean fits(SbwVehicles.Size s) {
             if (maxHeight > 0) return s.reach() <= along - 0.1 && s.span() <= across - 0.1 && s.height() <= maxHeight;
-            return s.length() <= along + 1 && s.width() <= across + 1 && s.rotor() <= Math.max(along, across) + 4;
+            return s.length() <= along + 1 && s.width() <= across + 1 && s.rotor() <= Math.max(along, across) + 8;
         }
 
         public boolean holds(VehicleEntity v) {
@@ -275,7 +275,8 @@ public final class VehicleWorkshop {
 
     /** Wo die Mitte des Fahrzeugs auf diesem Platz hin muss, damit die Hülle mittig steht (Rohr vorn, Heck hinten). */
     public static Vec3 placeOn(Spot s, SbwVehicles.Size size) {
-        Vec3 c = s.box().getBottomCenter();
+        AABB bb = s.box();
+        Vec3 c = new Vec3(bb.getCenter().x, bb.minY, bb.getCenter().z);
         return c.add(s.nose().scale((size.back() - size.front()) / 2));
     }
 
@@ -294,7 +295,7 @@ public final class VehicleWorkshop {
         for (Spot s : spots(level, f)) {
             if (!s.fits(size) || !free(level, s)) continue;
             Vec3 at = placeOn(s, size);
-            if (!level.noBlockCollision(null, room(s, at, size))) continue;
+            if (level.getBlockCollisions(null, room(s, at, size)).iterator().hasNext()) continue;
             if (!(type.create(level) instanceof VehicleEntity v)) return null;
             v.moveTo(at.x, at.y, at.z, s.yaw(), 0f);
             v.setYHeadRot(s.yaw());
@@ -415,7 +416,7 @@ public final class VehicleWorkshop {
             veh.add(e);
         }
         t.put("veh", veh);
-        PacketDistributor.sendToPlayer(p, new Open(pos, t));
+        de.masbw.net.Net.sendToPlayer(p, new Open(pos, t));
     }
 
     public static void handle(ServerPlayer p, Action a) {

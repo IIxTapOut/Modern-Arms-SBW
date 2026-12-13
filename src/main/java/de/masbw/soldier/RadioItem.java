@@ -3,7 +3,6 @@ package de.masbw.soldier;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import de.masbw.entity.SoldierEntity;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -20,7 +19,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -53,16 +51,16 @@ public class RadioItem extends Item {
     }
 
     public static Command command(ItemStack st) {
-        CustomData d = st.get(DataComponents.CUSTOM_DATA);
-        int i = d == null ? 0 : d.copyTag().getInt("Order");
+        CompoundTag d = st.getTag();
+        int i = d == null ? 0 : d.getInt("Order");
         Command[] all = Command.values();
         return all[Math.floorMod(i, all.length)];
     }
 
     public static void setCommand(ItemStack st, Command c) {
-        CompoundTag t = st.has(DataComponents.CUSTOM_DATA) ? st.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
+        CompoundTag t = st.getOrCreateTag();
         t.putInt("Order", c.ordinal());
-        st.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
+        st.setTag(t);
     }
 
     @Override
@@ -171,7 +169,7 @@ public class RadioItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack st, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack st, @javax.annotation.Nullable net.minecraft.world.level.Level ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tooltip.masbw.radio.order", Component.translatable(command(st).key())).withStyle(ChatFormatting.GOLD));
         tip.add(Component.translatable("tooltip.masbw.radio.help").withStyle(ChatFormatting.GRAY));
     }

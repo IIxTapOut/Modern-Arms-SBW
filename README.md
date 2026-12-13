@@ -1,63 +1,89 @@
 # Modern Arms SBW
 
-Addon für **Superb Warfare** (SBW): Die Strategie-Ebene aus [Modern Arms](https://github.com/IIxTapOut/Minecraft-Guns-) –
-Soldaten, Söldner, Stützpunkt mit Raketensilo, Militärkarte, Außenposten und Aufträge, später die Großmächte – mit den Waffen und Fahrzeugen von SBW.
+Addon für **Superb Warfare** (SBW), das **SBW Vintage Vehicle Pack** (VVP) und **Timeless and Classics Zero** (TaCZ):
+Die Strategie-Ebene aus [Modern Arms](https://github.com/IIxTapOut/Minecraft-Guns-) – Soldaten, Söldner, Stützpunkt mit
+Raketensilo, Militärkarte, Außenposten und Aufträge, später die Großmächte. Die Handwaffen kommen von TaCZ, die
+Fahrzeuge von SBW und dem Vintage Vehicle Pack. Die drei Mods bleiben unverändert, das Addon setzt nur auf ihnen auf.
 Nur für den eigenen Gebrauch.
 
 ## Voraussetzungen
 
-| Mod | Version |
-|---|---|
-| Minecraft | 1.21.1 |
-| NeoForge | 21.1.203 oder neuer |
-| Superb Warfare | **0.8.9.2-hotfix** (NeoForge 1.21.1) |
-| Kotlin for Forge | 5.x (SBW braucht ihn) |
+Minecraft **1.20.1** mit **Forge 47.4** (getestet mit 47.4.29).
 
-Alle vier Jars in den `mods`-Ordner, dazu `masbw-<version>.jar` aus `build/libs`.
+| Mod | Version | |
+|---|---|---|
+| Superb Warfare | **0.8.9** (genau diese: das Vintage Vehicle Pack verlangt sie) | Pflicht |
+| SBW Vintage Vehicle Pack | 0.2.1 | Pflicht |
+| Timeless and Classics Zero (TaCZ) | 1.2.0 | Pflicht |
+| Kotlin for Forge, Curios, GeckoLib | 4.13 / 5.14 / 4.8 | Pflicht (für SBW) |
+| SnAssets Particles, Xaero's World Map | 1.0.1 / 1.47 | Pflicht (für das Vintage Vehicle Pack) |
+| Patchouli, Cloth Config | 1.20.1-85 / 11.1 | empfohlen (SBW-Handbuch, Einstellungen) |
+| Player Animator | 1.0.2 | empfohlen (TaCZ-Animationen in der dritten Person) |
+| Embeddium + Oculus | 0.3.31 / 1.8.0 | empfohlen (Shader, von TaCZ empfohlen) |
+| Accelerated Rendering + MixinBooster | 1.0.9 / 0.1.3 | empfohlen (schnelleres Zeichnen; braucht OpenGL 4.6) |
 
-## Was drin ist (Stand 0.4)
+**Alles auf einmal:** `./gradlew modsOrdner` legt das Addon und alle Mods oben in `build/mods` ab. Den Inhalt in den
+`mods`-Ordner kopieren; `LIESMICH.txt` dort sagt, was Pflicht und was empfohlen ist. Die empfohlenen dürfen weg, wenn
+sie Ärger machen (Accelerated Rendering ist noch eine Alpha).
+
+**Was ausgeblendet ist** (ohne SBW zu ändern: kein Rezept, kein Bauplan in der Beute, nicht im Kreativinventar und
+nicht im Terminal der Basis; was du schon hast, behältst du):
+
+* die futuristischen SBW-Fahrzeuge: Prism Tank, Kirov, Annihilator, Laserturm, Wellenturm, KV-16, YX-100, Air Sheep,
+  Happiest Ghast, Rollstuhl, TOM-6;
+* die SBW-Fassungen von BMP-2, Bradley und Mi-28 (das Vintage Vehicle Pack hat sie besser);
+* alle SBW-Handwaffen außer **Javelin** und **Igla** (die TaCZ nicht hat) und dem Reparaturwerkzeug. Die Handwaffen
+  kommen von TaCZ (71 Waffen im Standardpaket).
+
+Ju 87, Mle 1934 und Type 63 bleiben.
+
+## Was drin ist (Stand 0.6)
 
 ### Soldaten
 
 * **Kaserne** (Block): Rechtsklick öffnet die Anwerbeliste. Bezahlt wird mit Smaragden, im Kreativmodus gratis.
   Der Soldat erscheint vor der Tür der Kaserne. Höchstens 8 Soldaten je Spieler (einstellbar).
-* **Rollen** mit SBW-Waffen (die erste, die es in der installierten SBW-Version gibt):
+* **Rollen** mit TaCZ-Waffen (eine aus der Liste, zufällig):
 
 | Rolle | Preis | Waffe | Besonderheit |
 |---|---|---|---|
-| Schütze | 8 | M4 / HK416 / QBZ-95 / AK-12 | Allrounder |
-| MG-Schütze | 14 | M60 / RPK | lange Feuerstöße |
-| Scharfschütze | 14 | M98B / SWD / Mk 14 | kämpft auf 20-70 Blöcke |
-| Sanitäter | 10 | MP5 / Vector | verbindet Kameraden und dich |
-| Panzerabwehr | 16 | M4 / HK416 + RPG | 3 Raketen gegen Fahrzeuge mit Feindbesatzung und große Monster |
-| Pionier | 12 | M870 / AA-12 | repariert SBW-Fahrzeuge der eigenen Seite |
-| Funker | 15 | M4 / HK416 / QBZ-95 | Mörserfeuer (SBW-Mörsergranaten) auf Gegner ab 24 Blöcken |
+| Schütze | 8 | M4A1 / HK416D / SCAR-L / G36K | Allrounder |
+| MG-Schütze | 14 | M249 / PKM | lange Feuerstöße |
+| Scharfschütze | 14 | AI AWP / Mk 14 / SCAR Mk 20 | kämpft auf 20-70 Blöcke |
+| Sanitäter | 10 | MP5A5 / Vector .45 | verbindet Kameraden und dich |
+| Panzerabwehr | 16 | M4A1 / HK416D + Javelin (SBW) | 3 Flugkörper gegen Fahrzeuge mit Feindbesatzung und große Monster, ab 18 Blöcken |
+| Pionier | 12 | M870 / AA-12 / M1014 | repariert Fahrzeuge der eigenen Seite |
+| Funker | 15 | M4A1 / HK416D / SCAR-L | Mörserfeuer (SBW-Mörsergranaten) auf Gegner ab 24 Blöcken |
 
 * **Kampf:** Abstand halten, seitlich ausweichen, Deckung zum Nachladen, flankieren, SBW-Splittergranaten werfen,
-  M18-Rauch, wenn festgenagelt. Das Schießen selbst macht SBW (Magazin, Nachladen, Verschluss, Projektil, Sound).
-  Die Reserve ist virtuell: Soldaten müssen nachladen, gehen aber nie leer aus.
+  M18-Rauch, wenn festgenagelt. Das Schießen selbst macht TaCZ (Ziehen, Magazin, Nachladen, Durchladen, Kugel, Klang).
+  Stehend legen sie an, im Laufen schießen sie aus der Hüfte. Die Reserve ist TaCZ' Dummy-Munition an der Waffe:
+  Soldaten müssen nachladen, gehen aber nie leer aus.
 * **Niederhalten:** Kugeln, die dicht neben einem Kämpfer einschlagen, drücken ihn in die Hocke und machen ihn
   ungenauer.
 * **Verwundet statt tot:** Unter 30 % Leben gehen Soldaten zu Boden. Ein Kamerad zieht sie aus der Schusslinie und
   flickt sie zusammen. Nach 20 Sekunden ohne Hilfe verbinden sie sich selbst.
-* **Keine Kugeln in die eigenen Leute:** SBW-Projektile fliegen durch dich und deine Soldaten (abschaltbar).
+* **Keine Kugeln in die eigenen Leute** (abschaltbar): Treffer auf dich und deine Soldaten richten nichts an, und wer
+  einen Kameraden in der Schusslinie hat, schießt nicht, sondern tritt zur Seite.
 * **Rechtsklick auf einen eigenen Soldaten:** Mit leerer Hand schaltest du zwischen Folgen und Halten um. Mit einer
-  SBW-Waffe in der Hand tauschst du sie gegen seine.
+  TaCZ-Waffe in der Hand tauschst du sie gegen seine (seine bekommst du ohne die Reserve).
 * **Funkgerät:** Schleichen + Rechtsklick wählt den Befehl, Rechtsklick sendet ihn an alle Soldaten in 128 Blöcken.
   Befehle: Folgen, Halten, Vorrücken (zum Blickpunkt), Angreifen (Ziel im Visier), Aufsitzen (ins anvisierte
   SBW-Fahrzeug oder in deins), Absitzen. Im Fahrzeug räumen Soldaten den Fahrersitz für dich.
 
 ### Söldner
 
-* Spawnen selten unter freiem Himmel (abschaltbar), tragen SBW-Waffen mit **45 % Schaden** (einstellbar).
+* Spawnen selten unter freiem Himmel (abschaltbar), tragen TaCZ-Waffen (AK-47, AK-74M, SKS, Typ 81, QBZ-95, Uzi,
+  UMP45, MP5, Glock 17, M1911, M870, SWD, Kar98k, M700, RPK, PKM) mit **45 % Schaden** (einstellbar).
 * Rollen: Schütze, Scharfschütze (Zielfernrohr blitzt vor dem Schuss), Schwerer (MG, zäh), Sanitäter, Offizier
   (funkt sein Ziel an alle Söldner in der Nähe).
-* Beute: SBW-Munition passend zur Waffe, mal eine Granate, ein Medkit, Smaragde. Selten die Waffe selbst, dann als
-  ganz normale SBW-Waffe ohne Abschwächung.
+* Beute: TaCZ-Patronen passend zur Waffe, mal eine Granate, ein Medkit, Smaragde. Selten die Waffe selbst, dann als
+  ganz normale TaCZ-Waffe ohne Abschwächung und ohne Reserve.
 
 ### Stützpunkt (Basis)
 
-Die Basis aus Modern Arms, umgebaut auf SBW-Fahrzeuge, SBW-Energie und SBW-Geschütze.
+Die Basis aus Modern Arms, umgebaut auf die Fahrzeuge von SBW und dem Vintage Vehicle Pack, SBW-Energie und
+SBW-Geschütze.
 
 ![Die voll ausgebaute Basis](docs/img/basis_layout.png)
 
@@ -72,7 +98,8 @@ Die Basis aus Modern Arms, umgebaut auf SBW-Fahrzeuge, SBW-Energie und SBW-Gesch
   halben Kosten neu.
 * **Wache:** Soldaten auf Posten stellen. Alarm, Sirene und Durchsagen.
 * **Angriffe:** Söldner greifen die Basis an, standardmäßig alle 3 Tage und in der Stärke *leicht*. Sie kommen mit
-  SBW-Fahrzeugen: zuerst ein Pickup mit MG, dann ein LAV-150, bei großer Basis ein BMP-2 und später ein T-90A.
+  Fahrzeugen: zuerst ein Pickup mit MG, dann ein LAV-150, bei großer Basis ein BMP-2 (Vintage Vehicle Pack) und später
+  ein T-90A.
   Ab Stärke *normal* bringen sie manchmal einen SBW-Mörser mit. Es gibt
   keinen Blockschaden, und Angriffe lassen sich im Lagetisch oder in der Config abschalten.
 * **Werkbänke:** In der Fahrzeughalle steht der SBW-Umschmiedetisch, im Gefechtsstand eine SBW-Ladestation.
@@ -99,8 +126,11 @@ SBW-Fahrzeuge und -Geschütze laufen mit Energie (FE), Diesel gibt es nicht mehr
   mehr. Eine volle Ladung einer Munitionssorte kostet 3 Punkte.
 * **Günstige SBW-Munition** (Einstellung, an): SBW macht Munition aus Stahl, Kupferplatten, Zündhütchen, Wolfram und
   Gefechtsköpfen, das ist im Überleben kaum zu bezahlen. Zusätzlich gibt es formlose Rezepte aus Eisen, Kupfer,
-  Schwarzpulver und TNT, zum Beispiel Eisen + Kupfer + Schwarzpulver = 48 Gewehrpatronen, 3 Eisen + Schwarzpulver + TNT
-  = 4 Sprenggranaten für Panzer, 3 Eisen + Redstone + TNT + Feuerwerksrakete = 2 Javelin. Insgesamt sind es 22 Sorten.
+  Schwarzpulver und TNT, zum Beispiel 3 Eisen + Schwarzpulver + TNT = 4 Sprenggranaten für Panzer, 3 Eisen + Redstone
+  + TNT + Feuerwerksrakete = 2 Javelin. Insgesamt sind es 19 Sorten. Patronen für die Handwaffen macht der
+  TaCZ-Waffentisch (zum Beispiel 45 Schuss 5,56 mm aus 15 Kupfer und 3 Schwarzpulver).
+* **Munitionskisten** der Basis geben für jede TaCZ-Waffe in deinem Inventar zwei Magazine Patronen (bis vier im
+  Inventar liegen), für Javelin und Igla zwei Flugkörper, und eine Granate.
 * **Automatisch versorgt:** Ein Fahrzeug, das still auf einem Platz steht (Hallenbucht, Fahrzeugpark, Abstellplatz,
   Landeplatz, Hangar), wird alle 2 Sekunden **repariert** (10 % der Hülle), **geladen** (25 % der Energie) und
   **aufmunitioniert**: Für **jede Munitionssorte jeder Waffe** (beim M1A2 also Wuchtgeschoss, Sprenggranate und
@@ -125,7 +155,8 @@ Minute Ruhe ersetzt.
   Plattform.
 * **HPJ-11:** Er gehört dem Gründer der Basis und schießt nur, solange dieser online ist. Strom und 30-mm-Granaten
   kommen aus der Basis.
-* **Panzerabwehr:** Die Feuerleitung sucht ein Ziel in Sichtlinie (10 bis 160 Blöcke) und schießt alle 8 Sekunden
+* **Panzerabwehr:** Die Feuerleitung sucht ein Ziel in Sichtlinie (18 bis 160 Blöcke, darunter kann der Javelin nicht
+  mehr einschwenken) und schießt alle 8 Sekunden
   einen Flugkörper. Ab 40 Blöcken greift er von oben an. Jeder Schuss kostet 2 Munitionspunkte und 0,6 MFE. Die
   Tandem-Hohlladung nimmt zusätzlich 30 % der Hülle: Ein Pickup ist nach zwei Treffern hin, ein Kampfpanzer nach vier.
   Setzt sich ein Spieler an das Gestell, schießt er selbst.
@@ -152,19 +183,22 @@ und seinem Modell:
 
 #### Fahrzeuge in der Basis
 
-Am **Fahrzeug-Terminal** der Halle, der Landeplätze und des Flugfelds baust du jedes SBW-Fahrzeug, für das SBW einen
-Bauplan hat, mit denselben Zutaten wie an der SBW-Montagebank (Faktor `buildCost`). Das Fahrzeug rollt auf einem
+Am **Fahrzeug-Terminal** der Halle, der Landeplätze und des Flugfelds baust du **jedes Fahrzeug** von SBW und dem
+Vintage Vehicle Pack mit denselben Zutaten wie an der SBW-Montagebank (Faktor `buildCost`). Für die acht Fahrzeuge,
+für die das Vintage Vehicle Pack keinen Bauplan mitbringt (BTR-3, CV90, Ajax, Bushmaster, Pautina, Oplot, M1A2 HV,
+M1A2 SEPv2), liefert das Addon einen, mit Zutaten wie bei ihresgleichen. Das Fahrzeug rollt auf einem
 freien Platz heraus, der groß genug ist. Was nirgends hinpasst oder ein Boot oder Geschütz ist, bekommst du als
 SBW-Container ins Inventar und stellst es selbst auf.
 
 | Platz | Größe (L × B × H) | Was passt (gemessen an den SBW-Fahrzeugen) |
 |---|---|---|
-| Fahrzeughalle, je Bucht | 14 × 9 × 5,9, Tore 6 hoch | alle Kampf- und Schützenpanzer, auch YX-100 (11,9 × 6,1) und Prism Tank (4,6 hoch); LAVs, LKW, Pickups |
-| Fahrzeugpark (10 Carports) | 14 × 6 | Pickups, LKW, LAV, Bradley |
+| Fahrzeughalle, je Bucht | 14 × 9 × 5,9, Tore 6 hoch | alle Kampf- und Schützenpanzer: M1A2 SEPv2 (12,5 × 5,3), Leopard 2, T-90M, Challenger, Puma, BMP-3; Stryker, BTR-4, Pantsir, HIMARS, LKW, Pickups |
+| Fahrzeugpark (10 Carports) | 14 × 6 | Radfahrzeuge: Humvee, Tigr, FMTV, Ural, Stryker, Centauro |
 | Langer Abstellplatz | 24 lang | FH-77 (19,4 lang) |
-| Landeplätze | 15 × 15, Rotor darf 4 Blöcke überstehen | AH-6, Mi-28 (Rotor 15,2) |
+| Landeplatz kurz | 15 × 16, Rotor darf auf jeder Seite 4 Blöcke überstehen | AH-6, Cobra, AH-64 (17,1 lang, Rotor 18,5), Mi-28 |
+| Landeplatz lang | 15 × 22, ebenso | Mi-8 (21,8 lang, Rotor 25,9), Mi-24 (Rotor 23,5) |
 | Hangar | 16 × 16 | A-10, Ju 87 |
-| verladen (Container) | – | AC-130, Kirov, Annihilator, Boote, Geschütze und Türme |
+| verladen (Container) | – | AC-130, Boote, Geschütze und Türme |
 
 Kettenfahrzeuge (SBW-Typ Panzer) brauchen **Fahrzeughalle Stufe 2**.
 
@@ -256,17 +290,19 @@ Alles steht auch in `config/masbw-common.toml`.
 ## Bauen und Testen
 
 ```
-./gradlew build                # Jar nach build/libs
-./gradlew runClient            # Spiel mit SBW und Kotlin for Forge
-./gradlew runGameTestServer    # automatische Tests ohne Fenster
+./gradlew build                # Jar nach build/libs (für das Spiel umbenannt)
+./gradlew modsOrdner           # Addon und alle Mods (Pflicht und empfohlen) nach build/mods
+./gradlew runClient            # Spiel mit SBW, Vintage Vehicle Pack, TaCZ und allem, was sie brauchen
+./gradlew runGameTestServer    # automatische Tests ohne Fenster (in einer flachen Testwelt)
 ```
 
-SBW und Kotlin for Forge kommen über das Modrinth-Maven. Die Versionen stehen in `gradle.properties`
-(`sbw_version` und `kff_version` sind Modrinth-Versions-IDs).
+Alle Mods kommen über das Modrinth-Maven, Accelerated Rendering über CurseForge (Curse Maven). Die Versionen stehen in
+`gradle.properties` (Modrinth-Versions-IDs).
 
-**Automatische Tests** (`src/devtest`): Alle Rollen tragen geladene SBW-Waffen. Söldnerwaffen sind abgeschwächt und
-fallen gelassen wieder normal. Ein Schütze trifft einen Zombie. Ein MG-Schütze besiegt einen Söldner. Kugeln fliegen
-durch einen Kameraden hindurch ins Ziel. Alle Stücke des Basisplans laden ohne unbekannte Blöcke. Jedes SBW-Fahrzeug
+**Automatische Tests** (`src/devtest`): Alle Rollen tragen geladene TaCZ-Waffen mit Reserve. Söldnerwaffen sind
+abgeschwächt und fallen gelassen wieder normal. Ein Schütze trifft einen Zombie. Ein MG-Schütze besiegt einen Söldner.
+Ein Kamerad in der Schusslinie bleibt heil, das Ziel dahinter wird trotzdem getroffen. Kein Rezept macht etwas
+Ausgeblendetes, die SBW-Beute enthält es nicht, und jedes Fahrzeug (SBW und Vintage Vehicle Pack) hat einen Bauplan. Alle Stücke des Basisplans laden ohne unbekannte Blöcke. Jedes SBW-Fahrzeug
 wird vermessen und bekommt einen Platz (oder den Container); Panzer passen in die Halle, Hubschrauber auf die
 Landeplätze. Bausätze verändern Hülle, Schaden und Täuschkörper. Die Versorgung repariert und belädt. Die Karte zeigt eigene Soldaten, nur markierte Söldner, feindliche
 Fahrzeuge und die Basis; das Kartenziel geht nur mit Karte; die Aufklärung erkundet von der Mitte aus. Die Basis lädt SBW-Ladestationen und
@@ -278,16 +314,19 @@ Die Bilder der Basis erzeugt `python3 tools/render_layout.py <minecraft-resource
 
 ## Fahrplan
 
-1. ✔ Soldaten und Söldner mit SBW-Waffen
+1. ✔ Soldaten und Söldner mit TaCZ-Waffen (bis 0.5 mit SBW-Waffen auf NeoForge 1.21.1, Stand im Zweig
+   `neoforge-1.21.1`)
 2. ✔ Basis (Lagetisch, Wachen, Alarm, Angriffe) mit SBW-Fahrzeugen, Terminal, Bausätzen, Strom, Munition,
    SBW-Geschützen und Raketensilo
 3. ✔ Militärkarte, Aufklärung
 4. ✔ Außenposten und Aufträge (Geleitzug und Abwurf fehlen noch)
-5. Großmächte: Westallianz (M1A2, Bradley, AH-6, A-10), Ostblock (T-90A, BMP-2, Mi-28),
+5. Großmächte: Westallianz (M1A2, Bradley, AH-64, A-10), Ostblock (T-90M, BMP-3, Mi-28, Mi-24),
    Volksrepublik (ZTZ-99A, PLZ-05, Type 63)
 6. Infanterie-Mechaniken (Hinlegen, Lehnen) und Ausrüstung
 
 ## Herkunft
 
-Code und Texturen stammen aus Modern Arms und sind umgebaut. Von SBW wird nichts kopiert: Das Addon spricht SBW nur
-über dessen Klassen an (Waffendaten, Schuss, Projektile, Fahrzeuge).
+Code und Texturen stammen aus Modern Arms und sind umgebaut. Von SBW, dem Vintage Vehicle Pack und TaCZ wird nichts
+kopiert: Das Addon spricht sie nur über ihre Klassen an (SBW: Fahrzeuge, Javelin, Projektile; TaCZ: das Waffen-API für
+Lebewesen und seine Ereignisse) und ergänzt eigene Daten (Baupläne, Beute-Filter). Die Rotorkreise der
+VVP-Hubschrauber sind aus deren Modellen gemessen, nicht übernommen.

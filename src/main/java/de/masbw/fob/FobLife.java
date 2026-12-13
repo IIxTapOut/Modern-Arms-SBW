@@ -16,9 +16,9 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -73,7 +73,8 @@ public final class FobLife {
     }
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (e.getServer().getTickCount() % 20 != 3) return;
         ServerLevel level = e.getServer().overworld();
         FobManager.Data d = FobManager.data(level);
@@ -253,7 +254,7 @@ public final class FobLife {
     }
 
     /** The soldier's side: goes to the place of its duty and does what is done there. */
-    private static final net.minecraft.resources.ResourceLocation REACH = MaSbw.id("base_life_reach");
+    private static final java.util.UUID REACH = java.util.UUID.fromString("6f1c2a3e-5b7d-4e8f-9a0b-1c2d3e4f5a6b");
 
     public static class LifeGoal extends Goal {
         private final SoldierEntity s;
@@ -279,8 +280,8 @@ public final class FobLife {
             next = 0;
             // the base is big: they find their way across all of it while on their round of the day
             var range = s.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
-            if (range != null && !range.hasModifier(REACH)) range.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                    REACH, 112, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+            if (range != null && range.getModifier(REACH) == null) range.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                    REACH, "masbw_base_life_reach", 112, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
         }
 
         @Override

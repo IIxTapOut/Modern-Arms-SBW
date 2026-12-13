@@ -1,6 +1,5 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import de.masbw.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +30,6 @@ import org.jetbrains.annotations.Nullable;
  * pulse. Something in the way stops it until the way is clear.
  */
 public class SlidingGateBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    public static final MapCodec<SlidingGateBlock> CODEC = simpleCodec(SlidingGateBlock::new);
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
@@ -41,12 +39,7 @@ public class SlidingGateBlock extends HorizontalDirectionalBlock implements Enti
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING, OPEN, POWERED);
     }
 
@@ -71,7 +64,7 @@ public class SlidingGateBlock extends HorizontalDirectionalBlock implements Enti
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide) {
             boolean open = !state.getValue(OPEN);
             setOpen(level, pos, open);
@@ -83,7 +76,7 @@ public class SlidingGateBlock extends HorizontalDirectionalBlock implements Enti
 
     /** A redstone pulse opens a shut gate and shuts an open one. */
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block from, BlockPos fromPos, boolean moving) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block from, BlockPos fromPos, boolean moving) {
         if (level.isClientSide) return;
         boolean power = level.hasNeighborSignal(pos);
         if (power == state.getValue(POWERED)) return;
@@ -92,7 +85,7 @@ public class SlidingGateBlock extends HorizontalDirectionalBlock implements Enti
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moving) {
         if (!state.is(now.getBlock())) SlidingGateBlockEntity.clearLeaves(level, pos, state.getValue(FACING));
         super.onRemove(state, level, pos, now, moving);
     }

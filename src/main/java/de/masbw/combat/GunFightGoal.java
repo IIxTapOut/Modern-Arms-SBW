@@ -1,8 +1,5 @@
 package de.masbw.combat;
 
-import com.atsuishio.superbwarfare.data.gun.FireMode;
-import com.atsuishio.superbwarfare.data.gun.GunData;
-import com.atsuishio.superbwarfare.data.gun.ShootParameters;
 import de.masbw.Config;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,8 +23,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Feuergefecht mit einer SBW-Waffe – die Taktik aus Modern Arms (Abstand halten, seitlich ausweichen, Deckung zum
- * Nachladen, flankieren, Granaten, Rauch wenn festgenagelt), das Schießen selbst macht SBW: Magazin, Nachladen,
+ * Feuergefecht mit einer TaCZ-Waffe – die Taktik aus Modern Arms (Abstand halten, seitlich ausweichen, Deckung zum
+ * Nachladen, flankieren, Granaten, Rauch wenn festgenagelt), das Schießen selbst macht TaCZ: Magazin, Nachladen,
  * Verschluss, Kadenz, Projektil, Sound.
  */
 public class GunFightGoal extends Goal {
@@ -141,12 +138,8 @@ public class GunFightGoal extends Goal {
         }
 
         ItemStack stack = mob.getMainHandItem();
-        GunData d = GunData.from(stack);
-        SbwGuns.topUp(d);
-        d.tick(mob, true);
-        if (d.shouldStartReloading(mob)) d.startReload();
-        if (d.shouldStartBolt()) d.startBolt();
-        boolean reloading = d.reloading();
+        TaczGuns.tick(mob);
+        boolean reloading = TaczGuns.reloading(mob);
         if (reloading && !wasReloading) {
             burstLeft = 0;
             if (armed.takesCover() && sees) seekCover();
@@ -169,7 +162,7 @@ public class GunFightGoal extends Goal {
             cooldown = Math.max(cooldown, 15);
         }
 
-        try {
+        {
             if (reloading) return;
             if (cooldown > 0) {
                 cooldown--;
@@ -181,14 +174,21 @@ public class GunFightGoal extends Goal {
                 Vec3 g = mob.getEyePosition().add(target.getEyePosition().subtract(mob.getEyePosition()).normalize().scale(0.5));
                 sl.sendParticles(ParticleTypes.END_ROD, g.x, g.y, g.z, 1, 0, 0, 0, 0);
             }
-            double maxRange = sniper ? 90 : SbwGuns.explosive(d) ? 60 : 48;
+            double maxRange = sniper ? 90 : TaczGuns.explosive(stack) ? 60 : 48;
             if (!sees || seeTime < (sniper ? 30 : 5) || dist > maxRange) return;
-            if (!SbwGuns.ready(d, mob)) return;
             boolean moving = mob.getDeltaMovement().horizontalDistanceSqr() > 0.002;
-            fire(d, moving, sniper);
+            // stehend über Kimme und Korn (TaCZ braucht dafür einen Moment), im Laufen aus der Hüfte
+            com.tacz.guns.api.entity.IGunOperator.fromLivingEntity(mob).aim(!moving);
+            if (!TaczGuns.ready(mob)) return;
+            // ein Kamerad in der Schusslinie: nicht schießen, zur Seite treten (TaCZ-Kugeln fliegen nicht durch Leute)
+            if (friendInLine()) {
+                strafeTime = Math.min(strafeTime, 4);
+                return;
+            }
+            fire(moving, sniper);
 
-            int interval = Math.max(2, (int) Math.round(1200.0 / SbwGuns.rpm(d)));
-            boolean auto = d.selectedFireModeInfo().mode == FireMode.AUTO;
+            int interval = Math.max(2, (int) Math.round(1200.0 / TaczGuns.rpm(stack)));
+            boolean auto = TaczGuns.auto(stack);
             if (auto) {
                 if (burstLeft <= 0) burstLeft = armed.burst(mob.getRandom());
                 burstLeft--;
@@ -198,28 +198,34 @@ public class GunFightGoal extends Goal {
                     burstLeft = Math.min(burstLeft, 1);
                     if (burstLeft <= 0) cooldown += 10 * pinned;
                 }
-            } else if (SbwGuns.boltAction(d)) {
+            } else if (TaczGuns.boltAction(stack)) {
                 cooldown = Math.max(interval, 22) + mob.getRandom().nextInt(8);
             } else {
                 cooldown = Math.max(interval, 7) + mob.getRandom().nextInt(7);
             }
-        } finally {
-            d.save();
         }
     }
 
     /** Ein Schuss: vom Auge Richtung Ziel (Körpermitte, beim Scharfschützen etwas höher), Streuung von der KI. */
-    private void fire(GunData d, boolean moving, boolean sniper) {
-        if (!(mob.level() instanceof ServerLevel sl)) return;
+    private void fire(boolean moving, boolean sniper) {
+        if (!(mob.level() instanceof ServerLevel)) return;
         Vec3 eye = mob.getEyePosition();
         Vec3 aim = target.getBoundingBox().getCenter().add(0, target.getBbHeight() * (sniper ? 0.25 : 0.1), 0);
         // ein bewegtes Ziel ein wenig vorhalten
         aim = aim.add(target.getDeltaMovement().scale(Math.min(6, eye.distanceTo(aim) / 12)));
-        Vec3 dir = aim.subtract(eye).normalize();
         mob.lookAt(target, 360f, 360f);
         float spread = armed.spread(moving) * Suppression.spreadFactor(mob) * Config.AIM_ERROR.get().floatValue();
         if (mob.getPose() == Pose.CROUCHING) spread *= 0.8f;
-        d.shoot(new ShootParameters(mob, mob, sl, eye, dir, d, spread, sniper, target.getUUID(), null));
+        TaczGuns.fire(mob, aim, spread, !moving);
+    }
+
+    /** Steht ein Kamerad (oder der Kommandeur) zwischen ihm und dem Ziel? */
+    private boolean friendInLine() {
+        Vec3 eye = mob.getEyePosition(), aim = target.getBoundingBox().getCenter();
+        for (LivingEntity e : mob.level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(eye, aim).inflate(1),
+                e -> e != mob && e != target && e.isAlive() && CombatEvents.friends(mob, e)))
+            if (e.getBoundingBox().inflate(0.3).clip(eye, aim).isPresent()) return true;
+        return false;
     }
 
     /** Herankommen, zurückweichen oder seitlich ausweichen – im bevorzugten Abstand und in Reichweite des Postens. */

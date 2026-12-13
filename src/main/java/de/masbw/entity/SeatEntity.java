@@ -18,7 +18,7 @@ public class SeatEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {}
+    public void defineSynchedData() {}
 
     @Override
     public void tick() {
@@ -27,10 +27,10 @@ public class SeatEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag t) {}
+    public void readAdditionalSaveData(CompoundTag t) {}
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag t) {}
+    public void addAdditionalSaveData(CompoundTag t) {}
 
     @Override
     public boolean shouldBeSaved() {
@@ -38,7 +38,7 @@ public class SeatEntity extends Entity {
     }
 
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dim, float scale) {
-        return new Vec3(0, 0, 0);
+    public double getPassengersRidingOffset() {
+        return 0;
     }
 }

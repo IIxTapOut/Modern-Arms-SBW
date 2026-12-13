@@ -34,8 +34,8 @@ public class SoldierRenderer extends HumanoidMobRenderer<SoldierEntity, SoldierR
 
     /** Down wounded: lying on his back on the ground. */
     @Override
-    protected void setupRotations(SoldierEntity e, com.mojang.blaze3d.vertex.PoseStack pose, float bob, float bodyYaw, float pt, float scale) {
-        super.setupRotations(e, pose, bob, bodyYaw, pt, scale);
+    public void setupRotations(SoldierEntity e, com.mojang.blaze3d.vertex.PoseStack pose, float bob, float bodyYaw, float pt) {
+        super.setupRotations(e, pose, bob, bodyYaw, pt);
         if (e.wounded() && e.deathTime <= 0) {
             pose.translate(0f, 0.15f, 0f);
             pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90f));

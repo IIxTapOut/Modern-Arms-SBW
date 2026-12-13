@@ -1,6 +1,5 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,7 +31,6 @@ import java.util.UUID;
  * with the rings, the group (the widest spread of the hits on the board) and the time taken.
  */
 public class RangeTargetBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<RangeTargetBlock> CODEC = simpleCodec(RangeTargetBlock::new);
     private static final VoxelShape NS = Block.box(0, 0, 7, 16, 16, 9), EW = Block.box(7, 0, 0, 9, 16, 16);
     /** Hits in a series; a pause this long (ticks) starts a new one. */
     public static final int SERIES = 5, PAUSE = 400;
@@ -49,12 +47,7 @@ public class RangeTargetBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING);
     }
 
@@ -64,7 +57,7 @@ public class RangeTargetBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+    public VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return s.getValue(FACING).getAxis() == Direction.Axis.Z ? NS : EW;
     }
 

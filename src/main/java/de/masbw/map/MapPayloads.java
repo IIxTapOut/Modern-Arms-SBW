@@ -4,9 +4,9 @@ import de.masbw.MaSbw;
 import de.masbw.registry.ModItems;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import de.masbw.net.ByteBufCodecs;
+import de.masbw.net.StreamCodec;
+import de.masbw.net.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
@@ -36,7 +36,7 @@ public final class MapPayloads {
                 if (site != null) MapIntel.setTarget(sp, new BlockPos(r.x(), 0, r.z()), site.label().isEmpty()
                         ? "map.masbw." + site.kind().name().toLowerCase(java.util.Locale.ROOT) + "|" : site.label());
             }
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new Intel(MapIntel.markersFor(sp)));
+            de.masbw.net.Net.sendToPlayer(sp, new Intel(MapIntel.markersFor(sp)));
         }
     }
 

@@ -23,8 +23,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 
@@ -38,7 +38,7 @@ public class MapGameTests {
 
     /** Ein Spieler ohne Verbindung: der Probe-Spieler von Minecraft löst beim Beitritt SBW-Pakete aus, die ins Leere gehen. */
     private static ServerPlayer player(GameTestHelper h) {
-        return net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(),
+        return net.minecraftforge.common.util.FakePlayerFactory.get(h.getLevel(),
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "kartentest"));
     }
 
@@ -47,7 +47,7 @@ public class MapGameTests {
         MercenaryEntity m = ModRegistry.MERCENARY.get().create(sl);
         Vec3 a = CombatGameTests.at(h, x, z);
         m.moveTo(a.x, a.y, a.z);
-        m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(a)), MobSpawnType.STRUCTURE, null);
+        m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(a)), MobSpawnType.STRUCTURE, null, null);
         m.setNoAi(true);
         sl.addFreshEntity(m);
         return m;

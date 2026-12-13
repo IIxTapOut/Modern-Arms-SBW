@@ -1,6 +1,5 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -31,7 +30,6 @@ import javax.annotation.Nullable;
  * base come over it with a chime; while it is on (right-click switches) it plays the base's music to whoever is near.
  */
 public class LoudspeakerBlock extends BaseEntityBlock {
-    public static final MapCodec<LoudspeakerBlock> CODEC = simpleCodec(LoudspeakerBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ON = BooleanProperty.create("on");
     private static final VoxelShape SHAPE = Block.box(3, 2, 3, 13, 14, 13);
@@ -42,12 +40,7 @@ public class LoudspeakerBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING, ON);
     }
 
@@ -57,17 +50,17 @@ public class LoudspeakerBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
+    public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
         return SHAPE;
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState s) {
+    public RenderShape getRenderShape(BlockState s) {
         return RenderShape.MODEL;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState st, Level level, BlockPos pos, Player p, BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState st, Level level, BlockPos pos, Player p, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide) {
             boolean on = !st.getValue(ON);
             level.setBlock(pos, st.setValue(ON, on), 3);

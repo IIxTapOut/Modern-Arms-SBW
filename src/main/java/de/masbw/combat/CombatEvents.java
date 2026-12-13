@@ -9,12 +9,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
 /**
- * Was SBW-Projektile mit unseren Kämpfern machen: Kugeln fliegen durch die eigenen Leute (Kommandeur und seine
- * Soldaten, Söldner untereinander), und Einschläge dicht neben einem Kämpfer halten ihn nieder.
+ * Was Geschosse (TaCZ-Kugeln, SBW-Projektile) mit unseren Kämpfern machen: Kugeln fliegen durch die eigenen Leute
+ * (Kommandeur und seine Soldaten, Söldner untereinander), Einschläge dicht neben einem Kämpfer halten ihn nieder, und
+ * der Schadensfaktor an der Waffe eines Kämpfers (abgeschwächte Söldner, stärkere eigene Soldaten) wirkt.
  */
 @EventBusSubscriber(modid = MaSbw.MODID)
 public final class CombatEvents {
@@ -37,6 +38,30 @@ public final class CombatEvents {
         Entity owner = e.getOwner();
         if (owner == null || owner.level().isClientSide) return;
         nearMiss(owner, e.getHitVec(), null);
+    }
+
+    @SubscribeEvent
+    public static void onGunHurt(com.tacz.guns.api.event.common.EntityHurtByGunEvent.Pre e) {
+        if (e.getLogicalSide() != net.minecraftforge.fml.LogicalSide.SERVER) return;
+        LivingEntity owner = e.getAttacker();
+        Entity target = e.getHurtEntity();
+        if (owner == null || target == null) return;
+        if (Config.NO_FRIENDLY_FIRE.get() && friends(owner, target)) {
+            e.setCanceled(true);
+            return;
+        }
+        float f = TaczGuns.damageFactor(owner.getMainHandItem());
+        if (f != 1f) e.setBaseAmount(e.getBaseAmount() * f);
+        // Söldner treffen den Kopf nicht doppelt so hart (gemütlich: die eigene Seite ist stärker)
+        if (owner instanceof de.masbw.entity.MercenaryEntity && e.isHeadShot()) e.setHeadshotMultiplier(Math.min(e.getHeadshotMultiplier(), 1.25f));
+        nearMiss(owner, target.getBoundingBox().getCenter(), target);
+    }
+
+    @SubscribeEvent
+    public static void onGunHitBlock(com.tacz.guns.api.event.server.AmmoHitBlockEvent e) {
+        Entity owner = e.getAmmo().getOwner();
+        if (owner == null || owner.level().isClientSide) return;
+        nearMiss(owner, e.getHitResult().getLocation(), null);
     }
 
     /** Gleiche Seite: Kommandeur und Soldaten, oder Söldner untereinander. */

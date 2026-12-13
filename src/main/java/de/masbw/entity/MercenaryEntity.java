@@ -1,10 +1,10 @@
 package de.masbw.entity;
 
-import com.atsuishio.superbwarfare.data.gun.GunType;
 import de.masbw.Config;
 import de.masbw.combat.ArmedMob;
 import de.masbw.combat.GunFightGoal;
 import de.masbw.combat.SbwGuns;
+import de.masbw.combat.TaczGuns;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -56,10 +56,10 @@ import java.util.List;
  * zielt aber schlechter, und seine Waffe macht weniger Schaden (einstellbar) – gefährlich, aber schlagbar.
  */
 public class MercenaryEntity extends Monster implements ArmedMob {
-    private static final List<String> PISTOLS = List.of("glock_17", "m_1911", "mp_443", "glock_18");
-    private static final List<String> SMGS = List.of("mp_5", "vector");
-    private static final List<String> RIFLES = List.of("ak_47", "ak_12", "sks", "qbz_95", "m_4");
-    private static final List<String> SHOTGUNS = List.of("m_870", "homemade_shotgun", "aa_12");
+    private static final List<String> PISTOLS = List.of("glock_17", "m1911", "cz75", "m9a4");
+    private static final List<String> SMGS = List.of("uzi", "ump45", "hk_mp5a5", "tec_9");
+    private static final List<String> RIFLES = List.of("ak47", "ak74m", "sks_tactical", "type_81", "qbz_95");
+    private static final List<String> SHOTGUNS = List.of("m870", "db_short", "m1897");
 
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(MercenaryEntity.class, EntityDataSerializers.INT);
     private boolean roleFixed;
@@ -117,9 +117,14 @@ public class MercenaryEntity extends Monster implements ArmedMob {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {
-        super.defineSynchedData(b);
-        b.define(ROLE, 0);
+    public double getMyRidingOffset() {
+        return -0.6;
+    }
+
+    @Override
+    public void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ROLE, 0);
     }
 
     public MercenaryRole role() {
@@ -128,7 +133,7 @@ public class MercenaryEntity extends Monster implements ArmedMob {
 
     /** Im Söldner-Team (und sein Fahrzeug mit ihm), damit die SBW-Geschütze der Basis ihn als Gegner sehen. */
     @Override
-    protected void customServerAiStep() {
+    public void customServerAiStep() {
         super.customServerAiStep();
         if (tickCount % 20 == 3) {
             MercTeam.join(this);
@@ -176,13 +181,13 @@ public class MercenaryEntity extends Monster implements ArmedMob {
     }
 
     @Override
-    protected EntityDimensions getDefaultDimensions(Pose pose) {
-        var d = super.getDefaultDimensions(pose);
+    public EntityDimensions getDimensions(Pose pose) {
+        var d = super.getDimensions(pose);
         return pose == Pose.CROUCHING ? d.scale(1f, 0.82f) : d;
     }
 
     @Override
-    protected void registerGoals() {
+    public void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MedicGoal(this));
         goalSelector.addGoal(2, new GunFightGoal(this));
@@ -193,7 +198,7 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         targetSelector.addGoal(1, new HurtByTargetGoal(this, MercenaryEntity.class).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
             @Override
-            protected AABB getTargetSearchArea(double r) {
+            public AABB getTargetSearchArea(double r) {
                 return mob.getBoundingBox().inflate(r, SoldierEntity.SEARCH_HEIGHT, r);
             }
         });
@@ -201,7 +206,7 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, SoldierEntity.class, 10, true, false,
                 e -> raidCenter != null || patrolCenter != null) {
             @Override
-            protected AABB getTargetSearchArea(double r) {
+            public AABB getTargetSearchArea(double r) {
                 return mob.getBoundingBox().inflate(r, SoldierEntity.SEARCH_HEIGHT, r);
             }
         });
@@ -213,8 +218,8 @@ public class MercenaryEntity extends Monster implements ArmedMob {
     // ------------------------------------------------------------------ Ausrüstung
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData data) {
-        SpawnGroupData r = super.finalizeSpawn(level, difficulty, reason, data);
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData data, @javax.annotation.Nullable net.minecraft.nbt.CompoundTag masbwTag) {
+        SpawnGroupData r = super.finalizeSpawn(level, difficulty, reason, data, masbwTag);
         if (reason == MobSpawnType.STRUCTURE) setPersistenceRequired();
         RandomSource rnd = level.getRandom();
         if (!roleFixed) entityData.set(ROLE, (reason == MobSpawnType.STRUCTURE || reason == MobSpawnType.EVENT ? MercenaryRole.random(rnd)
@@ -222,7 +227,7 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         applyRoleAttributes();
         MercenaryRole role = role();
         float dmg = Config.MERCENARY_DAMAGE.get().floatValue();
-        if (getMainHandItem().isEmpty()) setItemSlot(EquipmentSlot.MAINHAND, SbwGuns.pick(role.guns == null ? randomPool(rnd) : role.guns, rnd, dmg));
+        if (getMainHandItem().isEmpty()) setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.pick(role.guns == null ? randomPool(rnd) : role.guns, rnd, dmg));
         if (role == MercenaryRole.MEDIC) bandages = 3;
         setDropChance(EquipmentSlot.MAINHAND, 0f); // die Waffe fällt über dropCustomDeathLoot (ohne Söldner-Abschwächung)
         float hard = difficulty.getSpecialMultiplier();
@@ -268,11 +273,10 @@ public class MercenaryEntity extends Monster implements ArmedMob {
 
     @Override
     public float[] band() {
-        GunType t = SbwGuns.type(getMainHandItem());
-        return switch (t) {
-            case HANDGUN -> new float[]{6, 14};
-            case SMG -> new float[]{5, 13};
-            case SHOTGUN -> new float[]{3, 7};
+        return switch (TaczGuns.type(getMainHandItem())) {
+            case "pistol" -> new float[]{6, 14};
+            case "smg" -> new float[]{5, 13};
+            case "shotgun" -> new float[]{3, 7};
             default -> switch (role()) {
                 case SNIPER -> new float[]{22, 55};
                 case HEAVY -> new float[]{9, 24};
@@ -299,25 +303,21 @@ public class MercenaryEntity extends Monster implements ArmedMob {
     // ------------------------------------------------------------------ Beute
 
     private static ItemStack sbw(String id, int n) {
-        Item it = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(SbwGuns.SBW, id));
+        Item it = BuiltInRegistries.ITEM.get(new ResourceLocation(SbwGuns.SBW, id));
         return it == Items.AIR ? ItemStack.EMPTY : new ItemStack(it, n);
     }
 
     @Override
-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
-        super.dropCustomDeathLoot(level, source, recentlyHit);
+    public void dropCustomDeathLoot(DamageSource source, int masbwLooting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(source, masbwLooting, recentlyHit);
         RandomSource rnd = getRandom();
         ItemStack gun = getMainHandItem();
-        if (SbwGuns.isGun(gun)) {
-            String ammo = switch (SbwGuns.type(gun)) {
-                case HANDGUN, SMG -> "handgun_ammo";
-                case SHOTGUN -> "shotgun_ammo";
-                case SNIPER -> "sniper_ammo";
-                default -> "rifle_ammo";
-            };
-            if (rnd.nextFloat() < 0.7f) spawnAtLocation(sbw(ammo, 3 + rnd.nextInt(8)));
+        if (TaczGuns.isGun(gun)) {
+            // Patronen für seine Waffe: etwa ein halbes Magazin
+            int mag = TaczGuns.magazine(gun);
+            if (rnd.nextFloat() < 0.7f) spawnAtLocation(TaczGuns.ammo(gun, Math.max(2, mag / 3 + rnd.nextInt(Math.max(1, mag / 2)))));
             // die Waffe selbst: selten, und nur vom Spieler erlegt
-            if (recentlyHit && rnd.nextFloat() < (role() == MercenaryRole.OFFICER ? 0.15f : 0.06f)) spawnAtLocation(SbwGuns.forDrop(gun));
+            if (recentlyHit && rnd.nextFloat() < (role() == MercenaryRole.OFFICER ? 0.15f : 0.06f)) spawnAtLocation(TaczGuns.forDrop(gun));
         }
         if (grenades > 0 && rnd.nextFloat() < 0.5f) spawnAtLocation(sbw("hand_grenade", 1));
         if (role() == MercenaryRole.MEDIC && rnd.nextFloat() < 0.25f) spawnAtLocation(sbw("medical_kit", 1));
@@ -357,17 +357,17 @@ public class MercenaryEntity extends Monster implements ArmedMob {
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
+    public SoundEvent getAmbientSound() {
         return null;
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    public SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.PILLAGER_HURT;
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    public SoundEvent getDeathSound() {
         return SoundEvents.PILLAGER_DEATH;
     }
 
@@ -466,7 +466,7 @@ public class MercenaryEntity extends Monster implements ArmedMob {
                 mob.bandages--;
                 work = 0;
                 mob.swing(InteractionHand.OFF_HAND);
-                mob.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.HOSTILE, 1f, 1.1f);
+                mob.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.HOSTILE, 1f, 1.1f);
                 if (mob.level() instanceof ServerLevel sl)
                     sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.3, patient.getZ(), 3, 0.3, 0.2, 0.3, 0);
             }

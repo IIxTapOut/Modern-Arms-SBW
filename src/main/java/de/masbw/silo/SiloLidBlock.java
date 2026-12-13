@@ -1,6 +1,5 @@
 package de.masbw.silo;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -19,7 +18,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * (used by the renderer only).
  */
 public class SiloLidBlock extends Block {
-    public static final MapCodec<SiloLidBlock> CODEC = simpleCodec(SiloLidBlock::new);
     public static final BooleanProperty EDGE = BooleanProperty.create("edge");
 
     public SiloLidBlock(BlockBehaviour.Properties p) {
@@ -28,22 +26,17 @@ public class SiloLidBlock extends Block {
     }
 
     @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(EDGE);
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return Shapes.block();
     }
 }

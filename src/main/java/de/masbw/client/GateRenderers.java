@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelData;
 
 /** Draws the moving parts of the base's gates: the sliding gate gliding out of its housing, the swinging drop arm. */
 public final class GateRenderers {
@@ -64,13 +64,6 @@ public final class GateRenderers {
             }
         }
 
-        @Override
-        public AABB getRenderBoundingBox(SlidingGateBlockEntity be) {
-            BlockPos p = be.getBlockPos();
-            Direction f = be.out();
-            int len = Math.max(1, be.length()) + 1;
-            return new AABB(p).expandTowards(f.getStepX() * len, SlidingGateBlockEntity.MAX_HEIGHT, f.getStepZ() * len);
-        }
 
         @Override
         public int getViewDistance() {
@@ -119,10 +112,6 @@ public final class GateRenderers {
             pose.popPose();
         }
 
-        @Override
-        public AABB getRenderBoundingBox(BoomBarrierBlockEntity be) {
-            return new AABB(be.getBlockPos()).inflate(BoomBarrierBlockEntity.DEFAULT_ARM + 3);
-        }
 
         @Override
         public int getViewDistance() {

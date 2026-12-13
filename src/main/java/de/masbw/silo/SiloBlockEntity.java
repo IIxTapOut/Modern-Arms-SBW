@@ -296,8 +296,8 @@ public class SiloBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.saveAdditional(tag, reg);
+    public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putBoolean("loaded", loaded);
         tag.putString("phase", phase.name());
         tag.putInt("timer", timer);
@@ -307,8 +307,8 @@ public class SiloBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-        super.loadAdditional(tag, reg);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         loaded = tag.getBoolean("loaded");
         try {
             phase = Phase.valueOf(tag.getString("phase"));
@@ -322,8 +322,8 @@ public class SiloBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider reg) {
-        return saveWithoutMetadata(reg);
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
     }
 
     @Override
@@ -351,5 +351,10 @@ public class SiloBlockEntity extends BlockEntity {
                 }
             }
         return best;
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return new net.minecraft.world.phys.AABB(getBlockPos()).inflate(2, 0, 2).expandTowards(0, 12, 0);
     }
 }

@@ -17,7 +17,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Build preview from the situation table: the camera flies up over the building site and circles it while the building
@@ -40,7 +39,7 @@ public class BuildPreviewScreen extends Screen {
     public static void request(BlockPos table, CompoundTag row, Screen back) {
         pendingRow = row;
         pendingBack = back;
-        PacketDistributor.sendToServer(new FobPayloads.PreviewRequest(table, row.getString("id")));
+        de.masbw.net.Net.sendToServer(new FobPayloads.PreviewRequest(table, row.getString("id")));
     }
 
     private static CompoundTag pendingRow;
@@ -66,7 +65,7 @@ public class BuildPreviewScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    public void init() {
         AABB b = Hologram.box();
         if (b != null) {
             double size = Math.max(b.getXsize(), Math.max(b.getYsize() * 1.5, b.getZsize()));
@@ -78,7 +77,7 @@ public class BuildPreviewScreen extends Screen {
         int y = height - 28;
         boolean canBuild = row.getInt("state") == 1 && FobScreen.affordable(row);
         Button build = Button.builder(Component.translatable("screen.masbw.preview.build"), btn -> {
-            PacketDistributor.sendToServer(new FobPayloads.Build(table, row.getString("id")));
+            de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, row.getString("id")));
             Hologram.clear();
         }).bounds(width / 2 + 4, y, 100, 20).build();
         build.active = canBuild;
@@ -121,13 +120,13 @@ public class BuildPreviewScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+    public boolean mouseScrolled(double mx, double my, double sy) {
         ShowroomCamera.zoom(sy);
         return true;
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+    public void renderBackground(GuiGraphics g) {
         // the world stays in view: only a band at the top and one at the bottom for the text
         g.fillGradient(0, 0, width, 44, 0xC0000000, 0x00000000);
         g.fillGradient(0, height - 64, width, height, 0x00000000, 0xC0000000);
@@ -135,6 +134,7 @@ public class BuildPreviewScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g);
         super.render(g, mx, my, pt);
         String name = row.getString("name");
         g.drawCenteredString(font, Component.translatable("fob.masbw.building." + name), width / 2, 8, 0xFFE8C547);
@@ -147,7 +147,7 @@ public class BuildPreviewScreen extends Screen {
         int x = width / 2 - total / 2, y = height - 50;
         for (int c = 0; c < cost.size(); c++) {
             CompoundTag ct = cost.getCompound(c);
-            Item it = BuiltInRegistries.ITEM.get(ResourceLocation.parse(ct.getString("item")));
+            Item it = BuiltInRegistries.ITEM.get(new ResourceLocation(ct.getString("item")));
             int need = ct.getInt("n"), got = FobScreen.have(it);
             g.renderItem(new ItemStack(it), x, y);
             String txt = need + "";

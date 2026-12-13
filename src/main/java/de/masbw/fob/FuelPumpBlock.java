@@ -1,12 +1,10 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -25,7 +23,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * emptied into the tanks instead. Empty-handed it shows how much diesel the base has.
  */
 public class FuelPumpBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<FuelPumpBlock> CODEC = simpleCodec(FuelPumpBlock::new);
     private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 16, 13);
 
     public FuelPumpBlock(Properties p) {
@@ -34,12 +31,7 @@ public class FuelPumpBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING);
     }
 
@@ -49,25 +41,26 @@ public class FuelPumpBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+    public VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return SHAPE;
     }
 
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack st, BlockState state, Level level, BlockPos pos, Player player,
+        private InteractionResult masbwUseItemOn(ItemStack st, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         // Ladesäule: ein Gerät mit Energiespeicher (SBW-Akku, Drohne, Energiewaffe ...) aus dem Strom der Basis laden
-        if (st.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM) == null)
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (st.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).orElse(null) == null)
+            return null;
         if (level instanceof ServerLevel sl) {
             if (!FobManager.data(sl).founded) FobFuel.report(sl, player);
             else FobFuel.charge(sl, player, st);
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        InteractionResult masbwItem = masbwUseItemOn(player.getItemInHand(hand), state, level, pos, player, hand, hit);
+        if (masbwItem != null) return masbwItem;
         if (level instanceof ServerLevel sl) FobFuel.report(sl, player);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

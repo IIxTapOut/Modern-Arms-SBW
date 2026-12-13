@@ -11,9 +11,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import de.masbw.net.ByteBufCodecs;
+import de.masbw.net.StreamCodec;
+import de.masbw.net.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,16 +21,16 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.TickEvent;
 
 import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
@@ -157,7 +157,7 @@ public final class Recon extends SavedData {
 
     public static Recon get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(Recon::new, Recon::load, null), NAME);
+                .computeIfAbsent(Recon::load, Recon::new, NAME);
     }
 
     private static long key(int tx, int tz) {
@@ -217,7 +217,8 @@ public final class Recon extends SavedData {
     // ------------------------------------------------------------------ surveying
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (!Config.RECON.get()) return;
         ServerLevel level = e.getServer().overworld();
         long now = level.getGameTime();
@@ -229,7 +230,7 @@ public final class Recon extends SavedData {
                 Tile t = r.tiles.get(k);
                 if (t == null) continue;
                 TilePayload p = new TilePayload((int) (k >> 32), (int) k, t.pack());
-                for (ServerPlayer sp : level.players()) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, p);
+                for (ServerPlayer sp : level.players()) de.masbw.net.Net.sendToPlayer(sp, p);
             }
             r.unsent.clear();
         }
@@ -443,7 +444,7 @@ public final class Recon extends SavedData {
     public static void sendAll(ServerPlayer sp) {
         if (!Config.RECON.get()) return;
         Recon r = get(sp.serverLevel());
-        r.tiles.forEach((k, t) -> net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new TilePayload((int) (k >> 32), (int) (long) k, t.pack())));
+        r.tiles.forEach((k, t) -> de.masbw.net.Net.sendToPlayer(sp, new TilePayload((int) (k >> 32), (int) (long) k, t.pack())));
     }
 
     /** Server to client: one surveyed tile (TILE x TILE cells of CELL blocks), packed. */
@@ -461,7 +462,7 @@ public final class Recon extends SavedData {
 
     // ------------------------------------------------------------------ save
 
-    private static Recon load(CompoundTag tag, HolderLookup.Provider reg) {
+    private static Recon load(CompoundTag tag) {
         Recon r = new Recon();
         CompoundTag tiles = tag.getCompound("tiles");
         for (String k : tiles.getAllKeys()) {
@@ -484,7 +485,7 @@ public final class Recon extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider reg) {
+    public CompoundTag save(CompoundTag tag) {
         CompoundTag tiles = new CompoundTag();
         this.tiles.forEach((k, t) -> tiles.putByteArray(Long.toString(k), t.pack()));
         tag.put("tiles", tiles);

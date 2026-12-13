@@ -1,12 +1,10 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import de.masbw.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +32,6 @@ import org.jetbrains.annotations.Nullable;
  * it. Broken with a tool it keeps what is left in it.
  */
 public class AmmoCrateBlock extends BaseEntityBlock {
-    public static final MapCodec<AmmoCrateBlock> CODEC = simpleCodec(AmmoCrateBlock::new);
     private static final VoxelShape SHAPE_NS = Block.box(1, 0, 3.5, 15, 9, 12.5), SHAPE_EW = Block.box(3.5, 0, 1, 12.5, 9, 15);
 
     public AmmoCrateBlock(Properties props) {
@@ -43,12 +40,7 @@ public class AmmoCrateBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(HorizontalDirectionalBlock.FACING);
     }
 
@@ -58,25 +50,26 @@ public class AmmoCrateBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return state.getValue(HorizontalDirectionalBlock.FACING).getAxis() == Direction.Axis.Z ? SHAPE_NS : SHAPE_EW;
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+        private InteractionResult masbwUseItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(Items.GUNPOWDER)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!stack.is(Items.GUNPOWDER)) return null;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof AmmoCrateBlockEntity be) be.refill(player, stack);
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        InteractionResult masbwItem = masbwUseItemOn(player.getItemInHand(hand), state, level, pos, player, hand, hit);
+        if (masbwItem != null) return masbwItem;
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof AmmoCrateBlockEntity be) be.resupply(player);
         return InteractionResult.CONSUME;
@@ -84,15 +77,15 @@ public class AmmoCrateBlock extends BaseEntityBlock {
 
     /** Broken by hand: the crate keeps what is left in it (no loot table, the drop is made here). */
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && !player.getAbilities().instabuild && level.getBlockEntity(pos) instanceof AmmoCrateBlockEntity be) {
             ItemStack drop = new ItemStack(this);
-            be.saveToItem(drop, level.registryAccess());
+            be.saveToItem(drop);
             ItemEntity e = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, drop);
             e.setDefaultPickUpDelay();
             level.addFreshEntity(e);
         }
-        return super.playerWillDestroy(level, pos, state, player);
+        super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

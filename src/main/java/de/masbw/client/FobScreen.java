@@ -14,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -110,7 +109,7 @@ public class FobScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    public void init() {
         page = Math.min(page, pages() - 1);
         tabs(this, this::addRenderableWidget, table, data, tab, top() - 24);
         if (tab == 0) initBuild();
@@ -132,7 +131,7 @@ public class FobScreen extends Screen {
                 default -> Component.translatable("screen.masbw.fob.planned");
             };
             String id = (renew ? "#renew:" : "") + r.getString("id");
-            Button b = Button.builder(label, btn -> PacketDistributor.sendToServer(new FobPayloads.Build(table, id)))
+            Button b = Button.builder(label, btn -> de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, id)))
                     .bounds(left + W - 84, top + k * ROW + 9, 80, 20)
                     .tooltip(renew ? net.minecraft.client.gui.components.Tooltip.create(
                             Component.translatable("screen.masbw.fob.renew.tip")) : null).build();
@@ -170,11 +169,11 @@ public class FobScreen extends Screen {
         if (data.getBoolean("founded")) {
             int y = guardsY();
             Button send = Button.builder(Component.translatable("screen.masbw.fob.guards.send"),
-                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#guards")))
+                    b -> de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, "#guards")))
                     .bounds(left + W - 84 - 124, y, 120, 20).build();
             send.active = data.getInt("guards") < data.getInt("posts");
             Button off = Button.builder(Component.translatable("screen.masbw.fob.guards.recall"),
-                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#recall")))
+                    b -> de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, "#recall")))
                     .bounds(left + W - 84, y, 80, 20).build();
             off.active = data.getInt("guards") > 0;
             addRenderableWidget(send);
@@ -183,13 +182,13 @@ public class FobScreen extends Screen {
             int ay = y + 24;
             boolean on = data.getBoolean("attacks");
             Button att = Button.builder(Component.translatable(on ? "screen.masbw.fob.attacks.on" : "screen.masbw.fob.attacks.off"),
-                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#attacks")))
+                    b -> de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, "#attacks")))
                     .bounds(left + W - 84 - 124, ay, 120, 20)
                     .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.masbw.fob.attacks.tip"))).build();
             String in = INTENSITY[Math.max(0, Math.min(INTENSITY.length - 1, data.getInt("intensity")))];
             Button str = Button.builder(Component.translatable("screen.masbw.fob.intensity",
                             Component.translatable("fob.masbw.intensity." + in)),
-                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#intensity")))
+                    b -> de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, "#intensity")))
                     .bounds(left + W - 84, ay, 80, 20)
                     .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.masbw.fob.intensity.tip"))).build();
             att.active = str.active = data.getBoolean("mayset");
@@ -198,7 +197,7 @@ public class FobScreen extends Screen {
             // alarm: everyone to their battle stations, the siren; again: all clear
             boolean alarm = data.getBoolean("alarm");
             Button al = Button.builder(Component.translatable(alarm ? "screen.masbw.fob.alarm.off" : "screen.masbw.fob.alarm.on"),
-                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#alarm")))
+                    b -> de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, "#alarm")))
                     .bounds(left + W - 84 - 124, ay + 24, 120, 20)
                     .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.masbw.fob.alarm.tip"))).build();
             addRenderableWidget(al);
@@ -213,7 +212,7 @@ public class FobScreen extends Screen {
     }
 
     private static Item item(String id) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        return BuiltInRegistries.ITEM.get(new ResourceLocation(id));
     }
 
     public static int have(Item item) {
@@ -250,6 +249,7 @@ public class FobScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g);
         super.render(g, mx, my, pt);
         int top = top();
         g.drawCenteredString(font, Component.translatable("screen.masbw.fob.title." + TABS[tab]), width / 2, top - 52, 0xFFE8C547);

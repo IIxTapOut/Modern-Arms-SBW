@@ -29,7 +29,7 @@ public final class SbwGuns {
 
     @Nullable
     public static Item item(String id) {
-        ResourceLocation rl = id.contains(":") ? ResourceLocation.tryParse(id) : ResourceLocation.fromNamespaceAndPath(SBW, id);
+        ResourceLocation rl = id.contains(":") ? ResourceLocation.tryParse(id) : new ResourceLocation(SBW, id);
         if (rl == null) return null;
         Item it = BuiltInRegistries.ITEM.get(rl);
         return it instanceof GunItem ? it : null;

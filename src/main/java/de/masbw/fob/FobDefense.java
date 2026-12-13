@@ -25,9 +25,9 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -59,7 +59,7 @@ public final class FobDefense {
     /** Wachen der Basis (garrison-Nummer): nicht im Trupp, nicht im Limit, nicht per Funk zu befehligen. */
     public static final int BASE_CREW = -2;
     /** Panzerabwehr: Reichweite, kürzeste Entfernung, Ticks zwischen zwei Schüssen, Kosten je Schuss. */
-    public static final double AT_RANGE = 160, AT_MIN = 10, AT_AMMO = 2, AT_DIESEL = 0.6;
+    public static final double AT_RANGE = 160, AT_MIN = 18, AT_AMMO = 2, AT_DIESEL = 0.6;
     public static final int AT_RELOAD = 160, AT_LOOK = 10;
     /**
      * Tandem-Hohlladung: was ein Treffer der Panzerabwehr zusätzlich zur SBW-Wirkung von der Hülle nimmt (Anteil der
@@ -117,7 +117,8 @@ public final class FobDefense {
     private FobDefense() {}
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         ServerLevel level = e.getServer().overworld();
         int t = e.getServer().getTickCount();
         if (!FLIGHTS.isEmpty()) follow(level);
@@ -284,12 +285,35 @@ public final class FobDefense {
             Vec3 c = e.getBoundingBox().getCenter();
             double dd = c.distanceToSqr(from);
             if (dd > bd || dd < AT_MIN * AT_MIN) continue;
-            if (level.clip(new ClipContext(from, c, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, t)).getType() == HitResult.Type.BLOCK)
-                continue;
+            if (!sees(level, t, from, e)) continue;
             best = e;
             bd = dd;
         }
         return best;
+    }
+
+    /** Sichtlinie zur Mitte oder zum oberen Teil des Ziels (ein halb verdecktes Fahrzeug trifft der Überkopfangriff). */
+    static boolean sees(ServerLevel level, Entity post, Vec3 from, Entity target) {
+        AABB b = target.getBoundingBox();
+        Vec3 c = b.getCenter();
+        for (Vec3 to : new Vec3[]{c, new Vec3(c.x, b.maxY - Math.min(0.4, b.getYsize() * 0.2), c.z)})
+            if (level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, post)).getType() != HitResult.Type.BLOCK)
+                return true;
+        return false;
+    }
+
+    /** Für die Tests: was das Gestell sieht (Ziel, Abstand, Sichtlinie). */
+    public static String pickForTest(ServerLevel level, VehicleEntity t) {
+        Vec3 from = muzzle(t);
+        StringBuilder sb = new StringBuilder("Ziel " + pick(level, t) + ", von " + from);
+        for (Entity e : level.getEntities(t, new AABB(from, from).inflate(AT_RANGE, 64, AT_RANGE), x -> armourTarget(x, t))) {
+            Vec3 c = e.getBoundingBox().getCenter();
+            var hit = level.clip(new ClipContext(from, c, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, t));
+            sb.append("; ").append(e.getType().toShortString()).append(" bei ").append(c).append(" Abstand ")
+                    .append(String.format(java.util.Locale.ROOT, "%.1f", Math.sqrt(c.distanceToSqr(from)))).append(" Sicht ")
+                    .append(hit.getType()).append(" ").append(hit.getBlockPos()).append(" ").append(level.getBlockState(hit.getBlockPos()));
+        }
+        return sb.toString();
     }
 
     static Vec3 muzzle(VehicleEntity t) {
@@ -308,18 +332,22 @@ public final class FobDefense {
         // ab 40 Blöcken Überkopfangriff: der Flugkörper steigt und stößt von oben auf das dünne Dach (SBW rechnet die
         // Panzerung nach dem Auftreffwinkel); näher dran im Direktflug, sonst schlägt er vor dem Ziel ein
         d.selectedFireMode.set(from.distanceTo(c) >= 40 ? 1 : 0);
-        Vec3 dir = c.subtract(from).normalize().add(0, 0.15, 0).normalize();
-        // die Startvorrichtung dreht sich zum Ziel (der SBW-Werfer startet in Blickrichtung des Schützen, hier des Gestells)
-        t.setYRot((float) Math.toDegrees(Math.atan2(-dir.x, dir.z)));
-        t.setXRot((float) -Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, dir.y)))));
+        Vec3 dir = c.subtract(from).normalize();
+        // die Startvorrichtung dreht sich zum Ziel (der SBW-Werfer startet in Blickrichtung des Schützen, hier des Gestells,
+        // und hebt den Flugkörper dabei um 0,3 an: so viel tiefer gerichtet fliegt er im Direktflug gerade aufs Ziel)
+        Vec3 look = new Vec3(dir.x, dir.y - 0.3, dir.z).normalize();
+        t.setYRot((float) Math.toDegrees(Math.atan2(-look.x, look.z)));
+        t.setXRot((float) -Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, look.y)))));
         if (!d.hasEnoughAmmoToShoot(t)) d.reloadAmmo(null);
         d.shoot(new ShootParameters(t, t, level, from.add(dir.scale(1.2)), dir, d, 0, true, target.getUUID(), c));
         d.save();
         // den eben gestarteten Flugkörper verfolgen (für den Gefechtskopf)
-        var missileType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("superbwarfare:javelin_missile"));
+        var missileType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(new net.minecraft.resources.ResourceLocation("superbwarfare:javelin_missile"));
         for (Entity m : level.getEntities((Entity) null, new AABB(from, from).inflate(4), x -> x.getType() == missileType && x.tickCount < 2
                 && !FLIGHTS.containsKey(x.getUUID())))
             FLIGHTS.put(m.getUUID(), new Flight(target.getUUID(), new Vec3[]{m.position()}));
+        if (Boolean.getBoolean("masbw.debugImpacts")) MaSbw.LOG.info("Panzerabwehr: Start von {} Richtung {}, Munition {}, Flugkörper verfolgt {}, Gestell Blick {}/{}",
+                from, dir, d.ammo.get(), FLIGHTS.size(), t.getYRot(), t.getXRot());
         launched++;
         return true;
     }
@@ -337,7 +365,10 @@ public final class FobDefense {
             Entity target = level.getEntity(en.getValue().target());
             if (target == null || !target.isAlive()) continue;
             Vec3 at = en.getValue().last()[0];
-            if (target.getBoundingBox().inflate(7, 10, 7).contains(at)) warhead(target);
+            boolean near = target.getBoundingBox().inflate(7, 10, 7).contains(at);
+            if (Boolean.getBoolean("masbw.debugImpacts")) MaSbw.LOG.info("Panzerabwehr: Flugkörper weg bei {}, Ziel {} ({})", at,
+                    target.getBoundingBox(), near ? "getroffen" : "daneben");
+            if (near) warhead(target);
         }
     }
 

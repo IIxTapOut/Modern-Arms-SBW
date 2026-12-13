@@ -31,8 +31,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.model.data.ModelData;
 
 import java.util.function.Function;
 
@@ -112,10 +112,6 @@ public final class SiloRenderers {
             pose.popPose();
         }
 
-        @Override
-        public AABB getRenderBoundingBox(SiloBlockEntity be) {
-            return new AABB(be.getBlockPos()).inflate(2, 0, 2).expandTowards(0, 12, 0);
-        }
 
         @Override
         public int getViewDistance() {
@@ -174,10 +170,6 @@ public final class SiloRenderers {
             pose.popPose();
         }
 
-        @Override
-        public AABB getRenderBoundingBox(SiloHatchBlockEntity be) {
-            return new AABB(be.getBlockPos()).inflate(SiloHatchBlockEntity.REACH + 1, 2, SiloHatchBlockEntity.REACH + 1);
-        }
 
         @Override
         public int getViewDistance() {

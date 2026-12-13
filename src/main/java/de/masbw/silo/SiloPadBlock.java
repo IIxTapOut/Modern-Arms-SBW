@@ -1,6 +1,5 @@
 package de.masbw.silo;
 
-import com.mojang.serialization.MapCodec;
 import de.masbw.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -24,7 +23,6 @@ import javax.annotation.Nullable;
  * {@link SiloBlockEntity}). FACING is the way the door's drive faces (the drive lies behind it, up at the surface).
  */
 public class SiloPadBlock extends BaseEntityBlock {
-    public static final MapCodec<SiloPadBlock> CODEC = simpleCodec(SiloPadBlock::new);
 
     public SiloPadBlock(Properties p) {
         super(p);
@@ -32,12 +30,7 @@ public class SiloPadBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(HorizontalDirectionalBlock.FACING);
     }
 
@@ -47,17 +40,17 @@ public class SiloPadBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected BlockState rotate(BlockState s, Rotation r) {
+    public BlockState rotate(BlockState s, Rotation r) {
         return s.setValue(HorizontalDirectionalBlock.FACING, r.rotate(s.getValue(HorizontalDirectionalBlock.FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState s, Mirror m) {
+    public BlockState mirror(BlockState s, Mirror m) {
         return s.rotate(m.getRotation(s.getValue(HorizontalDirectionalBlock.FACING)));
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 

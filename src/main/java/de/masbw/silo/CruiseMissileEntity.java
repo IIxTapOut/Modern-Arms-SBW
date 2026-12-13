@@ -106,8 +106,8 @@ public class CruiseMissileEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {
-        b.define(STAGE, (byte) 0);
+    public void defineSynchedData() {
+        this.entityData.define(STAGE, (byte) 0);
     }
 
     public int stage() {
@@ -186,6 +186,8 @@ public class CruiseMissileEntity extends Entity {
                 return;
             }
             if (hit.getType() != HitResult.Type.MISS) {
+                if (Boolean.getBoolean("masbw.debugImpacts")) de.masbw.MaSbw.LOG.info("Zünder: {} bei {} (Nase {} -> {}, Leben {})",
+                        sl.getBlockState(hit.getBlockPos()), hit.getBlockPos(), nose, next, life);
                 CruiseStrikes.impact(sl, hit.getLocation().subtract(v.normalize().scale(0.5)), this, owner);
                 discard();
                 return;
@@ -355,7 +357,7 @@ public class CruiseMissileEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(CompoundTag tag) {
         target = new Vec3(tag.getDouble("tx"), tag.getDouble("ty"), tag.getDouble("tz"));
         origin = new Vec3(tag.getDouble("ox"), tag.getDouble("oy"), tag.getDouble("oz"));
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
@@ -366,7 +368,7 @@ public class CruiseMissileEntity extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(CompoundTag tag) {
         tag.putDouble("tx", target.x);
         tag.putDouble("ty", target.y);
         tag.putDouble("tz", target.z);

@@ -8,7 +8,6 @@ import com.atsuishio.superbwarfare.recipe.vehicle.VehicleAssemblingRecipe;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
@@ -41,8 +40,13 @@ public final class SbwVehicles {
         }
     }
 
-    /** Rotorkreise der SBW-Hubschrauber (aus den Modellen: Blattlänge mal zwei plus Nabe). */
-    private static final Map<String, Double> ROTOR = Map.of("ah_6", 8.8, "mi_28", 15.2);
+    /**
+     * Rotorkreise der Hubschrauber, aus den Modellen gemessen (weitester Punkt der Blätter von der Rotorachse, mal zwei).
+     * SBW und das Vintage Vehicle Pack geben sie nicht an; ohne Eintrag gilt die längste Seite der Hülle.
+     */
+    private static final Map<String, Double> ROTOR = Map.of(
+            "superbwarfare:ah_6", 8.8, "superbwarfare:mi_28", 15.2,
+            "vvp:ah_64", 18.5, "vvp:mi_28", 18.5, "vvp:mi_24", 23.5, "vvp:mi_8", 25.9, "vvp:cobra", 14.4);
     private static final Map<EntityType<?>, Size> SIZES = new HashMap<>();
 
     public static String id(EntityType<?> type) {
@@ -51,7 +55,7 @@ public final class SbwVehicles {
 
     @Nullable
     public static EntityType<?> type(String id) {
-        ResourceLocation rl = id.contains(":") ? ResourceLocation.tryParse(id) : ResourceLocation.fromNamespaceAndPath("superbwarfare", id);
+        ResourceLocation rl = id.contains(":") ? ResourceLocation.tryParse(id) : new ResourceLocation("superbwarfare", id);
         if (rl == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) return null;
         return BuiltInRegistries.ENTITY_TYPE.get(rl);
     }
@@ -68,10 +72,10 @@ public final class SbwVehicles {
         return kindOf(type) == VehicleType.HELICOPTER;
     }
 
-    /** Flugzeuge und Luftschiffe. */
+    /** Flugzeuge. */
     public static boolean fixedWing(EntityType<?> type) {
         VehicleType k = kindOf(type);
-        return k == VehicleType.AIRPLANE || k == VehicleType.AIRSHIP;
+        return k == VehicleType.AIRPLANE;
     }
 
     /** Kampfpanzer und Panzerhaubitzen: die braucht die ausgebaute Halle mit dem Kran. */
@@ -89,7 +93,7 @@ public final class SbwVehicles {
     }
 
     private static Size measure(Level level, EntityType<?> type) {
-        double rotor = ROTOR.getOrDefault(id(type), 0.0);
+        double rotor = ROTOR.getOrDefault(String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(type)), 0.0);
         if (!(type.create(level) instanceof VehicleEntity v)) {
             double w = type.getWidth(), h = type.getHeight();
             return new Size(w, w, h, w / 2, w / 2, rotor);
@@ -132,8 +136,9 @@ public final class SbwVehicles {
     /** Alle Baupläne des SBW-Montagetischs, die ein Fahrzeug ergeben. */
     public static List<VehicleAssemblingRecipe> recipes(Level level) {
         List<VehicleAssemblingRecipe> out = new ArrayList<>();
-        for (RecipeHolder<?> h : level.getRecipeManager().getAllRecipesFor(ModRecipes.VEHICLE_ASSEMBLING_TYPE.get())) {
-            if (h.value() instanceof VehicleAssemblingRecipe r && !r.result.entityTypeString.isEmpty() && resultType(r) != null) out.add(r);
+        for (Object h : level.getRecipeManager().getAllRecipesFor(ModRecipes.VEHICLE_ASSEMBLING_TYPE.get())) {
+            if (h instanceof VehicleAssemblingRecipe r && !r.result.entityTypeString.isEmpty() && resultType(r) != null
+                    && !de.masbw.compat.Hidden.vehicle(resultType(r))) out.add(r);
         }
         return out;
     }

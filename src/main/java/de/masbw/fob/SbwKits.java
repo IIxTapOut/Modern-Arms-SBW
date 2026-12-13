@@ -86,7 +86,7 @@ public final class SbwKits {
 
         public boolean fits(EntityType<?> type) {
             VehicleType k = SbwVehicles.kindOf(type);
-            boolean air = k == VehicleType.HELICOPTER || k == VehicleType.AIRPLANE || k == VehicleType.AIRSHIP;
+            boolean air = k == VehicleType.HELICOPTER || k == VehicleType.AIRPLANE;
             return switch (fits) {
                 case GROUND -> !air && k != VehicleType.DEFENSE && k != VehicleType.DRONE && k != VehicleType.EMPTY;
                 case ARMOR -> k == VehicleType.TANK || k == VehicleType.APC || k == VehicleType.AA;
@@ -146,7 +146,6 @@ public final class SbwKits {
         if (decoys > 0) {
             set.put("HasDecoy", new com.google.gson.JsonPrimitive(true));
             set.put("SmokeDecoy", new com.google.gson.JsonPrimitive(has(v, Kit.SMOKE)));
-            set.put("DecoyMagazineSize", new com.google.gson.JsonPrimitive((int) Math.max(decoys, def.getDecoyMagazineSize())));
         }
         if (repair > 0) {
             set.put("RepairCooldown", new com.google.gson.JsonPrimitive(200));
@@ -169,6 +168,7 @@ public final class SbwKits {
         for (var e : set.entrySet()) over.add(e.getKey(), e.getValue());
         float frac = v.getHealth() / Math.max(1f, v.getMaxHealth());
         v.setOverride(over.size() == 0 ? "" : over.toString());
+        com.atsuishio.superbwarfare.data.vehicle.VehicleData.from(v).update(); // SBW 0.8.9 leert den Zwischenspeicher nur auf dem Client
         // Hülle anteilig mitnehmen: ein volles Fahrzeug bleibt voll
         v.setHealth(Math.min(v.getMaxHealth(), frac * v.getMaxHealth()));
     }

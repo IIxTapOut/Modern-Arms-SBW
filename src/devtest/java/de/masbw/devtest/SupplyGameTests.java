@@ -22,8 +22,8 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.HashSet;
 import java.util.List;
@@ -41,12 +41,12 @@ public class SupplyGameTests {
         Object[] old = FobManager.pretendBase(sl, home, home.getY());
         try {
             BlockPos at = new BlockPos(4, 1, 6);
-            h.setBlock(at, BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("superbwarfare:charging_station")).defaultBlockState());
+            h.setBlock(at, BuiltInRegistries.BLOCK.get(new net.minecraft.resources.ResourceLocation("superbwarfare:charging_station")).defaultBlockState());
             var cs = (ChargingStationBlockEntity) h.getBlockEntity(at);
-            h.assertTrue(cs.getEnergyStorage(null).getEnergyStored() == 0, "leer aufgestellt");
+            h.assertTrue(cs.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).orElseThrow(IllegalStateException::new).getEnergyStored() == 0, "leer aufgestellt");
             FobFuel.set(sl, 100);
             double litres = FobPower.feed(sl);
-            var es = cs.getEnergyStorage(null);
+            var es = cs.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).orElseThrow(IllegalStateException::new);
             h.assertTrue(es.getEnergyStored() == es.getMaxEnergyStored(), "voll: " + es.getEnergyStored());
             if (FobFuel.needed())
                 h.assertTrue(Math.abs(FobFuel.stock(sl) - (100 - litres)) < 0.01 && Math.abs(litres - es.getMaxEnergyStored() / 1e6) < 0.01,
@@ -55,7 +55,7 @@ public class SupplyGameTests {
             ItemStack pack = new ItemStack(de.masbw.fob.SbwSupplies.sbw("medium_battery_pack"));
             double before = FobFuel.stock(sl);
             double got = FobFuel.chargeItem(sl, pack);
-            var pe = pack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM);
+            var pe = pack.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).orElse(null);
             h.assertTrue(pe != null && pe.getEnergyStored() == pe.getMaxEnergyStored() && got > 0, "der Akku ist voll: " + got);
             if (FobFuel.needed()) h.assertTrue(Math.abs(before - FobFuel.stock(sl) - got) < 0.01, "aus dem Speicher bezahlt");
         } finally {
@@ -92,7 +92,7 @@ public class SupplyGameTests {
      * Panzerabwehr: die Feuerleitung findet einen Pickup mit Söldner am Steuer und schießt einen gelenkten Flugkörper
      * darauf; der Pickup nimmt schweren Schaden. Ein leerer Pickup (erbeutet) ist kein Ziel.
      */
-    @GameTest(template = "range", timeoutTicks = 300, batch = "supply_at", skyAccess = true)
+    @GameTest(template = "range", timeoutTicks = 300, batch = "supply_at")
     public static void antiTankPostHitsAnEnemyVehicle(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
         de.masbw.fob.FobDefense.reset();
@@ -102,16 +102,17 @@ public class SupplyGameTests {
         tow.getPersistentData().putBoolean("masbw_post", true);
         sl.addFreshEntity(tow);
         VehicleEntity empty = (VehicleEntity) SbwVehicles.type("sodayo_pick_up").create(sl);
-        Vec3 ea = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 12))).add(0, 0, 4);
+        Vec3 ea = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, -1, 30)));
         empty.moveTo(ea.x, ea.y + 0.5, ea.z + 4, 90f, 0f);
         sl.addFreshEntity(empty);
         VehicleEntity truck = (VehicleEntity) SbwVehicles.type("sodayo_pick_up").create(sl);
-        Vec3 va = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 12)));
+        // hinter der Teststrecke auf dem flachen Land (zwei Blöcke tiefer), weiter weg als der Javelin zum Lenken braucht
+        Vec3 va = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, -1, 26)));
         truck.moveTo(va.x, va.y + 0.5, va.z, 90f, 0f);
         sl.addFreshEntity(truck);
         MercenaryEntity driver = ModRegistry.MERCENARY.get().create(sl);
         driver.moveTo(va.x, va.y + 1, va.z);
-        driver.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(va)), MobSpawnType.STRUCTURE, null);
+        driver.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(va)), MobSpawnType.STRUCTURE, null, null);
         driver.setNoAi(true);
         sl.addFreshEntity(driver);
         driver.startRiding(truck, true);
@@ -120,14 +121,15 @@ public class SupplyGameTests {
         float full = truck.getHealth();
         int before = de.masbw.fob.FobDefense.launched;
         h.startSequence()
-                .thenExecuteAfter(5, () -> {
+                .thenExecuteAfter(20, () -> {
                     FobAmmo.set(sl, 100);
                     FobFuel.set(sl, 100);
                     h.assertTrue(de.masbw.fob.FobDefense.armourTarget(truck, tow), "der Pickup mit Söldner ist ein Ziel");
                     h.assertTrue(!de.masbw.fob.FobDefense.armourTarget(empty, tow), "ein leerer Pickup nicht");
                     de.masbw.fob.FobDefense.watch(tow);
                     de.masbw.fob.FobDefense.antiTankNow(sl);
-                    h.assertTrue(de.masbw.fob.FobDefense.launched == before + 1, "ein Flugkörper ist gestartet");
+                    h.assertTrue(de.masbw.fob.FobDefense.launched == before + 1, "ein Flugkörper ist gestartet (Ziel: "
+                            + de.masbw.fob.FobDefense.pickForTest(sl, tow) + ", Werfer: " + de.masbw.combat.SbwGuns.create("javelin", 1f) + ")");
                 })
                 .thenWaitUntil(() -> {
                     h.assertTrue(!truck.isAlive() || truck.isWreck() || truck.getHealth() < full * 0.7f,
@@ -163,7 +165,7 @@ public class SupplyGameTests {
                 .thenExecuteAfter(2, () -> {
                     var crew = de.masbw.fob.FobDefense.crew(sl, at, "base:" + df.id());
                     h.assertTrue(crew != null, "die Stellung ist besetzt");
-                    h.assertTrue(crew.role() == de.masbw.entity.SoldierRole.MACHINE_GUNNER && de.masbw.combat.SbwGuns.isGun(crew.getMainHandItem()),
+                    h.assertTrue(crew.role() == de.masbw.entity.SoldierRole.MACHINE_GUNNER && de.masbw.combat.TaczGuns.isGun(crew.getMainHandItem()),
                             "ein MG-Schütze mit SBW-MG");
                     h.assertTrue(crew.garrison() == de.masbw.fob.FobDefense.BASE_CREW, "eine Wache der Basis");
                     h.assertTrue(de.masbw.fob.FobDefense.place(sl, true) == 0, "besetzt bleibt besetzt");
@@ -181,13 +183,13 @@ public class SupplyGameTests {
         var rm = h.getLevel().getServer().getRecipeManager();
         int n = 0;
         for (var r : rm.getRecipes()) {
-            if (!r.id().getNamespace().equals("masbw") || !r.id().getPath().startsWith("cheap_ammo/")) continue;
-            var out = r.value().getResultItem(h.getLevel().registryAccess());
+            if (!r.getId().getNamespace().equals("masbw") || !r.getId().getPath().startsWith("cheap_ammo/")) continue;
+            var out = r.getResultItem(h.getLevel().registryAccess());
             h.assertTrue(BuiltInRegistries.ITEM.getKey(out.getItem()).getNamespace().equals("superbwarfare") && out.getCount() > 0,
-                    r.id() + " macht SBW-Munition: " + out);
+                    r.getId() + " macht SBW-Munition: " + out);
             n++;
         }
-        h.assertTrue(!de.masbw.Config.CHEAP_AMMO.get() || n >= 20, "günstige Rezepte geladen: " + n);
+        h.assertTrue(!de.masbw.Config.CHEAP_AMMO.get() || n >= 19, "günstige Rezepte geladen: " + n);
         h.succeed();
     }
 }

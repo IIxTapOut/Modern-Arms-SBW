@@ -1,6 +1,6 @@
 package de.masbw;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 /** Einstellungen (config/masbw-common.toml). Grundsatz: casual – die eigene Seite darf stärker sein als der Gegner. */
 public final class Config {
@@ -9,102 +9,102 @@ public final class Config {
 
     private Config() {}
 
-    private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
+    private static final ForgeConfigSpec.Builder B = new ForgeConfigSpec.Builder();
 
-    public static final ModConfigSpec.BooleanValue MERCENARY_SPAWNS = B
+    public static final ForgeConfigSpec.BooleanValue MERCENARY_SPAWNS = B
             .comment("Söldner spawnen selten unter freiem Himmel in der Oberwelt.")
             .define("mercenarySpawns", true);
-    public static final ModConfigSpec.DoubleValue MERCENARY_DAMAGE = B
+    public static final ForgeConfigSpec.DoubleValue MERCENARY_DAMAGE = B
             .comment("Schaden der Söldner-Waffen gegenüber derselben SBW-Waffe in Spielerhand (1 = gleich).")
             .defineInRange("mercenaryDamage", 0.45, 0.05, 2.0);
-    public static final ModConfigSpec.DoubleValue SOLDIER_DAMAGE = B
+    public static final ForgeConfigSpec.DoubleValue SOLDIER_DAMAGE = B
             .comment("Schaden der Waffen deiner Soldaten gegenüber derselben SBW-Waffe in Spielerhand.")
             .defineInRange("soldierDamage", 1.0, 0.05, 3.0);
-    public static final ModConfigSpec.DoubleValue AIM_ERROR = B
+    public static final ForgeConfigSpec.DoubleValue AIM_ERROR = B
             .comment("Faktor auf die Streuung aller KI-Schützen (kleiner = treffsicherer).")
             .defineInRange("aimError", 1.0, 0.1, 4.0);
-    public static final ModConfigSpec.IntValue SOLDIER_LIMIT = B
+    public static final ForgeConfigSpec.IntValue SOLDIER_LIMIT = B
             .comment("Wie viele Soldaten ein Spieler gleichzeitig führen kann.")
             .defineInRange("soldierLimit", 8, 1, 64);
-    public static final ModConfigSpec.BooleanValue WOUNDED_SOLDIERS = B
+    public static final ForgeConfigSpec.BooleanValue WOUNDED_SOLDIERS = B
             .comment("Schwer getroffene Soldaten gehen verwundet zu Boden, statt zu sterben, und werden von Kameraden geborgen.")
             .define("woundedSoldiers", true);
-    public static final ModConfigSpec.BooleanValue FLANKING = B
+    public static final ForgeConfigSpec.BooleanValue FLANKING = B
             .comment("Kämpfer flankieren ein Ziel, das sich hinter Deckung verschanzt.")
             .define("flanking", true);
-    public static final ModConfigSpec.BooleanValue NO_FRIENDLY_FIRE = B
+    public static final ForgeConfigSpec.BooleanValue NO_FRIENDLY_FIRE = B
             .comment("Kugeln fliegen durch die eigenen Leute (du und deine Soldaten; Söldner untereinander).")
             .define("noFriendlyFire", true);
 
-    public static final ModConfigSpec.BooleanValue MERCENARY_RAIDS = B
+    public static final ForgeConfigSpec.BooleanValue MERCENARY_RAIDS = B
             .comment("Söldnertrupps überfallen ab und zu das Dorf, in dem sich ein Spieler aufhält.")
             .define("mercenaryRaids", true);
-    public static final ModConfigSpec.DoubleValue RAID_CHANCE = B
+    public static final ForgeConfigSpec.DoubleValue RAID_CHANCE = B
             .comment("Chance je 30 Sekunden im Dorf, dass ein Überfall beginnt (höchstens einer je Spieler alle 3 Tage).")
             .defineInRange("raidChance", 0.03, 0.0, 1.0);
 
     // ------------------------------------------------------------------ Basis
-    public static final ModConfigSpec.BooleanValue BASE_ATTACKS = B
+    public static final ForgeConfigSpec.BooleanValue BASE_ATTACKS = B
             .comment("Söldner greifen ab und zu die Basis an (nur während du dort bist).")
             .define("baseAttacks", true);
-    public static final ModConfigSpec.IntValue BASE_ATTACK_DAYS = B
+    public static final ForgeConfigSpec.IntValue BASE_ATTACK_DAYS = B
             .comment("Tage (Spielzeit) zwischen zwei Angriffen auf die Basis, im Schnitt.")
             .defineInRange("baseAttackDays", 3, 1, 30);
-    public static final ModConfigSpec.EnumValue<de.masbw.fob.FobAttacks.Intensity> BASE_ATTACK_STRENGTH = B
+    public static final ForgeConfigSpec.EnumValue<de.masbw.fob.FobAttacks.Intensity> BASE_ATTACK_STRENGTH = B
             .comment("Stärke der Angriffe: LIGHT, NORMAL, STRONG, EXTREME.")
             .defineEnum("baseAttackStrength", de.masbw.fob.FobAttacks.Intensity.LIGHT);
-    public static final ModConfigSpec.BooleanValue BASE_NO_MONSTERS = B
+    public static final ForgeConfigSpec.BooleanValue BASE_NO_MONSTERS = B
             .comment("In der Basis spawnen keine Monster von selbst.")
             .define("noMonstersInBase", true);
-    public static final ModConfigSpec.BooleanValue BASE_DIESEL = B
+    public static final ForgeConfigSpec.BooleanValue BASE_DIESEL = B
             .comment("Die Basis braucht Strom (von der Raffinerie): für Ladestationen, Fahrzeugplätze, Geschütze, Flutlicht, Fabrik, Silo. Aus = alles kostenlos.")
             .define("baseDiesel", true);
-    public static final ModConfigSpec.BooleanValue BASE_AMMO = B
+    public static final ForgeConfigSpec.BooleanValue BASE_AMMO = B
             .comment("Die Basis zählt Munition: Aufmunitionieren nimmt aus dem Vorrat des Munitionslagers.")
             .define("baseAmmo", true);
-    public static final ModConfigSpec.BooleanValue BASE_REPAIR = B
+    public static final ForgeConfigSpec.BooleanValue BASE_REPAIR = B
             .comment("Pioniere setzen zerstörte Blöcke der Basis wieder ein (Material aus dem Nachschublager).")
             .define("baseRepair", true);
-    public static final ModConfigSpec.BooleanValue BASE_LIFE = B
+    public static final ForgeConfigSpec.BooleanValue BASE_LIFE = B
             .comment("Leben in der Basis: Soldaten ohne Auftrag haben einen Tagesablauf (Wecken, Antreten, Schießstand, Freizeit).")
             .define("baseLife", true);
-    public static final ModConfigSpec.BooleanValue BASE_RADIO = B
+    public static final ForgeConfigSpec.BooleanValue BASE_RADIO = B
             .comment("Die Lautsprecher an den Flutlichtmasten spielen Musik.")
             .define("baseRadio", true);
-    public static final ModConfigSpec.BooleanValue RADIO_CALLS = B
+    public static final ForgeConfigSpec.BooleanValue RADIO_CALLS = B
             .comment("Meldungen der Basis kommen als Funkspruch (mit kurzem Funkgeräusch).")
             .define("radioCalls", true);
-    public static final ModConfigSpec.DoubleValue BUILD_COST = B
+    public static final ForgeConfigSpec.DoubleValue BUILD_COST = B
             .comment("Faktor auf die Baukosten der Basis und die Teile am Fahrzeug-Terminal (0 = kostenlos).")
             .defineInRange("buildCostMultiplier", 1.0, 0.0, 4.0);
-    public static final ModConfigSpec.BooleanValue CHEAP_AMMO = B
+    public static final ForgeConfigSpec.BooleanValue CHEAP_AMMO = B
             .comment("Günstige Rezepte für SBW-Munition (Eisen, Kupfer, Schwarzpulver, TNT statt Stahl, Wolfram und Gefechtsköpfen). Wirkt nach einem Neustart oder /reload.")
             .define("cheapAmmo", true);
-    public static final ModConfigSpec.IntValue OUTPOSTS = B
+    public static final ForgeConfigSpec.IntValue OUTPOSTS = B
             .comment("Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.")
             .defineInRange("outposts", 4, 0, 12);
-    public static final ModConfigSpec.BooleanValue OUTPOST_SUPPLY = B
+    public static final ForgeConfigSpec.BooleanValue OUTPOST_SUPPLY = B
             .comment("Außenposten schicken alle paar Minuten Strom und Munition an die Basis.")
             .define("outpostSupply", true);
-    public static final ModConfigSpec.BooleanValue OUTPOST_DEFENSE = B
+    public static final ForgeConfigSpec.BooleanValue OUTPOST_DEFENSE = B
             .comment("Außenposten haben zwei Lasertürme und zwei eigene Wachen.")
             .define("outpostDefense", true);
-    public static final ModConfigSpec.DoubleValue MISSION_REWARD = B
+    public static final ForgeConfigSpec.DoubleValue MISSION_REWARD = B
             .comment("Faktor auf die Smaragde, die Aufträge bringen.")
             .defineInRange("missionRewardMultiplier", 1.0, 0.25, 4.0);
-    public static final ModConfigSpec.BooleanValue RECON = B
+    public static final ForgeConfigSpec.BooleanValue RECON = B
             .comment("Aufklärung: Die Basis erkundet das Land 500 Blöcke um sich herum, es erscheint auf der Militärkarte.")
             .define("recon", true);
-    public static final ModConfigSpec.BooleanValue MAP_DISCOVERY = B
+    public static final ForgeConfigSpec.BooleanValue MAP_DISCOVERY = B
             .comment("Feindliche Stellungen kommen auf die Militärkarte, sobald jemand in ihre Nähe kommt.")
             .define("mapDiscovery", true);
 
-    public static final ModConfigSpec.EnumValue<Preset> PRESET = B
+    public static final ForgeConfigSpec.EnumValue<Preset> PRESET = B
             .comment("Schwierigkeit: RELAXED (leicht), NORMAL oder HARD (schwer) setzen Söldnerschaden, Überfälle, Basisangriffe,",
                     "Soldatenlimit, Baukosten und Lohn der Aufträge; CUSTOM lässt die Werte, wie sie unten stehen")
             .defineEnum("difficultyPreset", Preset.CUSTOM);
 
-    public static final ModConfigSpec SPEC = B.build();
+    public static final ForgeConfigSpec SPEC = B.build();
 
     /** Setzt die Werte der gewählten Schwierigkeit (beim Laden und bei jeder Änderung); speichert nur bei einer Änderung. */
     public static boolean applyPreset() {
@@ -117,8 +117,8 @@ public final class Config {
     }
 
     /** Was eine Schwierigkeit setzt, Wert für Wert (leer für CUSTOM); das Menü zeigt es vor dem Speichern. */
-    public static java.util.Map<ModConfigSpec.ConfigValue<?>, Object> presetValues(Preset p) {
-        java.util.Map<ModConfigSpec.ConfigValue<?>, Object> m = new java.util.LinkedHashMap<>();
+    public static java.util.Map<ForgeConfigSpec.ConfigValue<?>, Object> presetValues(Preset p) {
+        java.util.Map<ForgeConfigSpec.ConfigValue<?>, Object> m = new java.util.LinkedHashMap<>();
         if (p == Preset.CUSTOM) return m;
         boolean relaxed = p == Preset.RELAXED, hard = p == Preset.HARD;
         m.put(MERCENARY_DAMAGE, relaxed ? 0.35 : hard ? 0.8 : 0.45);
@@ -134,28 +134,30 @@ public final class Config {
     }
 
     /** Ob die Schwierigkeit diesen Wert setzt. */
-    public static boolean inPreset(ModConfigSpec.ConfigValue<?> v) {
+    public static boolean inPreset(ForgeConfigSpec.ConfigValue<?> v) {
         return presetValues(Preset.NORMAL).containsKey(v);
     }
 
     @SuppressWarnings("unchecked")
-    private static boolean setRaw(ModConfigSpec.ConfigValue<?> v, Object to) {
-        var cv = (ModConfigSpec.ConfigValue<Object>) v;
+    private static boolean setRaw(ForgeConfigSpec.ConfigValue<?> v, Object to) {
+        var cv = (ForgeConfigSpec.ConfigValue<Object>) v;
         if (java.util.Objects.equals(cv.get(), to)) return false;
         cv.set(to);
         return true;
     }
 
-    @net.neoforged.fml.common.EventBusSubscriber(modid = MaSbw.MODID)
+    @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = MaSbw.MODID, bus = net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus.MOD)
     public static final class Events {
-        @net.neoforged.bus.api.SubscribeEvent
-        public static void loaded(net.neoforged.fml.event.config.ModConfigEvent.Loading e) {
+        @net.minecraftforge.eventbus.api.SubscribeEvent
+        public static void loaded(net.minecraftforge.fml.event.config.ModConfigEvent.Loading e) {
             if (e.getConfig().getSpec() == SPEC) applyPreset();
         }
 
-        @net.neoforged.bus.api.SubscribeEvent
-        public static void reloaded(net.neoforged.fml.event.config.ModConfigEvent.Reloading e) {
-            if (e.getConfig().getSpec() == SPEC) applyPreset();
+        @net.minecraftforge.eventbus.api.SubscribeEvent
+        public static void reloaded(net.minecraftforge.fml.event.config.ModConfigEvent.Reloading e) {
+            if (e.getConfig().getSpec() != SPEC) return;
+            de.masbw.settings.Settings.afterReload();
+            applyPreset();
         }
     }
 }

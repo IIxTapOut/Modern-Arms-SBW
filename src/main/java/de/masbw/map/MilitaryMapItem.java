@@ -27,7 +27,7 @@ public class MilitaryMapItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @javax.annotation.Nullable net.minecraft.world.level.Level ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tooltip.masbw.military_map").withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 }

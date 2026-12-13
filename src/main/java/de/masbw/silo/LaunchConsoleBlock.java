@@ -1,6 +1,5 @@
 package de.masbw.silo;
 
-import com.mojang.serialization.MapCodec;
 import de.masbw.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -9,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -25,7 +23,6 @@ import net.minecraft.world.phys.BlockHitResult;
  * state of the silo, the launch); with a cruise missile in hand it loads that missile onto the stand.
  */
 public class LaunchConsoleBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<LaunchConsoleBlock> CODEC = simpleCodec(LaunchConsoleBlock::new);
 
     public LaunchConsoleBlock(Properties p) {
         super(p);
@@ -33,12 +30,7 @@ public class LaunchConsoleBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING);
     }
 
@@ -47,10 +39,9 @@ public class LaunchConsoleBlock extends HorizontalDirectionalBlock {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+        private InteractionResult masbwUseItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(ModItems.CRUISE_MISSILE.get())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!stack.is(ModItems.CRUISE_MISSILE.get())) return null;
         if (player instanceof ServerPlayer sp) {
             SiloBlockEntity silo = SiloBlockEntity.near(level, pos);
             if (silo == null) {
@@ -62,11 +53,13 @@ public class LaunchConsoleBlock extends HorizontalDirectionalBlock {
                 sp.displayClientMessage(Component.translatable("message.masbw.silo.loaded").withStyle(ChatFormatting.GREEN), true);
             }
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        InteractionResult masbwItem = masbwUseItemOn(player.getItemInHand(hand), state, level, pos, player, hand, hit);
+        if (masbwItem != null) return masbwItem;
         if (player instanceof ServerPlayer sp) SiloPayloads.open(sp, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -42,7 +42,7 @@ public class MapIntel extends SavedData {
     private final Map<BlockPos, MapMarker.Kind> sites = new HashMap<>();
 
     public static MapIntel get(ServerLevel sl) {
-        return sl.getDataStorage().computeIfAbsent(new SavedData.Factory<>(MapIntel::new, MapIntel::load, null), NAME);
+        return sl.getDataStorage().computeIfAbsent(MapIntel::load, MapIntel::new, NAME);
     }
 
     /** A flag or base reports in (from its ticker): remembered with its current state. */
@@ -180,7 +180,7 @@ public class MapIntel extends SavedData {
 
     // ------------------------------------------------------------------ save
 
-    private static MapIntel load(CompoundTag tag, HolderLookup.Provider reg) {
+    private static MapIntel load(CompoundTag tag) {
         MapIntel m = new MapIntel();
         for (Tag t : tag.getList("Sites", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
@@ -191,7 +191,7 @@ public class MapIntel extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider reg) {
+    public CompoundTag save(CompoundTag tag) {
         ListTag list = new ListTag();
         sites.forEach((pos, kind) -> {
             CompoundTag c = new CompoundTag();

@@ -8,9 +8,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import de.masbw.net.ByteBufCodecs;
+import de.masbw.net.StreamCodec;
+import de.masbw.net.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -30,7 +30,7 @@ public final class SiloPayloads {
     public record State(BlockPos console, CompoundTag data) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(MaSbw.id("silo_state"));
         public static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, State::console, ByteBufCodecs.COMPOUND_TAG, State::data, State::new);
+                de.masbw.net.ByteBufCodecs.BLOCK_POS, State::console, ByteBufCodecs.COMPOUND_TAG, State::data, State::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -42,7 +42,7 @@ public final class SiloPayloads {
     public record Order(BlockPos console, int action, int x, int z) implements CustomPacketPayload {
         public static final Type<Order> TYPE = new Type<>(MaSbw.id("silo_order"));
         public static final StreamCodec<ByteBuf, Order> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, Order::console, ByteBufCodecs.VAR_INT, Order::action, ByteBufCodecs.VAR_INT, Order::x,
+                de.masbw.net.ByteBufCodecs.BLOCK_POS, Order::console, ByteBufCodecs.VAR_INT, Order::action, ByteBufCodecs.VAR_INT, Order::x,
                 ByteBufCodecs.VAR_INT, Order::z, Order::new);
 
         @Override
@@ -53,8 +53,8 @@ public final class SiloPayloads {
 
     /** Opens the fire control for a player at the console: the map's markers first, then the silo's state. */
     public static void open(ServerPlayer sp, BlockPos console) {
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new MapPayloads.Intel(MapIntel.markersFor(sp)));
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new State(console, state(sp, console)));
+        de.masbw.net.Net.sendToPlayer(sp, new MapPayloads.Intel(MapIntel.markersFor(sp)));
+        de.masbw.net.Net.sendToPlayer(sp, new State(console, state(sp, console)));
     }
 
     static CompoundTag state(ServerPlayer sp, BlockPos console) {
@@ -91,6 +91,6 @@ public final class SiloPayloads {
             if (s.abort())
                 sp.displayClientMessage(Component.translatable("message.masbw.silo.aborted").withStyle(ChatFormatting.YELLOW), false);
         }
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new State(o.console(), state(sp, o.console())));
+        de.masbw.net.Net.sendToPlayer(sp, new State(o.console(), state(sp, o.console())));
     }
 }

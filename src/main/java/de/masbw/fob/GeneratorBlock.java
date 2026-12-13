@@ -1,6 +1,5 @@
 package de.masbw.fob;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
@@ -15,7 +14,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
  * night ({@link FobLights}); it runs then (lit: the running lamp on the panel, exhaust smoke, its drone).
  */
 public class GeneratorBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<GeneratorBlock> CODEC = simpleCodec(GeneratorBlock::new);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     public GeneratorBlock(Properties p) {
@@ -24,12 +22,7 @@ public class GeneratorBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING, LIT);
     }
 
@@ -40,8 +33,7 @@ public class GeneratorBlock extends HorizontalDirectionalBlock {
 
     /** Sagt, wie viel Strom die Basis noch hat. */
     @Override
-    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level,
-            net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+    public net.minecraft.world.InteractionResult use(BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         if (level instanceof net.minecraft.server.level.ServerLevel sl) FobFuel.report(sl, player);
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }

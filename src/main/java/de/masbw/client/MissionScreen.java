@@ -10,7 +10,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The mission page of the situation table: the offers of the day (what, where from the base, how many, the pay) and
@@ -52,19 +51,19 @@ public class MissionScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    public void init() {
         int left = left();
         FobScreen.tabs(this, this::addRenderableWidget, table, data, 3, top() - 26);
         if (busy()) {
             addRenderableWidget(Button.builder(Component.translatable("screen.masbw.missions.abandon"),
-                    b -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#mission:abandon")))
+                    b -> de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, "#mission:abandon")))
                     .bounds(left + W - 84, top() + 20 + ACTIVE - 24, 80, 20).build());
         }
         ListTag l = offers();
         for (int i = 0; i < l.size(); i++) {
             int idx = i;
             Button b = Button.builder(Component.translatable("screen.masbw.missions.accept"),
-                    x -> PacketDistributor.sendToServer(new FobPayloads.Build(table, "#mission:accept:" + idx)))
+                    x -> de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, "#mission:accept:" + idx)))
                     .bounds(left + W - 84, offersTop() + i * ROW + 20, 80, 20).build();
             b.active = !busy();
             addRenderableWidget(b);
@@ -95,6 +94,7 @@ public class MissionScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g);
         super.render(g, mx, my, pt);
         int left = left(), top = top();
         g.drawCenteredString(font, Component.translatable("screen.masbw.missions.title", missions.getInt("done")), width / 2, top - 40, 0xFFE8C547);

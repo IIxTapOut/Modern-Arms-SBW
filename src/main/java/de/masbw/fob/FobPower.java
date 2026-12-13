@@ -8,10 +8,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.event.TickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +32,8 @@ public final class FobPower {
     private FobPower() {}
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
         if (e.getServer().getTickCount() % INTERVAL != 11) return;
         ServerLevel level = e.getServer().overworld();
         if (!FobManager.data(level).founded()) return;
@@ -44,7 +45,8 @@ public final class FobPower {
         AABB area = FobManager.area(level);
         double used = 0;
         for (ChargingStationBlockEntity cs : stations(level, area)) {
-            IEnergyStorage es = cs.getEnergyStorage(null);
+            IEnergyStorage es = cs.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).orElse(null);
+            if (es == null) continue;
             used += fill(level, es.getMaxEnergyStored() - es.getEnergyStored(), fe -> es.receiveEnergy(fe, false));
             cs.setChanged();
         }
