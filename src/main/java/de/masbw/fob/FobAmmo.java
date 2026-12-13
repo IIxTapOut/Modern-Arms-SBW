@@ -38,7 +38,7 @@ public final class FobAmmo {
     public static final double START = 400, STORE = 1000, FACTORY_STORE = 2000;
     /** Points per set of one gunpowder and one metal; sets the factory works per round (10 s); diesel per point. */
     public static final int PER_SET = 16, SETS = 8;
-    public static final double DIESEL_PER_POINT = 0.05;
+    public static final double DIESEL_PER_POINT = 0.01;
     /** Punkte, die die Fabrik je Runde ganz ohne Zutaten herstellt (nur aus Diesel): SBW-Addon, damit es einfach bleibt. */
     public static final double FACTORY_BASE = 12;
     /** Points that come in from home per round while there is no factory (only up to the start amount). */

@@ -397,7 +397,7 @@ public class FobScreen extends Screen {
             Component fuel = !data.getBoolean("dieselOn") ? Component.translatable("screen.masbw.fob.diesel.off")
                     : Component.translatable(data.getBoolean("refinery") ? "screen.masbw.fob.diesel.refinery" : "screen.masbw.fob.diesel",
                     data.getInt("diesel"), data.getInt("dieselCap"));
-            int lowFuel = data.getInt("diesel") < 100 && data.getBoolean("dieselOn") ? 0xFFFF6B6B : 0xFFD9B44A;
+            int lowFuel = data.getInt("diesel") < 20 && data.getBoolean("dieselOn") ? 0xFFFF6B6B : 0xFFD9B44A;
             line = wrapped(g, fuel, sx, line, room, lowFuel);
             Component ammo = !data.getBoolean("ammoOn") ? Component.translatable("screen.masbw.fob.ammo.off")
                     : Component.translatable("screen.masbw.fob.ammo", data.getInt("ammo"), data.getInt("ammoCap"), data.getInt("ammoCrates"))

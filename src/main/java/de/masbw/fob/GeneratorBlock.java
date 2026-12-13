@@ -38,18 +38,7 @@ public class GeneratorBlock extends HorizontalDirectionalBlock {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
-    /** A jerry can is poured into the tank farm of the base. */
-    @Override
-    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack st, BlockState state,
-            net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player,
-            net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
-        if (!(st.getItem() instanceof de.masbw.fob.JerryCanItem))
-            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (level instanceof net.minecraft.server.level.ServerLevel sl) FobFuel.pourCan(sl, player, st);
-        return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    /** Says how much diesel the base has left. */
+    /** Sagt, wie viel Strom die Basis noch hat. */
     @Override
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level,
             net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {

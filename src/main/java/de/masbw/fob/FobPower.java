@@ -17,17 +17,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Strom der Basis für SBW: Die Stromaggregate machen aus dem Diesel der Basis (den die Raffinerie liefert) Energie (FE)
- * und speisen damit jede SBW-Ladestation auf dem Gelände der Basis, auch selbst aufgestellte. Die Ladestationen laden,
+ * Strom der Basis für SBW: Aus dem Energiespeicher der Basis (den die Raffinerie füllt) speist die Basis jede
+ * SBW-Ladestation auf ihrem Gelände, auch selbst aufgestellte. Die Ladestationen laden,
  * wie in SBW üblich, alles in 8 Blöcken Umkreis: Fahrzeuge, Geschütze, Akkus. Unter jedem Fahrzeugplatz liegt eine im
- * Boden. Dazu halten die Aggregate die Energie der SBW-Geschütze der Basis (Laser- und Wellentürme, HPJ-11) voll.
- * Ohne Diesel-Pflicht (Einstellung) kostet der Strom nichts.
+ * Boden. Dazu hält sie die Energie der SBW-Geschütze der Basis (HPJ-11) voll. Ohne Strom-Pflicht (Einstellung) kostet
+ * nichts.
  */
 @EventBusSubscriber(modid = MaSbw.MODID)
 public final class FobPower {
     public static final int INTERVAL = 20;
-    /** Energie aus einem Liter Diesel: 50 Liter laden einen Kampfpanzer (10 Mio. FE) voll. */
-    public static final double FE_PER_LITRE = 200_000;
+    /** FE je Einheit des Basis-Stroms (die Basis zählt in MFE): ein Kampfpanzer lädt 10 MFE. */
+    public static final double FE_PER_UNIT = 1_000_000;
 
     private FobPower() {}
 
@@ -39,7 +39,7 @@ public final class FobPower {
         feed(level);
     }
 
-    /** Eine Runde: alle Ladestationen und Geschütze der Basis auffüllen. Gibt die verbrauchten Liter zurück (für Tests). */
+    /** Eine Runde: alle Ladestationen und Geschütze der Basis auffüllen. Gibt den verbrauchten Strom (MFE) zurück (für Tests). */
     public static double feed(ServerLevel level) {
         AABB area = FobManager.area(level);
         double used = 0;
@@ -59,13 +59,13 @@ public final class FobPower {
         return used;
     }
 
-    /** Füllt bis zu `room` FE nach, bezahlt mit Diesel. Gibt die Liter zurück. */
+    /** Füllt bis zu `room` FE nach, bezahlt aus dem Speicher. Gibt die MFE zurück. */
     private static double fill(ServerLevel level, int room, java.util.function.IntUnaryOperator put) {
         if (room <= 0) return 0;
-        double litres = room / FE_PER_LITRE;
+        double litres = room / FE_PER_UNIT;
         double got = FobFuel.needed() ? FobFuel.take(level, litres) : litres;
         if (got <= 0) return 0;
-        int fe = (int) Math.min(room, Math.round(got * FE_PER_LITRE));
+        int fe = (int) Math.min(room, Math.round(got * FE_PER_UNIT));
         put.applyAsInt(fe);
         return FobFuel.needed() ? got : 0;
     }

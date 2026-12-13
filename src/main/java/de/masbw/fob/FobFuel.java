@@ -2,7 +2,6 @@ package de.masbw.fob;
 
 import de.masbw.Config;
 import de.masbw.MaSbw;
-import de.masbw.fob.JerryCanItem;
 import de.masbw.fob.RefineryBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -19,22 +18,23 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * The diesel of the base, kept in its tank farm. Every base starts with some; the generators burn it at night
- * ({@link FobLights}), the fuel points fill vehicles from it ({@link FobServices}) and the fuel pumps fill jerry cans.
- * It is refilled by pouring jerry cans into a pump or a generator, and - once the refinery stands - by the refinery:
- * its oil wells deliver crude day and night, and biomass put into its feed chests is cracked into more diesel on top.
- * The refinery's tank farm also holds far more. Switched off in the settings, nothing needs diesel.
+ * Der Strom der Basis (SBW-Energie), in MFE (Millionen FE) gezählt und im Energiespeicher der Basis gehalten. Jede
+ * Basis startet mit etwas; die Raffinerie fördert Öl und macht in ihrem Kraftwerk daraus Strom, Tag und Nacht, mehr mit
+ * Biomasse in den Beschickungskisten. Strom brauchen: die SBW-Ladestationen und Fahrzeugplätze ({@link FobPower},
+ * {@link FobServices}), die Geschütze, das Flutlicht, die Munitionsfabrik, das Silo. An den Ladesäulen lädt man jedes
+ * Gerät mit Energiespeicher (SBW-Akkus, Drohnen ...). In den Einstellungen abgeschaltet kostet nichts Strom.
+ * (Intern heißt der Vorrat noch "diesel": die Basis aus Modern Arms lief mit Diesel.)
  */
 @EventBusSubscriber(modid = MaSbw.MODID)
 public final class FobFuel {
     public static final int INTERVAL = 100;
-    /** Litres a base starts with; what the tanks of the base hold, and the refinery's tank farm on top. */
-    public static final double START = 1000, TANKS = 3000, REFINERY_TANKS = 12000;
-    /** Litres the oil wells deliver per interval (180 a minute); litres per unit of biomass; most units per interval. */
-    public static final double CRUDE = 15, PER_BIOMASS = 2;
+    /** Strom (MFE), mit dem eine Basis startet; was ihr Speicher fasst, und der Speicher der Raffinerie dazu. */
+    public static final double START = 200, TANKS = 600, REFINERY_TANKS = 2400;
+    /** MFE, die die Raffinerie je Runde aus Öl macht (36 in der Minute); MFE je Einheit Biomasse; Einheiten je Runde. */
+    public static final double CRUDE = 3, PER_BIOMASS = 0.4;
     public static final int FEED = 64;
-    /** Litres that come in from home per interval while there is no refinery (only up to the start amount). */
-    public static final double TRICKLE = 4;
+    /** MFE, die ohne Raffinerie je Runde von zu Hause kommen (nur bis zur Startmenge). */
+    public static final double TRICKLE = 0.8;
 
     private FobFuel() {}
 
@@ -143,40 +143,43 @@ public final class FobFuel {
         d.setDirty();
     }
 
-    /** A jerry can at a pump: filled from the tank farm. */
-    public static void fillCan(ServerLevel level, Player p, ItemStack can) {
-        int room = JerryCanItem.CAPACITY - JerryCanItem.fuel(can);
-        if (room <= 0) {
-            p.displayClientMessage(Component.translatable("message.masbw.refinery.can_full"), true);
-            return;
-        }
-        int n = (int) Math.floor(take(level, room));
-        if (n <= 0) {
-            p.displayClientMessage(Component.translatable("message.masbw.fob.fuel.empty").withStyle(ChatFormatting.RED), true);
-            return;
-        }
-        JerryCanItem.setFuel(can, JerryCanItem.fuel(can) + n);
-        level.playSound(null, p.blockPosition(), SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.8f, 0.8f);
-        p.displayClientMessage(Component.translatable("message.masbw.fob.fuel.filled", n, JerryCanItem.fuel(can),
-                JerryCanItem.CAPACITY, Math.round(stock(level))).withStyle(ChatFormatting.GOLD), true);
+    /** Ein Wert in MFE für Texte: eine Nachkommastelle unter 100, sonst ganz. */
+    public static String mfe(double v) {
+        return v < 100 ? String.format(java.util.Locale.ROOT, "%.1f", v) : Long.toString(Math.round(v));
     }
 
-    /** A jerry can poured into the tank farm (at a pump with sneak, or at a generator). */
-    public static void pourCan(ServerLevel level, Player p, ItemStack can) {
-        int have = JerryCanItem.fuel(can);
-        if (have <= 0) {
-            p.displayClientMessage(Component.translatable("message.masbw.fob.fuel.can_empty"), true);
+    /**
+     * Lädt ein Gerät mit Energiespeicher (SBW-Akku, -Drohne, -Energiewaffe ...) aus dem Strom der Basis. Gibt die
+     * geladenen MFE zurück.
+     */
+    public static double chargeItem(ServerLevel level, ItemStack st) {
+        var es = st.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM);
+        if (es == null || !es.canReceive()) return -1;
+        int room = es.getMaxEnergyStored() - es.getEnergyStored();
+        if (room <= 0) return 0;
+        double want = room / FobPower.FE_PER_UNIT;
+        double got = needed() ? take(level, want) : want;
+        int fe = (int) Math.min(room, Math.round(got * FobPower.FE_PER_UNIT));
+        int in = es.receiveEnergy(fe, false);
+        if (needed() && in < fe) put(level, (fe - in) / FobPower.FE_PER_UNIT);
+        return in / FobPower.FE_PER_UNIT;
+    }
+
+    /** An einer Ladesäule: das Gerät in der Hand laden. */
+    public static void charge(ServerLevel level, Player p, ItemStack st) {
+        double got = chargeItem(level, st);
+        if (got < 0) {
+            report(level, p);
             return;
         }
-        int n = (int) Math.floor(put(level, have));
-        if (n <= 0) {
-            p.displayClientMessage(Component.translatable("message.masbw.fob.fuel.full"), true);
+        if (got <= 0) {
+            p.displayClientMessage(Component.translatable(stock(level) <= 0 && needed() ? "message.masbw.fob.fuel.empty"
+                    : "message.masbw.fob.power.item_full").withStyle(ChatFormatting.GOLD), true);
             return;
         }
-        if (!p.getAbilities().instabuild) JerryCanItem.setFuel(can, have - n);
-        level.playSound(null, p.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.8f, 0.8f);
-        p.displayClientMessage(Component.translatable("message.masbw.fob.fuel.poured", n, Math.round(stock(level)),
-                Math.round(capacity(level))).withStyle(ChatFormatting.GOLD), true);
+        level.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.6f, 1.6f);
+        p.displayClientMessage(Component.translatable("message.masbw.fob.power.charged", mfe(got), mfe(stock(level)),
+                mfe(capacity(level))).withStyle(ChatFormatting.GOLD), true);
     }
 
     /** What the tank farm holds now, and whether the refinery makes more. */
@@ -190,7 +193,7 @@ public final class FobFuel {
             return;
         }
         p.displayClientMessage(Component.translatable(refinery(level) ? "message.masbw.fob.fuel.status_refinery"
-                : "message.masbw.fob.fuel.status", Math.round(stock(level)), Math.round(capacity(level)))
+                : "message.masbw.fob.fuel.status", mfe(stock(level)), mfe(capacity(level)))
                 .withStyle(ChatFormatting.GOLD), true);
     }
 }

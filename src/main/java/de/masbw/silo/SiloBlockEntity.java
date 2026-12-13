@@ -42,7 +42,7 @@ public class SiloBlockEntity extends BlockEntity {
     /** Shortest and longest distance to a target (blocks). */
     public static final int MIN_RANGE = 200, MAX_RANGE = 8000;
     /** Diesel a launch takes for the door, the pumps and the launch electrics. */
-    public static final double DIESEL = 20;
+    public static final double DIESEL = 4;
     /** Ticks from the door being open to lift-off, after lift-off until the door shuts, before giving up waiting. */
     public static final int IGNITION = 50, AWAY = 160, DOOR_WAIT = 400;
     /** How high the missile's middle stands above the launch stand's top. */

@@ -29,7 +29,7 @@ import java.util.List;
  * Free: the buildings are paid for. A vehicle must stand still to be served.
  *
  * <p>SBW-Fahrzeuge fahren mit Energie (FE): die Tankstellen laden sie aus dem Diesel der Basis
- * ({@link #LITRES_PER_CHARGE} Liter für 10 Mio. FE, eine Kampfpanzer-Ladung). Aufmunitionieren legt die Munition jeder Fahrzeugwaffe in
+ * ({@link #LITRES_PER_CHARGE} MFE Strom für eine Kampfpanzer-Ladung). Aufmunitionieren legt die Munition jeder Fahrzeugwaffe in
  * den Laderaum des Fahrzeugs.
  */
 @EventBusSubscriber(modid = MaSbw.MODID)
@@ -38,7 +38,7 @@ public final class FobServices {
     /** Per visit (two seconds): a share of the hull, of the tank, of each weapon's load. */
     public static final float REPAIR = 0.1f, FUEL = 0.25f, ARM = 0.35f;
     /** Diesel aus dem Tanklager für eine volle Energieladung eines SBW-Fahrzeugs. */
-    public static final double LITRES_PER_CHARGE = 1e7 / FobPower.FE_PER_LITRE;
+    public static final double LITRES_PER_CHARGE = 1e7 / FobPower.FE_PER_UNIT;
     /** Punkte aus dem Munitionsvorrat für eine volle Ladung einer Fahrzeugwaffe (eine Munitionssorte). */
     public static final double POINTS_PER_LOAD = 3;
     /** Wie viele Schuss je Waffe im Laderaum liegen sollen (ein Vielfaches ihres Magazins). */
@@ -112,10 +112,10 @@ public final class FobServices {
         if (does.contains("fuel") && maxE > 0 && v.getEnergyStorage() != null && v.getEnergy() < maxE) {
             // aus dem Tanklager der Basis: Diesel wird zu Energie
             int want = Math.min((int) Math.ceil(maxE * FUEL), maxE - v.getEnergy());
-            double litres = want / FobPower.FE_PER_LITRE;
+            double litres = want / FobPower.FE_PER_UNIT;
             double got = v.level() instanceof ServerLevel sl && FobFuel.needed() ? FobFuel.take(sl, litres) : litres;
             if (got > 0) {
-                v.setEnergy(Math.min(maxE, v.getEnergy() + (int) Math.round(got * FobPower.FE_PER_LITRE)));
+                v.setEnergy(Math.min(maxE, v.getEnergy() + (int) Math.round(got * FobPower.FE_PER_UNIT)));
                 done.add("fuel");
                 v.level().playSound(null, v.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.3f, 1.6f);
             } else {

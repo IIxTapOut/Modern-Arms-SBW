@@ -48,7 +48,7 @@ public final class FobLights {
     }
 
     /** Litres a running generator burns per look (every five seconds): about 25 a night for each. */
-    public static final double BURN = 0.25;
+    public static final double BURN = 0.05;
 
     /**
      * Switches the generators and floodlights: on only if wanted, a generator still stands and there is diesel in the

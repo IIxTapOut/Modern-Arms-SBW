@@ -26,12 +26,19 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/** Storage and processing of the refinery; one hopper-accessible input slot that is emptied into the tanks every tick. */
+/**
+ * Der Biogas-Generator (ein kleiner Block, aus der Diesel-Destille von Modern Arms): Biomasse und Hitze von unten
+ * (Feuer, Lagerfeuer, Lava, Magma) oder Brennstoff machen Strom. Er speichert bis {@link #MAX_DIESEL} Einheiten zu je
+ * {@link #MFE_PER_UNIT} MFE; steht er auf dem Gelände der Basis, gibt er alles an ihren Speicher ab. Mit einem Gerät mit
+ * Energiespeicher in der Hand lädt man es direkt an ihm, auch fern jeder Basis.
+ */
 public class RefineryBlockEntity extends BlockEntity implements WorldlyContainer {
     public static final TagKey<Item> BIOMASS = TagKey.create(Registries.ITEM, MaSbw.id("biomass"));
     public static final TagKey<Item> BIOMASS_DENSE = TagKey.create(Registries.ITEM, MaSbw.id("biomass_dense"));
     public static final int MAX_BIOMASS = 128;
     public static final int MAX_DIESEL = 40;
+    /** Strom je erzeugter Einheit. */
+    public static final double MFE_PER_UNIT = 0.5;
     /** Biomass units per litre and ticks per litre. */
     public static final int BIOMASS_PER_LITRE = 3, TICKS_PER_LITRE = 60;
     private static final int MAX_BURN = 32000;
@@ -49,7 +56,6 @@ public class RefineryBlockEntity extends BlockEntity implements WorldlyContainer
     }
 
     public static int burnTime(ItemStack st) {
-        if (st.getItem() instanceof JerryCanItem) return 0;
         return st.getBurnTime(RecipeType.SMELTING);
     }
 
@@ -64,6 +70,12 @@ public class RefineryBlockEntity extends BlockEntity implements WorldlyContainer
                 be.biomass -= BIOMASS_PER_LITRE;
                 be.diesel++;
                 level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.5f, 0.8f);
+                // auf dem Gelände der Basis: an ihren Speicher abgeben
+                if (level instanceof net.minecraft.server.level.ServerLevel sl && FobManager.data(sl).founded()
+                        && FobManager.area(sl).contains(pos.getCenter())) {
+                    double in = FobFuel.put(sl, be.diesel * MFE_PER_UNIT);
+                    be.diesel -= (int) Math.round(in / MFE_PER_UNIT);
+                }
             }
             be.setChanged();
         } else if (be.progress > 0) {
@@ -122,23 +134,29 @@ public class RefineryBlockEntity extends BlockEntity implements WorldlyContainer
         report(player);
     }
 
-    public void fillCan(Player player, ItemStack can) {
-        int room = JerryCanItem.CAPACITY - JerryCanItem.fuel(can);
-        int n = Math.min(room, diesel);
-        if (n <= 0) {
-            player.displayClientMessage(Component.translatable(room <= 0 ? "message.masbw.refinery.can_full" : "message.masbw.refinery.empty"), true);
+    /** Ein Gerät mit Energiespeicher aus dem eigenen Vorrat laden. */
+    public void charge(Player player, ItemStack st) {
+        var es = st.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM);
+        if (es == null) return;
+        int room = es.getMaxEnergyStored() - es.getEnergyStored();
+        int units = (int) Math.min(diesel, Math.ceil(room / (MFE_PER_UNIT * FobPower.FE_PER_UNIT)));
+        if (units <= 0) {
+            player.displayClientMessage(Component.translatable(room <= 0 ? "message.masbw.fob.power.item_full" : "message.masbw.refinery.empty"), true);
             return;
         }
-        diesel -= n;
-        JerryCanItem.setFuel(can, JerryCanItem.fuel(can) + n);
+        int fe = (int) Math.min(room, units * MFE_PER_UNIT * FobPower.FE_PER_UNIT);
+        es.receiveEnergy(fe, false);
+        diesel -= units;
         setChanged();
-        level.playSound(null, worldPosition, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.8f, 0.8f);
-        player.displayClientMessage(Component.translatable("message.masbw.refinery.filled", n, JerryCanItem.fuel(can), JerryCanItem.CAPACITY), true);
+        level.playSound(null, worldPosition, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.6f, 1.6f);
+        player.displayClientMessage(Component.translatable("message.masbw.refinery.charged", FobFuel.mfe(fe / FobPower.FE_PER_UNIT),
+                FobFuel.mfe(diesel * MFE_PER_UNIT)), true);
     }
 
     public void report(Player player) {
         boolean heated = burn > 0 || externalHeat(level, worldPosition.below());
-        player.displayClientMessage(Component.translatable("message.masbw.refinery.status", diesel, MAX_DIESEL, biomass, MAX_BIOMASS,
+        player.displayClientMessage(Component.translatable("message.masbw.refinery.status", FobFuel.mfe(diesel * MFE_PER_UNIT),
+                FobFuel.mfe(MAX_DIESEL * MFE_PER_UNIT), biomass, MAX_BIOMASS,
                 Component.translatable(heated ? "message.masbw.refinery.hot" : "message.masbw.refinery.cold")), true);
     }
 

@@ -81,8 +81,8 @@ public class RefineryBlock extends BaseEntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack st, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof RefineryBlockEntity be)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (st.getItem() instanceof JerryCanItem) {
-            if (!level.isClientSide) be.fillCan(player, st);
+        if (st.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM) != null) {
+            if (!level.isClientSide) be.charge(player, st);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         if (RefineryBlockEntity.biomassValue(st) > 0 || RefineryBlockEntity.burnTime(st) > 0) {

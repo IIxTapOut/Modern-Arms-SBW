@@ -59,7 +59,7 @@ public final class FobDefense {
     /** Wachen der Basis (garrison-Nummer): nicht im Trupp, nicht im Limit, nicht per Funk zu befehligen. */
     public static final int BASE_CREW = -2;
     /** Panzerabwehr: Reichweite, kürzeste Entfernung, Ticks zwischen zwei Schüssen, Kosten je Schuss. */
-    public static final double AT_RANGE = 160, AT_MIN = 10, AT_AMMO = 2, AT_DIESEL = 3;
+    public static final double AT_RANGE = 160, AT_MIN = 10, AT_AMMO = 2, AT_DIESEL = 0.6;
     public static final int AT_RELOAD = 160, AT_LOOK = 10;
     /**
      * Tandem-Hohlladung: was ein Treffer der Panzerabwehr zusätzlich zur SBW-Wirkung von der Hülle nimmt (Anteil der

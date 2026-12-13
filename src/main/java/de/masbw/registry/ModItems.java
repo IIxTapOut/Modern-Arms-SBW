@@ -50,8 +50,6 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> AMMO_CRATE = REGISTER.registerSimpleBlockItem(ModBlocks.AMMO_CRATE);
     public static final DeferredItem<de.masbw.fob.FobPlannerItem> FOB_PLANNER = REGISTER.registerItem("fob_planner",
             de.masbw.fob.FobPlannerItem::new, new Item.Properties().stacksTo(1));
-    public static final DeferredItem<de.masbw.fob.JerryCanItem> JERRY_CAN = REGISTER.register("jerry_can",
-            () -> new de.masbw.fob.JerryCanItem(new Item.Properties().stacksTo(1).component(ModComponents.FUEL.get(), 0)));
     public static final DeferredItem<de.masbw.map.MilitaryMapItem> MILITARY_MAP = REGISTER.registerItem("military_map",
             de.masbw.map.MilitaryMapItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> LAUNCH_CONSOLE = REGISTER.registerSimpleBlockItem(ModBlocks.LAUNCH_CONSOLE);

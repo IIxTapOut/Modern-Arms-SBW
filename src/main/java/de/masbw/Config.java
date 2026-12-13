@@ -54,7 +54,7 @@ public final class Config {
             .comment("In der Basis spawnen keine Monster von selbst.")
             .define("noMonstersInBase", true);
     public static final ModConfigSpec.BooleanValue BASE_DIESEL = B
-            .comment("Die Basis läuft mit Diesel: Aggregate verbrauchen nachts, Tankstellen laden Fahrzeuge daraus.")
+            .comment("Die Basis braucht Strom (von der Raffinerie): für Ladestationen, Fahrzeugplätze, Geschütze, Flutlicht, Fabrik, Silo. Aus = alles kostenlos.")
             .define("baseDiesel", true);
     public static final ModConfigSpec.BooleanValue BASE_AMMO = B
             .comment("Die Basis zählt Munition: Aufmunitionieren nimmt aus dem Vorrat des Munitionslagers.")
@@ -78,7 +78,7 @@ public final class Config {
             .comment("Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.")
             .defineInRange("outposts", 4, 0, 12);
     public static final ModConfigSpec.BooleanValue OUTPOST_SUPPLY = B
-            .comment("Außenposten schicken alle paar Minuten Diesel und Munition an die Basis.")
+            .comment("Außenposten schicken alle paar Minuten Strom und Munition an die Basis.")
             .define("outpostSupply", true);
     public static final ModConfigSpec.BooleanValue OUTPOST_DEFENSE = B
             .comment("Außenposten haben zwei Lasertürme und zwei eigene Wachen.")

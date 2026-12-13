@@ -1,7 +1,6 @@
 package de.masbw.fob;
 
 import com.mojang.serialization.MapCodec;
-import de.masbw.fob.JerryCanItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -57,11 +56,12 @@ public class FuelPumpBlock extends HorizontalDirectionalBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack st, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (!(st.getItem() instanceof JerryCanItem)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        // Ladesäule: ein Gerät mit Energiespeicher (SBW-Akku, Drohne, Energiewaffe ...) aus dem Strom der Basis laden
+        if (st.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM) == null)
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level instanceof ServerLevel sl) {
             if (!FobManager.data(sl).founded) FobFuel.report(sl, player);
-            else if (player.isShiftKeyDown()) FobFuel.pourCan(sl, player, st);
-            else FobFuel.fillCan(sl, player, st);
+            else FobFuel.charge(sl, player, st);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }

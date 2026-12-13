@@ -79,11 +79,11 @@ public final class Outposts {
     public static final double FROM_BASE = 300, APART = 200, MAX_FROM_BASE = 4000;
     /** Ticks between two supply runs; what one outpost sends each run (litres, ammunition points). */
     public static final int SUPPLY_TICKS = 6000;
-    public static final double FUEL = 300, AMMO = 120;
+    public static final double FUEL = 60, AMMO = 120;
 
     /** What an outpost sends each run, set at its radio: litres of diesel and ammunition points. */
     public enum Focus {
-        BALANCED(300, 120), FUEL(500, 40), AMMO(100, 200);
+        BALANCED(60, 120), FUEL(100, 40), AMMO(20, 200);
 
         public final double fuel, ammo;
 

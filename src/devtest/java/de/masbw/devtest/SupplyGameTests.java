@@ -44,14 +44,20 @@ public class SupplyGameTests {
             h.setBlock(at, BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("superbwarfare:charging_station")).defaultBlockState());
             var cs = (ChargingStationBlockEntity) h.getBlockEntity(at);
             h.assertTrue(cs.getEnergyStorage(null).getEnergyStored() == 0, "leer aufgestellt");
-            FobFuel.set(sl, 500);
+            FobFuel.set(sl, 100);
             double litres = FobPower.feed(sl);
             var es = cs.getEnergyStorage(null);
             h.assertTrue(es.getEnergyStored() == es.getMaxEnergyStored(), "voll: " + es.getEnergyStored());
             if (FobFuel.needed())
-                h.assertTrue(Math.abs(FobFuel.stock(sl) - (500 - litres)) < 0.01 && litres > 0 && litres < 40,
-                        "Diesel verbraucht: " + litres + " Liter");
-            MaSbw.LOG.info("Ladestation ({} FE) aus {} Litern Diesel geladen", es.getMaxEnergyStored(), Math.round(litres * 10) / 10.0);
+                h.assertTrue(Math.abs(FobFuel.stock(sl) - (100 - litres)) < 0.01 && Math.abs(litres - es.getMaxEnergyStored() / 1e6) < 0.01,
+                        "Strom aus dem Speicher: " + litres + " MFE");
+            // eine Ladesäule lädt einen SBW-Akku in der Hand
+            ItemStack pack = new ItemStack(de.masbw.fob.SbwSupplies.sbw("medium_battery_pack"));
+            double before = FobFuel.stock(sl);
+            double got = FobFuel.chargeItem(sl, pack);
+            var pe = pack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM);
+            h.assertTrue(pe != null && pe.getEnergyStored() == pe.getMaxEnergyStored() && got > 0, "der Akku ist voll: " + got);
+            if (FobFuel.needed()) h.assertTrue(Math.abs(before - FobFuel.stock(sl) - got) < 0.01, "aus dem Speicher bezahlt");
         } finally {
             FobManager.restoreBase(sl, old);
         }
