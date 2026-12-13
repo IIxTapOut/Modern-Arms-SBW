@@ -74,6 +74,9 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue BUILD_COST = B
             .comment("Faktor auf die Baukosten der Basis und die Teile am Fahrzeug-Terminal (0 = kostenlos).")
             .defineInRange("buildCostMultiplier", 1.0, 0.0, 4.0);
+    public static final ModConfigSpec.BooleanValue CHEAP_AMMO = B
+            .comment("Günstige Rezepte für SBW-Munition (Eisen, Kupfer, Schwarzpulver, TNT statt Stahl, Wolfram und Gefechtsköpfen). Wirkt nach einem Neustart oder /reload.")
+            .define("cheapAmmo", true);
     public static final ModConfigSpec.IntValue OUTPOSTS = B
             .comment("Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.")
             .defineInRange("outposts", 4, 0, 12);

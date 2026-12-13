@@ -37,6 +37,7 @@ public class MaSbw {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         ModRegistry.register(bus);
         de.masbw.registry.ModBlocks.REGISTER.register(bus);
+        de.masbw.registry.CheapAmmo.REGISTER.register(bus);
         de.masbw.registry.ModBlocks.BLOCK_ENTITIES.register(bus);
         de.masbw.registry.ModItems.REGISTER.register(bus);
         de.masbw.registry.ModComponents.REGISTER.register(bus);

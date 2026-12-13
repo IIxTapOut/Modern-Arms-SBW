@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "masbw:cheap_ammo"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "masbw_cheap_ammo",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "minecraft:tnt"
+    },
+    {
+      "item": "minecraft:firework_rocket"
+    }
+  ],
+  "result": {
+    "id": "superbwarfare:javelin_missile",
+    "count": 2
+  }
+}

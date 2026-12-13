@@ -174,4 +174,20 @@ public class SupplyGameTests {
                 })
                 .thenSucceed();
     }
+
+    /** Günstige SBW-Munition: die Rezepte sind geladen (Einstellung an) und machen SBW-Munition. */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "supply_recipes")
+    public static void cheapAmmoRecipesLoad(GameTestHelper h) {
+        var rm = h.getLevel().getServer().getRecipeManager();
+        int n = 0;
+        for (var r : rm.getRecipes()) {
+            if (!r.id().getNamespace().equals("masbw") || !r.id().getPath().startsWith("cheap_ammo/")) continue;
+            var out = r.value().getResultItem(h.getLevel().registryAccess());
+            h.assertTrue(BuiltInRegistries.ITEM.getKey(out.getItem()).getNamespace().equals("superbwarfare") && out.getCount() > 0,
+                    r.id() + " macht SBW-Munition: " + out);
+            n++;
+        }
+        h.assertTrue(!de.masbw.Config.CHEAP_AMMO.get() || n >= 20, "günstige Rezepte geladen: " + n);
+        h.succeed();
+    }
 }
