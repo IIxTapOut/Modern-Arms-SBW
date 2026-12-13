@@ -194,6 +194,9 @@ Zusatz im Ordner mods-zusatz (nur mit einer Grafikkarte, die OpenGL 4.6 kann - s
 auf dem Mac nie): Accelerated Rendering zeichnet Wesen und Fahrzeuge schneller, die GeckoLib-Modelle von SBW und
 dem Vintage Vehicle Pack nur zusammen mit MixinBooster. Beide gehören dann mit in den mods-Ordner.
 ${configurations.zusatzMods.resolve().collect { '  ' + it.name }.join('\n')}
+
+Karte (Ordner karte): Mosslorn-holen.bat lädt die Stadtkarte Mosslorn von der Seite ihres Autors (etwa 550 MB) und
+entpackt sie in saves/Mosslorn. Die Stadt wird beim ersten Start automatisch zur Sperrzone.
 """
     }
 }
@@ -216,11 +219,11 @@ tasks.register('karteHolen') {
         }
         if (zip.length() < 100_000_000L) { zip.delete(); throw new GradleException('Google Drive hat nicht die Karte geliefert') }
         // Der erste Ordner im Zip ("§aMosslorn v4.0_java1.20-1.20.6") fällt weg, dazu Dinge, die nicht in einen Spielstand gehören
-        def weg = ['data/DistantHorizons.sqlite', 'playerdata/', 'stats/', 'advancements/', 'session.lock', 'uid.dat', 'paper-world.yml', 'CLICKME']
+        def weg = ['DistantHorizons.sqlite', 'playerdata/', 'stats/', 'advancements/', 'session.lock', 'uid.dat', 'paper-world.yml', 'CLICKME']
         new java.util.zip.ZipFile(zip).withCloseable { z ->
             z.entries().each { e ->
                 def teile = e.name.split('/', 2)
-                if (teile.length < 2 || teile[1].isEmpty() || weg.any { teile[1].startsWith(it) }) return
+                if (teile.length < 2 || teile[1].isEmpty() || weg.any { teile[1].startsWith(it) || teile[1].endsWith(it) }) return
                 def f = new File(ziel, teile[1])
                 if (e.directory) { f.mkdirs(); return }
                 f.parentFile.mkdirs()
@@ -239,6 +242,11 @@ tasks.register('testWelt') {
         dir.mkdirs()
         delete new File(dir, 'world')
         delete new File(dir, 'config/masbw-common.toml')   // jedes Mal mit den Standardwerten
+        // The Hordes hält ohne Spieler alle Welten an (pauseEventServer) - im Testserver ist nie ein Spieler da
+        def hordes = new File(dir, 'config/hordes-common.toml')
+        hordes.parentFile.mkdirs()
+        hordes.text = hordes.exists() ? hordes.text.replace('pauseEventServer = true', 'pauseEventServer = false')
+                                      : '["Horde Event"]\n\tpauseEventServer = false\n'
         def props = new File(dir, 'server.properties')
         def lines = props.exists() ? props.readLines().findAll { !it.startsWith('level-type=') && !it.startsWith('generator-settings=') } : []
         lines << 'level-type=minecraft\\:flat'

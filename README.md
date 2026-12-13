@@ -38,7 +38,7 @@ nicht im Terminal der Basis; was du schon hast, behältst du):
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.6)
+## Was drin ist (Stand 0.7)
 
 ### Soldaten
 

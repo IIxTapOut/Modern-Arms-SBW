@@ -22,7 +22,7 @@ $Url = "https://drive.usercontent.google.com/download?id=$DateiId&export=downloa
 
 # Was nicht in den Spielstand gehört: Distant-Horizons-Zwischenspeicher (225 MB, baut sich selbst neu auf),
 # Spielerdaten und Fortschritte des Autors, Server-Dateien und die Übersichtskarten-Bilder
-$Weglassen = @("data/DistantHorizons.sqlite", "playerdata/", "stats/", "advancements/", "session.lock", "uid.dat",
+$Weglassen = @("DistantHorizons.sqlite", "playerdata/", "stats/", "advancements/", "session.lock", "uid.dat",
                "paper-world.yml", "CLICKME")
 
 if ($Saves -eq "") {
@@ -66,7 +66,7 @@ try {
         $teile = $e.FullName -split "/", 2
         if ($teile.Count -lt 2 -or $teile[1] -eq "") { continue }
         $rest = $teile[1]
-        if ($Weglassen | Where-Object { $rest.StartsWith($_) }) { continue }
+        if ($Weglassen | Where-Object { $rest.StartsWith($_) -or $rest.EndsWith($_) }) { continue }
         $pfad = Join-Path $Ziel ($rest -replace "/", "\")
         if ($rest.EndsWith("/")) { New-Item -ItemType Directory -Force -Path $pfad | Out-Null; continue }
         New-Item -ItemType Directory -Force -Path (Split-Path $pfad) | Out-Null
