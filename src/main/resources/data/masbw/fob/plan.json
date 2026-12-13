@@ -165,6 +165,9 @@
   "vehicle_park_1": [
    "vehicle_park_1"
   ],
+  "silo_1": [
+   "silo_1"
+  ],
   "depot_1": [
    "depot_1"
   ],
@@ -528,7 +531,6 @@
   },
   {
    "id": "defense_mg_1",
-   "planned": true,
    "name": "defense_mg",
    "requires": [
     "found"
@@ -542,7 +544,6 @@
   },
   {
    "id": "defense_flank_1",
-   "planned": true,
    "name": "defense_flank",
    "requires": [
     "defense_mg_1"
@@ -556,7 +557,6 @@
   },
   {
    "id": "defense_airfield_1",
-   "planned": true,
    "name": "defense_airfield",
    "requires": [
     "defense_mg_1",
@@ -571,7 +571,6 @@
   },
   {
    "id": "defense_at_1",
-   "planned": true,
    "name": "defense_at",
    "requires": [
     "found"
@@ -585,7 +584,6 @@
   },
   {
    "id": "defense_cram_1",
-   "planned": true,
    "name": "defense_cram",
    "requires": [
     "power_1"
@@ -600,7 +598,6 @@
   },
   {
    "id": "defense_sam_1",
-   "planned": true,
    "name": "defense_sam",
    "requires": [
     "power_1"
@@ -611,6 +608,24 @@
     "minecraft:redstone": 16,
     "minecraft:gunpowder": 16,
     "minecraft:spyglass": 1
+   }
+  },
+  {
+   "id": "silo_1",
+   "name": "silo",
+   "requires": [
+    "power_1",
+    "ammo_1"
+   ],
+   "level": "east",
+   "cost": {
+    "minecraft:cobblestone": 512,
+    "minecraft:iron_ingot": 96,
+    "minecraft:iron_block": 8,
+    "minecraft:redstone": 32,
+    "minecraft:obsidian": 16,
+    "minecraft:glass": 8,
+    "minecraft:comparator": 4
    }
   }
  ],
@@ -1037,37 +1052,103 @@
   {
    "stage": "motor_pool_1",
    "does": [
-    "repair"
+    "repair",
+    "fuel",
+    "arm"
    ],
    "area": [
     39,
     16,
     47,
-    27,
+    29,
     49,
     16,
     57,
-    27,
+    29,
     59,
     16,
     67,
-    27
+    29
    ]
   },
   {
    "stage": "motor_pool_2",
    "does": [
-    "repair"
+    "repair",
+    "fuel",
+    "arm"
    ],
    "area": [
     69,
     16,
     77,
-    27,
+    29,
     79,
     16,
     87,
-    27
+    29
+   ]
+  },
+  {
+   "stage": "motor_pool_1",
+   "does": [
+    "fuel",
+    "arm"
+   ],
+   "area": [
+    39,
+    39,
+    62,
+    45
+   ]
+  },
+  {
+   "stage": "vehicle_park_1",
+   "does": [
+    "fuel",
+    "arm"
+   ],
+   "area": [
+    4,
+    6,
+    17,
+    11,
+    4,
+    13,
+    17,
+    18,
+    4,
+    20,
+    17,
+    25,
+    4,
+    27,
+    17,
+    32,
+    4,
+    34,
+    17,
+    39,
+    4,
+    41,
+    17,
+    46,
+    4,
+    48,
+    17,
+    53,
+    4,
+    55,
+    17,
+    60,
+    4,
+    62,
+    17,
+    67,
+    4,
+    69,
+    17,
+    74
    ]
   },
   {
@@ -1109,24 +1190,9 @@
   {
    "stage": "helipads_1",
    "does": [
+    "repair",
     "fuel",
     "arm"
-   ],
-   "area": [
-    135,
-    40,
-    149,
-    54,
-    135,
-    56,
-    149,
-    70
-   ]
-  },
-  {
-   "stage": "helipads_2",
-   "does": [
-    "repair"
    ],
    "area": [
     135,

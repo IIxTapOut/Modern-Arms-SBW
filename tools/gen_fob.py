@@ -3409,20 +3409,24 @@ BUILDINGS = [
      'cost': {'minecraft:cobblestone': 160, 'minecraft:iron_ingot': 24, 'minecraft:copper_ingot': 12,
               'minecraft:bricks': 16, 'minecraft:piston': 2, 'minecraft:redstone': 8, 'minecraft:glass': 8}},
     # fixed defences along the fence: worked by their own fire control while the base is on alarm
-    {'id': 'defense_mg_1', 'planned': True, 'name': 'defense_mg', 'requires': ['found'],
+    {'id': 'defense_mg_1', 'name': 'defense_mg', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 48, 'minecraft:redstone': 8, 'minecraft:sand': 16}},
-    {'id': 'defense_flank_1', 'planned': True, 'name': 'defense_flank', 'requires': ['defense_mg_1'],
+    {'id': 'defense_flank_1', 'name': 'defense_flank', 'requires': ['defense_mg_1'],
      'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 48, 'minecraft:redstone': 8, 'minecraft:sand': 16}},
-    {'id': 'defense_airfield_1', 'planned': True, 'name': 'defense_airfield', 'requires': ['defense_mg_1', 'airfield_1'],
+    {'id': 'defense_airfield_1', 'name': 'defense_airfield', 'requires': ['defense_mg_1', 'airfield_1'],
      'cost': {'minecraft:iron_ingot': 16, 'minecraft:cobblestone': 32, 'minecraft:redstone': 4, 'minecraft:sand': 12}},
-    {'id': 'defense_at_1', 'planned': True, 'name': 'defense_at', 'requires': ['found'],
+    {'id': 'defense_at_1', 'name': 'defense_at', 'requires': ['found'],
      'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 32, 'minecraft:redstone': 8, 'minecraft:tnt': 2}},
-    {'id': 'defense_cram_1', 'planned': True, 'name': 'defense_cram', 'requires': ['power_1'],
+    {'id': 'defense_cram_1', 'name': 'defense_cram', 'requires': ['power_1'],
      'cost': {'minecraft:iron_ingot': 32, 'minecraft:cobblestone': 48, 'minecraft:redstone': 16, 'minecraft:quartz': 8,
               'minecraft:white_dye': 4}},
-    {'id': 'defense_sam_1', 'planned': True, 'name': 'defense_sam', 'requires': ['power_1'],
+    {'id': 'defense_sam_1', 'name': 'defense_sam', 'requires': ['power_1'],
      'cost': {'minecraft:iron_ingot': 32, 'minecraft:cobblestone': 48, 'minecraft:redstone': 16, 'minecraft:gunpowder': 16,
               'minecraft:spyglass': 1}},
+    # the missile silo in the east annex: one cruise missile, launched from the console underground
+    {'id': 'silo_1', 'name': 'silo', 'requires': ['power_1', 'ammo_1'], 'level': 'east',
+     'cost': {'minecraft:cobblestone': 512, 'minecraft:iron_ingot': 96, 'minecraft:iron_block': 8,
+              'minecraft:redstone': 32, 'minecraft:obsidian': 16, 'minecraft:glass': 8, 'minecraft:comparator': 4}},
 ]
 BUILDINGS[4:4] = [
     {'id': 'helipads_1', 'name': 'helipads', 'requires': ['found'],
@@ -3443,27 +3447,8 @@ BUILDINGS[4:4] = [
 ]
 
 
-def plan():
-    pieces = {
-        'found': ['core_ground', 'core_perimeter', 'core_ecp', 'hq_1'],
-        'motor_pool_1': ['motor_pool_1'],
-        'barracks_1': ['barracks_1'],
-        'motor_pool_2': ['motor_pool_2'],
-        'barracks_2': ['barracks_2'],
-        'helipads_1': ['helipads_1'],
-        'helipads_2': ['helipads_2'],
-        'airfield_1': ['airfield_1'],
-        'airfield_2': ['airfield_2'],
-        'vehicle_park_1': ['vehicle_park_1'],
-        'depot_1': ['depot_1'], 'ammo_1': ['ammo_1'], 'medical_1': ['medical_1'],
-        'power_1': ['power_1'],
-        'range_1': ['range_1'], 'refinery_1': ['refinery_1'], 'factory_1': ['factory_1'],
-        'defense_mg_1': ['defense_mg_1'], 'defense_at_1': ['defense_at_1'], 'defense_cram_1': ['defense_cram_1'],
-        'defense_sam_1': ['defense_sam_1'], 'defense_flank_1': ['defense_flank_1'], 'defense_airfield_1': ['defense_airfield_1'],
-    }
-    # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
-    # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
-    # The bays of the hall first (doors 4 high), then the lot along the cross road.
+def vehicle_spots():
+    """Where the vehicle terminal puts what it builds, per stage (see plan())."""
     X0, Z0 = PLOTS['motor_pool'][:2]
     lot = [[a, LOT[1] + 1, b, LOT[3], 1, 0, 0, 0] for (a, b) in LOT_STALLS]
     spots = {f'motor_pool_{lv}': [[X0 + 1 + 10 * i, Z0 + 1, X0 + 9 + 10 * i, Z0 + 14, 0, 1, 59, 1] for i in range(n)] + lot
@@ -3478,6 +3463,32 @@ def plan():
     mz = MIRROR_Z
     spots['airfield_2'] = spots['airfield_1'] + [[s[0], mz - s[3], s[2], mz - s[1], 0, -1, s[6], s[7]]
                                                 for s in spots['airfield_1']]
+    return spots
+
+
+def plan():
+    pieces = {
+        'found': ['core_ground', 'core_perimeter', 'core_ecp', 'hq_1'],
+        'motor_pool_1': ['motor_pool_1'],
+        'barracks_1': ['barracks_1'],
+        'motor_pool_2': ['motor_pool_2'],
+        'barracks_2': ['barracks_2'],
+        'helipads_1': ['helipads_1'],
+        'helipads_2': ['helipads_2'],
+        'airfield_1': ['airfield_1'],
+        'airfield_2': ['airfield_2'],
+        'vehicle_park_1': ['vehicle_park_1'],
+        'silo_1': ['silo_1'],
+        'depot_1': ['depot_1'], 'ammo_1': ['ammo_1'], 'medical_1': ['medical_1'],
+        'power_1': ['power_1'],
+        'range_1': ['range_1'], 'refinery_1': ['refinery_1'], 'factory_1': ['factory_1'],
+        'defense_mg_1': ['defense_mg_1'], 'defense_at_1': ['defense_at_1'], 'defense_cram_1': ['defense_cram_1'],
+        'defense_sam_1': ['defense_sam_1'], 'defense_flank_1': ['defense_flank_1'], 'defense_airfield_1': ['defense_airfield_1'],
+    }
+    # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
+    # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
+    # The bays of the hall first (doors 4 high), then the lot along the cross road.
+    spots = vehicle_spots()
     # which terminal serves what: the one standing in the area of a facility builds its kind of vehicle there
     facilities = {
         'motor': {'stages': ['motor_pool_1', 'motor_pool_2'], 'kind': 'ground',
@@ -3491,19 +3502,22 @@ def plan():
     # what the places do for what stands in them (FobServices): repair in the bays of the hall, fuel at the fuel
     # points, arms at the ammunition point; the helipads and the airfield do all of it for the aircraft (a FARP);
     # the aid station heals
-    bays = lambda i0, i1: [v for i in range(i0, i1) for v in (X0 + 1 + 10 * i, Z0 + 1, X0 + 9 + 10 * i, Z0 + 12)]
+    # SBW-Addon: every place where the terminal puts vehicles repairs, charges and rearms them on its own
+    X0, Z0 = PLOTS['motor_pool'][:2]
+    bays = lambda i0, i1: [v for i in range(i0, i1) for v in (X0 + 1 + 10 * i, Z0 + 1, X0 + 9 + 10 * i, Z0 + 14)]
     flat = lambda rects: [v for r in rects for v in r]
     dX0, dZ0, dX1, dZ1 = PLOTS['depot']
     aX0, aZ0, aX1, aZ1 = PLOTS['ammo']
     mX0, mZ0, mX1, mZ1 = PLOTS['medical']
     services = [
-        {'stage': 'motor_pool_1', 'does': ['repair'], 'area': bays(0, 3)},
-        {'stage': 'motor_pool_2', 'does': ['repair'], 'area': bays(3, 5)},
+        {'stage': 'motor_pool_1', 'does': ['repair', 'fuel', 'arm'], 'area': bays(0, 3)},
+        {'stage': 'motor_pool_2', 'does': ['repair', 'fuel', 'arm'], 'area': bays(3, 5)},
+        {'stage': 'motor_pool_1', 'does': ['fuel', 'arm'], 'area': flat(s[:4] for s in spots['motor_pool_1'][3:])},
+        {'stage': 'vehicle_park_1', 'does': ['fuel', 'arm'], 'area': flat(PARK_STALLS)},
         {'stage': 'depot_1', 'does': ['fuel'], 'area': [dX1 - 9, dZ0 + 22, dX1 - 1, dZ1 - 1]},
         {'stage': 'vehicle_park_1', 'does': ['fuel'], 'area': [PARK_LANE[0], 57, FENCE['x0'] - 1, 70]},
         {'stage': 'ammo_1', 'does': ['arm'], 'area': [aX0 + 2, aZ0 + 2, aX1 - 2, aZ0 + 9]},
-        {'stage': 'helipads_1', 'does': ['fuel', 'arm'], 'area': flat(HELIPADS)},
-        {'stage': 'helipads_2', 'does': ['repair'], 'area': flat(HELIPADS)},
+        {'stage': 'helipads_1', 'does': ['repair', 'fuel', 'arm'], 'area': flat(HELIPADS)},
         {'stage': 'airfield_1', 'does': ['repair', 'fuel', 'arm'], 'area': flat(s[:4] for s in spots['airfield_1'])},
         {'stage': 'airfield_2', 'does': ['repair', 'fuel', 'arm'],
          'area': flat(s[:4] for s in spots['airfield_2'][len(spots['airfield_1']):])},
@@ -3520,6 +3534,7 @@ def plan():
     for i, ((x, z), side) in enumerate(core_towers()):
         dx, dz = stand[side]
         posts.append({'id': f'tower{i + 1}', 'stage': 'found', 'kind': 'tower', 'pos': [x + dx, 6, z + dz]})
+    af = AIRFIELD_PLAN
     fx0, fz0, fx1, fz1 = af['fence']
     for lv, zt in ((1, fz1 - 5), (2, MIRROR_Z - fz0 - 5)):
         for k, xt in enumerate((fx0 + 1, fx1 - 5)):
@@ -3761,12 +3776,30 @@ def outpost():
     return p
 
 
+def charging_pads(p):
+    """SBW: a charging station flush in the floor in the middle of every vehicle spot of this piece (one every 14
+    blocks along a long one) - the base feeds them from its diesel, and they charge whatever stands on the spot."""
+    for s in vehicle_spots().get(p.name, []):
+        x0, z0, x1, z1 = s[:4]
+        cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+        along_x = (x1 - x0) > (z1 - z0)
+        n = max(1, round(max(x1 - x0, z1 - z0) / 14))
+        for i in range(n):
+            f = (i + 0.5) / n
+            x = round(x0 + (x1 - x0) * f) if along_x else cx
+            z = round(z0 + (z1 - z0) * f) if not along_x else cz
+            p.set(x, -1, z, 'superbwarfare:charging_station', {'facing': 'north'})
+    return p
+
+
 if __name__ == '__main__':
     blocks()
     for piece in (core_ground(), core_perimeter(), core_ecp(), hq(), motor_pool(), barracks(), motor_pool(2), barracks(2),
                   helipads(), helipads_service(), airfield(), airfield(2), vehicle_park(), depot(), ammo(), medical(),
                   power(), range_(), strip_silo_area(refinery()), factory(),
                   defense('defense_mg_1'), defense('defense_at_1'), defense('defense_cram_1'), defense('defense_sam_1'),
-                  defense('defense_flank_1'), defense('defense_airfield_1'), outpost()):
+                  defense('defense_flank_1'), defense('defense_airfield_1'), silo(), outpost()):
+        if piece.name in vehicle_spots():
+            charging_pads(piece)
         print(piece.name, piece.save(), 'blocks')
     plan()
