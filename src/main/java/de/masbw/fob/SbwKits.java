@@ -27,6 +27,11 @@ import java.util.Map;
  * Eigenschafts-Überschreibung (JSON) verändern; ein Bausatz setzt dort Werte, ausgehend von den Grundwerten des Typs.
  * Welche Bausätze ein Fahrzeug hat, steht in seinen Entity-Daten ({@link #TAG}); die Überschreibung wird bei jedem Einbau
  * aus allen Bausätzen neu berechnet. Sichtbare Anbauteile gibt es nicht (SBW-Modelle haben keine Anbaupunkte).
+ * <p>
+ * Bausätze ändern nur Grundwerte (Hülle, Schutz, Gewicht, Energie, Selbstreparatur). Was ein Fahrzeug selbst mitbringt
+ * (Nebelwerfer des M1A2, Flares der Hubschrauber, Waffen) bleibt unangetastet: Ob und wie ein Fahrzeug Täuschkörper wirft,
+ * steckt bei SBW im Code des Fahrzeugs; nur ein- und ausschalten ginge über die Daten, und auf einem Fahrzeug ohne eigene
+ * Nebelwerfer kämen dann Flares heraus. Darum gibt es keine Täuschkörper-Bausätze mehr.
  */
 public final class SbwKits {
     private SbwKits() {}
@@ -41,9 +46,9 @@ public final class SbwKits {
      * <ul>
      *     <li>APPLIQUE – Zusatzpanzerung: +25 % Hülle, schwerer.</li>
      *     <li>ERA – Reaktivpanzerung (nur Panzer und Schützenpanzer): jeder Treffer macht 20 % weniger Schaden.</li>
-     *     <li>SMOKE – Nebelwurfanlage: Nebeltöpfe, 6 Salven.</li>
-     *     <li>FLARES – Täuschkörper für Luftfahrzeuge: 8 Salven Flares.</li>
-     *     <li>FIELD_REPAIR – Feldinstandsetzung: das Fahrzeug flickt sich nach einem Treffer langsam selbst (1 % je Sekunde).</li>
+     *     <li>SMOKE, FLARES – früher Täuschkörper; nicht mehr angeboten und ohne Wirkung (alte Spielstände).</li>
+     *     <li>FIELD_REPAIR – Feldinstandsetzung: das Fahrzeug flickt sich nach einem Treffer langsam selbst (1 % je Sekunde,
+     *     nie weniger als es selbst kann).</li>
      *     <li>BATTERY – Zusatzakkus: 50 % mehr Energiespeicher.</li>
      * </ul>
      */
@@ -84,7 +89,13 @@ public final class SbwKits {
             };
         }
 
+        /** Wird der Bausatz noch angeboten? Die Täuschkörper nicht mehr (siehe oben). */
+        public boolean offered() {
+            return decoys == 0;
+        }
+
         public boolean fits(EntityType<?> type) {
+            if (!offered()) return false;
             VehicleType k = SbwVehicles.kindOf(type);
             boolean air = k == VehicleType.HELICOPTER || k == VehicleType.AIRPLANE;
             return switch (fits) {
@@ -101,7 +112,7 @@ public final class SbwKits {
         List<Kit> out = new ArrayList<>();
         ListTag l = v.getPersistentData().getList(TAG, Tag.TAG_STRING);
         for (int i = 0; i < l.size(); i++)
-            for (Kit k : Kit.values()) if (k.id().equals(l.getString(i))) out.add(k);
+            for (Kit k : Kit.values()) if (k.offered() && k.id().equals(l.getString(i))) out.add(k);
         return out;
     }
 
@@ -130,11 +141,10 @@ public final class SbwKits {
             over = new JsonObject();
         }
         Map<String, JsonElement> set = new LinkedHashMap<>();
-        double hull = 1, armor = 1, decoys = 0, repair = 0, mass = 1, energy = 1;
+        double hull = 1, armor = 1, repair = 0, mass = 1, energy = 1;
         for (Kit k : kits) {
             hull += k.hull;
             armor *= 1 - k.armor;
-            decoys = Math.max(decoys, k.decoys);
             repair += k.repair;
             mass += k.mass;
             if (k == Kit.BATTERY) energy += 0.5;
@@ -143,13 +153,13 @@ public final class SbwKits {
         if (hull != 1) set.put("MaxHealth", new com.google.gson.JsonPrimitive((float) (maxHealth * hull)));
         if (mass != 1) set.put("Mass", new com.google.gson.JsonPrimitive((float) (def.getMass() * mass)));
         if (energy != 1 && def.getMaxEnergy() > 0) set.put("MaxEnergy", new com.google.gson.JsonPrimitive((int) Math.min(Integer.MAX_VALUE, def.getMaxEnergy() * energy)));
-        if (decoys > 0) {
-            set.put("HasDecoy", new com.google.gson.JsonPrimitive(true));
-            set.put("SmokeDecoy", new com.google.gson.JsonPrimitive(has(v, Kit.SMOKE)));
-        }
         if (repair > 0) {
-            set.put("RepairCooldown", new com.google.gson.JsonPrimitive(200));
-            set.put("RepairAmount", new com.google.gson.JsonPrimitive((float) (maxHealth * hull * repair / 20)));
+            // RepairAmount ist je Tick, RepairCooldown die Wartezeit nach einem Treffer. Was das Fahrzeug selbst schon
+            // kann, wird nie schlechter: die schnellere Wartezeit und die größere Menge gelten.
+            float kit = (float) (maxHealth * hull * repair / 20);
+            int wait = def.getRepairCooldown() > 0 ? Math.min(200, def.getRepairCooldown()) : 200;
+            set.put("RepairCooldown", new com.google.gson.JsonPrimitive(wait));
+            set.put("RepairAmount", new com.google.gson.JsonPrimitive(Math.max(kit, def.getRepairAmount())));
         }
         if (armor < 1) {
             // die Schadensregeln des Typs, und danach alles noch einmal mal dem Faktor

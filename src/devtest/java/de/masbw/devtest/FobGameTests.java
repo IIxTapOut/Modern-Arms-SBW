@@ -109,7 +109,7 @@ public class FobGameTests {
         h.succeed();
     }
 
-    /** Bausätze: Zusatzpanzerung gibt mehr Hülle, Reaktivpanzerung weniger Schaden je Treffer, Nebel macht Täuschkörper. */
+    /** Bausätze: Zusatzpanzerung gibt mehr Hülle, Reaktivpanzerung weniger Schaden je Treffer; was das Fahrzeug selbst kann (Täuschkörper), bleibt. */
     @GameTest(template = "range", timeoutTicks = 40, batch = "fob_kits")
     public static void kitsChangeTheVehicle(GameTestHelper h) {
         var sl = h.getLevel();
@@ -125,9 +125,10 @@ public class FobGameTests {
             SbwKits.fit(a, SbwKits.Kit.APPLIQUE);
             h.assertTrue(Math.abs(a.getMaxHealth() - base * 1.25f) < 1f, "Zusatzpanzerung: " + base + " -> " + a.getMaxHealth());
             h.assertTrue(a.getHealth() > base * 1.2f, "volle Hülle bleibt voll: " + a.getHealth());
-            SbwKits.fit(a, SbwKits.Kit.SMOKE);
-            h.assertTrue(a.hasDecoy(), "Nebelwurfanlage gibt Täuschkörper");
+            SbwKits.fit(a, SbwKits.Kit.FIELD_REPAIR);
             SbwKits.fit(a, SbwKits.Kit.ERA);
+            h.assertTrue(a.hasDecoy() == b.hasDecoy(), "Täuschkörper wie ab Werk: " + a.hasDecoy());
+            h.assertFalse(SbwKits.Kit.SMOKE.fits(t) || SbwKits.Kit.FLARES.fits(t), "keine Täuschkörper-Bausätze mehr");
             float ha = a.getHealth(), hb = b.getHealth();
             // SBW nimmt Schaden ohne Verursacher nicht an: ein Wüstenzombie als Werfer
             var husk = EntityType.HUSK.create(sl);
@@ -137,6 +138,13 @@ public class FobGameTests {
             float da = ha - a.getHealth(), db = hb - b.getHealth();
             h.assertTrue(db > 0 && da < db * 0.9f, "Reaktivpanzerung: Schaden " + da + " statt " + db);
             h.assertTrue(SbwKits.fitted(a).size() == 3, "drei Bausätze gemerkt");
+            // der M1A2 hat ab Werk Nebelwerfer: alle Bausätze lassen sie ihm
+            VehicleEntity m = (VehicleEntity) SbwVehicles.type("superbwarfare:m_1a_2").create(sl);
+            m.moveTo(at.x + 12, at.y, at.z);
+            sl.addFreshEntity(m);
+            boolean own = m.hasDecoy();
+            for (SbwKits.Kit k : SbwKits.Kit.values()) if (k.fits(m.getType())) SbwKits.fit(m, k);
+            h.assertTrue(own && m.hasDecoy(), "M1A2 behält seine Nebelwerfer: " + own + " -> " + m.hasDecoy());
             h.succeed();
         });
     }

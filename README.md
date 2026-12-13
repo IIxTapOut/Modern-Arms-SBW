@@ -204,15 +204,14 @@ SBW-Container ins Inventar und stellst es selbst auf.
 Kettenfahrzeuge (SBW-Typ Panzer) brauchen **Fahrzeughalle Stufe 2**.
 
 **Aufrüsten** (zweiter Reiter am Terminal) wirkt auf das einzelne Fahrzeug. Die Werte bleiben beim Fahrzeug, auch
-nach dem Neuladen. Die Teile sieht man am Modell nicht.
+nach dem Neuladen. Die Teile sieht man am Modell nicht. Bausätze ändern nur Grundwerte: Was ein Fahrzeug ab Werk
+kann (Nebelwerfer von M1A2, Leopard, T-90 und Co., Flares der Hubschrauber, Waffen), bleibt unverändert.
 
 | Bausatz | Für | Wirkung |
 |---|---|---|
 | Zusatzpanzerung | Bodenfahrzeuge | +25 % Hülle, 15 % schwerer |
 | Reaktivpanzerung | Panzer und Schützenpanzer | 20 % weniger Schaden |
-| Nebelwurfanlage | Bodenfahrzeuge | 6 Nebeltöpfe |
-| Täuschkörper | Luftfahrzeuge | 8 Flares |
-| Feldreparatur | alle | repariert sich langsam selbst (1 % pro Sekunde) |
+| Feldreparatur | alle | repariert sich langsam selbst (1 % pro Sekunde; kann das Fahrzeug es ab Werk besser, bleibt das) |
 | Zusatzbatterie | alle | +50 % Energie |
 
 **Versorgung:** Siehe *Strom und Munition* oben. Ein Fahrzeug auf einem Platz wird repariert, geladen und
@@ -340,7 +339,7 @@ abgeschwächt und fallen gelassen wieder normal. Ein Schütze trifft einen Zombi
 Ein Kamerad in der Schusslinie bleibt heil, das Ziel dahinter wird trotzdem getroffen. Kein Rezept macht etwas
 Ausgeblendetes, die SBW-Beute enthält es nicht, und jedes Fahrzeug (SBW und Vintage Vehicle Pack) hat einen Bauplan. Alle Stücke des Basisplans laden ohne unbekannte Blöcke. Jedes SBW-Fahrzeug
 wird vermessen und bekommt einen Platz (oder den Container); Panzer passen in die Halle, Hubschrauber auf die
-Landeplätze. Bausätze verändern Hülle, Schaden und Täuschkörper. Die Versorgung repariert und belädt. Die Karte zeigt eigene Soldaten, nur markierte Söldner, feindliche
+Landeplätze. Bausätze verändern Hülle und Schaden, die Nebelwerfer ab Werk bleiben. Die Versorgung repariert und belädt. Die Karte zeigt eigene Soldaten, nur markierte Söldner, feindliche
 Fahrzeuge und die Basis; das Kartenziel geht nur mit Karte; die Aufklärung erkundet von der Mitte aus. Die Basis lädt SBW-Ladestationen und
 SBW-Akkus aus ihrem Strom. Aufmunitionieren füllt jede Granatsorte. MG-Stellungen werden besetzt. Die Panzerabwehr trifft
 ein Fahrzeug mit Söldnerbesatzung, aber kein leeres. Günstige Munitionsrezepte laden. Die Schwierigkeit setzt ihre Werte. Silo: Tor, Start, Flug, Langstrecke außer Sicht, Einschlag gegen drei M1A2. Außenposten: Plan,
