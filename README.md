@@ -34,7 +34,20 @@ nicht im Terminal der Basis; was du schon hast, behältst du):
   Happiest Ghast, Rollstuhl, TOM-6;
 * die SBW-Fassungen von BMP-2, Bradley und Mi-28 (das Vintage Vehicle Pack hat sie besser);
 * alle SBW-Handwaffen außer **Javelin** und **Igla** (die TaCZ nicht hat) und dem Reparaturwerkzeug. Die Handwaffen
-  kommen von TaCZ (71 Waffen im Standardpaket).
+  kommen von TaCZ (71 Waffen im Standardpaket);
+* ihr Zubehör: Pistolen-, Scharfschützen- und Schrotmunition samt Kisten, Taser-Elektroden, 40-mm-Granaten, die
+  Tandem-RPG-Rakete, der Umschmiedetisch und alle Perks. **Gewehr- und schwere Munition bleiben**, damit laden die
+  Fahrzeug-MGs; die normale RPG-Rakete bleibt für die Pautina;
+* SBW-Spaßinhalte: die Waffe BEAST, die Spawn-Eier von Senpai und Stahlrolle, der Glückscontainer (er würfelt auch
+  ausgeblendete Fahrzeuge aus);
+* das **NH90** des Vintage Vehicle Pack 0.2.1: Ihm fehlen die Fahrzeugdaten (Datei `nh90`, Fahrzeug `nh_90`), es wäre
+  ein Kasten ohne Sitze und Rotor. Mit einem VVP-Update wieder prüfen.
+
+**Tastenkonflikte:** Beim ersten Start macht das Addon einmal Tasten frei, die sich im Spiel stören, wenn sie noch auf
+der Werksbelegung stehen: Oculus R (Shader neu laden, R ist Nachladen), K (Shader aus, K ist bei SBW die Wärmebildkamera),
+O (Shaderauswahl, O ist bei TaCZ Interagieren) und Curios G (Inventar, G ist bei TaCZ der Feuermodus). Die Shaderauswahl
+bleibt unter *Grafik*, Curios über den Knopf im Inventar. Was geändert wurde, steht in `config/masbw-tasten.txt`; die
+Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, was du selbst belegst.
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
@@ -128,14 +141,15 @@ SBW-Fahrzeuge und -Geschütze laufen mit Energie (FE), Diesel gibt es nicht mehr
 * **Günstige SBW-Munition** (Einstellung, an): SBW macht Munition aus Stahl, Kupferplatten, Zündhütchen, Wolfram und
   Gefechtsköpfen, das ist im Überleben kaum zu bezahlen. Zusätzlich gibt es formlose Rezepte aus Eisen, Kupfer,
   Schwarzpulver und TNT, zum Beispiel 3 Eisen + Schwarzpulver + TNT = 4 Sprenggranaten für Panzer, 3 Eisen + Redstone
-  + TNT + Feuerwerksrakete = 2 Javelin. Insgesamt sind es 19 Sorten. Patronen für die Handwaffen macht der
+  + TNT + Feuerwerksrakete = 2 Javelin. Insgesamt sind es 15 Sorten. Patronen für die Handwaffen macht der
   TaCZ-Waffentisch (zum Beispiel 45 Schuss 5,56 mm aus 15 Kupfer und 3 Schwarzpulver).
 * **Munitionskisten** der Basis geben für jede TaCZ-Waffe in deinem Inventar zwei Magazine Patronen (bis vier im
   Inventar liegen), für Javelin und Igla zwei Flugkörper, und eine Granate.
 * **Automatisch versorgt:** Ein Fahrzeug, das still auf einem Platz steht (Hallenbucht, Fahrzeugpark, Abstellplatz,
   Landeplatz, Hangar), wird alle 2 Sekunden **repariert** (10 % der Hülle), **geladen** (25 % der Energie) und
   **aufmunitioniert**: Für **jede Munitionssorte jeder Waffe** (beim M1A2 also Wuchtgeschoss, Sprenggranate und
-  MG-Munition) liegen bis zu 4 Magazine im Laderaum, 35 % pro Runde. Fahrzeuge mit Söldnerbesatzung werden nicht
+  MG-Munition) liegen bis zu 4 Magazine im Laderaum, 35 % pro Runde. MGs, die SBW-Gewehr- oder schwere Munition
+  verschießen, bekommen sie als Munitionsstücke in den Laderaum. Fahrzeuge mit Söldnerbesatzung werden nicht
   versorgt.
 
 #### Verteidigung
@@ -345,6 +359,9 @@ SBW-Akkus aus ihrem Strom. Aufmunitionieren füllt jede Granatsorte. MG-Stellung
 ein Fahrzeug mit Söldnerbesatzung, aber kein leeres. Günstige Munitionsrezepte laden. Die Schwierigkeit setzt ihre Werte. Silo: Tor, Start, Flug, Langstrecke außer Sicht, Einschlag gegen drei M1A2. Außenposten: Plan,
 Regeln, Versorgung in der Halle, Nachschub, Verlust. Aufträge: Angebote, Lager, Rettung. In einer Sperrzone entsteht
 kein Auftrag; Fässer der Stadt und die Beutetabellen der Karte bekommen Stadtbeute; Zombies und Söldner bekämpfen sich.
+Aufmunitionieren füllt auch die MGs mit Gewehr- und schwerer Munition (M1A2, LAV-150, Bradley). Das Zubehör der
+ausgeblendeten Waffen ist weg, Fahrzeugmunition bleibt. `inventar.txt` im Testordner listet jeden Gegenstand von SBW,
+Vintage Vehicle Pack und TaCZ mit ausgeblendet, Kreativinventar und Rezepten, dazu Fahrzeug-Zutaten ohne Rezept.
 
 Die Bilder der Basis erzeugt `python3 tools/render_layout.py <minecraft-resources.jar> <sbw.jar> docs/img` aus dem Plan.
 
