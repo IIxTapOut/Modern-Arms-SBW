@@ -96,7 +96,8 @@ public class MissionGameTests {
         ServerLevel sl = h.getLevel();
         BlockPos home = h.absolutePos(new BlockPos(0, 1, 0));
         Object[] old = FobManager.pretendBase(sl, home, home.getY());
-        ServerPlayer p = player(h, 4, 3);
+        // weiter als 5 Blöcke vom Piloten: befreit wird erst, wenn der Retter hingeht (sonst kommt der Auftragstakt zuvor)
+        ServerPlayer p = player(h, 0, 0);
         var d = Missions.data(sl);
         var m = mission(h, Missions.Type.RESCUE, new BlockPos(4, 2, 7), 1, p);
         Missions.spawn(sl, d, m);

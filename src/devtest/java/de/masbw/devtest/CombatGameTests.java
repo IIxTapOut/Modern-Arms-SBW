@@ -134,9 +134,15 @@ public class CombatGameTests {
         z.setNoAi(true);
         sl.addFreshEntity(z);
         shooter.setTarget(z);
-        h.onEachTick(() -> h.assertTrue(buddy.getHealth() >= buddy.getMaxHealth(),
-                "der Kamerad in der Schusslinie bleibt unverletzt: " + buddy.getHealth()));
+        int[] shots = {0}, last = {ammo(shooter)};
+        h.onEachTick(() -> {
+            h.assertTrue(buddy.getHealth() >= buddy.getMaxHealth(), "der Kamerad in der Schusslinie bleibt unverletzt: " + buddy.getHealth());
+            int a = ammo(shooter);
+            if (a < last[0]) shots[0] += last[0] - a;
+            last[0] = a;
+        });
         // erst fertig, wenn an ihm vorbei getroffen wurde
-        h.succeedWhen(() -> h.assertTrue(!z.isAlive() || z.getHealth() < z.getMaxHealth(), "der Zombie hinter dem Kameraden wird getroffen"));
+        h.succeedWhen(() -> h.assertTrue(!z.isAlive() || z.getHealth() < z.getMaxHealth(), "der Zombie hinter dem Kameraden wird getroffen ("
+                + shots[0] + " Schuss, Schütze bei " + h.relativePos(shooter.blockPosition()) + ", Ziel " + shooter.getTarget() + ")"));
     }
 }

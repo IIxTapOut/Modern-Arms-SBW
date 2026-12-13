@@ -15,7 +15,7 @@ Minecraft **1.20.1** mit **Forge 47.4** (getestet mit 47.4.29).
 | Superb Warfare | **0.8.9** (genau diese: das Vintage Vehicle Pack verlangt sie) | Pflicht |
 | SBW Vintage Vehicle Pack | 0.2.1 | Pflicht |
 | Timeless and Classics Zero (TaCZ) | 1.2.0 | Pflicht |
-| Kotlin for Forge, Curios, GeckoLib | 4.13 / 5.14 / 4.8 | Pflicht (für SBW) |
+| Kotlin for Forge, Curios, GeckoLib | 4.13 / 5.14 / **4.8.4** (neuere passen nicht zu SBW 0.8.9) | Pflicht (für SBW) |
 | SnAssets Particles, Xaero's World Map | 1.0.1 / 1.47 | Pflicht (für das Vintage Vehicle Pack) |
 | Patchouli, Cloth Config | 1.20.1-85 / 11.1 | empfohlen (SBW-Handbuch, Einstellungen) |
 | Player Animator | 1.0.2 | empfohlen (TaCZ-Animationen in der dritten Person) |

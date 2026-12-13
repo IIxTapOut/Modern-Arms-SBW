@@ -48,6 +48,9 @@ public class GunFightGoal extends Goal {
     @Nullable
     private Vec3 flankTo;
     private int flankTime, flankCooldown, lastHurt;
+    /** Ticks, die er noch zur Seite tritt, weil ein Kamerad in der Schusslinie stand. */
+    private int blocked;
+    private boolean blockedLeft;
 
     public GunFightGoal(ArmedMob armed) {
         this.armed = armed;
@@ -182,7 +185,7 @@ public class GunFightGoal extends Goal {
             if (!TaczGuns.ready(mob)) return;
             // ein Kamerad in der Schusslinie: nicht schießen, zur Seite treten (TaCZ-Kugeln fliegen nicht durch Leute)
             if (friendInLine()) {
-                strafeTime = Math.min(strafeTime, 4);
+                blocked = 20;
                 return;
             }
             fire(moving, sniper);
@@ -219,6 +222,18 @@ public class GunFightGoal extends Goal {
         TaczGuns.fire(mob, aim, spread, !moving);
     }
 
+    /** Auf welcher Seite der Linie zum Ziel die Kameraden stehen (positiv: links, vom Schützen aus gesehen). */
+    private double sideOfFriend() {
+        Vec3 to = target.position().subtract(mob.position());
+        double sum = 0;
+        for (LivingEntity e : mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(16),
+                e -> e != mob && e.isAlive() && CombatEvents.friends(mob, e))) {
+            Vec3 d = e.position().subtract(mob.position());
+            sum += to.x * d.z - to.z * d.x;
+        }
+        return sum == 0 ? (mob.getRandom().nextBoolean() ? 1 : -1) : sum;
+    }
+
     /** Steht ein Kamerad (oder der Kommandeur) zwischen ihm und dem Ziel? */
     private boolean friendInLine() {
         Vec3 eye = mob.getEyePosition(), aim = target.getBoundingBox().getCenter();
@@ -231,6 +246,14 @@ public class GunFightGoal extends Goal {
     /** Herankommen, zurückweichen oder seitlich ausweichen – im bevorzugten Abstand und in Reichweite des Postens. */
     private void move(double dist, boolean sees, float[] band) {
         Vec3 post = armed.post();
+        if (blocked > 0) {
+            // weg von der Linie zum Ziel, auf die Seite, auf der kein Kamerad steht
+            if (blocked == 20) blockedLeft = sideOfFriend() < 0;
+            blocked--;
+            mob.getNavigation().stop();
+            mob.getMoveControl().strafe(0, blockedLeft ? 0.6f : -0.6f);
+            return;
+        }
         if (post != null) {
             if (mob.position().distanceToSqr(post) > armed.postRadius() * armed.postRadius()) {
                 mob.getMoveControl().strafe(0, 0);
