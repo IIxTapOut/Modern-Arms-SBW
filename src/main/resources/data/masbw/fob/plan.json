@@ -1,0 +1,2912 @@
+{
+ "size": [
+  288,
+  200
+ ],
+ "blend": 25,
+ "gate": [
+  95,
+  0
+ ],
+ "facilities": {
+  "motor": {
+   "stages": [
+    "motor_pool_1",
+    "motor_pool_2"
+   ],
+   "kind": "ground",
+   "area": [
+    38,
+    15,
+    63,
+    45,
+    0,
+    0,
+    28,
+    83
+   ],
+   "extras": [
+    "vehicle_park_1"
+   ]
+  },
+  "heli": {
+   "stages": [
+    "helipads_1"
+   ],
+   "kind": "rotor",
+   "area": [
+    130,
+    40,
+    152,
+    70
+   ]
+  },
+  "air": {
+   "stages": [
+    "airfield_1",
+    "airfield_2"
+   ],
+   "kind": "fixed",
+   "area": [
+    0,
+    84,
+    189,
+    199
+   ]
+  }
+ },
+ "zones": {
+  "core": [
+   25,
+   0,
+   165,
+   84
+  ],
+  "airfield": [
+   0,
+   84,
+   190,
+   165
+  ],
+  "airfield2": [
+   0,
+   165,
+   190,
+   200
+  ],
+  "park": [
+   0,
+   0,
+   25,
+   84
+  ],
+  "east": [
+   165,
+   0,
+   288,
+   84
+  ]
+ },
+ "plots": {
+  "motor_pool": [
+   38,
+   15,
+   88,
+   31
+  ],
+  "barracks": [
+   102,
+   15,
+   152,
+   31
+  ],
+  "depot": [
+   64,
+   40,
+   88,
+   70
+  ],
+  "ammo": [
+   38,
+   46,
+   59,
+   70
+  ],
+  "hq": [
+   101,
+   40,
+   125,
+   58
+  ],
+  "medical": [
+   101,
+   61,
+   125,
+   70
+  ],
+  "helipads": [
+   130,
+   40,
+   152,
+   70
+  ]
+ },
+ "stages": {
+  "found": [
+   "core_ground",
+   "core_perimeter",
+   "core_ecp",
+   "hq_1"
+  ],
+  "motor_pool_1": [
+   "motor_pool_1"
+  ],
+  "barracks_1": [
+   "barracks_1"
+  ],
+  "motor_pool_2": [
+   "motor_pool_2"
+  ],
+  "barracks_2": [
+   "barracks_2"
+  ],
+  "helipads_1": [
+   "helipads_1"
+  ],
+  "helipads_2": [
+   "helipads_2"
+  ],
+  "airfield_1": [
+   "airfield_1"
+  ],
+  "airfield_2": [
+   "airfield_2"
+  ],
+  "vehicle_park_1": [
+   "vehicle_park_1"
+  ],
+  "depot_1": [
+   "depot_1"
+  ],
+  "ammo_1": [
+   "ammo_1"
+  ],
+  "medical_1": [
+   "medical_1"
+  ],
+  "power_1": [
+   "power_1"
+  ],
+  "range_1": [
+   "range_1"
+  ],
+  "refinery_1": [
+   "refinery_1"
+  ],
+  "factory_1": [
+   "factory_1"
+  ],
+  "defense_mg_1": [
+   "defense_mg_1"
+  ],
+  "defense_at_1": [
+   "defense_at_1"
+  ],
+  "defense_cram_1": [
+   "defense_cram_1"
+  ],
+  "defense_sam_1": [
+   "defense_sam_1"
+  ],
+  "defense_flank_1": [
+   "defense_flank_1"
+  ],
+  "defense_airfield_1": [
+   "defense_airfield_1"
+  ]
+ },
+ "airfield_plan": {
+  "hangars": [
+   [
+    44,
+    87,
+    61,
+    103
+   ],
+   [
+    63,
+    87,
+    80,
+    103
+   ],
+   [
+    110,
+    87,
+    127,
+    103
+   ],
+   [
+    129,
+    87,
+    146,
+    103
+   ]
+  ],
+  "stands": [
+   [
+    4,
+    88,
+    41,
+    116
+   ],
+   [
+    148,
+    88,
+    185,
+    116
+   ]
+  ],
+  "tower": [
+   100,
+   87,
+   107,
+   95
+  ],
+  "apron": [
+   42,
+   104,
+   147,
+   116
+  ],
+  "taxiway": [
+   4,
+   117,
+   185,
+   123
+  ],
+  "runway": [
+   8,
+   134,
+   182,
+   148
+  ],
+  "fence": [
+   2,
+   85,
+   187,
+   160
+  ],
+  "back_gate": [
+   90,
+   79,
+   100,
+   79
+  ]
+ },
+ "buildings": [
+  {
+   "id": "motor_pool_1",
+   "name": "motor_pool",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 256,
+    "minecraft:iron_ingot": 48,
+    "minecraft:glass": 16,
+    "minecraft:redstone": 8
+   }
+  },
+  {
+   "id": "barracks_1",
+   "name": "barracks",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 192,
+    "minecraft:iron_ingot": 16,
+    "minecraft:glass": 32,
+    "minecraft:green_wool": 12,
+    "minecraft:oak_planks": 32
+   }
+  },
+  {
+   "id": "motor_pool_2",
+   "name": "motor_pool_2",
+   "requires": [
+    "motor_pool_1"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 320,
+    "minecraft:iron_ingot": 64,
+    "minecraft:iron_block": 4,
+    "minecraft:glass": 16,
+    "minecraft:redstone": 16,
+    "minecraft:yellow_dye": 4
+   }
+  },
+  {
+   "id": "barracks_2",
+   "name": "barracks_2",
+   "requires": [
+    "barracks_1"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 192,
+    "minecraft:iron_ingot": 16,
+    "minecraft:glass": 24,
+    "minecraft:green_wool": 12,
+    "minecraft:oak_planks": 32,
+    "minecraft:emerald": 8
+   }
+  },
+  {
+   "id": "helipads_1",
+   "name": "helipads",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 160,
+    "minecraft:iron_ingot": 16,
+    "minecraft:white_dye": 8,
+    "minecraft:yellow_dye": 8,
+    "minecraft:glowstone_dust": 16,
+    "minecraft:glass": 8
+   }
+  },
+  {
+   "id": "helipads_2",
+   "name": "helipads_2",
+   "requires": [
+    "helipads_1"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 32,
+    "minecraft:iron_block": 2,
+    "minecraft:scaffolding": 12,
+    "minecraft:anvil": 2,
+    "minecraft:yellow_dye": 4,
+    "minecraft:redstone": 8
+   }
+  },
+  {
+   "id": "airfield_1",
+   "name": "airfield",
+   "requires": [
+    "found"
+   ],
+   "level": "airfield",
+   "cost": {
+    "minecraft:cobblestone": 768,
+    "minecraft:iron_ingot": 96,
+    "minecraft:coal": 64,
+    "minecraft:glass": 48,
+    "minecraft:glowstone_dust": 32,
+    "minecraft:redstone": 16,
+    "minecraft:white_dye": 16
+   }
+  },
+  {
+   "id": "airfield_2",
+   "name": "airfield_2",
+   "requires": [
+    "airfield_1"
+   ],
+   "level": "airfield2",
+   "cost": {
+    "minecraft:cobblestone": 640,
+    "minecraft:iron_ingot": 80,
+    "minecraft:coal": 48,
+    "minecraft:glass": 16,
+    "minecraft:glowstone_dust": 16,
+    "minecraft:yellow_dye": 16
+   }
+  },
+  {
+   "id": "vehicle_park_1",
+   "name": "vehicle_park",
+   "requires": [
+    "motor_pool_1"
+   ],
+   "level": "park",
+   "cost": {
+    "minecraft:cobblestone": 256,
+    "minecraft:gravel": 64,
+    "minecraft:iron_ingot": 48,
+    "minecraft:yellow_dye": 8,
+    "minecraft:coal": 16
+   }
+  },
+  {
+   "id": "depot_1",
+   "name": "depot",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 224,
+    "minecraft:iron_ingot": 40,
+    "minecraft:chest": 6,
+    "minecraft:barrel": 8,
+    "minecraft:glass": 8
+   }
+  },
+  {
+   "id": "medical_1",
+   "name": "medical",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 128,
+    "minecraft:white_wool": 12,
+    "minecraft:red_dye": 8,
+    "minecraft:glass": 12,
+    "minecraft:glistering_melon_slice": 2
+   }
+  },
+  {
+   "id": "ammo_1",
+   "name": "ammo",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 192,
+    "minecraft:sand": 64,
+    "minecraft:iron_ingot": 24,
+    "minecraft:gunpowder": 16
+   }
+  },
+  {
+   "id": "power_1",
+   "name": "power",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 96,
+    "minecraft:iron_ingot": 40,
+    "minecraft:redstone": 16,
+    "minecraft:glowstone": 16,
+    "minecraft:coal": 32,
+    "minecraft:piston": 2
+   }
+  },
+  {
+   "id": "range_1",
+   "name": "range",
+   "requires": [
+    "found"
+   ],
+   "level": "east",
+   "cost": {
+    "minecraft:cobblestone": 160,
+    "minecraft:sand": 96,
+    "minecraft:oak_planks": 48,
+    "minecraft:iron_ingot": 16,
+    "minecraft:white_wool": 8,
+    "minecraft:red_dye": 4
+   }
+  },
+  {
+   "id": "refinery_1",
+   "name": "refinery",
+   "requires": [
+    "found"
+   ],
+   "level": "east",
+   "cost": {
+    "minecraft:cobblestone": 192,
+    "minecraft:iron_ingot": 32,
+    "minecraft:iron_block": 2,
+    "minecraft:copper_ingot": 16,
+    "minecraft:bricks": 24,
+    "minecraft:white_dye": 8,
+    "minecraft:bucket": 2,
+    "minecraft:redstone": 8
+   }
+  },
+  {
+   "id": "factory_1",
+   "name": "factory",
+   "requires": [
+    "ammo_1"
+   ],
+   "level": "east",
+   "cost": {
+    "minecraft:cobblestone": 160,
+    "minecraft:iron_ingot": 24,
+    "minecraft:copper_ingot": 12,
+    "minecraft:bricks": 16,
+    "minecraft:piston": 2,
+    "minecraft:redstone": 8,
+    "minecraft:glass": 8
+   }
+  },
+  {
+   "id": "defense_mg_1",
+   "planned": true,
+   "name": "defense_mg",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 24,
+    "minecraft:cobblestone": 48,
+    "minecraft:redstone": 8,
+    "minecraft:sand": 16
+   }
+  },
+  {
+   "id": "defense_flank_1",
+   "planned": true,
+   "name": "defense_flank",
+   "requires": [
+    "defense_mg_1"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 24,
+    "minecraft:cobblestone": 48,
+    "minecraft:redstone": 8,
+    "minecraft:sand": 16
+   }
+  },
+  {
+   "id": "defense_airfield_1",
+   "planned": true,
+   "name": "defense_airfield",
+   "requires": [
+    "defense_mg_1",
+    "airfield_1"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 16,
+    "minecraft:cobblestone": 32,
+    "minecraft:redstone": 4,
+    "minecraft:sand": 12
+   }
+  },
+  {
+   "id": "defense_at_1",
+   "planned": true,
+   "name": "defense_at",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 24,
+    "minecraft:cobblestone": 32,
+    "minecraft:redstone": 8,
+    "minecraft:tnt": 2
+   }
+  },
+  {
+   "id": "defense_cram_1",
+   "planned": true,
+   "name": "defense_cram",
+   "requires": [
+    "power_1"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 32,
+    "minecraft:cobblestone": 48,
+    "minecraft:redstone": 16,
+    "minecraft:quartz": 8,
+    "minecraft:white_dye": 4
+   }
+  },
+  {
+   "id": "defense_sam_1",
+   "planned": true,
+   "name": "defense_sam",
+   "requires": [
+    "power_1"
+   ],
+   "cost": {
+    "minecraft:iron_ingot": 32,
+    "minecraft:cobblestone": 48,
+    "minecraft:redstone": 16,
+    "minecraft:gunpowder": 16,
+    "minecraft:spyglass": 1
+   }
+  }
+ ],
+ "spots": {
+  "motor_pool_1": [
+   [
+    39,
+    16,
+    47,
+    29,
+    0,
+    1,
+    59,
+    1
+   ],
+   [
+    49,
+    16,
+    57,
+    29,
+    0,
+    1,
+    59,
+    1
+   ],
+   [
+    59,
+    16,
+    67,
+    29,
+    0,
+    1,
+    59,
+    1
+   ],
+   [
+    39,
+    39,
+    62,
+    45,
+    1,
+    0,
+    0,
+    0
+   ]
+  ],
+  "motor_pool_2": [
+   [
+    39,
+    16,
+    47,
+    29,
+    0,
+    1,
+    59,
+    1
+   ],
+   [
+    49,
+    16,
+    57,
+    29,
+    0,
+    1,
+    59,
+    1
+   ],
+   [
+    59,
+    16,
+    67,
+    29,
+    0,
+    1,
+    59,
+    1
+   ],
+   [
+    69,
+    16,
+    77,
+    29,
+    0,
+    1,
+    59,
+    1
+   ],
+   [
+    79,
+    16,
+    87,
+    29,
+    0,
+    1,
+    59,
+    1
+   ],
+   [
+    39,
+    39,
+    62,
+    45,
+    1,
+    0,
+    0,
+    0
+   ]
+  ],
+  "vehicle_park_1": [
+   [
+    4,
+    6,
+    17,
+    11,
+    1,
+    0,
+    58,
+    5
+   ],
+   [
+    4,
+    13,
+    17,
+    18,
+    1,
+    0,
+    58,
+    5
+   ],
+   [
+    4,
+    20,
+    17,
+    25,
+    1,
+    0,
+    58,
+    5
+   ],
+   [
+    4,
+    27,
+    17,
+    32,
+    1,
+    0,
+    58,
+    5
+   ],
+   [
+    4,
+    34,
+    17,
+    39,
+    1,
+    0,
+    58,
+    5
+   ],
+   [
+    4,
+    41,
+    17,
+    46,
+    1,
+    0,
+    58,
+    5
+   ],
+   [
+    4,
+    48,
+    17,
+    53,
+    1,
+    0,
+    58,
+    5
+   ],
+   [
+    4,
+    55,
+    17,
+    60,
+    1,
+    0,
+    58,
+    5
+   ],
+   [
+    4,
+    62,
+    17,
+    67,
+    1,
+    0,
+    58,
+    5
+   ],
+   [
+    4,
+    69,
+    17,
+    74,
+    1,
+    0,
+    58,
+    5
+   ]
+  ],
+  "helipads_1": [
+   [
+    135,
+    40,
+    149,
+    54,
+    0,
+    1,
+    0,
+    2
+   ],
+   [
+    135,
+    56,
+    149,
+    70,
+    0,
+    1,
+    0,
+    2
+   ]
+  ],
+  "airfield_1": [
+   [
+    45,
+    88,
+    60,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    64,
+    88,
+    79,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    111,
+    88,
+    126,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    130,
+    88,
+    145,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    5,
+    89,
+    40,
+    116,
+    0,
+    1,
+    0,
+    4
+   ],
+   [
+    149,
+    89,
+    184,
+    116,
+    0,
+    1,
+    0,
+    4
+   ]
+  ],
+  "airfield_2": [
+   [
+    45,
+    88,
+    60,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    64,
+    88,
+    79,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    111,
+    88,
+    126,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    130,
+    88,
+    145,
+    103,
+    0,
+    1,
+    40,
+    3
+   ],
+   [
+    5,
+    89,
+    40,
+    116,
+    0,
+    1,
+    0,
+    4
+   ],
+   [
+    149,
+    89,
+    184,
+    116,
+    0,
+    1,
+    0,
+    4
+   ],
+   [
+    45,
+    179,
+    60,
+    194,
+    0,
+    -1,
+    40,
+    3
+   ],
+   [
+    64,
+    179,
+    79,
+    194,
+    0,
+    -1,
+    40,
+    3
+   ],
+   [
+    111,
+    179,
+    126,
+    194,
+    0,
+    -1,
+    40,
+    3
+   ],
+   [
+    130,
+    179,
+    145,
+    194,
+    0,
+    -1,
+    40,
+    3
+   ],
+   [
+    5,
+    166,
+    40,
+    193,
+    0,
+    -1,
+    0,
+    4
+   ],
+   [
+    149,
+    166,
+    184,
+    193,
+    0,
+    -1,
+    0,
+    4
+   ]
+  ]
+ },
+ "with_found": [
+  "retrofit_1",
+  "retrofit_2",
+  "retrofit_3"
+ ],
+ "services": [
+  {
+   "stage": "motor_pool_1",
+   "does": [
+    "repair"
+   ],
+   "area": [
+    39,
+    16,
+    47,
+    27,
+    49,
+    16,
+    57,
+    27,
+    59,
+    16,
+    67,
+    27
+   ]
+  },
+  {
+   "stage": "motor_pool_2",
+   "does": [
+    "repair"
+   ],
+   "area": [
+    69,
+    16,
+    77,
+    27,
+    79,
+    16,
+    87,
+    27
+   ]
+  },
+  {
+   "stage": "depot_1",
+   "does": [
+    "fuel"
+   ],
+   "area": [
+    79,
+    62,
+    87,
+    69
+   ]
+  },
+  {
+   "stage": "vehicle_park_1",
+   "does": [
+    "fuel"
+   ],
+   "area": [
+    18,
+    57,
+    28,
+    70
+   ]
+  },
+  {
+   "stage": "ammo_1",
+   "does": [
+    "arm"
+   ],
+   "area": [
+    40,
+    48,
+    57,
+    55
+   ]
+  },
+  {
+   "stage": "helipads_1",
+   "does": [
+    "fuel",
+    "arm"
+   ],
+   "area": [
+    135,
+    40,
+    149,
+    54,
+    135,
+    56,
+    149,
+    70
+   ]
+  },
+  {
+   "stage": "helipads_2",
+   "does": [
+    "repair"
+   ],
+   "area": [
+    135,
+    40,
+    149,
+    54,
+    135,
+    56,
+    149,
+    70
+   ]
+  },
+  {
+   "stage": "airfield_1",
+   "does": [
+    "repair",
+    "fuel",
+    "arm"
+   ],
+   "area": [
+    45,
+    88,
+    60,
+    103,
+    64,
+    88,
+    79,
+    103,
+    111,
+    88,
+    126,
+    103,
+    130,
+    88,
+    145,
+    103,
+    5,
+    89,
+    40,
+    116,
+    149,
+    89,
+    184,
+    116
+   ]
+  },
+  {
+   "stage": "airfield_2",
+   "does": [
+    "repair",
+    "fuel",
+    "arm"
+   ],
+   "area": [
+    45,
+    179,
+    60,
+    194,
+    64,
+    179,
+    79,
+    194,
+    111,
+    179,
+    126,
+    194,
+    130,
+    179,
+    145,
+    194,
+    5,
+    166,
+    40,
+    193,
+    149,
+    166,
+    184,
+    193
+   ]
+  },
+  {
+   "stage": "medical_1",
+   "does": [
+    "heal"
+   ],
+   "area": [
+    103,
+    62,
+    121,
+    69
+   ]
+  },
+  {
+   "stage": "refinery_1",
+   "does": [
+    "fuel"
+   ],
+   "area": [
+    175,
+    39,
+    187,
+    47
+   ]
+  }
+ ],
+ "posts": [
+  {
+   "id": "ecp",
+   "stage": "found",
+   "kind": "ecp",
+   "pos": [
+    102,
+    0,
+    11
+   ]
+  },
+  {
+   "id": "tower1",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    33,
+    6,
+    6
+   ]
+  },
+  {
+   "id": "tower2",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    158,
+    6,
+    6
+   ]
+  },
+  {
+   "id": "tower3",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    33,
+    6,
+    77
+   ]
+  },
+  {
+   "id": "tower4",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    158,
+    6,
+    77
+   ]
+  },
+  {
+   "id": "tower5",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    31,
+    6,
+    43
+   ]
+  },
+  {
+   "id": "tower6",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    158,
+    6,
+    43
+   ]
+  },
+  {
+   "id": "tower7",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    87,
+    6,
+    6
+   ]
+  },
+  {
+   "id": "tower8",
+   "stage": "found",
+   "kind": "tower",
+   "pos": [
+    105,
+    6,
+    6
+   ]
+  },
+  {
+   "id": "airfield1_1",
+   "stage": "airfield_1",
+   "kind": "tower",
+   "pos": [
+    6,
+    6,
+    158
+   ]
+  },
+  {
+   "id": "airfield1_2",
+   "stage": "airfield_1",
+   "kind": "tower",
+   "pos": [
+    185,
+    6,
+    158
+   ]
+  },
+  {
+   "id": "airfield2_1",
+   "stage": "airfield_2",
+   "kind": "tower",
+   "pos": [
+    6,
+    6,
+    195
+   ]
+  },
+  {
+   "id": "airfield2_2",
+   "stage": "airfield_2",
+   "kind": "tower",
+   "pos": [
+    185,
+    6,
+    195
+   ]
+  },
+  {
+   "id": "back",
+   "stage": "found",
+   "kind": "gate",
+   "pos": [
+    102,
+    0,
+    77
+   ]
+  },
+  {
+   "id": "east1",
+   "stage": "refinery_1",
+   "kind": "tower",
+   "pos": [
+    280,
+    6,
+    76
+   ]
+  }
+ ],
+ "ecp": {
+  "barrier": [
+   99,
+   1,
+   11
+  ],
+  "gate": [
+   101,
+   0,
+   4
+  ],
+  "watch": 32
+ },
+ "life": {
+  "beds": [
+   {
+    "stage": "barracks_1",
+    "pos": [
+     108,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     108,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     114,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     114,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     117,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     117,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     129,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     129,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     132,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     132,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     135,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     135,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     138,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     138,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     108,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     108,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     108,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     108,
+     10,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     111,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     111,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     111,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     111,
+     10,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     114,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     114,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     114,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     114,
+     10,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     117,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     117,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     117,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     117,
+     10,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     135,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     135,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     135,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     135,
+     10,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     138,
+     5,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     138,
+     5,
+     26
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     138,
+     10,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_2",
+    "pos": [
+     138,
+     10,
+     26
+    ]
+   }
+  ],
+  "seats": [
+   {
+    "stage": "barracks_1",
+    "pos": [
+     133,
+     0,
+     19
+    ],
+    "look": [
+     133,
+     0,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     133,
+     0,
+     22
+    ],
+    "look": [
+     133,
+     0,
+     21
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     134,
+     0,
+     21
+    ],
+    "look": [
+     134,
+     0,
+     22
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     134,
+     0,
+     24
+    ],
+    "look": [
+     134,
+     0,
+     25
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     137,
+     0,
+     19
+    ],
+    "look": [
+     137,
+     0,
+     18
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     137,
+     0,
+     22
+    ],
+    "look": [
+     137,
+     0,
+     21
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     138,
+     0,
+     21
+    ],
+    "look": [
+     138,
+     0,
+     22
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     138,
+     0,
+     24
+    ],
+    "look": [
+     138,
+     0,
+     25
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     145,
+     0,
+     26
+    ],
+    "look": [
+     145,
+     0,
+     27
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     146,
+     0,
+     26
+    ],
+    "look": [
+     146,
+     0,
+     27
+    ]
+   }
+  ],
+  "work": [
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     42,
+     0,
+     17
+    ],
+    "look": [
+     42,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     44,
+     0,
+     17
+    ],
+    "look": [
+     44,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     46,
+     0,
+     17
+    ],
+    "look": [
+     46,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     55,
+     0,
+     17
+    ],
+    "look": [
+     55,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     57,
+     0,
+     17
+    ],
+    "look": [
+     57,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     59,
+     0,
+     17
+    ],
+    "look": [
+     59,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_1",
+    "pos": [
+     65,
+     0,
+     17
+    ],
+    "look": [
+     65,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     42,
+     0,
+     17
+    ],
+    "look": [
+     42,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     44,
+     0,
+     17
+    ],
+    "look": [
+     44,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     46,
+     0,
+     17
+    ],
+    "look": [
+     46,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     55,
+     0,
+     17
+    ],
+    "look": [
+     55,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     57,
+     0,
+     17
+    ],
+    "look": [
+     57,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     59,
+     0,
+     17
+    ],
+    "look": [
+     59,
+     0,
+     16
+    ]
+   },
+   {
+    "stage": "motor_pool_2",
+    "pos": [
+     65,
+     0,
+     17
+    ],
+    "look": [
+     65,
+     0,
+     16
+    ]
+   }
+  ],
+  "range": [
+   {
+    "stage": "range_1",
+    "pos": [
+     167,
+     0,
+     10
+    ],
+    "look": [
+     177,
+     1,
+     10
+    ]
+   },
+   {
+    "stage": "range_1",
+    "pos": [
+     167,
+     0,
+     14
+    ],
+    "look": [
+     192,
+     1,
+     14
+    ]
+   },
+   {
+    "stage": "range_1",
+    "pos": [
+     167,
+     0,
+     18
+    ],
+    "look": [
+     217,
+     1,
+     18
+    ]
+   },
+   {
+    "stage": "range_1",
+    "pos": [
+     167,
+     0,
+     22
+    ],
+    "look": [
+     242,
+     1,
+     22
+    ]
+   },
+   {
+    "stage": "range_1",
+    "pos": [
+     167,
+     0,
+     26
+    ],
+    "look": [
+     267,
+     1,
+     26
+    ]
+   }
+  ],
+  "muster": [
+   {
+    "stage": "barracks_1",
+    "pos": [
+     115,
+     0,
+     28
+    ],
+    "look": [
+     119,
+     1,
+     28
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     115,
+     0,
+     29
+    ],
+    "look": [
+     119,
+     1,
+     29
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     115,
+     0,
+     30
+    ],
+    "look": [
+     119,
+     1,
+     30
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     115,
+     0,
+     31
+    ],
+    "look": [
+     119,
+     1,
+     31
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     113,
+     0,
+     28
+    ],
+    "look": [
+     119,
+     1,
+     28
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     113,
+     0,
+     29
+    ],
+    "look": [
+     119,
+     1,
+     29
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     113,
+     0,
+     30
+    ],
+    "look": [
+     119,
+     1,
+     30
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     113,
+     0,
+     31
+    ],
+    "look": [
+     119,
+     1,
+     31
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     0,
+     28
+    ],
+    "look": [
+     119,
+     1,
+     28
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     0,
+     29
+    ],
+    "look": [
+     119,
+     1,
+     29
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     0,
+     30
+    ],
+    "look": [
+     119,
+     1,
+     30
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     111,
+     0,
+     31
+    ],
+    "look": [
+     119,
+     1,
+     31
+    ]
+   }
+  ],
+  "doors": [
+   {
+    "stage": "barracks_1",
+    "pos": [
+     123,
+     0,
+     27
+    ]
+   },
+   {
+    "stage": "barracks_1",
+    "pos": [
+     124,
+     0,
+     27
+    ]
+   }
+  ]
+ },
+ "back_gate": [
+  101,
+  0,
+  79
+ ],
+ "alarm": {
+  "siren": [
+   119,
+   5,
+   46
+  ],
+  "lights": [
+   [
+    101,
+    3,
+    4
+   ],
+   [
+    101,
+    3,
+    79
+   ],
+   [
+    29,
+    3,
+    38
+   ],
+   [
+    160,
+    3,
+    38
+   ]
+  ],
+  "stations": [
+   [
+    31,
+    0,
+    22
+   ],
+   [
+    31,
+    0,
+    60
+   ],
+   [
+    158,
+    0,
+    22
+   ],
+   [
+    158,
+    0,
+    60
+   ],
+   [
+    60,
+    0,
+    77
+   ],
+   [
+    130,
+    0,
+    77
+   ],
+   [
+    86,
+    0,
+    14
+   ],
+   [
+    89,
+    0,
+    14
+   ],
+   [
+    104,
+    0,
+    14
+   ],
+   [
+    107,
+    0,
+    14
+   ]
+  ]
+ },
+ "fuel": {
+  "stage": "refinery_1",
+  "feeds": [
+   [
+    164,
+    0,
+    51
+   ],
+   [
+    166,
+    0,
+    51
+   ],
+   [
+    168,
+    0,
+    51
+   ]
+  ],
+  "flares": [
+   [
+    268,
+    28,
+    74
+   ]
+  ]
+ },
+ "defenses": [
+  {
+   "id": "mg1",
+   "stage": "defense_mg_1",
+   "type": "defense_mg",
+   "pos": [
+    55,
+    3,
+    10
+   ],
+   "out": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "mg2",
+   "stage": "defense_mg_1",
+   "type": "defense_mg",
+   "pos": [
+    135,
+    3,
+    10
+   ],
+   "out": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "mg3",
+   "stage": "defense_mg_1",
+   "type": "defense_mg",
+   "pos": [
+    78,
+    3,
+    76
+   ],
+   "out": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "mg4",
+   "stage": "defense_mg_1",
+   "type": "defense_mg",
+   "pos": [
+    123,
+    3,
+    76
+   ],
+   "out": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "cram1",
+   "stage": "defense_cram_1",
+   "type": "defense_cram",
+   "pos": [
+    32,
+    0,
+    52
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "cram2",
+   "stage": "defense_cram_1",
+   "type": "defense_cram",
+   "pos": [
+    157,
+    0,
+    52
+   ],
+   "out": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "sam1",
+   "stage": "defense_sam_1",
+   "type": "defense_sam",
+   "pos": [
+    45,
+    0,
+    76
+   ],
+   "out": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "sam2",
+   "stage": "defense_sam_1",
+   "type": "defense_sam",
+   "pos": [
+    145,
+    0,
+    76
+   ],
+   "out": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "at1",
+   "stage": "defense_at_1",
+   "type": "defense_at",
+   "pos": [
+    32,
+    3,
+    29
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "at2",
+   "stage": "defense_at_1",
+   "type": "defense_at",
+   "pos": [
+    157,
+    3,
+    29
+   ],
+   "out": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mg5",
+   "stage": "defense_flank_1",
+   "type": "defense_mg",
+   "pos": [
+    32,
+    3,
+    15
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "mg6",
+   "stage": "defense_flank_1",
+   "type": "defense_mg",
+   "pos": [
+    32,
+    3,
+    67
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "mg7",
+   "stage": "defense_flank_1",
+   "type": "defense_mg",
+   "pos": [
+    157,
+    3,
+    15
+   ],
+   "out": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mg8",
+   "stage": "defense_flank_1",
+   "type": "defense_mg",
+   "pos": [
+    157,
+    3,
+    67
+   ],
+   "out": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mg9",
+   "stage": "defense_airfield_1",
+   "type": "defense_mg",
+   "pos": [
+    5,
+    3,
+    128
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "mg10",
+   "stage": "defense_airfield_1",
+   "type": "defense_mg",
+   "pos": [
+    184,
+    3,
+    128
+   ],
+   "out": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mg11",
+   "stage": "silo_1",
+   "type": "defense_mg",
+   "pos": [
+    280,
+    3,
+    34
+   ],
+   "out": [
+    1,
+    0
+   ]
+  }
+ ],
+ "factory": {
+  "stage": "factory_1",
+  "feeds": [
+   [
+    165,
+    0,
+    62
+   ],
+   [
+    165,
+    0,
+    65
+   ],
+   [
+    165,
+    0,
+    68
+   ]
+  ],
+  "stack": [
+   166,
+   15,
+   59
+  ]
+ },
+ "power": {
+  "stage": "power_1",
+  "generators": [
+   [
+    106,
+    0,
+    75
+   ],
+   [
+    109,
+    0,
+    75
+   ]
+  ],
+  "masts": [
+   {
+    "id": "mast1",
+    "stage": "found",
+    "pos": [
+     90,
+     12
+    ],
+    "facing": "east"
+   },
+   {
+    "id": "mast2",
+    "stage": "found",
+    "pos": [
+     100,
+     14
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast3",
+    "stage": "found",
+    "pos": [
+     89,
+     39
+    ],
+    "facing": "east"
+   },
+   {
+    "id": "mast4",
+    "stage": "found",
+    "pos": [
+     101,
+     39
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast5",
+    "stage": "found",
+    "pos": [
+     37,
+     39
+    ],
+    "facing": "east"
+   },
+   {
+    "id": "mast6",
+    "stage": "found",
+    "pos": [
+     126,
+     39
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast7",
+    "stage": "found",
+    "pos": [
+     88,
+     75
+    ],
+    "facing": "east"
+   },
+   {
+    "id": "mast8",
+    "stage": "found",
+    "pos": [
+     102,
+     75
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast9",
+    "stage": "power_1",
+    "pos": [
+     111,
+     77
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast10",
+    "stage": "vehicle_park_1",
+    "pos": [
+     25,
+     20
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast11",
+    "stage": "vehicle_park_1",
+    "pos": [
+     25,
+     40
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast12",
+    "stage": "vehicle_park_1",
+    "pos": [
+     25,
+     66
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast13",
+    "stage": "helipads_1",
+    "pos": [
+     151,
+     47
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast14",
+    "stage": "helipads_1",
+    "pos": [
+     151,
+     63
+    ],
+    "facing": "west"
+   },
+   {
+    "id": "mast15",
+    "stage": "airfield_1",
+    "pos": [
+     62,
+     103
+    ],
+    "facing": "south"
+   },
+   {
+    "id": "mast16",
+    "stage": "airfield_1",
+    "pos": [
+     84,
+     103
+    ],
+    "facing": "south"
+   },
+   {
+    "id": "mast17",
+    "stage": "airfield_1",
+    "pos": [
+     106,
+     103
+    ],
+    "facing": "south"
+   },
+   {
+    "id": "mast18",
+    "stage": "airfield_1",
+    "pos": [
+     128,
+     103
+    ],
+    "facing": "south"
+   },
+   {
+    "id": "mast19",
+    "stage": "airfield_2",
+    "pos": [
+     62,
+     179
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast20",
+    "stage": "airfield_2",
+    "pos": [
+     84,
+     179
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast21",
+    "stage": "airfield_2",
+    "pos": [
+     106,
+     179
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast22",
+    "stage": "airfield_2",
+    "pos": [
+     128,
+     179
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast23",
+    "stage": "refinery_1",
+    "pos": [
+     174,
+     39
+    ],
+    "facing": "east"
+   },
+   {
+    "id": "mast24",
+    "stage": "refinery_1",
+    "pos": [
+     217,
+     48
+    ],
+    "facing": "south"
+   },
+   {
+    "id": "mast25",
+    "stage": "range_1",
+    "pos": [
+     166,
+     32
+    ],
+    "facing": "north"
+   },
+   {
+    "id": "mast26",
+    "stage": "factory_1",
+    "pos": [
+     186,
+     56
+    ],
+    "facing": "west"
+   }
+  ]
+ }
+}

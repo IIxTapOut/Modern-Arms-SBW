@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "masbw:block/silo_hatch_top",
+    "bottom": "masbw:block/olive_metal",
+    "side": "masbw:block/olive_metal"
+  }
+}

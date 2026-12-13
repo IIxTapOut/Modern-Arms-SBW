@@ -54,6 +54,11 @@ public final class ModRegistry {
                 out.accept(BARRACKS_ITEM);
                 out.accept(RADIO);
                 out.accept(MERCENARY_SPAWN_EGG);
+                out.accept(de.masbw.registry.ModItems.FOB_PLANNER);
+                out.accept(de.masbw.registry.ModItems.JERRY_CAN);
+                for (var it : de.masbw.registry.ModItems.REGISTER.getEntries())
+                    if (it.get() != de.masbw.registry.ModItems.FOB_PLANNER.get() && it.get() != de.masbw.registry.ModItems.JERRY_CAN.get())
+                        out.accept(it.get());
             })
             .build());
 

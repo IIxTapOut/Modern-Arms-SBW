@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "masbw:block/ammo_crate",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "masbw:block/ammo_crate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "masbw:block/ammo_crate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "masbw:block/ammo_crate",
+      "y": 270
+    }
+  }
+}

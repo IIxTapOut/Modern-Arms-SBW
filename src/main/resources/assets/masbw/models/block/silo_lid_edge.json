@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "masbw:block/silo_lid_edge",
+    "bottom": "masbw:block/silo_lid_side",
+    "side": "masbw:block/silo_lid_side"
+  }
+}

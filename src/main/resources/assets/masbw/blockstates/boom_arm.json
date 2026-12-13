@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "masbw:block/boom_arm"
+    },
+    "facing=east": {
+      "model": "masbw:block/boom_arm"
+    },
+    "facing=south": {
+      "model": "masbw:block/boom_arm"
+    },
+    "facing=west": {
+      "model": "masbw:block/boom_arm"
+    }
+  }
+}

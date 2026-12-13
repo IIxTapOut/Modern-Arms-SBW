@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "masbw:block/olive_metal",
+    "top": "masbw:block/olive_metal",
+    "side": "masbw:block/olive_metal"
+  }
+}

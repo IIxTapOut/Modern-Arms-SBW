@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "masbw:block/sliding_gate_front",
+    "side": "masbw:block/olive_metal",
+    "top": "masbw:block/olive_metal"
+  }
+}

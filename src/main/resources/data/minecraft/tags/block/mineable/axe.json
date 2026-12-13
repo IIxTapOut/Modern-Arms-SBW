@@ -1,4 +1,12 @@
 {
-  "replace": false,
-  "values": ["masbw:barracks"]
+ "replace": false,
+ "values": [
+  "masbw:ammo_crate",
+  "masbw:barracks",
+  "masbw:fob_command",
+  "masbw:plywood",
+  "masbw:range_target",
+  "masbw:situation_board",
+  "masbw:supply_crate"
+ ]
 }

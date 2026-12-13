@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "end=false,facing=north": {
+      "model": "masbw:block/gate_leaf"
+    },
+    "end=true,facing=north": {
+      "model": "masbw:block/gate_leaf_end"
+    },
+    "end=false,facing=east": {
+      "model": "masbw:block/gate_leaf",
+      "y": 90
+    },
+    "end=true,facing=east": {
+      "model": "masbw:block/gate_leaf_end",
+      "y": 90
+    },
+    "end=false,facing=south": {
+      "model": "masbw:block/gate_leaf",
+      "y": 180
+    },
+    "end=true,facing=south": {
+      "model": "masbw:block/gate_leaf_end",
+      "y": 180
+    },
+    "end=false,facing=west": {
+      "model": "masbw:block/gate_leaf",
+      "y": 270
+    },
+    "end=true,facing=west": {
+      "model": "masbw:block/gate_leaf_end",
+      "y": 270
+    }
+  }
+}

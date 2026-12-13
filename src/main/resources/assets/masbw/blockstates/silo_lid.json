@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "edge=false": {
+      "model": "masbw:block/silo_lid"
+    },
+    "edge=true": {
+      "model": "masbw:block/silo_lid_edge"
+    }
+  }
+}

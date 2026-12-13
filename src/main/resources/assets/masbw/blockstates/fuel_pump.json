@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "masbw:block/fuel_pump"
+    },
+    "facing=east": {
+      "model": "masbw:block/fuel_pump",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "masbw:block/fuel_pump",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "masbw:block/fuel_pump",
+      "y": 270
+    }
+  }
+}

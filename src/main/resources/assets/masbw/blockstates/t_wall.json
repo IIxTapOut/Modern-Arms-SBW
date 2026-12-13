@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "masbw:block/t_wall"
+    },
+    "facing=east": {
+      "model": "masbw:block/t_wall",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "masbw:block/t_wall"
+    },
+    "facing=west": {
+      "model": "masbw:block/t_wall",
+      "y": 90
+    }
+  }
+}

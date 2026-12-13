@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "masbw:block/silo_pad"
+    },
+    "facing=east": {
+      "model": "masbw:block/silo_pad"
+    },
+    "facing=south": {
+      "model": "masbw:block/silo_pad"
+    },
+    "facing=west": {
+      "model": "masbw:block/silo_pad"
+    }
+  }
+}

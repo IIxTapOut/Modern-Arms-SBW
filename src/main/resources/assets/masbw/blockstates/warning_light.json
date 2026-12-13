@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "masbw:block/warning_light"
+    },
+    "lit=true": {
+      "model": "masbw:block/warning_light_on"
+    }
+  }
+}

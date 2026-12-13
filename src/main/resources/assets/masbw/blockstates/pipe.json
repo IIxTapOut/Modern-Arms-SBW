@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "masbw:block/pipe"
+    },
+    "axis=z": {
+      "model": "masbw:block/pipe",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "masbw:block/pipe",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

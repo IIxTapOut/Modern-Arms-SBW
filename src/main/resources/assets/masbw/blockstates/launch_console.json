@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "masbw:block/launch_console"
+    },
+    "facing=east": {
+      "model": "masbw:block/launch_console",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "masbw:block/launch_console",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "masbw:block/launch_console",
+      "y": 270
+    }
+  }
+}

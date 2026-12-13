@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "masbw:block/corrugated_metal",
+    "top": "masbw:block/corrugated_metal",
+    "side": "masbw:block/corrugated_metal"
+  }
+}

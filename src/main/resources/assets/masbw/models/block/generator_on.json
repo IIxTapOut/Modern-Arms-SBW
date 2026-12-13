@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "masbw:block/generator_on_front",
+    "side": "masbw:block/olive_metal",
+    "top": "masbw:block/olive_metal"
+  }
+}
