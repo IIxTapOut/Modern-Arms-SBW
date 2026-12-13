@@ -156,6 +156,10 @@ tasks.register('modsOrdner') {
     def ziel = layout.buildDirectory.dir('mods')
     def zusatz = layout.buildDirectory.dir('mods-zusatz')
     def karte = layout.buildDirectory.dir('karte')
+    // ohne Eingaben hielte Gradle den Ordner für aktuell, auch wenn sich das Addon geändert hat
+    inputs.files tasks.named('reobfJar')
+    inputs.files configurations.pflichtMods, configurations.empfohleneMods, configurations.zombieMods, configurations.zusatzMods
+    inputs.dir 'tools/karte'
     outputs.dirs ziel, zusatz, karte
     doLast {
         delete ziel, zusatz
