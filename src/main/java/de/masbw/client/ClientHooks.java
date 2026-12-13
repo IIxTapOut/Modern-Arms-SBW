@@ -34,6 +34,17 @@ public final class ClientHooks {
         e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.BOOM_BARRIER_BE.get(), GateRenderers.Barrier::new);
     }
 
+    @SubscribeEvent
+    public static void keys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) {
+        e.register(ModKeys.MAP);
+    }
+
+    @SubscribeEvent
+    public static void layers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent e) {
+        e.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR, MaSbw.id("map_target"),
+                de.masbw.client.map.MapClient::renderHud);
+    }
+
     public static void openBarracks(BlockPos pos) {
         Minecraft.getInstance().setScreen(new BarracksScreen(pos));
     }

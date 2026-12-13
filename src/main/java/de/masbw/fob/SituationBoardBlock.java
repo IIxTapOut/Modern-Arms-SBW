@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A map board hung on a wall: a thin plate on the face of the block behind it. */
+/** Eine Lagekarte an der Wand: eine dünne Platte vor dem Block dahinter. Rechtsklick öffnet die Militärkarte. */
 public class SituationBoardBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<SituationBoardBlock> CODEC = simpleCodec(SituationBoardBlock::new);
     private static final VoxelShape N = Block.box(0, 0, 15, 16, 16, 16), S = Block.box(0, 0, 0, 16, 16, 1),
@@ -31,6 +31,14 @@ public class SituationBoardBlock extends HorizontalDirectionalBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FACING);
+    }
+
+    /** Rechtsklick: die Militärkarte, auch ohne Kartentasche. */
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState st, net.minecraft.world.level.Level level, BlockPos pos,
+                                                                  net.minecraft.world.entity.player.Player p, net.minecraft.world.phys.BlockHitResult hit) {
+        if (level.isClientSide) de.masbw.client.map.MapClient.open();
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

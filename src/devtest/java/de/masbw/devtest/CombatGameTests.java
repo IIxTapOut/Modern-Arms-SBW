@@ -28,7 +28,7 @@ public class CombatGameTests {
     private static final String RANGE = "range";
 
     /** Der Boden an dieser Stelle der Teststrecke: die erste freie Stelle über festem Block. */
-    private static Vec3 at(GameTestHelper h, int x, int z) {
+    static Vec3 at(GameTestHelper h, int x, int z) {
         BlockPos p = h.absolutePos(new BlockPos(x, -2, z));
         var level = h.getLevel();
         for (int i = 0; i < 8; i++, p = p.above()) {

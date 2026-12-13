@@ -82,5 +82,13 @@ public class MaSbw {
         });
         r.playToClient(de.masbw.fob.VehicleWorkshop.Open.TYPE, de.masbw.fob.VehicleWorkshop.Open.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.FobClientHooks.workshop(p)));
+        // Militärkarte
+        r.playToServer(de.masbw.map.MapPayloads.Request.TYPE, de.masbw.map.MapPayloads.Request.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.map.MapPayloads.Request.handle(sp, p));
+        });
+        r.playToClient(de.masbw.map.MapPayloads.Intel.TYPE, de.masbw.map.MapPayloads.Intel.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.map.MapClient.intel(p.markers())));
+        r.playToClient(de.masbw.map.Recon.TilePayload.TYPE, de.masbw.map.Recon.TilePayload.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.map.MapTiles.recon(p.tx(), p.tz(), p.data())));
     }
 }

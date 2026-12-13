@@ -1,7 +1,7 @@
 # Modern Arms SBW
 
 Addon für **Superb Warfare** (SBW): Die Strategie-Ebene aus [Modern Arms](https://github.com/IIxTapOut/Minecraft-Guns-) –
-Soldaten, Söldner, Stützpunkt, später Karte, Außenposten und Großmächte – mit den Waffen und Fahrzeugen von SBW.
+Soldaten, Söldner, Stützpunkt, Militärkarte, später Außenposten und Großmächte – mit den Waffen und Fahrzeugen von SBW.
 Nur für den eigenen Gebrauch.
 
 ## Voraussetzungen
@@ -15,7 +15,7 @@ Nur für den eigenen Gebrauch.
 
 Alle vier Jars in den `mods`-Ordner, dazu `masbw-<version>.jar` aus `build/libs`.
 
-## Was drin ist (Stand 0.2)
+## Was drin ist (Stand 0.3)
 
 ### Soldaten
 
@@ -110,11 +110,29 @@ nach dem Neuladen. Die Teile sieht man am Modell nicht.
 aus dem Diesel der Basis geladen (100 Liter für eine volle Ladung). Die Munition seiner Waffen kommt in seinen
 Laderaum, bis zu 3 Magazine, aus dem Munitionsvorrat der Basis. Fahrzeuge mit Söldnerbesatzung werden nicht versorgt.
 
+### Militärkarte
+
+* **Militärkarte** (Rezept formlos: Karte, Kompass, Leder, schwarzer Farbstoff): Rechtsklick oder **B** öffnet sie,
+  solange sie irgendwo im Inventar ist. M ist bei SBW die taktische Karte, darum liegt sie auf B (in den Tasten
+  änderbar). Am Lagetisch und an den Lagekarten im Gefechtsstand geht es auch ohne Karte.
+* **Gelände:** Die Karte zeigt das Gelände überall, wo du warst. Rund um die Basis erkundet die **Aufklärung**
+  500 Blöcke im Voraus, von der Mitte nach außen. Das läuft im Hintergrund und ist etwas gröber gezeichnet, bis du
+  selbst dort warst.
+* **Was darauf steht:**
+  * die Basis, egal wie weit weg
+  * deine Soldaten und die Fahrzeuge, in denen sie oder du sitzen
+  * Mitspieler aus deinem Team
+  * markierte (leuchtende) Gegner
+  * SBW-Fahrzeuge mit Söldnerbesatzung, wenn sie markiert oder näher als 96 Blöcke sind
+* **Ziel:** Rechtsklick auf die Karte setzt ein Ziel, ein zweiter löscht es. Oben im Bild zeigt ein Kompassbalken
+  Richtung und Entfernung zum Ziel. Ziehen verschiebt die Karte, das Mausrad zoomt, die Leertaste springt zu dir.
+* Wo du schon warst, wird auf der Festplatte gespeichert (`masbw/maps`), auch über Neustarts hinweg.
+
 ## Einstellungen
 
 `config/masbw-common.toml`: Söldner an/aus, Schaden der Söldner- und Soldatenwaffen, Streuung aller KI-Schützen,
 Soldatenlimit, Verwundet statt tot, Flankieren, kein Eigenbeschuss, Söldnerüberfälle, Basisangriffe (an/aus,
-Abstand in Tagen, Stärke), Basisdienste (Diesel, Munition, Reparatur, Basisleben, Funk) und Baukosten-Faktor.
+Abstand in Tagen, Stärke), Basisdienste (Diesel, Munition, Reparatur, Basisleben, Funk), Baukosten-Faktor und Aufklärung.
 
 ## Bauen und Testen
 
@@ -131,13 +149,14 @@ SBW und Kotlin for Forge kommen über das Modrinth-Maven. Die Versionen stehen i
 fallen gelassen wieder normal. Ein Schütze trifft einen Zombie. Ein MG-Schütze besiegt einen Söldner. Kugeln fliegen
 durch einen Kameraden hindurch ins Ziel. Alle Stücke des Basisplans laden ohne unbekannte Blöcke. Jedes SBW-Fahrzeug
 wird vermessen und bekommt einen Platz (oder den Container); Panzer passen in die Halle, Hubschrauber auf die
-Landeplätze. Bausätze verändern Hülle, Schaden und Täuschkörper. Die Versorgung repariert und belädt.
+Landeplätze. Bausätze verändern Hülle, Schaden und Täuschkörper. Die Versorgung repariert und belädt. Die Karte zeigt eigene Soldaten, nur markierte Söldner, feindliche
+Fahrzeuge und die Basis; das Kartenziel geht nur mit Karte; die Aufklärung erkundet von der Mitte aus.
 
 ## Fahrplan
 
 1. ✔ Soldaten und Söldner mit SBW-Waffen
 2. ✔ Basis (Lagetisch, Wachen, Alarm, Angriffe) mit SBW-Fahrzeugen, Terminal, Bausätzen und Versorgung
-3. Militärkarte, Aufklärung
+3. ✔ Militärkarte, Aufklärung
 4. Außenposten, Aufträge, Verteidigungsanlagen mit SBW-Geschützen
 5. Großmächte: Westallianz (M1A2, Bradley, AH-6, A-10), Ostblock (T-90A, BMP-2, Mi-28),
    Volksrepublik (ZTZ-99A, PLZ-05, Type 63)

@@ -74,6 +74,12 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue BUILD_COST = B
             .comment("Faktor auf die Baukosten der Basis und die Teile am Fahrzeug-Terminal (0 = kostenlos).")
             .defineInRange("buildCostMultiplier", 1.0, 0.0, 4.0);
+    public static final ModConfigSpec.BooleanValue RECON = B
+            .comment("Aufklärung: Die Basis erkundet das Land 500 Blöcke um sich herum, es erscheint auf der Militärkarte.")
+            .define("recon", true);
+    public static final ModConfigSpec.BooleanValue MAP_DISCOVERY = B
+            .comment("Feindliche Stellungen kommen auf die Militärkarte, sobald jemand in ihre Nähe kommt.")
+            .define("mapDiscovery", true);
 
     public static final ModConfigSpec SPEC = B.build();
 }

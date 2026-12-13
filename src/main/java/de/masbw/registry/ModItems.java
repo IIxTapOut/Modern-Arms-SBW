@@ -52,4 +52,6 @@ public final class ModItems {
             de.masbw.fob.FobPlannerItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<de.masbw.fob.JerryCanItem> JERRY_CAN = REGISTER.register("jerry_can",
             () -> new de.masbw.fob.JerryCanItem(new Item.Properties().stacksTo(1).component(ModComponents.FUEL.get(), 0)));
+    public static final DeferredItem<de.masbw.map.MilitaryMapItem> MILITARY_MAP = REGISTER.registerItem("military_map",
+            de.masbw.map.MilitaryMapItem::new, new Item.Properties().stacksTo(1));
 }
