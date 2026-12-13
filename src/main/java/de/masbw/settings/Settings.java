@@ -48,11 +48,11 @@ public final class Settings {
         add(Tab.COMBAT, Config.MERCENARY_DAMAGE, Config.SOLDIER_DAMAGE, Config.AIM_ERROR, Config.FLANKING, Config.NO_FRIENDLY_FIRE,
                 Config.WOUNDED_SOLDIERS);
         add(Tab.ENEMIES, Config.MERCENARY_SPAWNS, Config.MERCENARY_RAIDS, Config.RAID_CHANCE, Config.BASE_ATTACKS,
-                Config.BASE_ATTACK_DAYS, Config.BASE_ATTACK_STRENGTH, Config.MAP_DISCOVERY);
+                Config.BASE_ATTACK_DAYS, Config.BASE_ATTACK_STRENGTH, Config.MAP_DISCOVERY, Config.ZOMBIES_VS_ALL);
         add(Tab.BASE, Config.SOLDIER_LIMIT, Config.BASE_NO_MONSTERS, Config.BASE_REPAIR, Config.OUTPOSTS, Config.OUTPOST_DEFENSE,
                 Config.RECON, Config.BASE_LIFE, Config.BASE_RADIO, Config.RADIO_CALLS);
         add(Tab.RESOURCES, Config.BUILD_COST, Config.MISSION_REWARD, Config.BASE_DIESEL, Config.BASE_AMMO, Config.CHEAP_AMMO,
-                Config.OUTPOST_SUPPLY);
+                Config.OUTPOST_SUPPLY, Config.CITY_LOOT, Config.CITY_LOOT_CHANCE);
     }
 
     public static Entry entry(String key) {

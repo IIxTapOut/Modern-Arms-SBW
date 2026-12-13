@@ -331,6 +331,7 @@ public final class Outposts {
         probe.rot = rot;
         BlockPos c = probe.centre();
         double fromBase = Math.hypot(c.getX() - base.getX(), c.getZ() - base.getZ());
+        if (de.masbw.world.Sperrzonen.blocked(level, c.getX(), c.getZ(), 40)) return Component.translatable("message.masbw.outpost.protected");
         if (fromBase < FROM_BASE) return Component.translatable("message.masbw.outpost.near_base", Math.round(fromBase), Math.round(FROM_BASE));
         if (fromBase > MAX_FROM_BASE) return Component.translatable("message.masbw.outpost.far", Math.round(fromBase), Math.round(MAX_FROM_BASE));
         for (Outpost o : d.list) {

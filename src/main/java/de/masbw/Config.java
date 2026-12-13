@@ -80,6 +80,15 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue CHEAP_AMMO = B
             .comment("Günstige Rezepte für SBW-Munition (Eisen, Kupfer, Schwarzpulver, TNT statt Stahl, Wolfram und Gefechtsköpfen). Wirkt nach einem Neustart oder /reload.")
             .define("cheapAmmo", true);
+    public static final ForgeConfigSpec.BooleanValue CITY_LOOT = B
+            .comment("Kisten und Fässer in einer Sperrzone (/masbw sperrzone) bekommen beim ersten Öffnen Stadtbeute: Patronen, Essen, Material, selten Waffen.")
+            .define("cityLoot", true);
+    public static final ForgeConfigSpec.DoubleValue CITY_LOOT_CHANCE = B
+            .comment("Wie viele dieser Kisten etwas bekommen (0 bis 1).")
+            .defineInRange("cityLootChance", 0.75, 0.0, 1.0);
+    public static final ForgeConfigSpec.BooleanValue ZOMBIES_VS_ALL = B
+            .comment("Zombies greifen auch Soldaten und Söldner an, Söldner wehren sich gegen Zombies.")
+            .define("zombiesVsAll", true);
     public static final ForgeConfigSpec.IntValue OUTPOSTS = B
             .comment("Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.")
             .defineInRange("outposts", 4, 0, 12);
@@ -87,7 +96,7 @@ public final class Config {
             .comment("Außenposten schicken alle paar Minuten Strom und Munition an die Basis.")
             .define("outpostSupply", true);
     public static final ForgeConfigSpec.BooleanValue OUTPOST_DEFENSE = B
-            .comment("Außenposten haben zwei Lasertürme und zwei eigene Wachen.")
+            .comment("Außenposten haben zwei MG-Stellungen und zwei eigene Wachen.")
             .define("outpostDefense", true);
     public static final ForgeConfigSpec.DoubleValue MISSION_REWARD = B
             .comment("Faktor auf die Smaragde, die Aufträge bringen.")

@@ -346,6 +346,10 @@ public final class FobManager {
         // the origin is where plan (0, 0) lands; the player stands at (gateX, STAND_Z)
         BlockPos o = new BlockPos(sx, 0, sz);
         j.origin = new BlockPos(sx - (wx(o, rot, plan.gateX, STAND_Z) - sx), 0, sz - (wz(o, rot, plan.gateX, STAND_Z) - sz));
+        if (overlapsSperrzone(level, j.origin, rot, plan)) {
+            p.displayClientMessage(Component.translatable("message.masbw.fob.protected").withStyle(ChatFormatting.RED), false);
+            return;
+        }
         j.level.add("core");
         int[] c = plan.zones.get("core");
         j.gx0 = c[0] - plan.blend;
@@ -361,6 +365,17 @@ public final class FobManager {
         j.water = new byte[n];
         PREVIEWS.put(p.getUUID(), j);
         p.displayClientMessage(Component.translatable("message.masbw.fob.surveying"), true);
+    }
+
+    /** Ob die Basis samt allen Ausbaustufen in eine Sperrzone ragen würde (dann wird sie hier nicht gebaut). */
+    static boolean overlapsSperrzone(ServerLevel level, BlockPos origin, Rotation rot, FobPlan plan) {
+        for (int[] z : plan.zones.values()) {
+            int b = plan.blend;
+            int ax = wx(origin, rot, z[0] - b, z[1] - b), az = wz(origin, rot, z[0] - b, z[1] - b);
+            int bx = wx(origin, rot, z[2] + b, z[3] + b), bz = wz(origin, rot, z[2] + b, z[3] + b);
+            if (de.masbw.world.Sperrzonen.overlaps(level, ax, az, bx, bz)) return true;
+        }
+        return false;
     }
 
     private static int standX(Job j, FobPlan plan) {

@@ -763,5 +763,18 @@
   "masbw.configuration.noFriendlyFire.tooltip": "Bullets pass through your own side (you and your soldiers, mercenaries among themselves).",
   "masbw.configuration.cheapAmmo": "Cheap SBW ammunition",
   "masbw.configuration.cheapAmmo.tooltip": "Extra recipes for SBW ammunition from iron, copper, gunpowder and TNT. Takes effect after a restart or /reload.",
-  "masbw.configuration.baseDiesel.tooltip": "Charging stations, vehicle spots, guns, floodlights, factory and silo use the base's power (from the refinery). Off = everything free."
+  "masbw.configuration.baseDiesel.tooltip": "Charging stations, vehicle spots, guns, floodlights, factory and silo use the base's power (from the refinery). Off = everything free.",
+  "message.masbw.fob.protected": "Not here: the base would reach into a protected zone (/masbw sperrzone liste).",
+  "message.masbw.outpost.protected": "Not here: too close to a protected zone.",
+  "command.masbw.sperrzone.added": "Protected zone %s: %s. The addon builds nothing there, containers get city loot.",
+  "command.masbw.sperrzone.removed": "Protected zone removed: %s",
+  "command.masbw.sperrzone.cleared": "All protected zones removed.",
+  "command.masbw.sperrzone.none": "No protected zones.",
+  "command.masbw.sperrzone.no_such": "There is no protected zone %s.",
+  "masbw.configuration.cityLoot": "City loot",
+  "masbw.configuration.cityLoot.tooltip": "Chests and barrels in a protected zone get ammunition, food, materials, rarely attachments and guns when first opened.",
+  "masbw.configuration.cityLootChance": "Containers with city loot",
+  "masbw.configuration.cityLootChance.tooltip": "Share of the containers in a protected zone that get something (0 to 1).",
+  "masbw.configuration.zombiesVsAll": "Zombies against everyone",
+  "masbw.configuration.zombiesVsAll.tooltip": "Zombies also attack soldiers and mercenaries; mercenaries fight back against zombies."
 }

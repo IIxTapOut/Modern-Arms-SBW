@@ -785,5 +785,18 @@
   "masbw.configuration.noFriendlyFire": "Kein Eigenbeschuss",
   "masbw.configuration.noFriendlyFire.tooltip": "Kugeln fliegen durch die eigenen Leute (du und deine Soldaten, Söldner untereinander).",
   "masbw.configuration.cheapAmmo": "Günstige SBW-Munition",
-  "masbw.configuration.cheapAmmo.tooltip": "Zusätzliche Rezepte für SBW-Munition aus Eisen, Kupfer, Schwarzpulver und TNT. Wirkt nach Neustart oder /reload."
+  "masbw.configuration.cheapAmmo.tooltip": "Zusätzliche Rezepte für SBW-Munition aus Eisen, Kupfer, Schwarzpulver und TNT. Wirkt nach Neustart oder /reload.",
+  "message.masbw.fob.protected": "Hier nicht: Die Basis würde in eine Sperrzone ragen (/masbw sperrzone liste).",
+  "message.masbw.outpost.protected": "Hier nicht: zu nah an einer Sperrzone.",
+  "command.masbw.sperrzone.added": "Sperrzone %s: %s. Dort baut das Addon nichts, Kisten bekommen Stadtbeute.",
+  "command.masbw.sperrzone.removed": "Sperrzone entfernt: %s",
+  "command.masbw.sperrzone.cleared": "Alle Sperrzonen entfernt.",
+  "command.masbw.sperrzone.none": "Keine Sperrzonen.",
+  "command.masbw.sperrzone.no_such": "Es gibt keine Sperrzone %s.",
+  "masbw.configuration.cityLoot": "Stadtbeute",
+  "masbw.configuration.cityLoot.tooltip": "Kisten und Fässer in einer Sperrzone bekommen beim ersten Öffnen Patronen, Essen, Material, selten Aufsätze und Waffen.",
+  "masbw.configuration.cityLootChance": "Kisten mit Stadtbeute",
+  "masbw.configuration.cityLootChance.tooltip": "Anteil der Kisten in einer Sperrzone, die etwas bekommen (0 bis 1).",
+  "masbw.configuration.zombiesVsAll": "Zombies gegen alle",
+  "masbw.configuration.zombiesVsAll.tooltip": "Zombies greifen auch Soldaten und Söldner an, Söldner wehren sich gegen Zombies."
 }

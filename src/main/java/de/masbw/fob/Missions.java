@@ -282,7 +282,8 @@ public final class Missions {
         d.offers.clear();
         RandomSource rnd = level.random;
         // places for convoys and village defence: villages round the base (where the generator put them), outposts
-        List<BlockPos> villages = Villages.near(level, base.origin, Type.VILLAGE.minRange, Type.VILLAGE.maxRange);
+        List<BlockPos> villages = new ArrayList<>(Villages.near(level, base.origin, Type.VILLAGE.minRange, Type.VILLAGE.maxRange));
+        villages.removeIf(v -> de.masbw.world.Sperrzonen.blocked(level, v.getX(), v.getZ(), SITE_MARGIN));
         // SBW-Addon: Geleitzug und Abwurf kommen später (SBW-Fahrzeuge lassen sich nicht von Soldaten fahren)
         List<Type> types = new ArrayList<>(OFFERED);
         java.util.Collections.shuffle(types, new java.util.Random(rnd.nextLong()));
@@ -327,20 +328,23 @@ public final class Missions {
             case RECON -> {
                 // three points round a spot, 120 to 200 blocks apart, each on land
                 m.target = site(level, origin, rnd, m.type.minRange, m.type.maxRange);
+                if (m.target == null) return false;
                 List<Long> pts = new ArrayList<>();
                 double a0 = rnd.nextDouble() * Math.PI * 2;
                 for (int i = 0; i < POINTS; i++) {
                     double r = (POINT_MIN + rnd.nextDouble() * (POINT_MAX - POINT_MIN)) / Math.sqrt(3);
                     double a = a0 + i * Math.PI * 2 / POINTS + (rnd.nextDouble() - 0.5) * 0.4;
                     BlockPos c = new BlockPos(m.target.getX() + (int) (Math.cos(a) * r), level.getSeaLevel(), m.target.getZ() + (int) (Math.sin(a) * r));
-                    pts.add(site(level, c, rnd, 0, 24).asLong());
+                    BlockPos pt = site(level, c, rnd, 0, 24);
+                    if (pt == null) return false;
+                    pts.add(pt.asLong());
                 }
                 m.points = pts.stream().mapToLong(Long::longValue).toArray();
                 return true;
             }
             default -> {
                 m.target = site(level, origin, rnd, m.type.minRange, m.type.maxRange);
-                return true;
+                return m.target != null;
             }
         }
     }
@@ -349,16 +353,30 @@ public final class Missions {
         return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
     }
 
-    /** A spot out in the land (not on the sea or a river) in a random direction from the base. */
+    /** So viel Abstand halten Lager, Absturzstellen und Aufklärungspunkte zu einer Sperrzone. */
+    public static final int SITE_MARGIN = 48;
+
+    /**
+     * A spot out in the land (not on the sea or a river) in a random direction from the base; never in or near a
+     * Sperrzone (null if there is no such spot).
+     */
     static BlockPos site(ServerLevel level, BlockPos origin, RandomSource rnd) {
         return site(level, origin, rnd, MIN_RANGE, MAX_RANGE);
     }
 
+    /** Für die Tests. */
+    @Nullable
+    public static BlockPos testSite(ServerLevel level, BlockPos origin, RandomSource rnd, int min, int max) {
+        return site(level, origin, rnd, min, max);
+    }
+
+    @Nullable
     static BlockPos site(ServerLevel level, BlockPos origin, RandomSource rnd, int min, int max) {
         BlockPos best = null;
-        for (int tries = 0; tries < 24; tries++) {
+        for (int tries = 0; tries < 48; tries++) {
             double a = rnd.nextDouble() * Math.PI * 2, r = min + rnd.nextDouble() * (max - min);
             BlockPos p = new BlockPos(origin.getX() + (int) (Math.cos(a) * r), level.getSeaLevel(), origin.getZ() + (int) (Math.sin(a) * r));
+            if (de.masbw.world.Sperrzonen.blocked(level, p.getX(), p.getZ(), SITE_MARGIN)) continue;
             if (best == null) best = p;
             var biome = level.getChunkSource().getGenerator().getBiomeSource()
                     .getNoiseBiome(p.getX() >> 2, p.getY() >> 2, p.getZ() >> 2, level.getChunkSource().randomState().sampler());
