@@ -157,7 +157,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     /** Soldaten, die dieser Spieler führt (in geladenen Chunks dieser Dimension). */
     public static List<SoldierEntity> squad(ServerPlayer owner) {
         List<SoldierEntity> out = new ArrayList<>();
-        for (Entity e : owner.serverLevel().getEntities(ModRegistry.SOLDIER.get(), s -> owner.getUUID().equals(s.ownerId) && s.isAlive()))
+        for (Entity e : owner.serverLevel().getEntities(ModRegistry.SOLDIER.get(), s -> owner.getUUID().equals(s.ownerId) && s.isAlive()
+                && s.garrison == 0))
             out.add((SoldierEntity) e);
         return out;
     }
@@ -249,9 +250,27 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         return garrison() == 0 && p.getUUID().equals(ownerId);
     }
 
-    /** Besatzung eines Außenpostens (kommt später); 0: gehört zum Trupp seines Kommandeurs. */
+    /** Besatzung eines Außenpostens (seine Nummer); 0: gehört zum Trupp seines Kommandeurs. */
+    private int garrison;
+
     public int garrison() {
-        return 0;
+        return garrison;
+    }
+
+    /** Ein Wachsoldat eines Außenpostens: zählt nicht zum Trupp und nicht zum Soldatenlimit. */
+    public static SoldierEntity garrison(ServerLevel sl, @Nullable UUID owner, int outpost, SoldierRole role, Vec3 at, float yaw) {
+        SoldierEntity s = new SoldierEntity(ModRegistry.SOLDIER.get(), sl);
+        s.moveTo(at.x, at.y, at.z, yaw, 0f);
+        if (owner != null) {
+            s.ownerId = owner;
+            s.entityData.set(OWNER, Optional.of(owner));
+        }
+        s.garrison = outpost;
+        s.setRole(role);
+        s.equip(sl.getRandom());
+        s.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.MOB_SUMMONED, null);
+        sl.addFreshEntity(s);
+        return s;
     }
 
     public void orderFollow() {
@@ -678,6 +697,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         tag.putString("Role", role().id());
         tag.putString("Order", order().name());
         if (guardPost != null) tag.putString("GuardPost", guardPost);
+        if (garrison != 0) tag.putInt("Garrison", garrison);
         if (post != null) {
             tag.putDouble("PostX", post.x);
             tag.putDouble("PostY", post.y);
@@ -697,6 +717,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         entityData.set(ORDER, "HOLD".equals(tag.getString("Order")) ? 1 : 0);
         post = tag.contains("PostX") ? new Vec3(tag.getDouble("PostX"), tag.getDouble("PostY"), tag.getDouble("PostZ")) : null;
         guardPost = tag.contains("GuardPost") ? tag.getString("GuardPost") : null;
+        garrison = tag.getInt("Garrison");
         grenades = tag.getInt("Grenades");
         rockets = tag.getInt("Rockets");
         radioCooldown = tag.getInt("RadioCooldown");

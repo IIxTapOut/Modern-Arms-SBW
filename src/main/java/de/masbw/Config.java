@@ -74,6 +74,15 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue BUILD_COST = B
             .comment("Faktor auf die Baukosten der Basis und die Teile am Fahrzeug-Terminal (0 = kostenlos).")
             .defineInRange("buildCostMultiplier", 1.0, 0.0, 4.0);
+    public static final ModConfigSpec.IntValue OUTPOSTS = B
+            .comment("Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.")
+            .defineInRange("outposts", 4, 0, 12);
+    public static final ModConfigSpec.BooleanValue OUTPOST_SUPPLY = B
+            .comment("Außenposten schicken alle paar Minuten Diesel und Munition an die Basis.")
+            .define("outpostSupply", true);
+    public static final ModConfigSpec.BooleanValue OUTPOST_DEFENSE = B
+            .comment("Außenposten haben zwei Lasertürme und zwei eigene Wachen.")
+            .define("outpostDefense", true);
     public static final ModConfigSpec.BooleanValue RECON = B
             .comment("Aufklärung: Die Basis erkundet das Land 500 Blöcke um sich herum, es erscheint auf der Militärkarte.")
             .define("recon", true);

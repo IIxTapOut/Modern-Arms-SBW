@@ -172,7 +172,11 @@ public final class Recon extends SavedData {
         if (base != null)
             out.add(new Area("base:" + base.getX() + ":" + base.getZ(), base.getX(), base.getZ(), BASE_RADIUS,
                     Component.translatable("map.masbw.hq"), null));
-        // Außenposten kommen mit ihrer Etappe dazu (je OUTPOST_RADIUS Blöcke)
+        for (Outposts.Outpost o : Outposts.all(level)) {
+            if (!o.works()) continue;
+            BlockPos c = o.centre();
+            out.add(new Area("outpost:" + o.id + ":" + c.getX() + ":" + c.getZ(), c.getX(), c.getZ(), OUTPOST_RADIUS, o.name(), o.owner));
+        }
         return out;
     }
 
@@ -201,6 +205,13 @@ public final class Recon extends SavedData {
         if (p == null) return 0f;
         int all = ring(a.radius() / CELL).length / 2;
         return p.sites ? 1f : Math.min(0.99f, p.cursor / (float) all);
+    }
+
+    /** The area of an outpost, if it works. */
+    @Nullable
+    public static Area of(ServerLevel level, Outposts.Outpost o) {
+        for (Area a : areas(level)) if (a.key().startsWith("outpost:" + o.id + ":")) return a;
+        return null;
     }
 
     // ------------------------------------------------------------------ surveying

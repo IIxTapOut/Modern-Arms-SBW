@@ -168,4 +168,8 @@ public final class ModBlocks {
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<de.masbw.silo.SiloBlockEntity>> SILO_BE =
             BLOCK_ENTITIES.register("silo", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(de.masbw.silo.SiloBlockEntity::new, SILO_PAD.get()).build(null));
+    /** Funkgerät eines Außenpostens: solange es steht, arbeitet der Außenposten. */
+    public static final DeferredBlock<de.masbw.fob.OutpostRadioBlock> OUTPOST_RADIO = REGISTER.registerBlock("outpost_radio",
+            de.masbw.fob.OutpostRadioBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL).requiresCorrectToolForDrops());
 }

@@ -3694,12 +3694,15 @@ def outpost():
         p.set(x0 + 1, 0, z0 + 1, 'smithing_table')
         p.set(x0 + 1, 0, z1 - 1, 'chest', {'facing': 'east'})
         p.set(x0 + 1, 0, z0 + 2, 'barrel', {'facing': 'up'})
-        for y in range(4, H):
+        for y in range(6, H):                             # SBW: the hoist high up, clear of a Prism Tank (4.6)
             p.set(x0 + 6, y, (z0 + z1) // 2, 'chain', {'axis': 'y'})
-        p.set(x0 + 6, 3, (z0 + z1) // 2, 'lightning_rod', {'facing': 'down'})
+        p.set(x0 + 6, 5, (z0 + z1) // 2, 'lightning_rod', {'facing': 'down'})
+        # SBW: a charging station flush in the floor in the middle of the hall
+        p.set((x0 + x1) // 2, -1, (z0 + z1) // 2, 'superbwarfare:charging_station', {'facing': 'north'})
     # the helicopter pad, its windsock and fuel drums
     a, b, c, d = OUTPOST_PAD
     helipad_marking(p, a, b, c, d)
+    p.set((a + c) // 2, -1, (b + d) // 2, 'superbwarfare:charging_station', {'facing': 'north'})   # SBW
     windsock(p, c + 3, b + 1, (0, 1))
     for z in range(b + 4, d, 2):
         p.set(c + 3, 0, z, OLIVE)

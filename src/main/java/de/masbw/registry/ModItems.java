@@ -58,4 +58,7 @@ public final class ModItems {
     /** Marschflugkörper für das Raketensilo der Basis. */
     public static final DeferredItem<de.masbw.silo.CruiseMissileItem> CRUISE_MISSILE = REGISTER.registerItem("cruise_missile",
             de.masbw.silo.CruiseMissileItem::new, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<BlockItem> OUTPOST_RADIO = REGISTER.registerSimpleBlockItem(ModBlocks.OUTPOST_RADIO);
+    public static final DeferredItem<de.masbw.fob.OutpostPlannerItem> OUTPOST_PLANNER = REGISTER.registerItem("outpost_planner",
+            de.masbw.fob.OutpostPlannerItem::new, new Item.Properties().stacksTo(1));
 }
