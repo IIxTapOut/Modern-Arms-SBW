@@ -25,7 +25,7 @@ Minecraft **1.20.1** mit **Forge 47.4** (getestet mit 47.4.29).
 **Am einfachsten: das Modrinth-Paket.** `./gradlew modpack` baut `build/Modern-Arms-SBW-<Version>.mrpack`. In der
 Modrinth App links auf **+** (Profil hinzufügen) → **Aus Datei importieren** → die `.mrpack` wählen. Die App legt ein
 neues Profil mit Forge 1.20.1 an und lädt alle Mods, die Shader und das Zombie-Ressourcenpaket selbst von Modrinth; das
-Addon und das Karten-Skript stecken im Paket. Danach im Profilordner (*Ordner öffnen*) `Mosslorn-holen.bat`
+Addon, das Karten-Skript und unser Lost-Cities-Profil `endzeit` stecken im Paket. Danach im Profilordner (*Ordner öffnen*) `Mosslorn-holen.bat`
 doppelklicken: Es findet den `saves`-Ordner des Profils von selbst.
 
 **Ein-Klick-Update:** Im Profilordner liegt `Update.bat`. Spiel schließen, doppelklicken: Es holt die aktuelle Liste
@@ -43,7 +43,7 @@ wie sie sind. Wer will, trägt es in der Modrinth App beim Profil unter *Einstel
 | Zombies | Zombie Awareness (+ CoroUtil), The Hordes (+ Atlas Lib) |
 | Endzeit | The Lost Cities, Keerdm's Zombie Apocalypse Essentials (TaCZ), Immersive Weathering, Moonlight |
 | Aussehen | Entity Texture Features, Entity Model Features, Bray's Zombie Overhaul (Ressourcenpaket) |
-| Komfort | Xaero's Minimap, Corpse (beim Tod bleibt eine Leiche mit allen Sachen liegen) |
+| Komfort | Xaero's Minimap, Corpse (beim Tod bleibt eine Leiche mit allen Sachen liegen), Chunky (Gelände vorab erzeugen) |
 | Leistung | FerriteCore, ModernFix, ImmediatelyFast, Entity Culling, Memory Leak Fix, BadOptimizations, JEI (+ MezzConfig), Distant Horizons |
 | Shader | **Complementary Unbound** (eingeschaltet), Bliss, Hysteria |
 
@@ -448,15 +448,34 @@ Optional, im Modrinth-Paket dabei: **The Lost Cities** baut in neu erzeugtem Gel
 Stromleitungen und Windrädern und legt TaCZ-Waffen und -Munition in die Stadtkisten. Keerdm braucht Immersive
 Weathering und Moonlight.
 
+* **Profil `endzeit`** (im Paket, `config/lostcities/profiles/endzeit.json`): wie `tallbuildings`, aber mit
+  weniger und kleineren Städten. Gemessen auf 6 × 6 km normaler Welt: **11,5 %** Stadtfläche und 141 Städte statt
+  34,8 % und 356 bei `tallbuildings`. Draußen bleibt also Platz für Basis, Außenposten und Aufträge.
 * **Mosslorn:** Die Karte bleibt, wie sie ist; nur das Gelände außerhalb, das erst beim Spielen entsteht, bekommt
   Städte. `Mosslorn-holen.bat` schreibt dazu, wenn Lost Cities im Profil ist, in die Welt
-  `serverconfig/lostcities-server.toml` mit dem Profil `tallbuildings` (das empfiehlt Keerdm). Ausprobiert auf der
-  echten Karte: Lost Cities ist aktiv, die Karte wird als Sperrzone erkannt, weit draußen entstehen Stadt-Chunks.
+  `serverconfig/lostcities-server.toml` das Profil `endzeit` (fehlt es, `tallbuildings`, das empfiehlt Keerdm).
+  Ausprobiert auf der echten Karte: Lost Cities ist aktiv, die Karte wird als Sperrzone erkannt, weit draußen
+  entstehen Stadt-Chunks.
+* **Bestehende Welt umstellen:** In `saves/<Welt>/serverconfig/lostcities-server.toml` bei `selectedProfile` den Namen
+  auf `"endzeit"` ändern (Spiel vorher schließen). Das gilt nur für Gelände, das danach neu entsteht; was schon erzeugt
+  ist, bleibt, wie es ist.
 * **Neue Welten:** Unter *Welttyp* steht Lost Cities nicht. Beim Erstellen im Reiter *Mehr* den Knopf *Cities*
-  drücken und ein Profil wählen (`tallbuildings`, `wasteland`, …); ohne Profil entsteht eine normale Welt.
+  drücken und das Profil **`endzeit`** wählen (oder ein anderes: `tallbuildings`, `wasteland`, …); ohne Profil entsteht
+  eine normale Welt.
 * **Lost-Cities-Städte zählen wie die Stadt einer Karte:** keine Aufträge, Außenposten oder Basis darin (die Gebäude
   bleiben heil), dichtere Zombies, Stadtbeute in den Stadtkisten (`lostcitychest`) und U-Bahn-Kisten.
 * Die Basis also außerhalb einer Stadt planen; der Planer lehnt Flächen ab, die eine Stadt berühren.
+
+### Gelände vorab erzeugen (Chunky)
+
+**Chunky** (im Paket) erzeugt Gelände im Voraus, damit beim Spielen nichts mehr nachlädt und Distant Horizons die
+Ferne vollständig zeigt. Im Spiel (Cheats an oder als Operator):
+
+* `/chunky radius 3000` und `/chunky start`: alles im Umkreis von 3000 Blöcken um den Weltmittelpunkt (6 × 6 km).
+  Mit Lost Cities und den Mods kann das je nach Rechner Stunden dauern (nicht gemessen); 5000 Blöcke Radius ist
+  knapp das Dreifache an Fläche. `/chunky center` setzt die Mitte auf deine Position.
+* `/chunky pause` hält an, `/chunky continue` macht weiter (auch nach einem Neustart), `/chunky cancel` bricht ab.
+* 1000 × 1000 Chunks wären 16 × 16 km: viele Stunden und mehrere GB Spielstand. 3000 bis 5000 Blöcke Radius reichen.
 
 ### Aussehen
 
@@ -520,7 +539,9 @@ Rechtsklick und Funk auf dem Posten.
 Ein Kamerad in der Schusslinie bleibt heil, das Ziel dahinter wird trotzdem getroffen. Kein Rezept macht etwas
 Ausgeblendetes, die SBW-Beute enthält es nicht, und jedes Fahrzeug (SBW und Vintage Vehicle Pack) hat einen Bauplan. Alle Stücke des Basisplans laden ohne unbekannte Blöcke. Jedes SBW-Fahrzeug
 wird vermessen und bekommt einen Platz (oder den Container); Panzer passen in die Halle, Hubschrauber auf die
-Landeplätze. Bausätze verändern Hülle und Schaden, die Nebelwerfer ab Werk bleiben. Die Versorgung repariert und belädt. Die Karte zeigt eigene Soldaten, nur markierte Söldner, feindliche
+Landeplätze. Die Halle baut keine Boote, Geschütze, Pautina und LAV-150. A-10 und Ju 87 rollen in einen Hangar, ohne
+an etwas im Hangar zu stoßen. Kein anderes Gebäude legt Draht oder Blöcke in den Flugfeldzaun. Ein Fahrzeug, das beim
+Bau in der neuen Wand stecken würde, steht danach frei in einer Hallenbucht. Bausätze verändern Hülle und Schaden, die Nebelwerfer ab Werk bleiben. Die Versorgung repariert und belädt. Die Karte zeigt eigene Soldaten, nur markierte Söldner, feindliche
 Fahrzeuge und die Basis; das Kartenziel geht nur mit Karte; die Aufklärung erkundet von der Mitte aus. Die Basis lädt SBW-Ladestationen und
 SBW-Akkus aus ihrem Strom. Aufmunitionieren füllt jede Granatsorte. MG-Stellungen werden besetzt. Ein HPJ-11 der Basis schießt mit Strom über 10 Sekunden ohne
 Munitionspause. Die Panzerabwehr trifft
