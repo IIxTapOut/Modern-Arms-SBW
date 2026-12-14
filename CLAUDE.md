@@ -4,10 +4,15 @@ Dieses Repo wird von wechselnden Claude-Instanzen weitergeführt. Jede hält sic
 
 ## Was das Projekt ist
 
-* Addon für Superb Warfare (SBW) auf NeoForge 1.21.1, nur für den Eigengebrauch des Besitzers (IIxTapOut).
+* Addon für Superb Warfare (SBW 0.8.9), das SBW Vintage Vehicle Pack (0.2.1) und TaCZ (1.2.0) auf **Forge 1.20.1**
+  (47.4.29), nur für den Eigengebrauch des Besitzers (IIxTapOut). Bis 0.5 lief es auf NeoForge 1.21.1 (Zweig
+  `neoforge-1.21.1`), das ist Geschichte.
 * Es portiert die Strategie-Ebene aus Modern Arms (`IIxTapOut/Minecraft-Guns-`, Paket `de.modernarms`) nach
-  `de.masbw`: Soldaten, Söldner, Basis, Außenposten, Großmächte, Karte. Waffen, Munition, Aufsätze und Fahrzeuge
-  liefert SBW, die eigenen aus Modern Arms werden **nicht** übernommen.
+  `de.masbw`: Soldaten, Söldner, Basis, Außenposten, Großmächte, Karte. Handwaffen liefert TaCZ, Fahrzeuge SBW und
+  das Vintage Vehicle Pack; die eigenen aus Modern Arms werden **nicht** übernommen. Die drei Mods bleiben
+  unverändert, das Addon setzt nur auf ihnen auf.
+* Der Besitzer spielt über die Modrinth App mit unserem Paket (`./gradlew modpack`, `.mrpack`), dazu Zombie-Mods,
+  Lost Cities, Shader und die Karte Mosslorn (nie ins Paket oder Repo: Lizenz des Autors).
 * Mod-ID `masbw`. Code-Kommentare, Spieltexte und Doku auf Deutsch, Spieltexte zusätzlich in `en_us.json`.
 
 ## Spielgefühl
@@ -18,6 +23,8 @@ Dieses Repo wird von wechselnden Claude-Instanzen weitergeführt. Jede hält sic
 
 ## SBW ansprechen
 
+* Waffen der NPCs (Soldaten, Söldner) sind TaCZ-Waffen: `combat/TaczGuns.java`. SBW-Waffen sind ausgeblendet
+  (`compat/Hidden.java`).
 * SBW ist in Kotlin geschrieben. Von Java aus: `GunData.from(stack)`, `data.shoot(new ShootParameters(...))`,
   `data.tick(mob, true)`, `shouldStartReloading/startReload`, `virtualAmmo` für die Reserve, `propertyOverrideString`
   für Wertänderungen an einer einzelnen Waffe. Hilfsfunktionen in `combat/SbwGuns.java`.
