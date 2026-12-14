@@ -377,10 +377,15 @@ public final class FobManager {
 
     /** Für Tests: vermessen wie mit dem Planer (bei stand, Blick nach Süden) und die Höhe der Basis nennen. */
     public static int testSurveyHeight(ServerLevel level, BlockPos stand) {
+        return (int) testSurvey(level, stand)[0];
+    }
+
+    /** Für die Tests: Vermessung hier, gibt {Höhe der Basis, Wasseranteil im Kern} zurück. */
+    public static double[] testSurvey(ServerLevel level, BlockPos stand) {
         FobPlan plan = FobPlan.get(level.getServer());
         Job j = newJob(level, plan, stand, Rotation.NONE);
         while (j.phase == Phase.SURVEY) survey(level, plan, j);
-        return j.baseY;
+        return new double[]{j.baseY, j.waterShare};
     }
 
     /** Ob die Basis samt allen Ausbaustufen in eine Sperrzone ragen würde (dann wird sie hier nicht gebaut). */

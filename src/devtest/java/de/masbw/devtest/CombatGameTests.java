@@ -109,7 +109,7 @@ public class CombatGameTests {
      * Ein Soldat erledigt einen Söldner (der auf ihn losgeht): einen einfachen Schützen mit seiner zufälligen Waffe (die
      * schwer gepanzerten MG-Söldner sind nicht Gegenstand dieses Tests).
      */
-    @GameTest(template = RANGE, timeoutTicks = 1200, batch = "mercenary")
+    @GameTest(template = RANGE, timeoutTicks = 900, batch = "mercenary")
     public static void soldierBeatsMercenary(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
         SoldierEntity s = SoldierEntity.create(sl, SoldierRole.MACHINE_GUNNER, at(h, 4, 1), UUID.randomUUID());
@@ -119,15 +119,24 @@ public class CombatGameTests {
         m.setRole(de.masbw.entity.MercenaryRole.RIFLEMAN);
         m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(p)), MobSpawnType.MOB_SUMMONED, null, null);
         sl.addFreshEntity(m);
-        // erst beide Waffen ziehen: TaCZ rechnet die Ziehzeit in echten Millisekunden (MG gut eine Sekunde), der
-        // Testserver läuft schneller als 20 Ticks je Sekunde; sonst steht der Soldat hunderte Ticks mit leeren Händen da
+        // erst beide Waffen ziehen (TaCZ: MG gut eine Sekunde), dann kämpfen
         s.setNoAi(true);
         m.setNoAi(true);
         boolean[] go = {false};
         int[] shots = {0}, last = {ammo(s)}, hits = {0};
         float[] hp = {m.getHealth()};
         String[] who = {"-"};
+        long[] lastTick = {System.nanoTime()};
         h.onEachTick(() -> {
+            // in Echtzeit: Der Testserver tickt viel schneller als 20 je Sekunde, TaCZ rechnet Zieh- und Schusspausen
+            // aber in echten Millisekunden; sonst schießen die Waffen je Tick zehnmal seltener als im Spiel
+            long wait = 50_000_000L - (System.nanoTime() - lastTick[0]);
+            if (wait > 0) try {
+                Thread.sleep(wait / 1_000_000L, (int) (wait % 1_000_000L));
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            lastTick[0] = System.nanoTime();
             if (!go[0]) {
                 if (!de.masbw.combat.TaczGuns.ready(s) | !de.masbw.combat.TaczGuns.ready(m)) return;
                 go[0] = true;

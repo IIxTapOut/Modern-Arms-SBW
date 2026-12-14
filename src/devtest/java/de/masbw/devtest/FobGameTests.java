@@ -104,14 +104,21 @@ public class FobGameTests {
     @GameTest(template = "range", timeoutTicks = 100, batch = "fob_height")
     public static void baseSitsWhereYouStand(GameTestHelper h) {
         var sl = h.getLevel();
-        BlockPos stand = h.absolutePos(new BlockPos(4, 1, 6)).offset(-6000, 0, 0);
-        for (int x = -12; x <= 12; x++)
-            for (int z = -12; z <= 12; z++) sl.getChunk((stand.getX() >> 4) + x, (stand.getZ() >> 4) + z);
-        int ground = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, stand.getX(), stand.getZ()) - 1;
-        int y = de.masbw.fob.FobManager.testSurveyHeight(sl, new BlockPos(stand.getX(), ground + 1, stand.getZ()));
-        h.assertTrue(ground < sl.getSeaLevel() - 10, "Testgelände liegt tief: Boden " + ground + ", Meer " + sl.getSeaLevel());
-        h.assertTrue(y == ground, "Basis auf Höhe " + y + ", Boden " + ground);
-        h.succeed();
+        // die flache Testwelt hat Dörfer: liegt eins mit Brunnen oder Feldern im Kern, kommt die Basis zu Recht auf
+        // Meereshöhe. Darum eine trockene Stelle suchen (höchstens vier Versuche, je 1500 Blöcke weiter)
+        for (int tryNo = 0; tryNo < 4; tryNo++) {
+            BlockPos stand = h.absolutePos(new BlockPos(4, 1, 6)).offset(-6000, 0, tryNo * 1500);
+            for (int x = -12; x <= 12; x++)
+                for (int z = -12; z <= 12; z++) sl.getChunk((stand.getX() >> 4) + x, (stand.getZ() >> 4) + z);
+            int ground = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, stand.getX(), stand.getZ()) - 1;
+            double[] r = de.masbw.fob.FobManager.testSurvey(sl, new BlockPos(stand.getX(), ground + 1, stand.getZ()));
+            if (r[1] > 0) continue;
+            h.assertTrue(ground < sl.getSeaLevel() - 10, "Testgelände liegt tief: Boden " + ground + ", Meer " + sl.getSeaLevel());
+            h.assertTrue((int) r[0] == ground, "Basis auf Höhe " + (int) r[0] + ", Boden " + ground);
+            h.succeed();
+            return;
+        }
+        h.fail("keine trockene Stelle gefunden");
     }
 
     /**
@@ -217,6 +224,62 @@ public class FobGameTests {
             de.masbw.fob.FobManager.pretendStage(sl, "motor_pool_1", had);
             de.masbw.fob.FobManager.restoreBase(sl, old);
         }
+        h.succeed();
+    }
+
+    /**
+     * Flugfeld-Terminals: jeder Hangar und jede große Abstellfläche hat ein eigenes Terminal, auf den großen Flächen steht
+     * nichts (kein Block über dem Boden), das Hangar-Terminal bietet A-10 und Ju 87 an, das an der großen Fläche nur, was
+     * in keinen Hangar passt, der Tower alles.
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_plan")
+    public static void airfieldTerminalsPerSpot(GameTestHelper h) {
+        var sl = h.getLevel();
+        FobPlan plan = FobPlan.get(sl.getServer());
+        List<String> problems = new ArrayList<>();
+        for (String stage : new String[]{"airfield_1", "airfield_2"}) {
+            FobPiece piece = FobPiece.get(sl.getServer(), stage);
+            List<int[]> terminals = new ArrayList<>();
+            List<net.minecraft.world.phys.AABB> solid = new ArrayList<>();
+            for (int i = 0; i < piece.blocks.length; i += 4) {
+                var st = piece.palette[piece.blocks[i + 3]];
+                if (st.getBlock() instanceof de.masbw.fob.VehicleTerminalBlock) terminals.add(new int[]{piece.blocks[i], piece.blocks[i + 2]});
+                var shape = st.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+                if (piece.blocks[i + 1] >= 0 && !shape.isEmpty()) solid.add(shape.bounds().move(piece.blocks[i], piece.blocks[i + 1], piece.blocks[i + 2]));
+            }
+            for (int[] sp : plan.spots.getOrDefault(stage, List.of())) {
+                if (sp[7] != 3 && sp[7] != 4) continue;
+                var box = new net.minecraft.world.phys.AABB(sp[0], 0, sp[1], sp[2] + 1, 12, sp[3] + 1);
+                long own = terminals.stream().filter(t -> box.inflate(2, 0, 2).contains(t[0] + 0.5, 0.5, t[1] + 0.5)).count();
+                if (own != 1) problems.add(stage + ": Platz " + sp[0] + "," + sp[1] + " hat " + own + " Terminals");
+                if (sp[7] == 4) solid.stream().filter(box::intersects).findFirst()
+                        .ifPresent(b -> problems.add(stage + ": auf der großen Fläche " + sp[0] + "," + sp[1] + " steht etwas bei " + b));
+            }
+        }
+        // was die Terminals anbieten (in einer vorgetäuschten Basis, ohne Blöcke)
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0));
+        Object[] old = de.masbw.fob.FobManager.pretendBase(sl, home, home.getY());
+        boolean had = de.masbw.fob.FobManager.pretendStage(sl, "airfield_1", true);
+        try {
+            var f = VehicleWorkshop.facility(sl, "air");
+            var a10 = SbwVehicles.type("a_10a");
+            var ju87 = SbwVehicles.type("ju_87");
+            int[] hg = plan.spots.get("airfield_1").stream().filter(x -> x[7] == 3).findFirst().orElseThrow();
+            int[] st = plan.spots.get("airfield_1").stream().filter(x -> x[7] == 4).findFirst().orElseThrow();
+            var hangarSpot = VehicleWorkshop.homeSpot(sl, f, de.masbw.fob.FobManager.world(sl, hg[0] + 3, 0, hg[1]));
+            var standSpot = VehicleWorkshop.homeSpot(sl, f, de.masbw.fob.FobManager.world(sl, st[2] + 1, 0, (st[1] + st[3]) / 2));
+            var towerSpot = VehicleWorkshop.homeSpot(sl, f, de.masbw.fob.FobManager.world(sl, 101, 0, 93));
+            h.assertTrue(hangarSpot != null && hangarSpot.kind() == 3, "das Hangar-Terminal gehört zum Hangar");
+            h.assertTrue(standSpot != null && standSpot.kind() == 4, "das Terminal am Rand gehört zur großen Fläche");
+            h.assertTrue(towerSpot == null, "das Tower-Terminal gehört zu keinem Platz");
+            h.assertTrue(VehicleWorkshop.offersAt(sl, f, hangarSpot, a10) && VehicleWorkshop.offersAt(sl, f, hangarSpot, ju87), "Hangar: A-10 und Ju 87");
+            h.assertTrue(!VehicleWorkshop.offersAt(sl, f, standSpot, a10) && !VehicleWorkshop.offersAt(sl, f, standSpot, ju87), "große Fläche: nicht A-10 und Ju 87");
+            h.assertTrue(VehicleWorkshop.offersAt(sl, f, null, a10), "Tower: alles");
+        } finally {
+            de.masbw.fob.FobManager.pretendStage(sl, "airfield_1", had);
+            de.masbw.fob.FobManager.restoreBase(sl, old);
+        }
+        h.assertTrue(problems.isEmpty(), String.join("; ", problems));
         h.succeed();
     }
 
