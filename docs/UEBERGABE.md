@@ -232,21 +232,13 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   * **Erledigt:** Chunky 1.3.146 (`chunky_version=4FTDk9wv`, neueste Forge-1.20.1-Fassung), in `modpack.py`, `-PmitAllem`
     und `modsOrdner`. Start mit allen Paket-Mods bis ins Menü geprüft. Distant Horizons warnt beim Start, Chunky könne
     Löcher in die LODs reißen (README sagt dazu etwas).
-* [ ] **C3** Veröffentlichung 0.10.x (teilweise, siehe unten):
-  1. Tests grün.
-  2. `./gradlew modpack` baut `build/Modern-Arms-SBW-<v>.mrpack` und `pack/manifest.json`.
-  3. `gh release create v<v> build/libs/masbw-<v>.jar` (Tag auf dem Commit mit den Skripten, das Manifest verweist
-     auf `raw.githubusercontent.com/.../v<v>/tools/karte/...` und auf das Release-Jar).
-  4. `pack/manifest.json` committen und pushen.
-  5. Prüfen: Alle URLs im Manifest liefern 200 (curl -I), die SHA-1 stimmen.
-  6. `./gradlew modsOrdner` und Zip bauen, beides dem Besitzer schicken.
-  7. Erklären: einmal neue `.mrpack` importieren, `saves` mitnehmen; danach reicht `Update.bat` im Profilordner.
-  * **Stand 14.12.:** 1, 2 und 6 erledigt (`.mrpack` und Zip dem Besitzer geschickt). 3 ging nicht: Das Pushen des Tags
-    lehnt die Sitzung ab (HTTP 403 der Git-Weiterleitung), und das Anlegen des Releases über die REST-API hat der
-    Auto-Modus blockiert. Release gehört auf Commit `f7fe4b6` (Stand der Skripte) oder einen späteren mit denselben
-    `tools/karte`/`tools/lostcities`. Darum auch 4 und 5 offen: `pack/manifest.json` erst committen, wenn das Release
-    mit `masbw-0.10.0.jar` steht, sonst zeigt `Update.bat` auf ein fehlendes Jar. Danach `./gradlew modpack` neu
-    (gleiches Jar, gleiche SHA-1 prüfen), Manifest committen, URLs mit `curl -I` prüfen.
+* [x] **C3** Veröffentlichung 0.10.0 (für den Besitzer, ohne GitHub-Release):
+  * Es gibt keine GitHub-Releases (Wunsch des Besitzers: nur für ihn; Tags pushen geht aus der Sitzung ohnehin nicht).
+    `./gradlew modpack` schreibt jetzt `pack/manifest.json` **und** `pack/dateien` (Addon-Jar, Skripte, Lost-Cities-
+    Profile). Beides zusammen committen und nach `main` pushen: `Update.bat` lädt von `raw.githubusercontent.com/.../main/pack/dateien`.
+  * Nach dem Push prüfen: jede URL im Manifest liefert 200 und die SHA-1 stimmt (am 14.12. für 0.10.0: 44 Dateien, 0 Fehler).
+  * `.mrpack` und `modsOrdner`-Zip dem Besitzer schicken. Bestehendes Profil: `Update.bat` in den Profilordner legen und
+    starten, kein Neuanlegen nötig.
 * [x] **C4** README auf Stand 0.10 bringen: Söldnerposten-Tabelle prüfen, Fahrzeughalle ohne die ausgemisteten
   Fahrzeuge, Basisverteidigung (B1), Test-Zeile.
 

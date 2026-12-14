@@ -29,8 +29,8 @@ Addon, das Karten-Skript und unser Lost-Cities-Profil `endzeit` stecken im Paket
 doppelklicken: Es findet den `saves`-Ordner des Profils von selbst.
 
 **Ein-Klick-Update:** Im Profilordner liegt `Update.bat`. Spiel schließen, doppelklicken: Es holt die aktuelle Liste
-(`pack/manifest.json` hier im Repo) und lädt nur, was sich geändert hat. Das Addon kommt aus dem GitHub-Release der
-Version, die anderen Mods von Modrinth, jede Datei mit Prüfsumme. Was eine frühere Fassung mitgebracht hat und nicht
+(`pack/manifest.json` hier im Repo) und lädt nur, was sich geändert hat. Das Addon und die Skripte kommen aus
+`pack/dateien` hier im Repo, die anderen Mods von Modrinth, jede Datei mit Prüfsumme. Was eine frühere Fassung mitgebracht hat und nicht
 mehr dazugehört, löscht es, auch alte `masbw-…jar`. Eigene Mods, Welten, Einstellungen und Shader-Einstellungen bleiben,
 wie sie sind. Wer will, trägt es in der Modrinth App beim Profil unter *Einstellungen → Launch hooks → Pre-launch* ein
 (`Update.bat leise`), dann läuft es vor jedem Start (nicht ausprobiert). Für ein Profil aus einem älteren Paket ohne
