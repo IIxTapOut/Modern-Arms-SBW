@@ -276,4 +276,18 @@ public class WorldGameTests {
         }
         h.succeed();
     }
+
+    /** Keine Baby-Zombies: ein Baby-Zombie kommt als Erwachsener in die Welt. */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "world_baby")
+    public static void noBabyZombies(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        Zombie z = EntityType.ZOMBIE.create(sl);
+        z.setBaby(true);
+        Vec3 q = CombatGameTests.at(h, 4, 6);
+        z.moveTo(q.x, q.y, q.z, 0f, 0f);
+        sl.addFreshEntity(z);
+        h.assertFalse(z.isBaby(), "erwachsen");
+        z.discard();
+        h.succeed();
+    }
 }

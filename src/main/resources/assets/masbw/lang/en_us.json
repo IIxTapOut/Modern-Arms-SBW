@@ -789,5 +789,7 @@
   "radio.masbw.order.hold_fire": "Return fire only",
   "message.masbw.trupp.joined": "%s joined your squad (%s in squad)",
   "message.masbw.trupp.left": "%s left your squad and stays here (%s in squad)",
-  "tooltip.masbw.radio.trupp": "Right-click one of your soldiers: add to or remove from your squad. Orders then go to the squad only."
+  "tooltip.masbw.radio.trupp": "Right-click one of your soldiers: add to or remove from your squad. Orders then go to the squad only.",
+  "masbw.configuration.babyZombies": "Baby zombies",
+  "masbw.configuration.babyZombies.tooltip": "Baby zombies (husks and drowned too). Off: every zombie is grown up, including those already around."
 }

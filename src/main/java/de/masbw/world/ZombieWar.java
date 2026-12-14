@@ -22,7 +22,13 @@ public final class ZombieWar {
 
     @SubscribeEvent
     public static void join(EntityJoinLevelEvent e) {
-        if (e.getLevel().isClientSide() || !(e.getEntity() instanceof Zombie z) || !Config.ZOMBIES_VS_ALL.get()) return;
+        if (e.getLevel().isClientSide() || !(e.getEntity() instanceof Zombie z)) return;
+        // keine Baby-Zombies (einstellbar): erwachsen machen, auch die schon gespeicherten; das Huhn darunter bleibt allein
+        if (z.isBaby() && !Config.BABY_ZOMBIES.get()) {
+            z.setBaby(false);
+            if (z.getVehicle() instanceof net.minecraft.world.entity.animal.Chicken) z.stopRiding();
+        }
+        if (!Config.ZOMBIES_VS_ALL.get()) return;
         // nur einmal je Zombie, auch wenn er die Welt wechselt oder neu dazukommt
         for (var g : z.targetSelector.getAvailableGoals()) if (g.getGoal() instanceof Hunt) return;
         // gleiche Stufe wie Dorfbewohner (3): Spieler (2) bleiben das liebste Ziel

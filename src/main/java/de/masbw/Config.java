@@ -98,6 +98,9 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue CITY_ONLY_ZOMBIES = B
             .comment("In der Stadt werden Skelette, Creeper, Spinnen, Endermen und Hexen meist durch Zombies ersetzt.")
             .define("cityOnlyZombies", true);
+    public static final ForgeConfigSpec.BooleanValue BABY_ZOMBIES = B
+            .comment("Baby-Zombies (auch Baby-Wüstenzombies und -Ertrunkene). Aus: jeder Zombie ist erwachsen, auch die schon da sind.")
+            .define("babyZombies", false);
     public static final ForgeConfigSpec.IntValue SHOT_ALERT = B
             .comment("Ein Schuss lockt Zombies bis zu so vielen Blöcken an, mit Schalldämpfer ein Viertel. 0 = aus.")
             .defineInRange("shotAlert", 40, 0, 96);

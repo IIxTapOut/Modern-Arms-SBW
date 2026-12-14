@@ -811,5 +811,7 @@
   "radio.masbw.order.hold_fire": "Nur erwidern",
   "message.masbw.trupp.joined": "%s ist jetzt im Trupp (%s im Trupp)",
   "message.masbw.trupp.left": "%s hat den Trupp verlassen und bleibt hier (%s im Trupp)",
-  "tooltip.masbw.radio.trupp": "Rechtsklick auf einen eigenen Soldaten: in den Trupp aufnehmen oder entlassen. Befehle gehen dann nur an den Trupp."
+  "tooltip.masbw.radio.trupp": "Rechtsklick auf einen eigenen Soldaten: in den Trupp aufnehmen oder entlassen. Befehle gehen dann nur an den Trupp.",
+  "masbw.configuration.babyZombies": "Baby-Zombies",
+  "masbw.configuration.babyZombies.tooltip": "Baby-Zombies (auch Baby-Wüstenzombies und -Ertrunkene). Aus: jeder Zombie ist erwachsen, auch die schon da sind."
 }
