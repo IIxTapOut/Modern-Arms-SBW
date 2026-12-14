@@ -360,3 +360,12 @@ Neu auf `main`, alles mit Test (zuletzt 82/82 grün):
   Karte rot/gelb/grün (`MapMarker.Kind.DISTRICT`, `MilitaryMapScreen.drawDistricts`). Die Kartendarstellung ist nicht
   fotografiert (Militärkarte braucht einen Spieler im Client); im Spiel einmal ansehen.
 * Abgelehnt vom Besitzer: Funkunterstützung, Plündertrupp, VVP-Rüstung beschaffbar machen. Nationen „erstmal weg“.
+* [x] **Beute und Wirtschaft** (14.12. abends): Stadtbeute mit Schrott und Schätzen (`CityLoot.Kind.SCRAP/TREASURE`,
+  Thema `lostcity` für Lost Cities und Verliese), **Quartiermeister** im Nachschublager (`entity/QuartermasterEntity`,
+  `QuartermasterTrades`, `fob/Quartermaster`, Test `quartermasterInTheDepot`), Söldnerhändler mit 2 Rohstoffen,
+  schweres Waffenmodul ohne Netherit (`data/masbw/recipes/superbwarfare/heavy_armament_module.json`).
+  Gezählt in Mosslorn: rund 62.000 Behälter (19.000 Büro, 22.500 Wohnung, 12.800 ohne Tabelle, 141 Megastruktur,
+  115 Bücher). Skripte zum Nachrechnen gibt es nicht im Repo; die Zahlen stehen im README.
+  Der Quartiermeister ist im Spiel nicht fotografiert (Client startet, Menüfotos laufen).
+* Wackelige Tests am 14.12. abends je einmal rot, im nächsten Lauf grün: `antiTankPostHitsAnEnemyVehicle` (Stein in
+  der Sichtlinie bei z=10 der Teststrecke) und `soldierBeatsMercenary` (Soldat schoss nur 7 Mal).
