@@ -610,7 +610,10 @@ public final class FobManager {
         if (d <= 0) return j.baseY;
         if (d >= plan.blend || j.water[i] != 0) return Integer.MIN_VALUE;
         double t = d / plan.blend, s = t * t * (3 - 2 * t);
-        double wobble = noise(px, pz) * 2.5 * 4 * s * (1 - s);
+        // etwas Unruhe im Übergang, damit Böschungen natürlich aussehen; auf ebenem Land (Boden nah an der Basishöhe)
+        // entsprechend weniger, sonst entstehen dort grundlos Stufen
+        double rough = Math.min(1, Math.abs(j.ground[i] - j.baseY) / 4.0);
+        double wobble = noise(px, pz) * 2.5 * 4 * s * (1 - s) * rough;
         return (int) Math.round(j.baseY + (j.ground[i] - j.baseY) * s + wobble);
     }
 
@@ -647,7 +650,7 @@ public final class FobManager {
             WHITE = new DustParticleOptions(new Vector3f(0.95f, 0.95f, 0.95f), 2.5f);
 
     private static void outline(ServerLevel level, ServerPlayer p, FobPlan plan, Job j) {
-        int[] core = plan.zones.get("core"), air = plan.zones.get("airfield");
+        int[] core = plan.zones.get("core"), air = plan.zones.get("airfield_v2");
         rect(level, p, j, core[0], core[1], core[2], core[3], GREEN, 2);
         if (air != null) rect(level, p, j, air[0], air[1], air[2], air[3], YELLOW, 3);
         rect(level, p, j, core[0] - plan.blend, core[1] - plan.blend, core[2] + plan.blend, core[3] + plan.blend, WHITE, 4);
@@ -1035,7 +1038,10 @@ public final class FobManager {
         return m;
     }
 
-    /** Puts a standing building up anew on its levelled ground (no levelling, half the cost). */
+    /**
+     * Puts a standing building up anew (half the cost). Ground the plan now wants levelled for it and that is not yet
+     * (a zone added or grown since it was built: the Vorfeld of the defences, the larger airfield) is levelled first.
+     */
     private static void renewRequested(ServerPlayer p, ServerLevel level, Data d, String id) {
         FobPlan plan = FobPlan.get(level.getServer());
         FobPlan.Building b = plan.building(id);
@@ -1045,7 +1051,8 @@ public final class FobManager {
             return;
         }
         if (!pay(p, renewCost(b))) return;
-        startBuilding(level, p, b.id());
+        if (needsLevelling(d, b)) startLevelling(level, p, b.id(), b.level());
+        else startBuilding(level, p, b.id());
         level.playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.8f);
     }
 
@@ -1206,7 +1213,7 @@ public final class FobManager {
         }
         if (state(d, b) != 1) return;
         if (!pay(p, cost(b))) return;
-        if (!b.level().isEmpty() && !d.levelled.contains(b.level())) startLevelling(level, p, b.id(), b.level());
+        if (needsLevelling(d, b)) startLevelling(level, p, b.id(), b.level());
         else startBuilding(level, p, b.id());
         level.playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.8f);
         openMenu(p, table);
@@ -1216,10 +1223,29 @@ public final class FobManager {
      * A building on ground not levelled yet (the airfield): survey, level and blend that zone - the camp stays as it
      * is - then lay the building. Takes a while, like the founding; the base keeps its height.
      */
-    private static void startLevelling(ServerLevel level, @Nullable ServerPlayer p, String stage, String zone) {
+    /** Die Zonen, die ein Gebäude vorher einebnet (mehrere durch Komma getrennt, etwa die beiden Flanken). */
+    static List<String> zonesOf(FobPlan.Building b) {
+        List<String> out = new ArrayList<>();
+        for (String z : b.level().split(",")) if (!z.isBlank()) out.add(z.trim());
+        return out;
+    }
+
+    static boolean needsLevelling(Data d, FobPlan.Building b) {
+        for (String z : zonesOf(b)) if (!d.levelled.contains(z)) return true;
+        return false;
+    }
+
+    private static void startLevelling(ServerLevel level, @Nullable ServerPlayer p, String stage, String zones) {
         Data d = data(level);
         FobPlan plan = FobPlan.get(level.getServer());
-        int[] c = plan.zones.get(zone);
+        List<String> todo = new ArrayList<>();
+        int[] c = null;
+        for (String zone : zones.split(",")) {
+            int[] r = plan.zones.get(zone.trim());
+            if (r == null || d.levelled.contains(zone.trim())) continue;
+            todo.add(zone.trim());
+            c = c == null ? r.clone() : new int[]{Math.min(c[0], r[0]), Math.min(c[1], r[1]), Math.max(c[2], r[2]), Math.max(c[3], r[3])};
+        }
         if (c == null) return;
         Job j = new Job();
         j.owner = p == null ? null : p.getUUID();
@@ -1228,7 +1254,7 @@ public final class FobManager {
         j.baseY = d.baseY;
         j.stage = stage;
         j.extend = true;
-        j.level.add(zone);
+        j.level.addAll(todo);
         j.keep.addAll(d.levelled);
         j.gx0 = c[0] - plan.blend;
         j.gz0 = c[1] - plan.blend;
@@ -1294,10 +1320,24 @@ public final class FobManager {
         return de.masbw.Config.SOLDIER_LIMIT.get() + 4 * lv + Outposts.SOLDIERS * Outposts.working(level);
     }
 
+    /** Für die Tests: wie {@link #buildNow}, aber Einebnen und Bauen laufen sofort ganz durch (in diesem Tick). */
+    public static void buildNowComplete(ServerLevel level, String stage) {
+        buildNow(level, stage);
+        FobPlan plan = FobPlan.get(level.getServer());
+        Data d = data(level);
+        for (int guard = 0; d.job != null && guard < 1_000_000; guard++) {
+            Job j = d.job;
+            if (j.phase == Phase.SURVEY) survey(level, plan, j);
+            else if (j.phase == Phase.TERRAFORM) terraform(level, plan, j);
+            else if (j.phase == Phase.BUILD) build(level, plan, j);
+            if (j.phase == Phase.DONE) complete(level, plan, d, j);
+        }
+    }
+
     /** For tests: put up a building of the plan right away, without paying (levelling first where it needs to). */
     public static void buildNow(ServerLevel level, String stage) {
         FobPlan.Building b = FobPlan.get(level.getServer()).building(stage);
-        if (b != null && !b.level().isEmpty() && !data(level).levelled.contains(b.level())) startLevelling(level, null, stage, b.level());
+        if (b != null && needsLevelling(data(level), b)) startLevelling(level, null, stage, b.level());
         else startBuilding(level, null, stage);
     }
 
