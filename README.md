@@ -328,6 +328,12 @@ Fläche. Das Terminal im Tower baut weiter alles auf den ersten freien Platz. Ha
 Block steht im Weg (geprüft im Test). Beim ausgebauten Flugfeld (Stufe 2) liegt der hintere Zaun drei Blöcke weiter
 hinten, damit die Wachtürme nicht in die großen Flächen ragen.
 
+Die Teile dafür entstehen in Survival an der Werkbank: SBW-Motoren, Stahl- und Hartmetallblöcke, Akkus und
+Waffenmodule (aus Eisen, Bleiglanz, Scheelit/Wolfram und Silber, die Erze bringt SBW mit). Die **Triebwerksfans** und
+**Strahltriebwerke** von AshVehicle gab es nur am SBW-Montagetisch; das Addon fügt Werkbank-Rezepte hinzu (4 große
+Propeller um einen Stahlbarren = 2 Fans; 2 Stahlbarren, 2 Fans, Wolframstab und großer Motor = 1 Strahltriebwerk).
+Ausreißer: Der M1A1 Abrams von AshVehicle will 50 Stahlblöcke, die anderen Kampfpanzer 2 bis 5.
+
 Das **Flugfeld** baut 29 Flugzeuge: A-10 und Ju 87 von SBW, alle anderen von **AshVehicle**. Was in einen Hangar passt,
 baut das Hangar-Terminal; C-130, AC-130, B-2 und B-52 bauen die Terminals an den großen Flächen. Die Hangars sind
 rechteckige Schutzbauten mit flachem Dach, die Flugzeuge rollen von dort direkt auf den Rollweg. Stufe 2 des Flugfelds
