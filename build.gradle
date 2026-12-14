@@ -45,6 +45,8 @@ legacyForge {
         }
         configureEach {
             logLevel = org.slf4j.event.Level.INFO
+            // -Pspeicher=4G: mehr Arbeitsspeicher für das Spiel (große Karten, Lost Cities)
+            if (project.hasProperty('speicher')) jvmArgument "-Xmx${project.speicher}"
         }
     }
 
@@ -101,6 +103,10 @@ configurations {
     empfohleneMods { canBeConsumed = false; canBeResolved = true; transitive = false }
     // Zombies: schlauere Zombies und Hordennächte (optional, passen zum Addon)
     zombieMods { canBeConsumed = false; canBeResolved = true; transitive = false }
+    // Endzeit: Städte und Ruinen in neu erzeugtem Gelände (The Lost Cities + Keerdm), optional
+    endzeitMods { canBeConsumed = false; canBeResolved = true; transitive = false }
+    // Aussehen: zufällige Zombie-Texturen und -Modelle (nur im Spiel selbst, nicht auf dem Server)
+    optikMods { canBeConsumed = false; canBeResolved = true; transitive = false }
     // nur mit einer Grafikkarte, die OpenGL 4.6 kann (sonst startet Forge gar nicht): extra Ordner
     zusatzMods { canBeConsumed = false; canBeResolved = true; transitive = false }
 }
@@ -117,6 +123,8 @@ dependencies {
     modRuntimeOnly "maven.modrinth:snassets-library-particles:${snassets_version}"
     modRuntimeOnly "maven.modrinth:xaeros-world-map:${xaero_wm_version}"
     modRuntimeOnly "maven.modrinth:patchouli:${patchouli_version}"
+    // The Lost Cities: nur zum Kompilieren (fragt, ob ein Chunk Stadt ist); zur Laufzeit optional
+    modCompileOnly "maven.modrinth:the-lost-cities:${lostcities_version}"
     // SBW ist in Kotlin geschrieben: Java braucht die Stdlib für Signaturen (Function0, Companion …)
     compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_version}"
     devtestCompileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_version}"
@@ -142,6 +150,12 @@ dependencies {
     zombieMods "maven.modrinth:coroutil:${coroutil_version}"
     zombieMods "maven.modrinth:the-hordes:${hordes_version}"
     zombieMods "maven.modrinth:atlas-lib:${atlas_lib_version}"
+    endzeitMods "maven.modrinth:the-lost-cities:${lostcities_version}"
+    endzeitMods "maven.modrinth:immersive-weathering:${immersive_weathering_version}"
+    endzeitMods "maven.modrinth:moonlight:${moonlight_version}"
+    endzeitMods "maven.modrinth:keerdm-zombie-apocolypse-essentials:${keerdm_version}"
+    optikMods "maven.modrinth:entitytexturefeatures:${etf_version}"
+    optikMods "maven.modrinth:entity-model-features:${emf_version}"
     zusatzMods "maven.modrinth:mixinbooster:${mixinbooster_version}"
     zusatzMods "curse.maven:accelerated-rendering-1314021:${accelerated_rendering_file}"
 }
@@ -158,7 +172,8 @@ tasks.register('modsOrdner') {
     def karte = layout.buildDirectory.dir('karte')
     // ohne Eingaben hielte Gradle den Ordner für aktuell, auch wenn sich das Addon geändert hat
     inputs.files tasks.named('reobfJar')
-    inputs.files configurations.pflichtMods, configurations.empfohleneMods, configurations.zombieMods, configurations.zusatzMods
+    inputs.files configurations.pflichtMods, configurations.empfohleneMods, configurations.zombieMods, configurations.zusatzMods,
+            configurations.endzeitMods, configurations.optikMods
     inputs.dir 'tools/karte'
     outputs.dirs ziel, zusatz, karte
     doLast {
@@ -169,6 +184,8 @@ tasks.register('modsOrdner') {
             from configurations.pflichtMods
             from configurations.empfohleneMods
             from configurations.zombieMods
+            from configurations.endzeitMods
+            from configurations.optikMods
         }
         copy {
             into zusatz
@@ -190,9 +207,20 @@ ${configurations.empfohleneMods.resolve().collect { '  ' + it.name }.join('\n')}
 
 Oculus (Shader) braucht Embeddium; beide liegen hier.
 
-Zombies (optional, dürfen weg): Zombie Awareness macht Zombies schlauer (riechen Blut, hören Schüsse, sehen Licht),
-The Hordes schickt in manchen Nächten Horden gegen die Basis. CoroUtil und Atlas Lib brauchen die beiden.
+Zombies (optional, dürfen weg): Zombie Awareness macht Zombies schlauer (riechen Blut, sehen Licht, hören Kisten und
+Explosionen), The Hordes schickt in manchen Nächten Horden gegen die Basis. CoroUtil und Atlas Lib brauchen die beiden.
 ${configurations.zombieMods.resolve().collect { '  ' + it.name }.join('\n')}
+
+Endzeit (optional, dürfen zusammen weg): The Lost Cities baut in neu erzeugtem Gelände verlassene Städte, Keerdm's
+Zombie Apocalypse Essentials macht sie zu Ruinen mit Autowracks und TaCZ-Waffen in den Kisten. Immersive Weathering und
+Moonlight braucht Keerdm.
+${configurations.endzeitMods.resolve().collect { '  ' + it.name }.join('\n')}
+
+Aussehen (optional): Entity Texture Features und Entity Model Features, damit das Ressourcenpaket Bray's Zombie
+Overhaul (von Modrinth, in den resourcepacks-Ordner) jedem Zombie ein eigenes Aussehen gibt.
+${configurations.optikMods.resolve().collect { '  ' + it.name }.join('\n')}
+
+Einfacher geht es mit der Modrinth App: Modern-Arms-SBW-<Version>.mrpack importieren, dann lädt sie alles selbst.
 
 Zusatz im Ordner mods-zusatz (nur mit einer Grafikkarte, die OpenGL 4.6 kann - sonst startet das Spiel nicht;
 auf dem Mac nie): Accelerated Rendering zeichnet Wesen und Fahrzeuge schneller, die GeckoLib-Modelle von SBW und
@@ -239,6 +267,23 @@ tasks.register('karteHolen') {
     }
 }
 
+// ./gradlew modpack: das Modrinth-Paket build/Modern-Arms-SBW-<Version>.mrpack (tools/modpack.py). In der Modrinth App
+// "Profil hinzufügen" -> "Aus Datei importieren": die App lädt alle Mods, Shader und das Ressourcenpaket selbst.
+tasks.register('modpack', Exec) {
+    group = 'build'
+    description = 'Baut das Modrinth-Paket (.mrpack).'
+    dependsOn 'reobfJar'
+    def jar = tasks.named('reobfJar').map { it.outputs.files.singleFile }
+    def ziel = layout.buildDirectory.file("Modern-Arms-SBW-${project.version}.mrpack")
+    inputs.files tasks.named('reobfJar'), 'gradle.properties', 'tools/modpack.py'
+    inputs.dir 'tools/karte'
+    outputs.file ziel
+    doFirst {
+        commandLine 'python3', 'tools/modpack.py', file('gradle.properties').path, jar.get().path, file('tools/karte').path,
+                ziel.get().asFile.path
+    }
+}
+
 // Die Testwelt: flach (wie bei den Vanilla-Tests) und jedes Mal neu, damit die Tests nicht im Gestein landen
 tasks.register('testWelt') {
     doLast {
@@ -262,6 +307,43 @@ tasks.register('testWelt') {
 tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn 'testWelt' }
 
 // ./gradlew runGameTestServer -PmitZombies (oder runClient): die Zombie-Mods mitladen, um das Zusammenspiel zu prüfen
+// -PmitAllem (runClient): alles, was im Modrinth-Paket steckt, um es zusammen zu starten. Ohne ImmediatelyFast: dessen
+// Jar enthält Klassen für Java 24, an denen das Umbenennen für die Entwicklungsumgebung scheitert, und ohne ETF und EMF: deren
+// Mixins nennen Ziele nur mit Forge-Namen (in der Entwicklungsumgebung nicht auffindbar). Im Spiel ist beides kein Problem.
+if (project.hasProperty('mitAllem')) {
+    dependencies {
+        for (k in ['zombie_awareness', 'coroutil', 'hordes', 'atlas_lib', 'lostcities', 'immersive_weathering', 'moonlight',
+                   'keerdm', 'embeddium', 'oculus', 'cloth_config', 'playeranimator', 'ferritecore',
+                   'modernfix', 'entityculling', 'memoryleakfix', 'badoptimizations', 'jei',
+                   'mezzconfig', 'distanthorizons']) {
+            def slug = [zombie_awareness: 'zombie-awareness', coroutil: 'coroutil', hordes: 'the-hordes', atlas_lib: 'atlas-lib',
+                        lostcities: 'the-lost-cities', immersive_weathering: 'immersive-weathering', moonlight: 'moonlight',
+                        keerdm: 'keerdm-zombie-apocolypse-essentials', etf: 'entitytexturefeatures', emf: 'entity-model-features',
+                        embeddium: 'embeddium', oculus: 'oculus', cloth_config: 'cloth-config', playeranimator: 'playeranimator',
+                        ferritecore: 'ferrite-core', modernfix: 'modernfix', immediatelyfast: 'immediatelyfast',
+                        entityculling: 'entityculling', memoryleakfix: 'memoryleakfix', badoptimizations: 'badoptimizations',
+                        jei: 'jei', mezzconfig: 'mezzconfig', distanthorizons: 'distanthorizons'][k]
+            modRuntimeOnly "maven.modrinth:${slug}:${project.property(k + '_version')}"
+        }
+    }
+}
+
+// -PmitEndzeit: The Lost Cities, Immersive Weathering, Moonlight und Keerdm mitladen
+if (project.hasProperty('mitEndzeit')) {
+    dependencies {
+        modRuntimeOnly "maven.modrinth:the-lost-cities:${lostcities_version}"
+        modRuntimeOnly "maven.modrinth:immersive-weathering:${immersive_weathering_version}"
+        modRuntimeOnly "maven.modrinth:moonlight:${moonlight_version}"
+        modRuntimeOnly "maven.modrinth:keerdm-zombie-apocolypse-essentials:${keerdm_version}"
+    }
+}
+// -PmitOptik (nur runClient): ETF und EMF
+if (project.hasProperty('mitOptik')) {
+    dependencies {
+        modRuntimeOnly "maven.modrinth:entitytexturefeatures:${etf_version}"
+        modRuntimeOnly "maven.modrinth:entity-model-features:${emf_version}"
+    }
+}
 if (project.hasProperty('mitZombies')) {
     dependencies {
         modRuntimeOnly "maven.modrinth:zombie-awareness:${zombie_awareness_version}"

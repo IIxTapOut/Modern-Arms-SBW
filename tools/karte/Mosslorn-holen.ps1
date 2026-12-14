@@ -26,9 +26,19 @@ $Weglassen = @("DistantHorizons.sqlite", "playerdata/", "stats/", "advancements/
                "paper-world.yml", "CLICKME")
 
 if ($Saves -eq "") {
+    # Liegt das Skript in einem Profil (daneben ein mods-Ordner, so legt es das Modrinth-Paket ab), dann dessen saves.
+    # Sonst ein Modrinth-App-Profil mit dem Addon, sonst der normale Launcher.
     $standard = Join-Path $env:APPDATA ".minecraft\saves"
+    if (Test-Path (Join-Path $PSScriptRoot "mods")) {
+        $standard = Join-Path $PSScriptRoot "saves"
+    } else {
+        $profile = Get-ChildItem (Join-Path $env:APPDATA "ModrinthApp\profiles") -Directory -ErrorAction SilentlyContinue |
+            Where-Object { Get-ChildItem (Join-Path $_.FullName "mods") -Filter "masbw-*.jar" -ErrorAction SilentlyContinue } |
+            Select-Object -First 1
+        if ($profile) { $standard = Join-Path $profile.FullName "saves" }
+    }
     Write-Host "Wohin soll die Karte? Enter = $standard"
-    Write-Host "(Für eine CurseForge-, Prism- oder ATLauncher-Instanz den saves-Ordner der Instanz angeben.)"
+    Write-Host "(Für eine andere Instanz deren saves-Ordner angeben.)"
     $eingabe = Read-Host "saves-Ordner"
     $Saves = if ($eingabe.Trim() -eq "") { $standard } else { $eingabe.Trim().Trim('"') }
 }
@@ -76,6 +86,16 @@ try {
     $zip.Dispose()
 }
 Remove-Item $Zip
+
+# Ist The Lost Cities im Profil, entstehen außerhalb der Karte (neues Gelände) Endzeit-Städte: Profil "tallbuildings",
+# wie es Keerdm's Zombie Apocalypse Essentials empfiehlt. Die Karte selbst bleibt, wie sie ist.
+$mods = Join-Path (Split-Path $Saves) "mods"
+if (Get-ChildItem $mods -Filter "lostcities-*.jar" -ErrorAction SilentlyContinue) {
+    $sc = Join-Path $Ziel "serverconfig"
+    New-Item -ItemType Directory -Force -Path $sc | Out-Null
+    Set-Content -Path (Join-Path $sc "lostcities-server.toml") -Encoding ASCII -Value "[profiles]`r`n`tselectedProfile = `"tallbuildings`"`r`n"
+    Write-Host "The Lost Cities: außerhalb der Karte entstehen Endzeit-Städte."
+}
 
 Write-Host ""
 Write-Host "Fertig: $Ziel" -ForegroundColor Green

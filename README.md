@@ -22,7 +22,32 @@ Minecraft **1.20.1** mit **Forge 47.4** (getestet mit 47.4.29).
 | Embeddium + Oculus | 0.3.31 / 1.8.0 | empfohlen (Shader, von TaCZ empfohlen) |
 | Accelerated Rendering + MixinBooster | 1.0.9 / 0.1.3 | Zusatz, nur mit OpenGL 4.6 (sonst startet Forge nicht, auf dem Mac nie) |
 
-**Alles auf einmal:** `./gradlew modsOrdner` legt das Addon, die Pflicht- und die empfohlenen Mods in `build/mods` ab:
+**Am einfachsten: das Modrinth-Paket.** `./gradlew modpack` baut `build/Modern-Arms-SBW-<Version>.mrpack`. In der
+Modrinth App links auf **+** (Profil hinzufügen) → **Aus Datei importieren** → die `.mrpack` wählen. Die App legt ein
+neues Profil mit Forge 1.20.1 an und lädt alle Mods, die Shader und das Zombie-Ressourcenpaket selbst von Modrinth; das
+Addon und das Karten-Skript stecken im Paket. Danach im Profilordner (*Ordner öffnen*) `Mosslorn-holen.bat`
+doppelklicken: Es findet den `saves`-Ordner des Profils von selbst. Eine neue Version: neue `.mrpack` importieren
+(neues Profil) und den Ordner `saves` aus dem alten Profil mitnehmen, oder nur die neue `masbw-…jar` in den
+`mods`-Ordner des Profils legen (die alte löschen).
+
+| Im Modrinth-Paket | |
+|---|---|
+| Pflicht | Superb Warfare, Vintage Vehicle Pack, TaCZ, Kotlin for Forge, Curios, GeckoLib, SnAssets Particles, Xaero's World Map |
+| empfohlen | Patchouli, Cloth Config, Player Animator, Embeddium, Oculus |
+| Zombies | Zombie Awareness (+ CoroUtil), The Hordes (+ Atlas Lib) |
+| Endzeit | The Lost Cities, Keerdm's Zombie Apocalypse Essentials (TaCZ), Immersive Weathering, Moonlight |
+| Aussehen | Entity Texture Features, Entity Model Features, Bray's Zombie Overhaul (Ressourcenpaket) |
+| Leistung, Komfort | FerriteCore, ModernFix, ImmediatelyFast, Entity Culling, Memory Leak Fix, BadOptimizations, JEI (+ MezzConfig), Distant Horizons |
+| Shader | Bliss, Hysteria |
+
+Nicht dabei, obwohl im Profil *Modded Military*: Sinytra Connector, Forgified Fabric API und Continuity. Connector lädt
+Fabric-Mods in Forge; mit SBW, TaCZ und GeckoLib ist das ein häufiger Absturzgrund, und Continuity (verbundene
+Glastexturen) braucht das Paket nicht. Accelerated Rendering liegt nur auf CurseForge und kommt nicht mit.
+Getestet: Das Spiel startet mit allen Mods des Pakets bis ins Hauptmenü, außer ImmediatelyFast, Entity Texture Features
+und Entity Model Features, die sich in der Entwicklungsumgebung nicht laden lassen (ihre Jars sind nur für das echte
+Spiel gemacht).
+
+**Alles auf einmal ohne Modrinth:** `./gradlew modsOrdner` legt das Addon, die Pflicht- und die empfohlenen Mods in `build/mods` ab:
 den Inhalt in den `mods`-Ordner kopieren. Accelerated Rendering und MixinBooster liegen getrennt in
 `build/mods-zusatz`; die nur dazulegen, wenn die Grafikkarte OpenGL 4.6 kann. `LIESMICH.txt` sagt, was wozu gehört.
 Getestet: Das Spiel startet mit allen Pflicht- und empfohlenen Mods bis ins Hauptmenü.
@@ -52,7 +77,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.8)
+## Was drin ist (Stand 0.9)
 
 ### Soldaten
 
@@ -356,6 +381,31 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   die Welle einmal von 25 auf **12** Zombies, wenn der Wert noch auf Werkseinstellung steht (`config/masbw-horden.txt`
   löschen = noch einmal prüfen).
 
+### Endzeit-Städte (The Lost Cities)
+
+Optional, im Modrinth-Paket dabei: **The Lost Cities** baut in neu erzeugtem Gelände verlassene Städte,
+**Keerdm's Zombie Apocalypse Essentials** (TaCZ-Fassung) macht daraus Ruinen mit Autowracks auf den Autobahnen,
+Stromleitungen und Windrädern und legt TaCZ-Waffen und -Munition in die Stadtkisten. Keerdm braucht Immersive
+Weathering und Moonlight.
+
+* **Mosslorn:** Die Karte bleibt, wie sie ist; nur das Gelände außerhalb, das erst beim Spielen entsteht, bekommt
+  Städte. `Mosslorn-holen.bat` schreibt dazu, wenn Lost Cities im Profil ist, in die Welt
+  `serverconfig/lostcities-server.toml` mit dem Profil `tallbuildings` (das empfiehlt Keerdm). Ausprobiert auf der
+  echten Karte: Lost Cities ist aktiv, die Karte wird als Sperrzone erkannt, weit draußen entstehen Stadt-Chunks.
+* **Neue Welten:** Beim Erstellen unter *Weitere Weltoptionen* den Knopf *Cities* drücken und ein Profil wählen.
+* **Lost-Cities-Städte zählen wie die Stadt einer Karte:** keine Aufträge, Außenposten oder Basis darin (die Gebäude
+  bleiben heil), dichtere Zombies, Stadtbeute in den Stadtkisten (`lostcitychest`) und U-Bahn-Kisten.
+* Die Basis also außerhalb einer Stadt planen; der Planer lehnt Flächen ab, die eine Stadt berühren.
+
+### Aussehen
+
+Optional, im Modrinth-Paket dabei: **Entity Texture Features** und **Entity Model Features** und das Ressourcenpaket
+**Bray's Zombie Overhaul**: Zombies sehen verschieden aus, je nach Zufall, Biom und Höhe. Das Paket ist im
+Modrinth-Profil gleich eingeschaltet (sonst *Optionen → Ressourcenpakete*).
+
+**Keine Baby-Zombies:** Das Addon macht jeden Zombie erwachsen (auch Wüstenzombies und Ertrunkene, auch die schon da
+sind); einstellbar auf der Seite *Gegner* (`babyZombies`).
+
 ## Einstellungen
 
 **Menü mit Schwierigkeit:** Es ist erreichbar über den Knopf *Konfiguration* in der Mod-Liste, über *Modern Arms SBW –
@@ -383,9 +433,12 @@ Alles steht auch in `config/masbw-common.toml`.
 ./gradlew runClient            # Spiel mit SBW, Vintage Vehicle Pack, TaCZ und allem, was sie brauchen
 ./gradlew runGameTestServer    # automatische Tests ohne Fenster (in einer flachen Testwelt)
 ./gradlew karteHolen           # Mosslorn nach run/saves (für runClient)
+./gradlew modpack              # das Modrinth-Paket build/Modern-Arms-SBW-<Version>.mrpack
 ```
 
-`-PmitZombies` lädt bei `runClient` und `runGameTestServer` Zombie Awareness und The Hordes mit.
+`-PmitZombies` lädt bei `runClient` und `runGameTestServer` Zombie Awareness und The Hordes mit, `-PmitEndzeit`
+Lost Cities und Keerdm, `-PmitAllem` (bei `runClient`) fast alles aus dem Modrinth-Paket; `-Pspeicher=3G` gibt dem Spiel
+mehr Arbeitsspeicher.
 
 Alle Mods kommen über das Modrinth-Maven, Accelerated Rendering über CurseForge (Curse Maven). Die Versionen stehen in
 `gradle.properties` (Modrinth-Versions-IDs).
