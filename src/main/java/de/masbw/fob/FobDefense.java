@@ -48,7 +48,8 @@ import java.util.UUID;
  *     Javelin-Flugkörper auf sie, alle {@link #AT_RELOAD} Ticks einen. Jeder Schuss kostet Munition und Strom
  *     (Diesel) der Basis. Setzt sich ein Spieler an das Gestell, schießt er selbst.</li>
  * </ul>
- * Strom kommt aus dem Diesel ({@link FobPower}), Granaten und Flugkörper aus dem Munitionsvorrat. Ein zerstörtes
+ * Strom kommt aus dem Diesel ({@link FobPower}). Die Geschütze der Basis schießen ohne Munitionsgrenze, solange sie
+ * Strom haben ({@link #feedGuns}); die Flugkörper der Panzerabwehr kosten Munition aus dem Vorrat. Ein zerstörtes
  * Geschütz wird nach einer ruhigen Weile neu aufgestellt.
  */
 @EventBusSubscriber(modid = MaSbw.MODID)
@@ -67,6 +68,11 @@ public final class FobDefense {
      * ein Kampfpanzer nach vier.
      */
     public static final float AT_WARHEAD = 0.3f;
+    /**
+     * Unbegrenzte Munition der Geschütze: alle {@link #FEED} Ticks liegt wieder so viel Schuss je Munitionssorte im
+     * Laderaum (HPJ-11: 1200 Schuss in der Minute, also 3 Sekunden Dauerfeuer; nachgefüllt wird jede Viertelsekunde).
+     */
+    public static final int FEED = 5, FEED_ROUNDS = 64;
     /** Leben, ab dem ein Monster groß genug für die Panzerabwehr ist (Verwüster, Wärter). */
     public static final float BIG_MONSTER = 60f;
 
@@ -108,6 +114,8 @@ public final class FobDefense {
     /** Panzerabwehr: die Gestelle der Basis und wann jedes wieder schießen darf. */
     private static final Map<UUID, Long> AT_POSTS = new HashMap<>();
     private static final Map<UUID, ItemStack> LAUNCHERS = new HashMap<>();
+    /** Die Geschütze der Basis (aufgestellt oder beim Nachsehen gefunden), für die Munition ohne Grenze. */
+    private static final java.util.Set<UUID> GUNS = new java.util.HashSet<>();
     /** Flugkörper in der Luft: wen sie treffen sollen und wo sie zuletzt waren. */
     private record Flight(UUID target, Vec3[] last) {}
     private static final Map<UUID, Flight> FLIGHTS = new HashMap<>();
@@ -122,6 +130,7 @@ public final class FobDefense {
         ServerLevel level = e.getServer().overworld();
         int t = e.getServer().getTickCount();
         if (!FLIGHTS.isEmpty()) follow(level);
+        if (t % FEED == 2 && !GUNS.isEmpty()) feedGuns(level);
         if (t % AT_LOOK == 5 && !AT_POSTS.isEmpty()) antiTank(level);
         if (t % CHECK != 0) return;
         if (!FobManager.data(level).founded()) return;
@@ -180,6 +189,7 @@ public final class FobDefense {
     public static void tend(ServerLevel level) {
         UUID owner = FobManager.owner(level);
         for (VehicleEntity t : level.getEntitiesOfClass(VehicleEntity.class, FobManager.area(level), x -> x.isAlive() && !x.isWreck() && posted(x))) {
+            GUNS.add(t.getUUID());
             if (t instanceof AutoAimableEntity a) {
                 if (owner != null && !owner.equals(a.getOwnerUUID())) a.setOwnerUUID(owner);
                 if (!a.getActive()) a.setActive(true);
@@ -245,7 +255,56 @@ public final class FobDefense {
         level.addFreshEntity(t);
         for (int i = 0; i < 3; i++) FobServices.service(t, List.of("arm"));
         if (role == Role.AT) AT_POSTS.put(t.getUUID(), 0L);
+        else GUNS.add(t.getUUID());
         return t;
+    }
+
+    /**
+     * Munition ohne Grenze für die Geschütze der Basis: Wer Strom hat (oder die Basis braucht keinen Diesel), bekommt
+     * jede Munitionssorte im Laderaum auf {@link #FEED_ROUNDS} Schuss aufgefüllt, ohne den Munitionsvorrat anzurühren.
+     * Ohne Strom bleibt es beim gewöhnlichen Nachladen aus dem Vorrat ({@link #tend}). Die Panzerabwehr schießt über die
+     * Feuerleitung und ist hier nicht dabei.
+     */
+    public static void feedGuns(ServerLevel level) {
+        for (var it = GUNS.iterator(); it.hasNext(); ) {
+            Entity e = level.getEntity(it.next());
+            if (e == null) continue;                            // nicht geladen
+            if (!(e instanceof VehicleEntity t) || !t.isAlive() || t.isWreck()) {
+                it.remove();
+                continue;
+            }
+            feed(t);
+        }
+    }
+
+    /** Füllt ein Geschütz auf, wenn es Strom hat. Gibt zurück, ob es Strom hatte. Öffentlich für die Tests. */
+    public static boolean feed(VehicleEntity t) {
+        if (FobFuel.needed() && t.getMaxEnergy() > 0 && t.getEnergy() <= 0) return false;
+        for (var d : t.getGunDataMap().values()) {
+            var consumers = d.get(com.atsuishio.superbwarfare.data.gun.GunProp.AMMO_CONSUMER);
+            if (consumers == null) continue;
+            for (var c : consumers) {
+                ItemStack ammo = c.stack();
+                int perItem = 1;
+                if (c.getType() == com.atsuishio.superbwarfare.data.gun.AmmoConsumer.AmmoConsumeType.PLAYER_AMMO && c.getPlayerAmmoType() != null) {
+                    var sup = c.getPlayerAmmoType().getItem();
+                    ammo = new ItemStack(sup);
+                    perItem = Math.max(1, sup.getAmmoToAdd());
+                }
+                if (ammo == null || ammo.isEmpty()) continue;
+                int have = perItem == 1 ? FobServices.count(t, ammo) : c.count(d, t);
+                if (have >= FEED_ROUNDS) continue;
+                int items = (FEED_ROUNDS - have + perItem - 1) / perItem;
+                FobServices.insert(t, ammo.copyWithCount(items));
+            }
+        }
+        return true;
+    }
+
+    /** Für die Tests: ein Geschütz der Basis bekannt machen (Munition ohne Grenze). */
+    public static void post(VehicleEntity t) {
+        t.getPersistentData().putBoolean("masbw_post", true);
+        GUNS.add(t.getUUID());
     }
 
     // ------------------------------------------------------------------ Panzerabwehr: die Feuerleitung
@@ -410,6 +469,7 @@ public final class FobDefense {
         AT_POSTS.clear();
         LAUNCHERS.clear();
         FLIGHTS.clear();
+        GUNS.clear();
     }
 
     /** Für die Tests: ein Gestell der Feuerleitung bekannt machen. */

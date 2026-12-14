@@ -142,6 +142,59 @@ public class SupplyGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * Basisverteidigung: ein HPJ-11 der Basis schießt mit Strom ohne Munitionsgrenze. Über 10 Sekunden auf zähe
+     * Wüstenzombies müssen es weit mehr Schuss sein als die vier Granaten, die früher im Laderaum lagen.
+     */
+    @GameTest(template = "range", timeoutTicks = 320, batch = "supply_ciws")
+    public static void baseGunsFireWithoutPause(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        de.masbw.fob.FobDefense.reset();
+        VehicleEntity gun = (VehicleEntity) SbwVehicles.type("hpj_11").create(sl);
+        Vec3 ga = CombatGameTests.at(h, 4, 0);
+        gun.moveTo(ga.x, ga.y, ga.z, 0f, 0f);
+        if (gun instanceof com.atsuishio.superbwarfare.entity.vehicle.base.AutoAimableEntity a) {
+            a.setOwnerUUID(java.util.UUID.randomUUID());
+            a.setActive(true);
+        }
+        gun.setEnergy(gun.getMaxEnergy());
+        sl.addFreshEntity(gun);
+        de.masbw.fob.FobDefense.post(gun);
+        List<Husk> husks = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            Husk z = EntityType.HUSK.create(sl);
+            Vec3 za = CombatGameTests.at(h, 1 + i * 2, 24);
+            z.moveTo(za.x, za.y, za.z, 180f, 0f);
+            z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+            z.setHealth(1000);
+            z.setNoAi(true);
+            z.setPersistenceRequired();
+            sl.addFreshEntity(z);
+            husks.add(z);
+        }
+        Set<java.util.UUID> shells = new HashSet<>();
+        var shellType = BuiltInRegistries.ENTITY_TYPE.get(new net.minecraft.resources.ResourceLocation("superbwarfare:small_cannon_shell"));
+        int[] tick = {0};
+        h.onEachTick(() -> {
+            if (tick[0]++ < 20) return;
+            if (tick[0] % de.masbw.fob.FobDefense.FEED == 0) de.masbw.fob.FobDefense.feedGuns(sl);
+            for (var e : sl.getEntities(shellType, gun.getBoundingBox().inflate(40), x -> true)) shells.add(e.getUUID());
+            if (tick[0] == 220) {
+                float hurt = 0;
+                for (Husk z : husks) hurt += 1000 - z.getHealth();
+                try {
+                    h.assertTrue(shells.size() >= 60, "in 10 Sekunden nur " + shells.size() + " Schuss (Schaden an den Zielen "
+                            + hurt + ", Laderaum " + FobServices.count(gun, new ItemStack(de.masbw.fob.SbwSupplies.sbw("small_shell_ap"))) + ")");
+                } finally {
+                    gun.discard();
+                    husks.forEach(Husk::discard);
+                    de.masbw.fob.FobDefense.reset();
+                }
+                h.succeed();
+            }
+        });
+    }
+
     /** MG-Stellungen: die Basis stellt auf jede Stellung einen MG-Schützen, der nicht zum Trupp zählt. */
     @GameTest(template = "range", timeoutTicks = 80, batch = "supply_mg")
     public static void mgPostsAreManned(GameTestHelper h) {
