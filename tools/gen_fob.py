@@ -23,10 +23,10 @@ MOD = 'masbw'
 M = lambda n: f'{MOD}:{n}'
 
 # ------------------------------------------------------------------ master plan
-W, D = 288, 200                       # whole plan, both sides of the airfield and the east annex included
+W, D = 288, 204                       # whole plan, both sides of the airfield and the east annex included
 CORE = (25, 0, 165, 84)               # x0, z0, x1, z1 (end exclusive): the part levelled when the base is founded
 AIRFIELD = (0, 84, 190, 165)          # reserved, levelled when the airfield is built
-AIRFIELD2 = (0, 165, 190, 200)        # beyond the runway, levelled when the airfield is extended
+AIRFIELD2 = (0, 165, 190, 204)        # beyond the runway, levelled when the airfield is extended
 PARK = (0, 0, 25, 84)                 # vehicle park west of the camp, beside the motor pool: levelled when built
 EAST = (165, 0, 288, 84)              # east annex beyond the helipads: shooting range and refinery, levelled when the first is built
 GATE_X = 95                           # centre of the main gate / main road
@@ -2165,6 +2165,8 @@ def hangar(p, x0, z0, x1, z1, number):
             p.set(x, y, z0, 'iron_bars')
     p.set(x0 + 2, 0, z0 + 1, 'smithing_table')
     p.set(x0 + 3, 0, z0 + 1, 'chest', {'facing': 'south'})
+    # das Terminal dieses Hangars an der Rückwand: baut, was in den Hangar passt, und stellt es hier hinein
+    p.set(x0 + 4, 0, z0 + 1, M('vehicle_terminal'), {'facing': 'south'})
     p.set(x1 - 2, 0, z0 + 1, 'barrel', {'facing': 'up'})
     p.set(x1 - 2, 0, z0 + 2, 'barrel', {'facing': 'up'})
     # dicht an der Wand: weiter innen stößt die A-10 (13,2 Spannweite) mit der Flügelspitze daran
@@ -2209,6 +2211,7 @@ def control_tower(p, x0, z0, x1, z1):
 
 
 MIRROR_Z = AIRFIELD_PLAN['runway'][1] + AIRFIELD_PLAN['runway'][3]      # z -> MIRROR_Z - z: the far side of the runway
+AF2_BACK = 3        # so weit liegt der hintere Zaun von Stufe 2 hinter dem gespiegelten vorderen
 FLIP = {'north': 'south', 'south': 'north'}
 
 
@@ -2255,6 +2258,10 @@ def flight_line(p, first_hangar=1):
             p.set(mid, -1, z, 'yellow_concrete')
         for x in range(mid - 3, mid + 4):
             p.set(x, -1, sz0 + 3, 'white_concrete')          # stop bar for the nose wheel
+        # das Terminal der Fläche am Rand zum Vorfeld, außerhalb der Fläche: baut die großen Flugzeuge
+        inner = sx1 if sx1 < a['apron'][0] else sx0             # die Seite zum Vorfeld
+        p.set(inner, 0, (sz0 + sz1) // 2, M('vehicle_terminal'), {'facing': 'east' if inner == sx1 else 'west'})
+        p.set(inner, 1, (sz0 + sz1) // 2, 'lantern')
     for i, (x0, z0, x1, z1) in enumerate(a['hangars']):
         hangar(p, x0, z0, x1, z1, first_hangar + i)
 
@@ -2268,7 +2275,9 @@ def airfield(level=1):
     a = AIRFIELD_PLAN
     fx0, fz0, fx1, fz1 = a['fence']
     if level >= 2:
-        fz1 = MIRROR_Z - fz0
+        # drei Blöcke weiter hinaus als gespiegelt: sonst stehen die hinteren Wachtürme (5 tief, Dach einen Block
+        # überstehend) auf den großen Flächen
+        fz1 = MIRROR_Z - fz0 + AF2_BACK
         # the old back fence and its two towers come down
         old = a['fence'][3]
         for x in range(fx0, fx1 + 1):
@@ -3542,7 +3551,7 @@ def plan():
         posts.append({'id': f'tower{i + 1}', 'stage': 'found', 'kind': 'tower', 'pos': [x + dx, 6, z + dz]})
     af = AIRFIELD_PLAN
     fx0, fz0, fx1, fz1 = af['fence']
-    for lv, zt in ((1, fz1 - 5), (2, MIRROR_Z - fz0 - 5)):
+    for lv, zt in ((1, fz1 - 5), (2, MIRROR_Z - fz0 + AF2_BACK - 5)):
         for k, xt in enumerate((fx0 + 1, fx1 - 5)):
             dx, dz = stand['north']
             posts.append({'id': f'airfield{lv}_{k + 1}', 'stage': f'airfield_{lv}', 'kind': 'tower',

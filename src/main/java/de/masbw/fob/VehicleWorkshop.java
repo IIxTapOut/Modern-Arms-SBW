@@ -270,6 +270,37 @@ public final class VehicleWorkshop {
         return level.getEntitiesOfClass(VehicleEntity.class, s.box()).isEmpty();
     }
 
+    /**
+     * Der Platz, zu dem ein Terminal gehört: der, in dem oder höchstens zwei Blöcke neben dem es steht (Hangar-Terminals,
+     * Terminals am Rand der großen Abstellflächen). null: das Terminal arbeitet für die ganze Anlage (Tower, Halle).
+     */
+    @Nullable
+    public static Spot homeSpot(ServerLevel level, @Nullable FobPlan.Facility f, BlockPos terminal) {
+        Vec3 c = Vec3.atBottomCenterOf(terminal).add(0, 0.5, 0);
+        for (Spot s : spots(level, f)) if (s.box().inflate(2, 0, 2).contains(c)) return s;
+        return null;
+    }
+
+    /**
+     * Ob ein Terminal an diesem Platz das Fahrzeug anbietet: am Hangar, was in einen Hangar passt; am Rand einer großen
+     * Fläche nur, was dort passt und in keinen Hangar. Ohne eigenen Platz alles.
+     */
+    public static boolean offersAt(ServerLevel level, @Nullable FobPlan.Facility f, @Nullable Spot home, EntityType<?> type) {
+        if (home == null) return true;
+        SbwVehicles.Size size = SbwVehicles.size(level, type);
+        if (!home.fits(size)) return false;
+        if (home.kind() != 4) return true;
+        for (Spot s : spots(level, f)) if (s.kind() == 3 && s.fits(size)) return false;
+        return true;
+    }
+
+    /** Ob auf einem Platz dieser Art einer frei ist, auf den das Fahrzeug passt. */
+    public static boolean roomAt(ServerLevel level, @Nullable FobPlan.Facility f, EntityType<?> type, int kind) {
+        SbwVehicles.Size size = SbwVehicles.size(level, type);
+        for (Spot s : spots(level, f)) if (s.kind() == kind && s.fits(size) && free(level, s)) return true;
+        return false;
+    }
+
     public static boolean roomFor(ServerLevel level, @Nullable FobPlan.Facility f, EntityType<?> type) {
         SbwVehicles.Size size = SbwVehicles.size(level, type);
         for (Spot s : spots(level, f)) if (s.fits(size) && free(level, s)) return true;
@@ -300,8 +331,19 @@ public final class VehicleWorkshop {
     /** Stellt ein neues Fahrzeug auf den ersten freien Platz, auf den es passt, Nase in Richtung des Platzes; sonst null. */
     @Nullable
     public static VehicleEntity rollOut(ServerLevel level, @Nullable FobPlan.Facility f, EntityType<?> type) {
+        return rollOut(level, f, type, null);
+    }
+
+    /** Wie oben, der Platz des Terminals zuerst, dann die anderen Plätze derselben Art (home null: alle Plätze). */
+    @Nullable
+    public static VehicleEntity rollOut(ServerLevel level, @Nullable FobPlan.Facility f, EntityType<?> type, @Nullable Spot home) {
         SbwVehicles.Size size = SbwVehicles.size(level, type);
-        for (Spot s : spots(level, f)) {
+        List<Spot> order = new ArrayList<>();
+        if (home != null) {
+            for (Spot s : spots(level, f)) if (s.kind() == home.kind() && s.number() == home.number()) order.add(s);
+            for (Spot s : spots(level, f)) if (s.kind() == home.kind() && s.number() != home.number()) order.add(s);
+        } else order.addAll(spots(level, f));
+        for (Spot s : order) {
             if (!s.fits(size) || !free(level, s)) continue;
             Vec3 at = placeOn(s, size);
             if (level.getBlockCollisions(null, room(s, at, size)).iterator().hasNext()) continue;
@@ -444,10 +486,12 @@ public final class VehicleWorkshop {
         CompoundTag t = new CompoundTag();
         t.putString("fac", f.id());
         t.putInt("level", lv);
+        Spot home = homeSpot(level, f, pos);
         ListTag build = new ListTag();
         for (VehicleAssemblingRecipe r : SbwVehicles.recipes(level)) {
             if (!builds(f.kind(), r)) continue;
             EntityType<?> type = SbwVehicles.resultType(r);
+            if (!offersAt(level, f, home, type)) continue;
             List<Cost> cost = costOf(r);
             SbwVehicles.Size size = SbwVehicles.size(level, type);
             CompoundTag e = new CompoundTag();
@@ -471,6 +515,8 @@ public final class VehicleWorkshop {
             build.add(e);
         }
         t.put("build", build);
+        if (home != null && home.kind() == 4 && build.isEmpty())
+            p.displayClientMessage(Component.translatable("message.masbw.workshop.no_big_aircraft").withStyle(ChatFormatting.YELLOW), false);
         ListTag veh = new ListTag();
         List<Spot> spots = spots(level, f);
         for (VehicleEntity v : vehiclesAt(level, f)) {
@@ -512,6 +558,8 @@ public final class VehicleWorkshop {
             }
             if (r == null) return;
             EntityType<?> type = SbwVehicles.resultType(r);
+            Spot home = homeSpot(level, f, a.pos());
+            if (!offersAt(level, f, home, type)) return;
             Component name = type.getDescription();
             if (f.kind().equals("ground") && lv < levelFor(type) && !crated(r)) {
                 p.displayClientMessage(Component.translatable("message.masbw.workshop.needs_level").withStyle(ChatFormatting.RED), true);
@@ -531,7 +579,7 @@ public final class VehicleWorkshop {
                 open(p, a.pos());
                 return;
             }
-            if (!roomFor(level, f, type)) {
+            if (!roomFor(level, f, type) || (home != null && !roomAt(level, f, type, home.kind()))) {
                 p.displayClientMessage(Component.translatable("message.masbw.workshop.full").withStyle(ChatFormatting.RED), true);
                 return;
             }
@@ -539,7 +587,7 @@ public final class VehicleWorkshop {
                 p.displayClientMessage(Component.translatable("message.masbw.fob.too_poor").withStyle(ChatFormatting.RED), true);
                 return;
             }
-            VehicleEntity v = rollOut(level, f, type);
+            VehicleEntity v = rollOut(level, f, type, home);
             if (v == null) {
                 // nichts verloren: dann eben verladen
                 ItemStack crate = r.result.getResult().copy();

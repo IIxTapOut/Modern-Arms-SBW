@@ -847,5 +847,6 @@
   "masbw.configuration.woundedSoldiers.tooltip": "Badly hit soldiers go down wounded until a comrade drags them out of the line of fire and bandages them.",
   "entity.masbw.pilot": "Pilot",
   "message.masbw.soldier.on_post": "%s stays at their post",
-  "message.masbw.fob.vehicles_moved": "%s vehicle(s) were in the way and have been moved"
+  "message.masbw.fob.vehicles_moved": "%s vehicle(s) were in the way and have been moved",
+  "message.masbw.workshop.no_big_aircraft": "This terminal builds large aircraft for the parking stand. There are none at the moment; smaller ones are built at the hangar or tower terminal."
 }
