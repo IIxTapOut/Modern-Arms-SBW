@@ -791,5 +791,17 @@
   "message.masbw.trupp.left": "%s left your squad and stays here (%s in squad)",
   "tooltip.masbw.radio.trupp": "Right-click one of your soldiers: add to or remove from your squad. Orders then go to the squad only.",
   "masbw.configuration.babyZombies": "Baby zombies",
-  "masbw.configuration.babyZombies.tooltip": "Baby zombies (husks and drowned too). Off: every zombie is grown up, including those already around."
+  "masbw.configuration.babyZombies.tooltip": "Baby zombies (husks and drowned too). Off: every zombie is grown up, including those already around.",
+  "entity.masbw.trader": "Trader",
+  "map.masbw.trade_post": "Trading post",
+  "map.masbw.trade_post_named": "Trading post %s",
+  "map.masbw.bandit_camp_named": "Bandit camp %s",
+  "message.masbw.post.found_trade": "Found %s: peaceful, the trader deals for emeralds",
+  "message.masbw.post.found_hostile": "Found %s: hostile!",
+  "message.masbw.post.provoked": "You shot at %s: the post is hostile now.",
+  "message.masbw.post.cleared": "%s is cleared.",
+  "masbw.configuration.mercPosts": "Mercenary posts",
+  "masbw.configuration.mercPosts.tooltip": "Mercenary posts out in the land: trading posts (peaceful, with a trader) and bandit camps.",
+  "death.attack.masbw.barbed_wire": "%1$s got caught in barbed wire",
+  "death.attack.masbw.barbed_wire.player": "%1$s got caught in barbed wire fleeing %2$s"
 }

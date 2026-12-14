@@ -813,5 +813,17 @@
   "message.masbw.trupp.left": "%s hat den Trupp verlassen und bleibt hier (%s im Trupp)",
   "tooltip.masbw.radio.trupp": "Rechtsklick auf einen eigenen Soldaten: in den Trupp aufnehmen oder entlassen. Befehle gehen dann nur an den Trupp.",
   "masbw.configuration.babyZombies": "Baby-Zombies",
-  "masbw.configuration.babyZombies.tooltip": "Baby-Zombies (auch Baby-Wüstenzombies und -Ertrunkene). Aus: jeder Zombie ist erwachsen, auch die schon da sind."
+  "masbw.configuration.babyZombies.tooltip": "Baby-Zombies (auch Baby-Wüstenzombies und -Ertrunkene). Aus: jeder Zombie ist erwachsen, auch die schon da sind.",
+  "entity.masbw.trader": "Händler",
+  "map.masbw.trade_post": "Handelsposten",
+  "map.masbw.trade_post_named": "Handelsposten %s",
+  "map.masbw.bandit_camp_named": "Banditenlager %s",
+  "message.masbw.post.found_trade": "%s entdeckt: friedlich, der Händler handelt gegen Smaragde",
+  "message.masbw.post.found_hostile": "%s entdeckt: feindlich!",
+  "message.masbw.post.provoked": "Du hast auf %s geschossen: Der Posten ist jetzt feindlich.",
+  "message.masbw.post.cleared": "%s ist geräumt.",
+  "masbw.configuration.mercPosts": "Söldnerposten",
+  "masbw.configuration.mercPosts.tooltip": "Söldnerposten draußen im Land: Handelsposten (friedlich, mit Händler) und Banditenlager.",
+  "death.attack.masbw.barbed_wire": "%1$s hat sich im Stacheldraht verfangen",
+  "death.attack.masbw.barbed_wire.player": "%1$s hat sich auf der Flucht vor %2$s im Stacheldraht verfangen"
 }
