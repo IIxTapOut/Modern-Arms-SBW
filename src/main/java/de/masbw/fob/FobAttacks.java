@@ -55,7 +55,7 @@ public final class FobAttacks {
      * Fahrzeuge der Söldner: ein Technical mit MG, ein leichter Radpanzer, ein Schützenpanzer (der BMP-2 des Vintage
      * Vehicle Pack), ein Kampfpanzer.
      */
-    public static final String JEEP = "sodayo_pick_up_hmg", MRAP = "lav_150", IFV = "vvp:bmp_2", TANK = "vvp:t90_m", HELICOPTER = "heli";
+    public static final String JEEP = "sodayo_pick_up_hmg", MRAP = "vvp:btr_4", IFV = "vvp:bmp_2", TANK = "vvp:t90_m", HELICOPTER = "heli";
 
     /** Männer zu Fuß und Fahrzeuge (SBW-IDs ohne Namensraum). */
     public record Strength(int infantry, List<String> vehicles) {}

@@ -36,8 +36,8 @@ import java.util.List;
  * Fahrzeughalle und der Fahrbereitschaft Bodenfahrzeuge (Kampfpanzer erst mit der ausgebauten Halle), an den
  * Landeplätzen Hubschrauber, im Tower Flugzeuge. Gebaut wird nach den Bauplänen des SBW-Montagetischs, mit denselben
  * Teilen (aus dem Inventar, was fehlt aus dem Nachschublager). Das Fahrzeug steht sofort auf dem ersten freien Platz,
- * auf den es passt – gerechnet mit den echten SBW-Maßen samt Rohr, Rotor und Spannweite. Was nirgends hinpasst (Boote,
- * Geschütze, AC-130, Kirov) gibt das Terminal verladen als SBW-Container heraus: aufstellen, wo Platz ist.
+ * auf den es passt – gerechnet mit den echten SBW-Maßen samt Rohr, Rotor und Spannweite. Was nirgends hinpasst (AC-130,
+ * Kirov) gibt das Terminal verladen als SBW-Container heraus: aufstellen, wo Platz ist. Boote und Geschütze baut es nicht.
  * Im Reiter „Aufrüsten“ kommen Bausätze ({@link SbwKits}) in die Fahrzeuge auf den Plätzen.
  */
 public final class VehicleWorkshop {
@@ -99,13 +99,22 @@ public final class VehicleWorkshop {
         return 0;
     }
 
-    /** Ob eine Anlage dieser Art das Fahrzeug baut: Bodenfahrzeuge (dazu verladen: Boote, Geschütze), Hubschrauber, Flugzeuge. */
+    /**
+     * Nicht im Terminal (Wunsch des Besitzers): die Pautina und der LAV-150 („sieht zu windschief aus“). Am
+     * SBW-Montagetisch gehen sie weiter.
+     */
+    public static final java.util.Set<String> NOT_BUILT = java.util.Set.of("vvp:pautina", "superbwarfare:lav_150");
+
+    /**
+     * Ob eine Anlage dieser Art das Fahrzeug baut: Bodenfahrzeuge, Hubschrauber, Flugzeuge. Boote, Schiffsgeschütze und
+     * Geschütztürme (SBW-Arten WATER und DEFENSE) baut die Basis nicht: Das HPJ-11 steht als Basisverteidigung bereit.
+     */
     public static boolean builds(String kind, VehicleAssemblingRecipe r) {
         EntityType<?> t = SbwVehicles.resultType(r);
-        if (t == null) return false;
+        if (t == null || NOT_BUILT.contains(BuiltInRegistries.ENTITY_TYPE.getKey(t).toString())) return false;
         return switch (kind) {
             case "ground" -> switch (r.category) {
-                case LAND, CIVILIAN, WATER, DEFENSE -> !SbwVehicles.helicopter(t) && !SbwVehicles.fixedWing(t);
+                case LAND, CIVILIAN -> !SbwVehicles.helicopter(t) && !SbwVehicles.fixedWing(t);
                 default -> false;
             };
             case "rotor" -> SbwVehicles.helicopter(t);

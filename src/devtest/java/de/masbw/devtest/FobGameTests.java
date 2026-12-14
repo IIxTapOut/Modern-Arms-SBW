@@ -130,7 +130,9 @@ public class FobGameTests {
             EntityType<?> t = SbwVehicles.resultType(r);
             var size = SbwVehicles.size(sl, t);
             String where = "verladen";
+            boolean anywhere = false;
             for (String kind : new String[]{"ground", "rotor", "fixed"}) {
+                if (VehicleWorkshop.builds(kind, r)) anywhere = true;
                 if (!VehicleWorkshop.builds(kind, r) || VehicleWorkshop.crated(r)) continue;
                 List<VehicleWorkshop.Spot> spots = new ArrayList<>();
                 switch (kind) {
@@ -147,10 +149,12 @@ public class FobGameTests {
                 }
             }
             String id = SbwVehicles.id(t);
+            if (!anywhere) where = "nicht im Terminal";
             log.append(String.format(Locale.ROOT, "SBW-PLATZ %s %.1f %.1f %.1f %.1f -> %s%n", id, size.length(), size.width(), size.height(), size.rotor(), where));
             var k = SbwVehicles.kindOf(t);
             boolean armour = k == com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType.APC
                     || (k == com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType.TANK && size.length() < 14);
+            if (!anywhere) continue;
             if (armour && !where.equals("Halle")) problems.add(id + " passt nicht in die Halle (" + where + ")");
             if (SbwVehicles.helicopter(t) && !where.equals("Landeplatz")) problems.add(id + " passt auf keinen Landeplatz");
             if ((id.equals("a_10a") || id.equals("ju_87")) && !where.equals("Hangar")) problems.add(id + " passt in keinen Hangar");
@@ -211,13 +215,32 @@ public class FobGameTests {
         });
     }
 
+    /**
+     * Die Bauliste der Halle: keine Boote, Schiffsgeschütze und Geschütztürme, nicht Pautina und LAV-150; Kampf- und
+     * Radpanzer, Pickups und Lkw schon. Der BTR-4 der Söldnerangriffe ist ein echtes Fahrzeug.
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_list")
+    public static void workshopListIsTidy(GameTestHelper h) {
+        var sl = h.getLevel();
+        java.util.Set<String> ground = new java.util.HashSet<>();
+        for (var r : SbwVehicles.recipes(sl))
+            if (de.masbw.fob.VehicleWorkshop.builds("ground", r)) ground.add(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(SbwVehicles.resultType(r)).toString());
+        for (String gone : new String[]{"superbwarfare:mk_42", "superbwarfare:mle_1934", "superbwarfare:bl_132", "superbwarfare:tiny_speedboat",
+                "superbwarfare:speedboat", "superbwarfare:hpj_11", "vvp:pautina", "superbwarfare:lav_150"})
+            h.assertTrue(!ground.contains(gone), gone + " steht noch in der Halle");
+        for (String keep : new String[]{"vvp:t90_m", "vvp:btr_4", "vvp:bradley", "superbwarfare:sodayo_pick_up", "vvp:ural"})
+            h.assertTrue(ground.contains(keep), keep + " fehlt in der Halle: " + ground);
+        h.assertTrue(SbwVehicles.type(de.masbw.fob.FobAttacks.MRAP) != null, "Fahrzeug der Söldner: " + de.masbw.fob.FobAttacks.MRAP);
+        h.succeed();
+    }
+
     /** Aufmunitionieren füllt jede Munitionssorte, auch das MG mit Gewehrmunition ("@RifleAmmo", M1A2) und schwerer Munition. */
     @GameTest(template = "range", timeoutTicks = 40, batch = "fob_arm")
     public static void serviceArmsEveryGun(GameTestHelper h) {
         var sl = h.getLevel();
         Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
         List<VehicleEntity> vs = new ArrayList<>();
-        for (String id : new String[]{"superbwarfare:ztz_99a", "superbwarfare:lav_150", "vvp:bradley"}) {
+        for (String id : new String[]{"superbwarfare:ztz_99a", "vvp:btr_4", "vvp:bradley"}) {
             VehicleEntity v = (VehicleEntity) SbwVehicles.type(id).create(sl);
             v.moveTo(at.x + vs.size() * 12, at.y, at.z);
             sl.addFreshEntity(v);
