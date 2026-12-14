@@ -32,7 +32,8 @@ nicht im Terminal der Basis; was du schon hast, behältst du):
 
 * die futuristischen SBW-Fahrzeuge: Prism Tank, Kirov, Annihilator, Laserturm, Wellenturm, KV-16, YX-100, Air Sheep,
   Happiest Ghast, Rollstuhl, TOM-6;
-* die SBW-Fassungen von BMP-2, Bradley und Mi-28 (das Vintage Vehicle Pack hat sie besser);
+* die SBW-Fassungen von BMP-2, Bradley, Mi-28, M1A2 und T-90A (das Vintage Vehicle Pack hat sie besser: Bradley,
+  BMP-2, Mi-28, M1A2 HV und SEPv2 mit 650 statt 500 Trefferpunkten, T-90M);
 * alle SBW-Handwaffen außer **Javelin** und **Igla** (die TaCZ nicht hat) und dem Reparaturwerkzeug. Die Handwaffen
   kommen von TaCZ (71 Waffen im Standardpaket);
 * ihr Zubehör: Pistolen-, Scharfschützen- und Schrotmunition samt Kisten, Taser-Elektroden, 40-mm-Granaten, die
@@ -51,7 +52,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.7.1)
+## Was drin ist (Stand 0.8)
 
 ### Soldaten
 
@@ -113,7 +114,7 @@ SBW-Geschütze.
 * **Wache:** Soldaten auf Posten stellen. Alarm, Sirene und Durchsagen.
 * **Angriffe:** Söldner greifen die Basis an, standardmäßig alle 3 Tage und in der Stärke *leicht*. Sie kommen mit
   Fahrzeugen: zuerst ein Pickup mit MG, dann ein LAV-150, bei großer Basis ein BMP-2 (Vintage Vehicle Pack) und später
-  ein T-90A.
+  ein T-90M (Vintage Vehicle Pack).
   Ab Stärke *normal* bringen sie manchmal einen SBW-Mörser mit. Es gibt
   keinen Blockschaden, und Angriffe lassen sich im Lagetisch oder in der Config abschalten.
 * **Werkbänke:** In der Fahrzeughalle steht der SBW-Umschmiedetisch, im Gefechtsstand eine SBW-Ladestation.
@@ -289,10 +290,20 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   Google-Drive-Freigabe (etwa 550 MB) und entpackt sie in `saves/Mosslorn`. Fragt nach dem `saves`-Ordner: Enter nimmt
   den normalen Launcher, sonst den Ordner einer CurseForge- oder Prism-Instanz angeben. Der Distant-Horizons-Speicher
   und die Spielerdaten des Autors bleiben weg. Für `runClient` macht `./gradlew karteHolen` dasselbe.
-* **Sperrzone:** Erkennt das Addon beim ersten Start die Karte (ihr Datenpaket `mosslorn_loot`), legt es die Stadt
-  (x −700 bis 680, z −620 bis 930) als Sperrzone fest. Darin entstehen keine Aufträge (48 Blöcke Abstand) und keine
-  Außenposten (40 Blöcke Abstand), und die Basis lässt sich nicht so planen, dass sie hineinragt. Außerhalb erzeugt die
-  Karte normales Gelände; dort baust du. Für andere Karten (Operator): `/masbw sperrzone neu <x1> <z1> <x2> <z2>`,
+* **Sperrzone:** Erkennt das Addon beim ersten Start die Karte (ihr Datenpaket `mosslorn_loot`), legt es Stadt, Brücken
+  und das Wasser drumherum als Sperrzone fest, aus den Regionsdateien der Karte vermessen:
+
+  | Bereich | x | z |
+  |---|---|---|
+  | Stadtinsel mit Norddistrikt, 100 Blöcke Rand | −750 bis 645 | −935 bis 1060 |
+  | Brücke nach Westen | −1010 bis −750 | 140 bis 415 |
+  | Brücke nach Osten | 645 bis 1040 | 48 bis 290 |
+  | Steg nach Süden | −700 bis −560 | 1060 bis 1170 |
+
+  Darin entstehen keine Aufträge (48 Blöcke Abstand) und keine Außenposten (40 Blöcke Abstand), und die Basis lässt
+  sich nicht so planen, dass sie hineinragt; selbst bauen kannst du dort alles. Die Stadt liegt auf einer Insel, die
+  Brücken führen nach Westen und Osten aufs Festland: Dort, oder außerhalb der Karte im normalen Gelände, baust du die
+  Basis. Spielstände mit der ersten, kleineren Zone werden beim Start erweitert. Für andere Karten (Operator): `/masbw sperrzone neu <x1> <z1> <x2> <z2>`,
   `hier <radius>` (8–5000 um dich), `liste`, `weg <nr>`, `leeren`.
 * **Stadtbeute:** Die Kisten und Fässer der Stadt bekommen zu ihrer eigenen Beute mit 75 % Wahrscheinlichkeit 1–3 Funde
   dazu, je nach Art der Kiste:
@@ -311,8 +322,28 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   Sperrzone werden beim ersten Öffnen gefüllt, selbst gestellte nie. Abschaltbar und einstellbar auf der Seite
   *Ressourcen* (`cityLoot`, `cityLootChance`).
 * **Zombies:** Zombies greifen auch Söldner und deine Soldaten an, und beide schießen zurück (*Gegner*, `zombiesVsAll`).
-  Im Mod-Paket liegen dazu optional **Zombie Awareness** (Zombies riechen Blut, sehen Licht und hören Explosionen, Pfeile sowie aufgehende Kisten und Fässer; TaCZ-Schüsse hören sie nicht, die spielt TaCZ nur bei den Spielern ab) und
-  **The Hordes** (in manchen Nächten zieht eine Horde zur Basis), mit CoroUtil und Atlas Lib, die sie brauchen.
+  Dazu gibt es mehr Zombies (alles auf der Seite *Gegner*):
+  * **Stadt:** In einer Sperrzone hält das Addon um dich 24 Zombies im Umkreis von 48 Blöcken, Tag und Nacht, in
+    Gruppen von 2 bis 4, meist auf der Straße und in den unteren Stockwerken, nie näher als 24 Blöcke und nicht vor
+    deinen Augen (`cityZombies`, 0 bis 80). Skelette, Creeper, Spinnen, Endermen und Hexen werden dort zu 85 % durch
+    Zombies ersetzt (`cityOnlyZombies`).
+  * **Draußen:** Rudel von 4 bis 7 Zombies ziehen gemeinsam von Punkt zu Punkt, bis 8 im Umkreis von 64 Blöcken (tagsüber
+    4), höchstens ein neues Rudel pro Minute (`wildZombies`, 0 bis 40).
+  * **Schüsse locken:** Ein Schuss holt Zombies ohne Ziel bis 40 Blöcke heran, mit Schalldämpfer 10 (`shotAlert`). Das
+    gilt auch für die Schüsse deiner Soldaten und der Söldner.
+  * **Nie in der Basis:** Weder die zusätzlichen noch die normalen Monster spawnen in der Basis (samt 12 Blöcken Rand).
+    Zombies, die dort trotzdem zur Welt kämen (Horde, Umwandlung, Spawn-Ei), stehen sofort hinter dem Basisrand, vom
+    nächsten Spieler aus gesehen, und greifen von dort an.
+  * Ohne The Hordes verbrennen Zombies in der Sonne; tagsüber unter freiem Himmel kommen dann Wüstenzombies.
+
+  Im Mod-Paket liegen dazu optional **Zombie Awareness** (Zombies riechen Blut, sehen Licht und hören Explosionen,
+  Pfeile sowie aufgehende Kisten und Fässer; TaCZ-Schüsse übernimmt das Addon, siehe oben) und **The Hordes**, mit
+  CoroUtil und Atlas Lib, die sie brauchen. The Hordes in Kürze (Werkseinstellungen, `config/hordes-common.toml`): Alle
+  10 Tage Spielzeit kommt um Mitternacht eine Horde, 5 Minuten lang alle 50 Sekunden eine Welle rund 75 Blöcke von dir,
+  die direkt auf dich zuläuft, jede Horde 5 % größer; Zombies verbrennen nicht in der Sonne; ein Biss kann dich anstecken
+  (4 Stufen, ein Heilmittel hilft), wer infiziert stirbt, steht als Zombie wieder auf. Beim ersten Start setzt das Addon
+  die Welle einmal von 25 auf **12** Zombies, wenn der Wert noch auf Werkseinstellung steht (`config/masbw-horden.txt`
+  löschen = noch einmal prüfen).
 
 ## Einstellungen
 
@@ -359,7 +390,10 @@ SBW-Akkus aus ihrem Strom. Aufmunitionieren füllt jede Granatsorte. MG-Stellung
 ein Fahrzeug mit Söldnerbesatzung, aber kein leeres. Günstige Munitionsrezepte laden. Die Schwierigkeit setzt ihre Werte. Silo: Tor, Start, Flug, Langstrecke außer Sicht, Einschlag gegen drei M1A2. Außenposten: Plan,
 Regeln, Versorgung in der Halle, Nachschub, Verlust. Aufträge: Angebote, Lager, Rettung. In einer Sperrzone entsteht
 kein Auftrag; Fässer der Stadt und die Beutetabellen der Karte bekommen Stadtbeute; Zombies und Söldner bekämpfen sich.
-Aufmunitionieren füllt auch die MGs mit Gewehr- und schwerer Munition (M1A2, LAV-150, Bradley). Das Zubehör der
+In der Stadt kommen bis zu 24 Zombies, draußen ein Rudel, das gemeinsam weiterzieht; Skelette werden in der Stadt meist
+zu Zombies; ein Zombie, der in der Basis zur Welt käme, steht hinter dem Rand; ein Schuss lockt nahe Zombies an, ferne
+nicht.
+Aufmunitionieren füllt auch die MGs mit Gewehr- und schwerer Munition (ZTZ-99A, LAV-150, Bradley). Das Zubehör der
 ausgeblendeten Waffen ist weg, Fahrzeugmunition bleibt. `inventar.txt` im Testordner listet jeden Gegenstand von SBW,
 Vintage Vehicle Pack und TaCZ mit ausgeblendet, Kreativinventar und Rezepten, dazu Fahrzeug-Zutaten ohne Rezept.
 
