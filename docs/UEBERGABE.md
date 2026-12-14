@@ -305,3 +305,17 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
     Tick; Basis nie über Ticks vortäuschen, das stört Nachbartests).
   * Fotos im Spiel: `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pbasisbilder -Pspeicher=3G`
     (`devtest/BasisBilder.java`, vorher `./gradlew --stop`), Bilder in `run/screenshots/basis-*.png`.
+
+## Stand 14.12. abends (zweiter Account, Übergabe)
+
+Block B und C sind fertig, Block A laut Besitzer auch. Letzter Testlauf: 69/69 grün. Offen:
+
+* [ ] **A4** (siehe oben): Durch AshVehicle ist die Liste der Fahrzeughalle bzw. der Flugfeld-Terminals deutlich
+  länger geworden (Hangar-Terminal ~27 Flugzeuge). Mit `-Pbilder` fotografieren, bei Bedarf Kategorien oder Blättern.
+* [ ] **Ungetestet**: `Update.bat` unter Windows (nur die Online-Prüfung des Manifests lief: 45 Dateien, 0 Fehler);
+  Kampf gegen echte Söldnerangriffe an Torbunkern und Nestern; AshVehicle mit Shadern und unter Spiel-Last.
+* Für die Welt des Besitzers (ihm schon gesagt): am Lagetisch Verteidigung und Flugfeld „Erneuern“ (ebnet Vorfeld bzw.
+  Osten ein), alte MG-Plattformen abreißen, Lost-Cities-Profil `endzeit` per `serverconfig/lostcities-server.toml`.
+* Wackelige Tests im Blick behalten: `soldierBeatsMercenary` (Echtzeit-Bremse), `mgPostsAreManned` (räumt in `finally`
+  auf). Wenn einer ausfällt, erst prüfen, ob ein anderer Test Reste hinterlassen hat.
+* Danach „Später“: Großmächte/Nationen, Karte Tideworn (wartet auf die Datei).
