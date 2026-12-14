@@ -51,6 +51,7 @@ ENTRIES = [
     # Pflicht
     ("sbw_version", "mods", BOTH, None),
     ("vvp_version", "mods", BOTH, None),
+    ("ashvehicle_version", "mods", BOTH, None),
     ("tacz_version", "mods", BOTH, None),
     ("kff_version", "mods", BOTH, None),
     ("curios_version", "mods", BOTH, None),

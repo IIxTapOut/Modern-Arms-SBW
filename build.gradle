@@ -123,6 +123,7 @@ dependencies {
     modImplementation "maven.modrinth:superb-warfare:${sbw_version}"
     modImplementation "maven.modrinth:timeless-and-classics-zero:${tacz_version}"
     modRuntimeOnly "maven.modrinth:sbw-vintage-vehicle-pack:${vvp_version}"
+    modRuntimeOnly "maven.modrinth:ashvehicle:${ashvehicle_version}"
     modRuntimeOnly "maven.modrinth:kotlin-for-forge:${kff_version}"
     modRuntimeOnly "maven.modrinth:curios:${curios_version}"
     modImplementation "maven.modrinth:geckolib:${geckolib_version}"
@@ -140,6 +141,7 @@ dependencies {
     // Pflicht: ohne diese startet das Spiel nicht
     pflichtMods "maven.modrinth:superb-warfare:${sbw_version}"
     pflichtMods "maven.modrinth:sbw-vintage-vehicle-pack:${vvp_version}"
+    pflichtMods "maven.modrinth:ashvehicle:${ashvehicle_version}"
     pflichtMods "maven.modrinth:timeless-and-classics-zero:${tacz_version}"
     pflichtMods "maven.modrinth:kotlin-for-forge:${kff_version}"
     pflichtMods "maven.modrinth:curios:${curios_version}"
