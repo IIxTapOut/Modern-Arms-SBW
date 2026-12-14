@@ -1253,6 +1253,30 @@ public final class FobManager {
         return new int[]{rx * ax + rz * az, rx * bx + rz * bz};
     }
 
+    /**
+     * Nur für Tests: eine Basis als gegründet eintragen (Ursprung, Drehung NONE, Höhe des Ursprungs) oder wieder austragen.
+     * Gibt den vorigen Zustand zurück, damit der Test ihn wiederherstellen kann.
+     */
+    public static Object[] testBase(ServerLevel level, @Nullable BlockPos origin) {
+        Data d = data(level);
+        Object[] old = {d.founded, d.origin, d.rot, d.baseY};
+        d.founded = origin != null;
+        if (origin != null) {
+            d.origin = origin;
+            d.rot = Rotation.NONE;
+            d.baseY = origin.getY();
+        }
+        return old;
+    }
+
+    public static void testRestore(ServerLevel level, Object[] old) {
+        Data d = data(level);
+        d.founded = (Boolean) old[0];
+        d.origin = (BlockPos) old[1];
+        d.rot = (Rotation) old[2];
+        d.baseY = (Integer) old[3];
+    }
+
     /** For tests: the stages finished so far. */
     public static java.util.Set<String> stages(ServerLevel level) {
         return java.util.Collections.unmodifiableSet(data(level).stages);

@@ -136,4 +136,144 @@ public class WorldGameTests {
         h.succeedWhen(() -> h.assertTrue(z.getTarget() == m && (m.getTarget() == z || !z.isAlive()),
                 "Zombie greift an (" + z.getTarget() + "), Söldner wehrt sich (" + m.getTarget() + ")"));
     }
+
+    /** Ein Platz weit weg von den anderen Tests (deren Wüstenzombies zählen sonst mit), Chunks geladen. */
+    private static BlockPos faraway(GameTestHelper h, int dx) {
+        ServerLevel sl = h.getLevel();
+        BlockPos c = h.absolutePos(new BlockPos(4, 1, 6)).offset(dx, 0, 3000);
+        for (int x = -5; x <= 5; x++)
+            for (int z = -5; z <= 5; z++) sl.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+        int y = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ());
+        return new BlockPos(c.getX(), y, c.getZ());
+    }
+
+    private static void clearOurZombies(ServerLevel sl, BlockPos c) {
+        for (Zombie z : sl.getEntitiesOfClass(Zombie.class, new net.minecraft.world.phys.AABB(c).inflate(80, 64, 80),
+                z -> z.getTags().contains(de.masbw.world.ZombieSpawns.TAG))) z.discard();
+    }
+
+    /** In der Stadt füllt das Addon auf: bis zu 24 Zombies um den Spieler, nie näher als 24 Blöcke. */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "world_spawns")
+    public static void cityFillsWithZombies(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos c = faraway(h, 0);
+        var zone = Sperrzonen.Zone.of(c.getX() - 200, c.getZ() - 200, c.getX() + 200, c.getZ() + 200);
+        Sperrzonen.get(sl).zones.add(zone);
+        try {
+            int made = 0;
+            for (int i = 0; i < 20; i++) made += de.masbw.world.ZombieSpawns.populate(sl, c, null);
+            var ours = sl.getEntitiesOfClass(Zombie.class, new net.minecraft.world.phys.AABB(c).inflate(60, 64, 60),
+                    z -> z.getTags().contains(de.masbw.world.ZombieSpawns.TAG));
+            h.assertTrue(made >= 12 && ours.size() >= 12, "Zombies in der Stadt: " + made + " gesetzt, " + ours.size() + " da");
+            int all = sl.getEntitiesOfClass(Zombie.class, new net.minecraft.world.phys.AABB(c).inflate(48, 48, 48)).size();
+            h.assertTrue(all <= de.masbw.Config.CITY_ZOMBIES.get() + 4, "nicht mehr als die Obergrenze: " + all);
+            for (Zombie z : ours) h.assertTrue(z.distanceToSqr(Vec3.atCenterOf(c)) >= 20 * 20, "zu nah: " + z.blockPosition());
+        } finally {
+            clearOurZombies(sl, c);
+            Sperrzonen.get(sl).zones.remove(zone);
+        }
+        h.succeed();
+    }
+
+    /** Draußen kommt ein Rudel (4 bis 7, tagsüber höchstens 4), das gemeinsam weiterzieht. */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "world_spawns_wild")
+    public static void packsRoamOutside(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos c = faraway(h, 600);
+        try {
+            // was schon an Zombies von anderen Tests herumsteht, zählt mit
+            int have = sl.getEntitiesOfClass(Zombie.class, new net.minecraft.world.phys.AABB(c).inflate(64, 48, 64)).size();
+            int room = (sl.isDay() ? de.masbw.Config.WILD_ZOMBIES.get() / 2 : de.masbw.Config.WILD_ZOMBIES.get()) - have;
+            int made = de.masbw.world.ZombieSpawns.populate(sl, c, null);
+            var ours = sl.getEntitiesOfClass(Zombie.class, new net.minecraft.world.phys.AABB(c).inflate(80, 64, 80),
+                    z -> z.getTags().contains(de.masbw.world.ZombieSpawns.TAG));
+            h.assertTrue(room <= 0 ? made == 0 : made >= Math.min(4, room) && ours.size() == made, "ein Rudel: " + made + " (Platz für " + room + ")");
+            for (Zombie z : ours)
+                h.assertTrue(z.goalSelector.getAvailableGoals().stream().anyMatch(g -> g.getGoal().getClass().getSimpleName().equals("PackWander")),
+                        "Rudel zieht gemeinsam");
+        } finally {
+            clearOurZombies(sl, c);
+        }
+        h.succeed();
+    }
+
+    /** In der Stadt werden andere Monster beim natürlichen Spawnen meist zu Zombies. */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "world_spawns_replace")
+    public static void cityReplacesOtherMonsters(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos c = h.absolutePos(new BlockPos(4, 1, 6));
+        var zone = zoneHere(h, 200);
+        try {
+            int cancelled = 0;
+            for (int i = 0; i < 40; i++) {
+                var sk = EntityType.SKELETON.create(sl);
+                var e = new net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn(sk, sl, c.getX(), c.getY(), c.getZ(),
+                        sl.getCurrentDifficultyAt(c), MobSpawnType.NATURAL, null, null, null);
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(e);
+                if (e.isSpawnCancelled()) cancelled++;
+                // ein Zombie bleibt ein Zombie
+                var z = EntityType.ZOMBIE.create(sl);
+                var ez = new net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn(z, sl, c.getX(), c.getY(), c.getZ(),
+                        sl.getCurrentDifficultyAt(c), MobSpawnType.NATURAL, null, null, null);
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(ez);
+                h.assertFalse(ez.isSpawnCancelled(), "Zombies spawnen weiter");
+            }
+            h.assertTrue(cancelled >= 26 && cancelled < 40, "Skelette ersetzt: " + cancelled + " von 40 (85 %)");
+        } finally {
+            drop(h, zone);
+        }
+        h.runAfterDelay(2, () -> {
+            clearOurZombies(sl, c);
+            h.succeed();
+        });
+    }
+
+    /** Ein Zombie, der in der Basis zur Welt käme (Horde, Spawn-Ei), steht danach hinter dem Basisrand. */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "world_horde")
+    public static void zombiesBornInTheBaseGoOutside(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos c = h.absolutePos(new BlockPos(4, 1, 6));
+        var plan = de.masbw.fob.FobPlan.get(sl.getServer());
+        int[] zz = plan.zones.values().iterator().next();
+        BlockPos origin = new BlockPos(c.getX() - (zz[0] + zz[2]) / 2, c.getY(), c.getZ() - (zz[1] + zz[3]) / 2);
+        Object[] old = de.masbw.fob.FobManager.testBase(sl, origin);
+        try {
+            h.assertTrue(de.masbw.fob.FobPeace.inBase(sl, c), "die Teststrecke liegt in der Basis");
+            Zombie z = EntityType.HUSK.create(sl);
+            z.moveTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0f, 0f);
+            sl.addFreshEntity(z);
+            h.assertFalse(de.masbw.fob.FobPeace.inBase(sl, z.blockPosition()), "Zombie steht draußen: " + z.blockPosition());
+            z.discard();
+        } finally {
+            de.masbw.fob.FobManager.testRestore(sl, old);
+        }
+        h.succeed();
+    }
+
+    /** Ein Schuss lockt Zombies ohne Ziel an: sie laufen zur Stelle des Schützen, weiter entfernte nicht. */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "world_shot")
+    public static void shotsDrawZombies(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        // abseits der anderen Tests: dort kämpfen Soldaten, und Zombies mit Ziel hören nicht auf Schüsse
+        BlockPos c = faraway(h, 1200);
+        Zombie shooter = EntityType.HUSK.create(sl), near = EntityType.HUSK.create(sl), far = EntityType.HUSK.create(sl);
+        shooter.moveTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0f, 0f);
+        near.moveTo(c.getX() + 10.5, c.getY(), c.getZ() + 0.5, 0f, 0f);
+        far.moveTo(c.getX() + 60.5, c.getY(), c.getZ() + 0.5, 0f, 0f);
+        for (Zombie z : new Zombie[]{shooter, near, far}) {
+            z.setOnGround(true);
+            sl.addFreshEntity(z);
+        }
+        shooter.setNoAi(true);
+        try {
+            int n = de.masbw.world.ShotAlert.alert(sl, shooter, 40);
+            var path = near.getNavigation().getPath();
+            h.assertTrue(n == 1 && path != null && path.getTarget().closerToCenterThan(shooter.position(), 3),
+                    "der nahe Zombie läuft zum Schützen (" + n + "): " + (path == null ? null : path.getTarget()));
+            h.assertTrue(far.getNavigation().getPath() == null, "der ferne Zombie hört nichts");
+        } finally {
+            for (Zombie z : new Zombie[]{shooter, near, far}) z.discard();
+        }
+        h.succeed();
+    }
 }

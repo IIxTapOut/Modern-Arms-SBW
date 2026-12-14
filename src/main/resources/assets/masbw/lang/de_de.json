@@ -798,5 +798,13 @@
   "masbw.configuration.cityLootChance": "Kisten mit Stadtbeute",
   "masbw.configuration.cityLootChance.tooltip": "Anteil der Kisten in einer Sperrzone, die etwas bekommen (0 bis 1).",
   "masbw.configuration.zombiesVsAll": "Zombies gegen alle",
-  "masbw.configuration.zombiesVsAll.tooltip": "Zombies greifen auch Soldaten und Söldner an, Söldner wehren sich gegen Zombies."
+  "masbw.configuration.zombiesVsAll.tooltip": "Zombies greifen auch Soldaten und Söldner an, Söldner wehren sich gegen Zombies.",
+  "masbw.configuration.cityZombies": "Zombies in der Stadt",
+  "masbw.configuration.cityZombies.tooltip": "Zombies, die in einer Sperrzone um dich unterwegs sind (48 Blöcke), Tag und Nacht. 0 = nur die normalen.",
+  "masbw.configuration.wildZombies": "Zombierudel draußen",
+  "masbw.configuration.wildZombies.tooltip": "Zombies in Rudeln außerhalb der Stadt um dich (64 Blöcke), nachts; tagsüber die Hälfte. 0 = nur die normalen.",
+  "masbw.configuration.cityOnlyZombies": "Stadt nur mit Zombies",
+  "masbw.configuration.cityOnlyZombies.tooltip": "In der Stadt werden Skelette, Creeper, Spinnen, Endermen und Hexen meist durch Zombies ersetzt.",
+  "masbw.configuration.shotAlert": "Schüsse locken Zombies",
+  "masbw.configuration.shotAlert.tooltip": "Ein Schuss lockt Zombies bis zu so vielen Blöcken an, mit Schalldämpfer ein Viertel. 0 = aus."
 }

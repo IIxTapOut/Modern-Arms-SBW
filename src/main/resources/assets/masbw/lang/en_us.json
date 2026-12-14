@@ -776,5 +776,13 @@
   "masbw.configuration.cityLootChance": "Containers with city loot",
   "masbw.configuration.cityLootChance.tooltip": "Share of the containers in a protected zone that get something (0 to 1).",
   "masbw.configuration.zombiesVsAll": "Zombies against everyone",
-  "masbw.configuration.zombiesVsAll.tooltip": "Zombies also attack soldiers and mercenaries; mercenaries fight back against zombies."
+  "masbw.configuration.zombiesVsAll.tooltip": "Zombies also attack soldiers and mercenaries; mercenaries fight back against zombies.",
+  "masbw.configuration.cityZombies": "Zombies in the city",
+  "masbw.configuration.cityZombies.tooltip": "Zombies roaming a restricted zone around you (48 blocks), day and night. 0 = vanilla only.",
+  "masbw.configuration.wildZombies": "Zombie packs outside",
+  "masbw.configuration.wildZombies.tooltip": "Zombies in packs outside the city around you (64 blocks), at night; half by day. 0 = vanilla only.",
+  "masbw.configuration.cityOnlyZombies": "City of zombies",
+  "masbw.configuration.cityOnlyZombies.tooltip": "In the city, skeletons, creepers, spiders, endermen and witches are mostly replaced by zombies.",
+  "masbw.configuration.shotAlert": "Shots attract zombies",
+  "masbw.configuration.shotAlert.tooltip": "A shot draws zombies from up to this many blocks, a quarter with a suppressor. 0 = off."
 }

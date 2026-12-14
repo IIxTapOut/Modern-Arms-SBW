@@ -89,6 +89,18 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue ZOMBIES_VS_ALL = B
             .comment("Zombies greifen auch Soldaten und Söldner an, Söldner wehren sich gegen Zombies.")
             .define("zombiesVsAll", true);
+    public static final ForgeConfigSpec.IntValue CITY_ZOMBIES = B
+            .comment("Zombies, die in einer Sperrzone (der Stadt) um jeden Spieler unterwegs sind (48 Blöcke), Tag und Nacht. 0 = nur die normalen.")
+            .defineInRange("cityZombies", 24, 0, 80);
+    public static final ForgeConfigSpec.IntValue WILD_ZOMBIES = B
+            .comment("Zombies in Rudeln außerhalb der Stadt um jeden Spieler (64 Blöcke), nachts; tagsüber die Hälfte. 0 = nur die normalen.")
+            .defineInRange("wildZombies", 8, 0, 40);
+    public static final ForgeConfigSpec.BooleanValue CITY_ONLY_ZOMBIES = B
+            .comment("In der Stadt werden Skelette, Creeper, Spinnen, Endermen und Hexen meist durch Zombies ersetzt.")
+            .define("cityOnlyZombies", true);
+    public static final ForgeConfigSpec.IntValue SHOT_ALERT = B
+            .comment("Ein Schuss lockt Zombies bis zu so vielen Blöcken an, mit Schalldämpfer ein Viertel. 0 = aus.")
+            .defineInRange("shotAlert", 40, 0, 96);
     public static final ForgeConfigSpec.IntValue OUTPOSTS = B
             .comment("Wie viele Außenposten (mit dem Außenposten-Planer, abseits der Basis) es geben darf; 0 = keine.")
             .defineInRange("outposts", 4, 0, 12);
