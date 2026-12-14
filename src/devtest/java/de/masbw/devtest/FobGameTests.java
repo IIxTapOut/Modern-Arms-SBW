@@ -539,6 +539,26 @@ public class FobGameTests {
     }
 
     /**
+     * Kampfpanzer ohne Netherit: Für das schwere Waffenmodul gibt es neben dem SBW-Rezept (10 Netherit, 4 Schmiedevorlagen
+     * über das legendäre Materialpaket) ein eigenes mit Hartmetall und dem epischen Materialpaket.
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_recipes")
+    public static void heavyModuleWithoutNetherite(GameTestHelper h) {
+        var sl = h.getLevel();
+        var module = de.masbw.fob.SbwSupplies.sbw("heavy_armament_module");
+        var bad = java.util.Set.of(net.minecraft.world.item.Items.NETHERITE_INGOT, de.masbw.fob.SbwSupplies.sbw("legendary_material_pack"));
+        boolean ok = false;
+        for (var r : sl.getRecipeManager().getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
+            if (r.getResultItem(sl.registryAccess()).getItem() != module) continue;
+            boolean clean = true;
+            for (var ing : r.getIngredients()) for (var st : ing.getItems()) if (bad.contains(st.getItem())) clean = false;
+            ok |= clean;
+        }
+        h.assertTrue(ok, "ein Rezept ohne Netherit");
+        h.succeed();
+    }
+
+    /**
      * AshVehicle in der Basis: Jedes Fahrzeug mit Bauplan baut ein Terminal (Halle, Landeplätze oder Flugfeld; das
      * Schlauchboot nicht, Boote baut die Basis nicht), die Versorgung repariert, lädt die Energie und legt Munition für
      * jede Waffe in den Laderaum (außer der ausgeblendeten Atombombe), und die Bausätze lassen sich einbauen. Ein
