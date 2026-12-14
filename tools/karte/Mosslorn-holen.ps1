@@ -79,7 +79,7 @@ Remove-Item $Zip
 
 Write-Host ""
 Write-Host "Fertig: $Ziel" -ForegroundColor Green
-Write-Host "Beim ersten Start legt Modern Arms SBW die Stadt (x -700 bis 680, z -620 bis 930) als Sperrzone fest:"
+Write-Host "Beim ersten Start legt Modern Arms SBW Stadt, Brücken und das Wasser drumherum als Sperrzone fest:"
 Write-Host "Dort entstehen keine Missionen, Außenposten oder Basen, und die Kisten bekommen Stadt-Beute."
 Write-Host "Die Karte gehört ihrem Autor (Planet Minecraft) - bei Videos oder Servern bitte den Autor nennen."
 Read-Host "Enter zum Beenden"

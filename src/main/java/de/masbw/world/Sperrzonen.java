@@ -48,7 +48,18 @@ public final class Sperrzonen extends SavedData {
      * Die Stadt der Map Mosslorn (Fassung 4.0 für 1.20): alle Kisten der Stadt liegen darin, mit etwa 60 Blöcken Rand.
      * Ausgemessen an den Beutekisten der Map; draußen erzeugt die Welt ganz normales Land.
      */
-    public static final Zone MOSSLORN = new Zone(-700, -620, 680, 930);
+    /**
+     * Mosslorn, aus den Regionsdateien der Karte vermessen (Chunks mit gebauten Blöcken über Meereshöhe): die Stadtinsel
+     * samt Norddistrikt mit 100 Blöcken Rand, dazu die Brücken nach Westen und Osten und der Steg im Süden bis an Land,
+     * jeweils mit gut 50 Blöcken Rand.
+     */
+    public static final List<Zone> MOSSLORN = List.of(
+            new Zone(-750, -935, 645, 1060),    // Stadt, Wasserring innen
+            new Zone(-1010, 140, -750, 415),    // Brücke nach Westen
+            new Zone(645, 48, 1040, 290),       // Brücke nach Osten
+            new Zone(-700, 1060, -560, 1170));  // Steg nach Süden
+    /** Die erste, zu kleine Fassung (ohne Norddistrikt und Brücken): wird in alten Spielständen ersetzt. */
+    private static final Zone MOSSLORN_OLD = new Zone(-700, -620, 680, 930);
 
     public static Sperrzonen get(ServerLevel level) {
         ServerLevel ow = level.getServer().getLevel(Level.OVERWORLD);
@@ -98,13 +109,18 @@ public final class Sperrzonen extends SavedData {
         ServerLevel ow = e.getServer().getLevel(Level.OVERWORLD);
         if (ow == null) return;
         Sperrzonen s = get(ow);
+        if (s.zones.remove(MOSSLORN_OLD)) {
+            for (Zone z : MOSSLORN) if (!s.zones.contains(z)) s.zones.add(z);
+            s.setDirty();
+            de.masbw.MaSbw.LOG.info("Sperrzone Mosslorn erweitert: {}", MOSSLORN);
+        }
         if (s.mapChecked) return;
         s.mapChecked = true;
         s.setDirty();
         java.nio.file.Path dir = e.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.DATAPACK_DIR);
         if (java.nio.file.Files.isDirectory(dir.resolve("mosslorn_loot")) && s.zones.isEmpty()) {
-            s.zones.add(MOSSLORN);
-            de.masbw.MaSbw.LOG.info("Map Mosslorn erkannt: die Stadt ({}) ist Sperrzone", MOSSLORN);
+            s.zones.addAll(MOSSLORN);
+            de.masbw.MaSbw.LOG.info("Map Mosslorn erkannt: Stadt, Brücken und Wasser drumherum sind Sperrzone {}", MOSSLORN);
         }
     }
 
