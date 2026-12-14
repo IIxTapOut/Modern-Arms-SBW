@@ -143,6 +143,7 @@ public final class FobServices {
                         perItem = Math.max(1, sup.getAmmoToAdd());
                     }
                     if (ammo == null || ammo.isEmpty()) continue;   // Energiewaffen, oder ohne Munition
+                    if (de.masbw.compat.Hidden.item(ammo.getItem())) continue;   // ausgeblendet (Atombombe)
                     int want = mag * ARM_MAGS, have = perItem == 1 ? count(v, ammo) : c.count(d, v);
                     if (have >= want) continue;
                     int add = Math.min(want - have, Math.max(1, Math.round(want * ARM)));

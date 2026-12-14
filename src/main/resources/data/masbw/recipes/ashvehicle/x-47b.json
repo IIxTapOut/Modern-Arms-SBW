@@ -1,0 +1,15 @@
+{
+  "type": "superbwarfare:vehicle_assembling",
+  "category": "aircraft",
+  "inputs": [
+    "2 superbwarfare:large_motor",
+    "1 superbwarfare:medium_battery_pack",
+    "5 superbwarfare:cemented_carbide_block",
+    "2 superbwarfare:light_armament_module",
+    "3 superbwarfare:wheel",
+    "2 ashvehicle:enginefanitem"
+  ],
+  "result": {
+    "entity": "ashvehicle:x-47b"
+  }
+}

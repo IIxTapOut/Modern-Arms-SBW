@@ -68,8 +68,18 @@ public final class Hidden {
      * Datei heißt nh90, das Fahrzeug nh_90) und wäre ein Kasten ohne Sitze und Rotor. Der M3A3 Bradley des Vintage
      * Vehicle Pack 0.2.1 zeigt eine zerstückelte Textur (mit und ohne Shader, Foto mit -Pfahrzeugbilder); dafür gibt es
      * den heilen M2 Bradley von SBW. Mit einem VVP-Update prüfen.
+     * <p>
+     * Aus AshVehicle 4.6: „Zelenskyy“ (ein Spaßfahrzeug, das eine reale Person zeigt), die MiG-15 (ohne Fahrzeugdaten),
+     * die USS Zumwalt (ein Kriegsschiff, kein Bauplan) und die M777 (ohne Fahrzeugdaten). T-90 und UH-60 finden ihre
+     * Fahrzeugdaten nicht (Dateien t-90 und uh-60, Fahrzeuge t_90 und uh_60): ohne Energie, Art und Bausätze. Dafür gibt
+     * es den T-90M des Vintage Vehicle Pack und den MH-60M von AshVehicle.
      */
-    public static final Set<String> BROKEN = Set.of("vvp:nh_90", "vvp:bradley");
+    public static final Set<String> BROKEN = Set.of("vvp:nh_90", "vvp:bradley",
+            "ashvehicle:zelensky", "ashvehicle:mig_15", "ashvehicle:zumwalt", "ashvehicle:m_777",
+            "ashvehicle:t_90", "ashvehicle:uh_60");
+
+    /** Gegenstände anderer Mods, die es nicht gibt: die Atombombe von AshVehicle (wird auch nicht aufmunitioniert). */
+    public static final Set<String> OTHER_ITEMS = Set.of("ashvehicle:nuclearbombitem");
 
     public static boolean vehicle(@Nullable EntityType<?> type) {
         if (type == null) return false;
@@ -85,7 +95,7 @@ public final class Hidden {
     /** Eine ausgeblendete SBW-Waffe, ihr Bauplan oder der Bauplan eines ausgeblendeten Fahrzeugs. */
     public static boolean item(Item it) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(it);
-        if (!id.getNamespace().equals(SBW)) return id.getNamespace().equals("vvp") && BROKEN.contains(id.toString());
+        if (!id.getNamespace().equals(SBW)) return BROKEN.contains(id.toString()) || OTHER_ITEMS.contains(id.toString());
         String p = id.getPath();
         if (it instanceof GunItem) return !KEEP_GUNS.contains(p);
         if (EXTRA_ITEMS.contains(p) || it instanceof com.atsuishio.superbwarfare.item.misc.PerkItem) return true;

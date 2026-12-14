@@ -291,7 +291,7 @@ public final class FobDefense {
                     ammo = new ItemStack(sup);
                     perItem = Math.max(1, sup.getAmmoToAdd());
                 }
-                if (ammo == null || ammo.isEmpty()) continue;
+                if (ammo == null || ammo.isEmpty() || de.masbw.compat.Hidden.item(ammo.getItem())) continue;
                 int have = perItem == 1 ? FobServices.count(t, ammo) : c.count(d, t);
                 if (have >= FEED_ROUNDS) continue;
                 int items = (FEED_ROUNDS - have + perItem - 1) / perItem;

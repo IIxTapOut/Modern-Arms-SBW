@@ -1,0 +1,15 @@
+{
+  "type": "superbwarfare:vehicle_assembling",
+  "category": "aircraft",
+  "inputs": [
+    "1 superbwarfare:large_motor",
+    "1 superbwarfare:medium_battery_pack",
+    "3 superbwarfare:cemented_carbide_block",
+    "2 superbwarfare:light_armament_module",
+    "3 superbwarfare:wheel",
+    "1 ashvehicle:enginefanitem"
+  ],
+  "result": {
+    "entity": "ashvehicle:reaper"
+  }
+}
