@@ -83,6 +83,8 @@ public final class ZombieSpawns {
         boolean city = Sperrzonen.blocked(sl, at.getX(), at.getZ(), 0);
         int target = city ? Config.CITY_ZOMBIES.get() : Config.WILD_ZOMBIES.get();
         if (!city && sl.isDay()) target /= 2;
+        // mitten im gesäuberten Viertel: nur noch ein Viertel davon (Nachzügler aus der Nachbarschaft)
+        if (city && Viertel.cleared(sl, at)) target = Math.round(target * Viertel.CLEARED_SHARE);
         if (target <= 0) return 0;
         int range = city ? CITY_RANGE : WILD_RANGE;
         int have = sl.getEntitiesOfClass(Zombie.class, new AABB(at).inflate(range, 48, range)).size();
@@ -98,12 +100,12 @@ public final class ZombieSpawns {
             double a = r.nextDouble() * Mth.TWO_PI;
             int d = city ? 24 + r.nextInt(20) : 40 + r.nextInt(20);
             BlockPos base = spot(sl, at.offset((int) (Math.cos(a) * d), 0, (int) (Math.sin(a) * d)), city, r);
-            if (base == null || !fits(sl, base, who, at)) continue;
+            if (base == null || !fits(sl, base, who, at) || city && Viertel.cleared(sl, base)) continue;
             Pack pack = city ? null : new Pack(Vec3.atBottomCenterOf(base));
             int made = 0;
             for (int i = 0; i < group; i++) {
                 BlockPos p = i == 0 ? base : spot(sl, base.offset(r.nextInt(5) - 2, 0, r.nextInt(5) - 2), city, r);
-                if (p == null || !fits(sl, p, who, at)) continue;
+                if (p == null || !fits(sl, p, who, at) || city && Viertel.cleared(sl, p)) continue;
                 Zombie z = spawnOne(sl, p, r);
                 if (z == null) continue;
                 made++;
@@ -178,7 +180,8 @@ public final class ZombieSpawns {
         if (sl.dimension() != Level.OVERWORLD) return;
         if (!Sperrzonen.blocked(sl, (int) e.getX(), (int) e.getZ(), 0) || sl.random.nextFloat() >= 0.85f) return;
         e.setSpawnCancelled(true);
-        if (replace.size() < 64) replace.add(BlockPos.containing(e.getX(), e.getY(), e.getZ()));
+        // im gesäuberten Viertel: kein Ersatz, dort kommt nichts nach
+        if (replace.size() < 64 && !Viertel.cleared(sl, BlockPos.containing(e.getX(), e.getY(), e.getZ()))) replace.add(BlockPos.containing(e.getX(), e.getY(), e.getZ()));
     }
 
     /**

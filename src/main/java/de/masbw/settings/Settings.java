@@ -49,7 +49,8 @@ public final class Settings {
                 Config.WOUNDED_SOLDIERS, Config.SOLDIERS_SURVIVE);
         add(Tab.ENEMIES, Config.MERCENARY_SPAWNS, Config.MERCENARY_RAIDS, Config.RAID_CHANCE, Config.BASE_ATTACKS,
                 Config.BASE_ATTACK_DAYS, Config.BASE_ATTACK_STRENGTH, Config.MAP_DISCOVERY, Config.ZOMBIES_VS_ALL,
-                Config.CITY_ZOMBIES, Config.WILD_ZOMBIES, Config.CITY_ONLY_ZOMBIES, Config.SHOT_ALERT, Config.BABY_ZOMBIES, Config.MERC_POSTS, Config.LOOTERS);
+                Config.CITY_ZOMBIES, Config.WILD_ZOMBIES, Config.CITY_ONLY_ZOMBIES, Config.SHOT_ALERT, Config.BABY_ZOMBIES, Config.MERC_POSTS, Config.LOOTERS,
+                Config.DISTRICTS, Config.DISTRICT_KILLS, Config.DISTRICT_DAYS);
         add(Tab.BASE, Config.SOLDIER_LIMIT, Config.BASE_NO_MONSTERS, Config.BASE_REPAIR, Config.OUTPOSTS, Config.OUTPOST_DEFENSE,
                 Config.RECON, Config.BASE_LIFE, Config.BASE_RADIO, Config.RADIO_CALLS);
         add(Tab.RESOURCES, Config.BUILD_COST, Config.MISSION_REWARD, Config.BASE_DIESEL, Config.BASE_AMMO, Config.CHEAP_AMMO,

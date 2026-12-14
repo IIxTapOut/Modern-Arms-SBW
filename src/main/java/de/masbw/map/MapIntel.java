@@ -162,6 +162,7 @@ public class MapIntel extends SavedData {
         if (sl.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
             out.addAll(Outposts.markers(sl));
             out.addAll(de.masbw.fob.MercPosts.markers(sl));
+            out.addAll(de.masbw.world.Viertel.markers(p));
         }
         BlockPos t = target(p);
         if (t != null) out.add(new MapMarker(MapMarker.Kind.TARGET, t.getX(), t.getZ(), 0f, p.getPersistentData().getString(TARGET_NAME)));

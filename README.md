@@ -423,6 +423,7 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   * Mitspieler aus deinem Team
   * markierte (leuchtende) Gegner
   * SBW-Fahrzeuge mit Söldnerbesatzung, wenn sie markiert oder näher als 96 Blöcke sind
+  * in der Stadt die Viertel, rot, gelb oder grün (siehe *Viertel säubern*), bis 12 Viertel um dich
 * **Ziel:** Rechtsklick auf die Karte setzt ein Ziel, ein zweiter löscht es. Oben im Bild zeigt ein Kompassbalken
   Richtung und Entfernung zum Ziel. Ziehen verschiebt die Karte, das Mausrad zoomt, die Leertaste springt zu dir.
 * Wo du schon warst, wird auf der Festplatte gespeichert (`masbw/maps`), auch über Neustarts hinweg.
@@ -484,6 +485,14 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
     Zombies, die dort trotzdem zur Welt kämen (Horde, Umwandlung, Spawn-Ei), stehen sofort hinter dem Basisrand, vom
     nächsten Spieler aus gesehen, und greifen von dort an.
   * Ohne The Hordes verbrennen Zombies in der Sonne; tagsüber unter freiem Himmel kommen dann Wüstenzombies.
+  * **Viertel säubern** (`districts`): Die Stadt ist in Viertel von 64 × 64 Blöcken geteilt, benannt wie Planquadrate
+    (Buchstabe für die Spalte, Zahl für die Zeile, etwa „C7“). Jeder Zombie, den du, deine Soldaten oder ein Fahrzeug mit
+    einem von euch darin in einem Viertel erledigt, zählt für dieses Viertel. Nach **20** (`districtKills`) ist es
+    gesäubert: Eine Meldung sagt es, und **3 Tage** (`districtDays`) lang kommen dort keine neuen Zombies nach, auch die
+    Ersatz-Zombies für Skelette und Creeper nicht. Stehst du selbst in einem gesäuberten Viertel, sind statt 24 nur 6
+    Zombies um dich (Nachzügler aus den Nachbarvierteln). Horden kommen trotzdem. Wer einen Tag lang im Viertel nichts
+    erledigt, fängt dort wieder bei null an. Die Militärkarte zeigt die Viertel rot (unberührt), gelb (angefangen, mit
+    Stand) und grün (gesäubert, mit den Stunden, die die Ruhe noch hält).
 
   Im Mod-Paket liegen dazu optional **Zombie Awareness** (Zombies riechen Blut, sehen Licht und hören Explosionen,
   Pfeile sowie aufgehende Kisten und Fässer; TaCZ-Schüsse übernimmt das Addon, siehe oben) und **The Hordes**, mit

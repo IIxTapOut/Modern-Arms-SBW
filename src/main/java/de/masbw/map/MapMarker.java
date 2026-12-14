@@ -50,11 +50,13 @@ public record MapMarker(Kind kind, int x, int z, float yaw, String label) {
         /** The base of a great power (its nation in the label: "map.masbw.nation_base_ID|"). */
         NATION_BASE,
         /** Ein Handelsposten der Söldner, friedlich (feindliche Posten sind Lager: CAMP). */
-        TRADE_POST;
+        TRADE_POST,
+        /** Ein Stadtviertel (Ecke in x/z, Zustand 0 rot, 1 gelb, 2 grün im Winkel, im Namen "Name;Abschüsse;nötig;Stunden"). */
+        DISTRICT;
 
         /** A place one can go to (the map snaps its target onto it). */
         public boolean site() {
-            return ordinal() >= FLAG_NEUTRAL.ordinal() && this != TARGET && this != MISSION;
+            return ordinal() >= FLAG_NEUTRAL.ordinal() && this != TARGET && this != MISSION && this != DISTRICT;
         }
 
         /** Found by coming near: a structure, no block that reports in. */

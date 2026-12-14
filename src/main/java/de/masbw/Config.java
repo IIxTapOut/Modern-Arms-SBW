@@ -101,6 +101,15 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue CITY_ONLY_ZOMBIES = B
             .comment("In der Stadt werden Skelette, Creeper, Spinnen, Endermen und Hexen meist durch Zombies ersetzt.")
             .define("cityOnlyZombies", true);
+    public static final ForgeConfigSpec.BooleanValue DISTRICTS = B
+            .comment("Stadtviertel säubern: Wer in einem Viertel (64 x 64 Blöcke) genug Zombies erledigt, hat dort einige Tage Ruhe.")
+            .define("districts", true);
+    public static final ForgeConfigSpec.IntValue DISTRICT_KILLS = B
+            .comment("So viele Zombies müssen in einem Viertel fallen (durch dich, deine Soldaten oder eure Fahrzeuge), bis es gesäubert ist.")
+            .defineInRange("districtKills", 20, 1, 200);
+    public static final ForgeConfigSpec.IntValue DISTRICT_DAYS = B
+            .comment("So viele Tage bleibt ein gesäubertes Viertel ruhig, dann sickern die Zombies zurück.")
+            .defineInRange("districtDays", 3, 1, 30);
     public static final ForgeConfigSpec.BooleanValue LOOTERS = B
             .comment("Plünderer in der Stadt: selten kleine Gruppen mit einfachen Waffen, schwächer als deine Soldaten.")
             .define("looters", true);

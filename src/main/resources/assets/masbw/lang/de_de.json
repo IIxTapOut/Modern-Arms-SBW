@@ -884,5 +884,16 @@
   "message.masbw.soldier.promoted": "%s ist jetzt %s.",
   "entity.masbw.looter": "Plünderer",
   "masbw.configuration.looters": "Plünderer in der Stadt",
-  "masbw.configuration.looters.tooltip": "Selten kleine Gruppen (2–3) mit Pistolen, billigen MPs oder alten Gewehren; 18 Leben, 75 % des Söldnerschadens. Sie greifen dich, deine Soldaten und Zombies an."
+  "masbw.configuration.looters.tooltip": "Selten kleine Gruppen (2–3) mit Pistolen, billigen MPs oder alten Gewehren; 18 Leben, 75 % des Söldnerschadens. Sie greifen dich, deine Soldaten und Zombies an.",
+  "message.masbw.district.cleared": "§aViertel %s gesäubert.§r %s Tage lang kommen dort keine neuen Zombies nach.",
+  "map.masbw.district": "Viertel %s",
+  "map.masbw.district.open": "Unberührt: voller Zombies",
+  "map.masbw.district.started": "Angefangen: %s von %s Zombies erledigt (zurück auf null nach einem Tag ohne Abschuss)",
+  "map.masbw.district.cleared": "Gesäubert: noch %s Stunden Ruhe",
+  "masbw.configuration.districts": "Stadtviertel säubern",
+  "masbw.configuration.districts.tooltip": "Die Stadt ist in Viertel von 64 × 64 Blöcken geteilt. Wer in einem Viertel genug Zombies erledigt, hat dort einige Tage Ruhe. Die Militärkarte zeigt sie rot, gelb und grün.",
+  "masbw.configuration.districtKills": "Zombies je Viertel",
+  "masbw.configuration.districtKills.tooltip": "So viele Zombies müssen in einem Viertel fallen (durch dich, deine Soldaten oder eure Fahrzeuge), bis es gesäubert ist.",
+  "masbw.configuration.districtDays": "Ruhe im Viertel (Tage)",
+  "masbw.configuration.districtDays.tooltip": "So viele Tage kommen in einem gesäuberten Viertel keine neuen Zombies nach. Danach sickern sie zurück."
 }

@@ -884,5 +884,16 @@
   "message.masbw.soldier.promoted": "%s is now %s.",
   "entity.masbw.looter": "Looter",
   "masbw.configuration.looters": "Looters in the city",
-  "masbw.configuration.looters.tooltip": "Rarely, small groups (2–3) with pistols, cheap SMGs or old rifles; 18 health, 75 % of mercenary damage. They attack you, your soldiers and zombies."
+  "masbw.configuration.looters.tooltip": "Rarely, small groups (2–3) with pistols, cheap SMGs or old rifles; 18 health, 75 % of mercenary damage. They attack you, your soldiers and zombies.",
+  "message.masbw.district.cleared": "§aDistrict %s cleared.§r For %s days no new zombies will come in there.",
+  "map.masbw.district": "District %s",
+  "map.masbw.district.open": "Untouched: full of zombies",
+  "map.masbw.district.started": "Started: %s of %s zombies killed (back to zero after a day without a kill)",
+  "map.masbw.district.cleared": "Cleared: %s hours of quiet left",
+  "masbw.configuration.districts": "Clearing city districts",
+  "masbw.configuration.districts.tooltip": "The city is split into districts of 64 × 64 blocks. Kill enough zombies in one and it stays quiet for a few days. The military map shows them red, yellow and green.",
+  "masbw.configuration.districtKills": "Zombies per district",
+  "masbw.configuration.districtKills.tooltip": "This many zombies have to fall in a district (killed by you, your soldiers or your vehicles) to clear it.",
+  "masbw.configuration.districtDays": "Quiet in a district (days)",
+  "masbw.configuration.districtDays.tooltip": "For this many days no new zombies come into a cleared district. Then they seep back."
 }

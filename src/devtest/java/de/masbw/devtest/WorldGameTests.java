@@ -340,4 +340,68 @@ public class WorldGameTests {
             throw e;
         }
     }
+
+    /**
+     * Stadtviertel: Abschüsse zählen für das Viertel, ab der eingestellten Zahl ist es gesäubert. Dort und rundum gesäubert
+     * kommen keine neuen Zombies nach, ein unberührtes Viertel füllt sich. Die Karte zeigt es grün, draußen gibt es keine Viertel.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "world_districts")
+    public static void clearingDistricts(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos at = faraway(h, 2400);
+        int cx = de.masbw.world.Viertel.cellX(at.getX()), cz = de.masbw.world.Viertel.cellZ(at.getZ());
+        int size = de.masbw.world.Viertel.SIZE;
+        // mitten ins Viertel
+        BlockPos c = new BlockPos(cx * size + size / 2, at.getY(), cz * size + size / 2);
+        c = new BlockPos(c.getX(), sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ()), c.getZ());
+        var zone = Sperrzonen.Zone.of(c.getX() - 300, c.getZ() - 300, c.getX() + 300, c.getZ() + 300);
+        Sperrzonen.get(sl).zones.add(zone);
+        final BlockPos center = c;
+        for (int x = -5; x <= 5; x++)
+            for (int z = -5; z <= 5; z++) sl.setChunkForced((c.getX() >> 4) + x, (c.getZ() >> 4) + z, true);
+        java.util.List<BlockPos> cells = new java.util.ArrayList<>();
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) cells.add(c.offset(dx * size, 0, dz * size));
+        Runnable cleanup = () -> {
+            for (BlockPos p : cells) de.masbw.world.Viertel.forget(sl, p);
+            sl.getEntitiesOfClass(Zombie.class, new net.minecraft.world.phys.AABB(center).inflate(120, 64, 120)).forEach(Zombie::discard);
+            Sperrzonen.get(sl).zones.remove(zone);
+            for (int x = -5; x <= 5; x++)
+                for (int z = -5; z <= 5; z++) sl.setChunkForced((center.getX() >> 4) + x, (center.getZ() >> 4) + z, false);
+        };
+        try {
+            for (BlockPos p : cells) de.masbw.world.Viertel.forget(sl, p);
+            int need = de.masbw.Config.DISTRICT_KILLS.get();
+            h.assertTrue(de.masbw.world.Viertel.state(sl, c.getX(), c.getZ()) == de.masbw.world.Viertel.State.OPEN, "erst unberührt");
+            // ein echter Abschuss durch einen Spieler zählt
+            var player = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Viertel"));
+            player.moveTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
+            Zombie z = EntityType.HUSK.create(sl);
+            z.moveTo(c.getX() + 3.5, c.getY(), c.getZ() + 0.5);
+            sl.addFreshEntity(z);
+            z.hurt(sl.damageSources().playerAttack(player), 1000f);
+            h.assertTrue(de.masbw.world.Viertel.state(sl, c.getX(), c.getZ()) == de.masbw.world.Viertel.State.STARTED, "nach einem Abschuss angefangen");
+            boolean done = false;
+            for (int i = 1; i < need; i++) done = de.masbw.world.Viertel.kill(sl, c);
+            h.assertTrue(done, "nach " + need + " Abschüssen gesäubert");
+            h.assertTrue(de.masbw.world.Viertel.cleared(sl, c), "gesäubert");
+            // ein Viertel draußen gibt es nicht
+            h.assertFalse(de.masbw.world.Viertel.kill(sl, c.offset(1000, 0, 0)), "außerhalb der Stadt zählt nichts");
+            // Karte: das Viertel grün, nur Viertel der Stadt
+            var marks = de.masbw.world.Viertel.markers(player);
+            h.assertTrue(marks.stream().anyMatch(m -> m.x() == cx * size && m.z() == cz * size && Math.round(m.yaw()) == 2), "auf der Karte grün");
+            h.assertTrue(marks.size() <= 121, "nur die Stadt (10 × 10 Viertel): " + marks.size());
+            // alles rundum gesäubert: es kommt nichts nach
+            for (BlockPos p : cells) for (int i = 0; i < need && !de.masbw.world.Viertel.cleared(sl, p); i++) de.masbw.world.Viertel.kill(sl, p);
+            int made = 0;
+            for (int i = 0; i < 10; i++) made += de.masbw.world.ZombieSpawns.populate(sl, c, null);
+            h.assertTrue(made == 0, "im gesäuberten Viertel keine neuen Zombies: " + made);
+            // unberührt füllt es sich
+            for (BlockPos p : cells) de.masbw.world.Viertel.forget(sl, p);
+            for (int i = 0; i < 10; i++) made += de.masbw.world.ZombieSpawns.populate(sl, c, null);
+            h.assertTrue(made > 0, "im unberührten Viertel kommen Zombies");
+        } finally {
+            cleanup.run();
+        }
+        h.succeed();
+    }
 }

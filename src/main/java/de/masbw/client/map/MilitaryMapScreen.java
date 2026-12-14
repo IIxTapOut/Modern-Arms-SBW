@@ -209,6 +209,7 @@ public class MilitaryMapScreen extends Screen {
                 pose.popPose();
             }
         }
+        MapMarker district = drawDistricts(g, mx, my);
         // grid: about 60 px between lines
         int grid = GRIDS[GRIDS.length - 1];
         for (int gs : GRIDS) if (gs * s >= 56) { grid = gs; break; }
@@ -229,6 +230,7 @@ public class MilitaryMapScreen extends Screen {
         MapMarker hover = null;
         double best = 7 * 7;
         for (MapMarker m : MapClient.markers()) {
+            if (m.kind() == MapMarker.Kind.DISTRICT) continue;
             int x = (int) Math.round(sx(m.x() + 0.5)), y = (int) Math.round(sy(m.z() + 0.5));
             drawMarker(g, m, x, y);
             double d = (x - mx) * (x - mx) + (y - my) * (y - my);
@@ -280,7 +282,49 @@ public class MilitaryMapScreen extends Screen {
             tip.add(Component.translatable("screen.masbw.military_map.at", hover.x(), hover.z(), Math.round(Math.sqrt(dx * dx + dz * dz)))
                     .withStyle(net.minecraft.ChatFormatting.GRAY));
             g.renderComponentTooltip(font, tip, mx, my);
+        } else if (district != null && inside && placeAt(mx, my) < 0) {
+            g.renderComponentTooltip(font, districtTip(district), mx, my);
         }
+    }
+
+    /** Stadtviertel: rot unberührt, gelb angefangen, grün gesäubert, durchscheinend über der Karte. Gibt das unter der Maus zurück. */
+    private MapMarker drawDistricts(GuiGraphics g, int mx, int my) {
+        MapMarker under = null;
+        int size = de.masbw.world.Viertel.SIZE;
+        for (MapMarker m : MapClient.markers()) {
+            if (m.kind() != MapMarker.Kind.DISTRICT) continue;
+            int ax = (int) Math.round(sx(m.x())), ay = (int) Math.round(sy(m.z()));
+            int bx = (int) Math.round(sx(m.x() + size)), by = (int) Math.round(sy(m.z() + size));
+            if (bx < x0 || ax > x1 || by < y0 || ay > y1) continue;
+            int st = Math.round(m.yaw());
+            int rgb = st == 2 ? 0x2ECC71 : st == 1 ? 0xF1C40F : 0xC0392B;
+            g.fill(ax, ay, bx, by, 0x38000000 | rgb);
+            if (bx - ax >= 6) {
+                int edge = 0x90000000 | rgb;
+                g.fill(ax, ay, bx, ay + 1, edge);
+                g.fill(ax, by - 1, bx, by, edge);
+                g.fill(ax, ay, ax + 1, by, edge);
+                g.fill(bx - 1, ay, bx, by, edge);
+            }
+            if (bx - ax >= 30) {
+                String n = m.label().split(";")[0];
+                g.drawString(font, n, ax + 3, ay + 3, 0x90000000 | rgb, false);
+            }
+            if (mx >= ax && mx < bx && my >= ay && my < by) under = m;
+        }
+        return under;
+    }
+
+    static List<Component> districtTip(MapMarker m) {
+        String[] p = m.label().split(";");
+        List<Component> tip = new ArrayList<>();
+        tip.add(Component.translatable("map.masbw.district", p[0]));
+        int st = Math.round(m.yaw());
+        if (st == 2) tip.add(Component.translatable("map.masbw.district.cleared", p.length > 3 ? p[3] : "?").withStyle(net.minecraft.ChatFormatting.GREEN));
+        else if (st == 1) tip.add(Component.translatable("map.masbw.district.started", p.length > 1 ? p[1] : "?", p.length > 2 ? p[2] : "?")
+                .withStyle(net.minecraft.ChatFormatting.YELLOW));
+        else tip.add(Component.translatable("map.masbw.district.open").withStyle(net.minecraft.ChatFormatting.RED));
+        return tip;
     }
 
     /** What reconnaissance found at a power's base (or how to find it out). */
