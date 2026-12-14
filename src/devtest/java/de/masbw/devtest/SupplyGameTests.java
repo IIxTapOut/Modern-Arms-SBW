@@ -212,8 +212,9 @@ public class SupplyGameTests {
         var plan = de.masbw.fob.FobPlan.get(sl.getServer());
         var df = plan.defenses.stream().filter(x -> x.stage().equals("defense_mg_1")).findFirst().orElseThrow();
         BlockPos at = FobManager.world(sl, df.pos()[0], df.pos()[1], df.pos()[2]);
-        // das Land der Stellung (55 Blöcke weiter) muss mit seinen Wesen geladen sein
-        sl.setChunkForced(at.getX() >> 4, at.getZ() >> 4, true);
+        // das Land der Stellung (55 Blöcke weiter) muss mit seinen Wesen geladen sein; freigeben nur, was dieser Test
+        // festhält (der Chunk kann zu einem Nachbartest gehören, der sonst entladen würde)
+        var forced = SiloGameTests.forceChunks(h, Vec3.atCenterOf(at), 0);
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(sl.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)), "Land geladen"))
                 .thenExecute(() -> {
@@ -222,16 +223,30 @@ public class SupplyGameTests {
                     h.assertTrue(de.masbw.fob.FobDefense.place(sl, true) >= 1, "aufgestellt");
                 })
                 .thenExecuteAfter(2, () -> {
-                    var crew = de.masbw.fob.FobDefense.crew(sl, at, "base:" + df.id());
-                    h.assertTrue(crew != null, "die Stellung ist besetzt");
-                    h.assertTrue(crew.role() == de.masbw.entity.SoldierRole.MACHINE_GUNNER && de.masbw.combat.TaczGuns.isGun(crew.getMainHandItem()),
-                            "ein MG-Schütze mit SBW-MG");
-                    h.assertTrue(crew.garrison() == de.masbw.fob.FobDefense.BASE_CREW, "eine Wache der Basis");
-                    h.assertTrue(de.masbw.fob.FobDefense.place(sl, true) == 0, "besetzt bleibt besetzt");
-                    crew.discard();
-                    sl.setChunkForced(at.getX() >> 4, at.getZ() >> 4, false);
-                    de.masbw.fob.FobDefense.reset();
-                    FobManager.restoreBase(sl, old);
+                    try {
+                        var crew = de.masbw.fob.FobDefense.crew(sl, at, "base:" + df.id());
+                        h.assertTrue(crew != null, "die Stellung ist besetzt");
+                        h.assertTrue(crew.role() == de.masbw.entity.SoldierRole.MACHINE_GUNNER && de.masbw.combat.TaczGuns.isGun(crew.getMainHandItem()),
+                                "ein MG-Schütze mit SBW-MG");
+                        h.assertTrue(crew.garrison() == de.masbw.fob.FobDefense.BASE_CREW, "eine Wache der Basis");
+                        // nur diese Stellung zählt: andere bekommen ihren Schützen, sobald ihr Land zufällig geladen ist
+                        de.masbw.fob.FobDefense.place(sl, true);
+                        long here = sl.getEntitiesOfClass(de.masbw.entity.SoldierEntity.class, new net.minecraft.world.phys.AABB(at).inflate(24),
+                                x -> x.isAlive() && ("base:" + df.id()).equals(x.guardPost())).size();
+                        h.assertTrue(here == 1, "besetzt bleibt besetzt: " + here + " Schützen");
+                    } finally {
+                        // immer aufräumen: eine stehen gebliebene Basis samt Schützen bringt die Nachbartests durcheinander
+                        for (var d2 : plan.defenses) {
+                            if (!d2.stage().equals("defense_mg_1")) continue;
+                            BlockPos p2 = FobManager.world(sl, d2.pos()[0], d2.pos()[1], d2.pos()[2]);
+                            sl.getEntitiesOfClass(de.masbw.entity.SoldierEntity.class, new net.minecraft.world.phys.AABB(p2).inflate(24),
+                                    x -> ("base:" + d2.id()).equals(x.guardPost())).forEach(de.masbw.entity.SoldierEntity::discard);
+                        }
+                        SiloGameTests.unforce(h, forced);
+                        de.masbw.fob.FobDefense.reset();
+                        FobManager.pretendStage(sl, "defense_mg_1", false);
+                        FobManager.restoreBase(sl, old);
+                    }
                 })
                 .thenSucceed();
     }
