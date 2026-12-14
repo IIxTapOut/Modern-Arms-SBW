@@ -49,6 +49,8 @@ legacyForge {
             if (project.hasProperty('speicher')) jvmArgument "-Xmx${project.speicher}"
             // -Pbilder (runClient): Bildschirmfotos der Lagetisch-Menüs aus run-gametest/menu.dat (Test menuSnapshot)
             if (project.hasProperty('bilder')) systemProperty 'masbw.bilder', project.file('run-gametest/menu.dat').absolutePath
+            // -Pfahrzeugbilder=vvp:bradley,vvp:t72b3m (runClient): Fotos von Fahrzeugen in einer flachen Welt
+            if (project.hasProperty('fahrzeugbilder')) systemProperty 'masbw.fahrzeugbilder', project.fahrzeugbilder
         }
     }
 

@@ -304,7 +304,7 @@ public class FobGameTests {
     public static void kitsChangeTheVehicle(GameTestHelper h) {
         var sl = h.getLevel();
         Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
-        EntityType<?> t = SbwVehicles.type("vvp:bradley");
+        EntityType<?> t = SbwVehicles.type("superbwarfare:bradley");
         VehicleEntity a = (VehicleEntity) t.create(sl), b = (VehicleEntity) t.create(sl);
         a.moveTo(at.x, at.y, at.z);
         b.moveTo(at.x, at.y + 8, at.z);
@@ -352,7 +352,7 @@ public class FobGameTests {
         for (String gone : new String[]{"superbwarfare:mk_42", "superbwarfare:mle_1934", "superbwarfare:bl_132", "superbwarfare:tiny_speedboat",
                 "superbwarfare:speedboat", "superbwarfare:hpj_11", "vvp:pautina", "superbwarfare:lav_150"})
             h.assertTrue(!ground.contains(gone), gone + " steht noch in der Halle");
-        for (String keep : new String[]{"vvp:t90_m", "vvp:btr_4", "vvp:bradley", "superbwarfare:sodayo_pick_up", "vvp:ural"})
+        for (String keep : new String[]{"vvp:t90_m", "vvp:btr_4", "superbwarfare:bradley", "superbwarfare:sodayo_pick_up", "vvp:ural"})
             h.assertTrue(ground.contains(keep), keep + " fehlt in der Halle: " + ground);
         h.assertTrue(SbwVehicles.type(de.masbw.fob.FobAttacks.MRAP) != null, "Fahrzeug der Söldner: " + de.masbw.fob.FobAttacks.MRAP);
         h.succeed();
@@ -364,7 +364,7 @@ public class FobGameTests {
         var sl = h.getLevel();
         Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
         List<VehicleEntity> vs = new ArrayList<>();
-        for (String id : new String[]{"superbwarfare:ztz_99a", "vvp:btr_4", "vvp:bradley"}) {
+        for (String id : new String[]{"superbwarfare:ztz_99a", "vvp:btr_4", "superbwarfare:bradley"}) {
             VehicleEntity v = (VehicleEntity) SbwVehicles.type(id).create(sl);
             v.moveTo(at.x + vs.size() * 12, at.y, at.z);
             sl.addFreshEntity(v);
@@ -403,7 +403,7 @@ public class FobGameTests {
     public static void serviceRepairsAndLoads(GameTestHelper h) {
         var sl = h.getLevel();
         Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
-        VehicleEntity v = (VehicleEntity) SbwVehicles.type("vvp:bradley").create(sl);
+        VehicleEntity v = (VehicleEntity) SbwVehicles.type("superbwarfare:bradley").create(sl);
         v.moveTo(at.x, at.y, at.z);
         sl.addFreshEntity(v);
         h.runAtTickTime(2, () -> {

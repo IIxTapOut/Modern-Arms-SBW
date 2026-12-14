@@ -64,8 +64,8 @@ nicht im Terminal der Basis; was du schon hast, behältst du):
 
 * die futuristischen SBW-Fahrzeuge: Prism Tank, Kirov, Annihilator, Laserturm, Wellenturm, KV-16, YX-100, Air Sheep,
   Happiest Ghast, Rollstuhl, TOM-6;
-* die SBW-Fassungen von BMP-2, Bradley, Mi-28, M1A2 und T-90A (das Vintage Vehicle Pack hat sie besser: Bradley,
-  BMP-2, Mi-28, M1A2 HV und SEPv2 mit 650 statt 500 Trefferpunkten, T-90M);
+* die SBW-Fassungen von BMP-2, Mi-28, M1A2 und T-90A (das Vintage Vehicle Pack hat sie besser: BMP-2, Mi-28,
+  M1A2 HV und SEPv2 mit 650 statt 500 Trefferpunkten, T-90M);
 * alle SBW-Handwaffen außer **Javelin** und **Igla** (die TaCZ nicht hat) und dem Reparaturwerkzeug. Die Handwaffen
   kommen von TaCZ (71 Waffen im Standardpaket);
 * ihr Zubehör: Pistolen-, Scharfschützen- und Schrotmunition samt Kisten, Taser-Elektroden, 40-mm-Granaten, die
@@ -74,7 +74,9 @@ nicht im Terminal der Basis; was du schon hast, behältst du):
 * SBW-Spaßinhalte: die Waffe BEAST, die Spawn-Eier von Senpai und Stahlrolle, der Glückscontainer (er würfelt auch
   ausgeblendete Fahrzeuge aus);
 * das **NH90** des Vintage Vehicle Pack 0.2.1: Ihm fehlen die Fahrzeugdaten (Datei `nh90`, Fahrzeug `nh_90`), es wäre
-  ein Kasten ohne Sitze und Rotor. Mit einem VVP-Update wieder prüfen.
+  ein Kasten ohne Sitze und Rotor. Mit einem VVP-Update wieder prüfen;
+* der **M3A3 Bradley** des Vintage Vehicle Pack 0.2.1: Seine Textur sitzt zerstückelt auf dem Modell (mit und ohne
+  Shader). Statt seiner gibt es wieder den heilen **M2 Bradley** von SBW.
 
 **Tastenkonflikte:** Beim ersten Start macht das Addon einmal Tasten frei, die sich im Spiel stören, wenn sie noch auf
 der Werksbelegung stehen: Oculus R (Shader neu laden, R ist Nachladen), K (Shader aus, K ist bei SBW die Wärmebildkamera),

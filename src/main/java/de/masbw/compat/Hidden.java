@@ -38,11 +38,14 @@ public final class Hidden {
 
     public static final String SBW = "superbwarfare";
 
-    /** SBW-Fahrzeuge, die es nicht mehr gibt: futuristisch oder Spaß, und die Dopplungen mit dem Vintage Vehicle Pack. */
+    /**
+     * SBW-Fahrzeuge, die es nicht mehr gibt: futuristisch oder Spaß, und die Dopplungen mit dem Vintage Vehicle Pack.
+     * Der Bradley bleibt: der des Vintage Vehicle Pack ist kaputt ({@link #BROKEN}).
+     */
     public static final Set<String> VEHICLES = Set.of(
             "prism_tank", "kirov", "annihilator", "laser_tower", "waveforce_tower", "kv_16", "yx_100",
             "air_sheep", "happiest_ghast", "wheel_chair", "tom_6",
-            "bmp_2", "bradley", "mi_28", "m_1a_2", "t_90a");
+            "bmp_2", "mi_28", "m_1a_2", "t_90a");
 
     /** SBW-"Waffen", die bleiben: Javelin, Igla, das Reparaturwerkzeug und die interne Fahrzeugwaffe. */
     public static final Set<String> KEEP_GUNS = Set.of("javelin", "igla_9k38", "repair_tool", "vehicle_gun");
@@ -62,9 +65,11 @@ public final class Hidden {
 
     /**
      * Fahrzeuge anderer Mods, die kaputt ankommen: das NH90 des Vintage Vehicle Pack 0.2.1 hat keine Fahrzeugdaten (die
-     * Datei heißt nh90, das Fahrzeug nh_90) und wäre ein Kasten ohne Sitze und Rotor. Mit einem VVP-Update prüfen.
+     * Datei heißt nh90, das Fahrzeug nh_90) und wäre ein Kasten ohne Sitze und Rotor. Der M3A3 Bradley des Vintage
+     * Vehicle Pack 0.2.1 zeigt eine zerstückelte Textur (mit und ohne Shader, Foto mit -Pfahrzeugbilder); dafür gibt es
+     * den heilen M2 Bradley von SBW. Mit einem VVP-Update prüfen.
      */
-    public static final Set<String> BROKEN = Set.of("vvp:nh_90");
+    public static final Set<String> BROKEN = Set.of("vvp:nh_90", "vvp:bradley");
 
     public static boolean vehicle(@Nullable EntityType<?> type) {
         if (type == null) return false;
