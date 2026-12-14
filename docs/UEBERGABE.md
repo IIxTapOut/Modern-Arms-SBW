@@ -22,6 +22,13 @@ Erst `CLAUDE.md` lesen (Regeln), dann diese Datei. Erledigtes hier abhaken (Häk
 * Der Besitzer spielt mit der Modrinth App (Profil aus unserer `.mrpack`), mit großer GUI-Skalierung: Menüs müssen bei
   GUI 3 auf 1280 × 720 passen (etwa 426 × 240 Pixel).
 
+### Wer macht was
+
+* **Zweiter Account (neue Sitzung):** Block B, Zweig `basis`. Danach, wenn A schon auf `main` ist, Block C.
+* **Erster Account (diese Sitzung, sobald das Limit wieder frei ist):** Block A, Zweig `menues`. Danach C, falls noch
+  offen.
+* Wer mit seinem Block fertig ist, schaut hier, was noch offen ist, und hakt ab, was er übernimmt.
+
 ### Zwei Accounts gleichzeitig
 
 Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen. Jede Instanz nimmt **einen** Block.
