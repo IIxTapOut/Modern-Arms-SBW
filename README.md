@@ -476,6 +476,10 @@ Ferne vollständig zeigt. Im Spiel (Cheats an oder als Operator):
   knapp das Dreifache an Fläche. `/chunky center` setzt die Mitte auf deine Position.
 * `/chunky pause` hält an, `/chunky continue` macht weiter (auch nach einem Neustart), `/chunky cancel` bricht ab.
 * 1000 × 1000 Chunks wären 16 × 16 km: viele Stunden und mehrere GB Spielstand. 3000 bis 5000 Blöcke Radius reichen.
+* **Distant Horizons** meldet beim Start, dass Chunky Löcher in die Fernsicht (LODs) reißen kann. Für die reine Fernsicht
+  braucht es Chunky nicht: Distant Horizons erzeugt die Ferne mit seinem eigenen Generator von selbst. Chunky lohnt sich
+  für das spielbare Gelände um die Basis; zeigen sich danach Löcher in der Ferne, in den Distant-Horizons-Einstellungen
+  mehr CPU-Threads geben.
 
 ### Aussehen
 
