@@ -107,6 +107,8 @@ configurations {
     endzeitMods { canBeConsumed = false; canBeResolved = true; transitive = false }
     // Aussehen: zufällige Zombie-Texturen und -Modelle (nur im Spiel selbst, nicht auf dem Server)
     optikMods { canBeConsumed = false; canBeResolved = true; transitive = false }
+    // Komfort: Minikarte und Leichen statt verstreuter Gegenstände (optional)
+    komfortMods { canBeConsumed = false; canBeResolved = true; transitive = false }
     // nur mit einer Grafikkarte, die OpenGL 4.6 kann (sonst startet Forge gar nicht): extra Ordner
     zusatzMods { canBeConsumed = false; canBeResolved = true; transitive = false }
 }
@@ -156,6 +158,8 @@ dependencies {
     endzeitMods "maven.modrinth:keerdm-zombie-apocolypse-essentials:${keerdm_version}"
     optikMods "maven.modrinth:entitytexturefeatures:${etf_version}"
     optikMods "maven.modrinth:entity-model-features:${emf_version}"
+    komfortMods "maven.modrinth:xaeros-minimap:${xaero_minimap_version}"
+    komfortMods "maven.modrinth:corpse:${corpse_version}"
     zusatzMods "maven.modrinth:mixinbooster:${mixinbooster_version}"
     zusatzMods "curse.maven:accelerated-rendering-1314021:${accelerated_rendering_file}"
 }
@@ -173,7 +177,7 @@ tasks.register('modsOrdner') {
     // ohne Eingaben hielte Gradle den Ordner für aktuell, auch wenn sich das Addon geändert hat
     inputs.files tasks.named('reobfJar')
     inputs.files configurations.pflichtMods, configurations.empfohleneMods, configurations.zombieMods, configurations.zusatzMods,
-            configurations.endzeitMods, configurations.optikMods
+            configurations.endzeitMods, configurations.optikMods, configurations.komfortMods
     inputs.dir 'tools/karte'
     outputs.dirs ziel, zusatz, karte
     doLast {
@@ -186,6 +190,7 @@ tasks.register('modsOrdner') {
             from configurations.zombieMods
             from configurations.endzeitMods
             from configurations.optikMods
+            from configurations.komfortMods
         }
         copy {
             into zusatz
@@ -219,6 +224,10 @@ ${configurations.endzeitMods.resolve().collect { '  ' + it.name }.join('\n')}
 Aussehen (optional): Entity Texture Features und Entity Model Features, damit das Ressourcenpaket Bray's Zombie
 Overhaul (von Modrinth, in den resourcepacks-Ordner) jedem Zombie ein eigenes Aussehen gibt.
 ${configurations.optikMods.resolve().collect { '  ' + it.name }.join('\n')}
+
+Komfort (optional): Xaero's Minimap zeigt oben in der Ecke die Gegend (passt zur Weltkarte von Xaero), Corpse legt
+beim Tod eine Leiche hin, in der alle Sachen liegen, statt sie zu verstreuen.
+${configurations.komfortMods.resolve().collect { '  ' + it.name }.join('\n')}
 
 Einfacher geht es mit der Modrinth App: Modern-Arms-SBW-<Version>.mrpack importieren, dann lädt sie alles selbst.
 
@@ -315,16 +324,25 @@ if (project.hasProperty('mitAllem')) {
         for (k in ['zombie_awareness', 'coroutil', 'hordes', 'atlas_lib', 'lostcities', 'immersive_weathering', 'moonlight',
                    'keerdm', 'embeddium', 'oculus', 'cloth_config', 'playeranimator', 'ferritecore',
                    'modernfix', 'entityculling', 'memoryleakfix', 'badoptimizations', 'jei',
-                   'mezzconfig', 'distanthorizons']) {
+                   'mezzconfig', 'distanthorizons', 'xaero_minimap', 'corpse']) {
             def slug = [zombie_awareness: 'zombie-awareness', coroutil: 'coroutil', hordes: 'the-hordes', atlas_lib: 'atlas-lib',
                         lostcities: 'the-lost-cities', immersive_weathering: 'immersive-weathering', moonlight: 'moonlight',
                         keerdm: 'keerdm-zombie-apocolypse-essentials', etf: 'entitytexturefeatures', emf: 'entity-model-features',
                         embeddium: 'embeddium', oculus: 'oculus', cloth_config: 'cloth-config', playeranimator: 'playeranimator',
                         ferritecore: 'ferrite-core', modernfix: 'modernfix', immediatelyfast: 'immediatelyfast',
                         entityculling: 'entityculling', memoryleakfix: 'memoryleakfix', badoptimizations: 'badoptimizations',
-                        jei: 'jei', mezzconfig: 'mezzconfig', distanthorizons: 'distanthorizons'][k]
+                        jei: 'jei', mezzconfig: 'mezzconfig', distanthorizons: 'distanthorizons',
+                        xaero_minimap: 'xaeros-minimap', corpse: 'corpse'][k]
             modRuntimeOnly "maven.modrinth:${slug}:${project.property(k + '_version')}"
         }
+    }
+}
+
+// -PmitKomfort: Xaero's Minimap und Corpse mitladen
+if (project.hasProperty('mitKomfort')) {
+    dependencies {
+        modRuntimeOnly "maven.modrinth:xaeros-minimap:${xaero_minimap_version}"
+        modRuntimeOnly "maven.modrinth:corpse:${corpse_version}"
     }
 }
 

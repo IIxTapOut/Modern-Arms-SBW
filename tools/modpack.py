@@ -52,6 +52,9 @@ ENTRIES = [
     ("etf_version", "mods", CLIENT, None),
     ("emf_version", "mods", CLIENT, None),
     ("brays_version", "resourcepacks", CLIENT, "Brays-Zombie-Overhaul.zip"),
+    # Komfort
+    ("xaero_minimap_version", "mods", CLIENT, None),
+    ("corpse_version", "mods", BOTH, None),
     # Leistung und Komfort (aus dem Profil "Modded Military")
     ("ferritecore_version", "mods", BOTH, None),
     ("modernfix_version", "mods", BOTH, None),
@@ -115,8 +118,11 @@ def main():
         for fn in sorted(os.listdir(karte)):
             z.write(os.path.join(karte, fn), "overrides/" + fn)
         # das Zombie-Ressourcenpaket gleich eingeschaltet (nur in einem neuen Profil; Minecraft ergänzt den Rest)
+        # Bray's trägt die Formatnummer neuerer Versionen (läuft aber ab Format 10): als bestätigt eintragen, sonst wirft
+        # 1.20.1 es beim Start wieder aus der Liste
         z.writestr("overrides/options.txt",
-                   'resourcePacks:["vanilla","mod_resources","file/Brays-Zombie-Overhaul.zip"]\n')
+                   'resourcePacks:["vanilla","mod_resources","file/Brays-Zombie-Overhaul.zip"]\n'
+                   'incompatibleResourcePacks:["file/Brays-Zombie-Overhaul.zip"]\n')
     size = sum(f["fileSize"] for f in files)
     print(f"{out}: {len(files)} Dateien von Modrinth ({size / 1e6:.0f} MB), dazu {os.path.basename(jar)}")
 
