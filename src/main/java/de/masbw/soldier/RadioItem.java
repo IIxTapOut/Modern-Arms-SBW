@@ -83,8 +83,9 @@ public class RadioItem extends Item {
 
     public static int give(ServerPlayer sp, Command c) {
         List<SoldierEntity> trupp = SoldierEntity.trupp(sp);
+        // Wachen auf ihrem Posten hören nicht auf den Funk: sie verteidigen ihren Platz
         List<SoldierEntity> squad = (trupp.isEmpty() ? SoldierEntity.squad(sp).stream().filter(s -> s.distanceToSqr(sp) < RANGE * RANGE)
-                : trupp.stream()).sorted(Comparator.comparingDouble(s -> s.distanceToSqr(sp))).toList();
+                : trupp.stream()).filter(s -> !s.onPost()).sorted(Comparator.comparingDouble(s -> s.distanceToSqr(sp))).toList();
         if (squad.isEmpty()) {
             sp.displayClientMessage(Component.translatable("message.masbw.radio.nobody"), true);
             return 0;

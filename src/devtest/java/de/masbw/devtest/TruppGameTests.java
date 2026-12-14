@@ -80,6 +80,38 @@ public class TruppGameTests {
         h.succeed();
     }
 
+    /**
+     * Besatzung einer MG-Stellung und eine Wache auf ihrem Posten bleiben, wo sie sind: Rechtsklick mit leerer Hand
+     * oder mit dem Funkgerät lässt sie nicht folgen, ein Funkbefehl erreicht sie nicht.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "trupp_posts")
+    public static void postsStayPut(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        ServerPlayer p = player(h, CombatGameTests.at(h, 4, 6));
+        Vec3 mgAt = CombatGameTests.at(h, 2, 2), guardAt = CombatGameTests.at(h, 6, 2);
+        SoldierEntity mg = de.masbw.fob.FobDefense.spawnCrew(sl, p.getUUID(), de.masbw.fob.FobDefense.BASE_CREW, "base:test", mgAt, 0f);
+        SoldierEntity guard = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, guardAt, p.getUUID());
+        guard.orderGuard("tower_test", guardAt);
+        try {
+            for (SoldierEntity s : List.of(mg, guard)) {
+                h.assertTrue(s.onPost(), "auf Posten: " + s.guardPost());
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                s.mobInteract(p, InteractionHand.MAIN_HAND);
+                h.assertTrue(s.order() == SoldierEntity.Order.HOLD && s.guardPost() != null, "Rechtsklick: bleibt auf Posten");
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModRegistry.RADIO.get()));
+                s.mobInteract(p, InteractionHand.MAIN_HAND);
+                h.assertTrue(!s.inTrupp() && s.guardPost() != null, "Funkgerät: nicht in den Trupp");
+            }
+            int got = RadioItem.give(p, RadioItem.Command.FOLLOW);
+            h.assertTrue(got == 0 && guard.guardPost() != null && mg.guardPost() != null, "Funk: niemand folgt (" + got + ")");
+        } finally {
+            mg.discard();
+            guard.discard();
+            gone(p);
+        }
+        h.succeed();
+    }
+
     /** Drei Soldaten folgen in Formation: nicht auf einem Haufen, jeder an seinem Platz, die Rückendeckung hinten. */
     @GameTest(template = RANGE, timeoutTicks = 260, batch = "trupp_formation")
     public static void followInFormation(GameTestHelper h) {

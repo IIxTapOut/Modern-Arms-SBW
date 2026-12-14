@@ -845,5 +845,6 @@
   "masbw.configuration.recon.tooltip": "The base scouts 500 blocks around itself, each outpost 250: the land goes on the map, enemy positions in it are found.",
   "masbw.configuration.soldierLimit.tooltip": "How many recruited soldiers you can command at once.",
   "masbw.configuration.woundedSoldiers.tooltip": "Badly hit soldiers go down wounded until a comrade drags them out of the line of fire and bandages them.",
-  "entity.masbw.pilot": "Pilot"
+  "entity.masbw.pilot": "Pilot",
+  "message.masbw.soldier.on_post": "%s stays at their post"
 }

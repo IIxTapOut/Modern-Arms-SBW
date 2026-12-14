@@ -845,5 +845,6 @@
   "screen.masbw.dir.w": "W",
   "screen.masbw.dir.nw": "NW",
   "screen.masbw.scroll": "%s–%s von %s · Mausrad blättert",
-  "entity.masbw.pilot": "Pilot"
+  "entity.masbw.pilot": "Pilot",
+  "message.masbw.soldier.on_post": "%s bleibt auf seinem Posten"
 }

@@ -338,6 +338,14 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         return order() == Order.HOLD ? guardPost : null;
     }
 
+    /**
+     * Fest auf einem Platz: Besatzung einer Stellung oder eines Außenpostens, oder eine Wache auf ihrem Posten. Folgt
+     * weder per Rechtsklick noch per Funk; abziehen nur am Lagetisch.
+     */
+    public boolean onPost() {
+        return garrison != 0 || guardPost() != null;
+    }
+
     @Override
     public double postRadius() {
         return guardPost() != null ? 1.0 : GunFightGoal.POST_RADIUS;
@@ -711,13 +719,17 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             }
             return InteractionResult.sidedSuccess(client);
         }
-        if (held.getItem() instanceof de.masbw.soldier.RadioItem && garrison == 0) {
+        if (held.getItem() instanceof de.masbw.soldier.RadioItem && !onPost()) {
             if (!client && player instanceof ServerPlayer sp) {
                 setInTrupp(!inTrupp);
                 player.displayClientMessage(Component.translatable(inTrupp ? "message.masbw.trupp.joined" : "message.masbw.trupp.left",
                         getDisplayName(), trupp(sp).size()), true);
                 playSound(SoundEvents.VILLAGER_YES, 0.6f, inTrupp ? 0.8f : 0.6f);
             }
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (held.isEmpty() && onPost()) {
+            if (!client) player.displayClientMessage(Component.translatable("message.masbw.soldier.on_post", getDisplayName()), true);
             return InteractionResult.sidedSuccess(client);
         }
         if (held.isEmpty()) {
