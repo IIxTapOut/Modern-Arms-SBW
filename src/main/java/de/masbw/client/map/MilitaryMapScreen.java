@@ -76,6 +76,13 @@ public class MilitaryMapScreen extends Screen {
 
     /** A right-click on the map at x/z: sets or clears the map's target point. */
     protected void rightClick(double mx, double my, int wx, int wz) {
+        // Schleichen (Umschalt) + Rechtsklick auf ein Viertel: den Trupp hinschicken
+        if (hasShiftDown() && districtAt(mx, my) != null) {
+            MapClient.request(4, wx, wz);
+            Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    net.minecraft.sounds.SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 0.6f));
+            return;
+        }
         MapMarker old = null;
         for (MapMarker m : MapClient.markers()) if (m.kind() == MapMarker.Kind.TARGET) old = m;
         boolean clear = old != null && Math.abs(sx(old.x() + 0.5) - mx) < 8 && Math.abs(sy(old.z() + 0.5) - my) < 8;
@@ -297,8 +304,8 @@ public class MilitaryMapScreen extends Screen {
             int bx = (int) Math.round(sx(m.x() + size)), by = (int) Math.round(sy(m.z() + size));
             if (bx < x0 || ax > x1 || by < y0 || ay > y1) continue;
             int st = Math.round(m.yaw());
-            int rgb = st == 2 ? 0x2ECC71 : st == 1 ? 0xF1C40F : 0xC0392B;
-            g.fill(ax, ay, bx, by, 0x38000000 | rgb);
+            int rgb = st == 3 ? 0x3498DB : st == 2 ? 0x2ECC71 : st == 1 ? 0xF1C40F : 0xC0392B;
+            g.fill(ax, ay, bx, by, (st == 3 ? 0x60000000 : 0x38000000) | rgb);
             if (bx - ax >= 6) {
                 int edge = 0x90000000 | rgb;
                 g.fill(ax, ay, bx, ay + 1, edge);
@@ -315,15 +322,41 @@ public class MilitaryMapScreen extends Screen {
         return under;
     }
 
+    /** Bildschirmlage eines Weltpunkts (für Fotos). */
+    public double screenX(double wx) {
+        return sx(wx);
+    }
+
+    public double screenY(double wz) {
+        return sy(wz);
+    }
+
+    /** Das Viertel unter der Maus, falls die Karte welche zeigt. */
+    MapMarker districtAt(double mx, double my) {
+        int size = de.masbw.world.Viertel.SIZE;
+        for (MapMarker m : MapClient.markers()) {
+            if (m.kind() != MapMarker.Kind.DISTRICT) continue;
+            double ax = sx(m.x()), ay = sy(m.z()), bx = sx(m.x() + size), by = sy(m.z() + size);
+            if (mx >= ax && mx < bx && my >= ay && my < by) return m;
+        }
+        return null;
+    }
+
     static List<Component> districtTip(MapMarker m) {
         String[] p = m.label().split(";");
         List<Component> tip = new ArrayList<>();
         tip.add(Component.translatable("map.masbw.district", p[0]));
         int st = Math.round(m.yaw());
+        if (st == 3) {
+            int s = p.length > 4 ? Integer.parseInt(p[4]) : 0;
+            tip.add(Component.translatable("map.masbw.district.einsatz", (s + 59) / 60).withStyle(net.minecraft.ChatFormatting.AQUA));
+            return tip;
+        }
         if (st == 2) tip.add(Component.translatable("map.masbw.district.cleared", p.length > 3 ? p[3] : "?").withStyle(net.minecraft.ChatFormatting.GREEN));
         else if (st == 1) tip.add(Component.translatable("map.masbw.district.started", p.length > 1 ? p[1] : "?", p.length > 2 ? p[2] : "?")
                 .withStyle(net.minecraft.ChatFormatting.YELLOW));
         else tip.add(Component.translatable("map.masbw.district.open").withStyle(net.minecraft.ChatFormatting.RED));
+        if (st != 2) tip.add(Component.translatable("map.masbw.district.send").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
         return tip;
     }
 

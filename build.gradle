@@ -53,6 +53,8 @@ legacyForge {
             if (project.hasProperty('fahrzeugbilder')) systemProperty 'masbw.fahrzeugbilder', project.fahrzeugbilder
             // -Pbasisbilder (runClient): Fotos der voll ausgebauten Basis in einer flachen Welt (run/screenshots/basis-*.png)
             if (project.hasProperty('basisbilder')) systemProperty 'masbw.basisbilder', 'ja'
+            // -Pkartenbilder (runClient): die Militärkarte mit Stadtvierteln und Trupp im Einsatz (run/screenshots/karte-*.png)
+            if (project.hasProperty('kartenbilder')) systemProperty 'masbw.kartenbilder', 'ja'
         }
     }
 

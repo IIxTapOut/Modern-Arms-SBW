@@ -33,7 +33,7 @@ public final class Personal extends SavedData {
     public static final int REPORT = 100;
 
     /** Auftrag eines Soldaten in der Akte. */
-    public static final int FOLLOW = 0, HOLD = 1, POST = 2, TRUPP = 3, LAZARETT = 4, AWAY = 5;
+    public static final int FOLLOW = 0, HOLD = 1, POST = 2, TRUPP = 3, LAZARETT = 4, AWAY = 5, EINSATZ = 6;
 
     private final Map<UUID, CompoundTag> entries = new HashMap<>();
 
@@ -105,6 +105,12 @@ public final class Personal extends SavedData {
             if (hospital.containsKey(id)) {
                 r.putInt("Order", LAZARETT);
                 r.putInt("Left", (int) Math.max(0, (hospital.get(id) - now) / 20));
+            } else {
+                int away = Einsatz.secondsLeft(sl, id);
+                if (away >= 0) {
+                    r.putInt("Order", EINSATZ);
+                    r.putInt("Left", away);
+                }
             }
             BlockPos at = BlockPos.of(c.getLong("Pos"));
             r.putInt("Dist", (int) Math.sqrt(at.distSqr(table)));

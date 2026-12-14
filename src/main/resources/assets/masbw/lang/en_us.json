@@ -930,5 +930,18 @@
   "screen.masbw.personal.left": "%s:%s left",
   "screen.masbw.personal.base": "at the base",
   "screen.masbw.personal.dist": "%s m away",
-  "message.masbw.personal.away": "That soldier is out of reach right now."
+  "message.masbw.personal.away": "That soldier is out of reach right now.",
+  "message.masbw.einsatz.off": "Clearing districts is switched off.",
+  "message.masbw.einsatz.no_city": "That is not a city district.",
+  "message.masbw.einsatz.cleared": "That district is already cleared.",
+  "message.masbw.einsatz.already": "Your squad is already in that district.",
+  "message.masbw.einsatz.no_trupp": "You have no squad nearby. Take soldiers into your squad with the radio or in the personnel file.",
+  "message.masbw.einsatz.start": "§b%s soldiers move out to district %s.§r Back in about %s minutes.",
+  "message.masbw.einsatz.cleared_done": "§aYour squad cleared district %s.§r %s days of quiet there, it is on its way back.",
+  "message.masbw.einsatz.back": "§b%s soldiers back from district %s:§r %s zombies killed, nobody wounded.",
+  "message.masbw.einsatz.back_wounded": "§b%s soldiers back from district %s:§r %s zombies killed, %s wounded in hospital.",
+  "map.masbw.district.einsatz": "Your squad is on a mission there: about %s minutes until it is back",
+  "map.masbw.district.send": "Shift + right-click: send your squad",
+  "screen.masbw.personal.order.einsatz": "on a mission",
+  "screen.masbw.personal.returning": "arrives once the base is loaded"
 }

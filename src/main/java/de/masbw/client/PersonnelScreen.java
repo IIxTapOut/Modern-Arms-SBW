@@ -191,18 +191,20 @@ public class PersonnelScreen extends Screen {
             case Personal.HOLD -> "hold";
             case Personal.POST -> "post";
             case Personal.LAZARETT -> "lazarett";
+            case Personal.EINSATZ -> "einsatz";
             default -> "follow";
         };
         ChatFormatting c = switch (o) {
             case Personal.TRUPP -> ChatFormatting.AQUA;
             case Personal.LAZARETT -> ChatFormatting.RED;
+            case Personal.EINSATZ -> ChatFormatting.LIGHT_PURPLE;
             case Personal.POST -> ChatFormatting.GOLD;
             default -> ChatFormatting.GREEN;
         };
         Component place;
-        if (o == Personal.LAZARETT) {
+        if (o == Personal.LAZARETT || o == Personal.EINSATZ) {
             int s = r.getInt("Left");
-            place = s <= 0 ? Component.translatable("screen.masbw.personal.ready")
+            place = s <= 0 ? Component.translatable(o == Personal.EINSATZ ? "screen.masbw.personal.returning" : "screen.masbw.personal.ready")
                     : Component.translatable("screen.masbw.personal.left", s / 60, String.format("%02d", s % 60));
         } else if (r.getBoolean("Base")) place = Component.translatable("screen.masbw.personal.base");
         else place = Component.translatable("screen.masbw.personal.dist", r.getInt("Dist"));

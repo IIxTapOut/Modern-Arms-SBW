@@ -930,5 +930,18 @@
   "screen.masbw.personal.left": "noch %s:%s",
   "screen.masbw.personal.base": "in der Basis",
   "screen.masbw.personal.dist": "%s m entfernt",
-  "message.masbw.personal.away": "Der Soldat ist gerade außer Reichweite."
+  "message.masbw.personal.away": "Der Soldat ist gerade außer Reichweite.",
+  "message.masbw.einsatz.off": "Viertel säubern ist abgeschaltet.",
+  "message.masbw.einsatz.no_city": "Das ist kein Stadtviertel.",
+  "message.masbw.einsatz.cleared": "Das Viertel ist schon gesäubert.",
+  "message.masbw.einsatz.already": "Dein Trupp ist schon in diesem Viertel.",
+  "message.masbw.einsatz.no_trupp": "Du hast keinen Trupp in der Nähe. Nimm Soldaten mit dem Funkgerät oder in der Personalakte in den Trupp.",
+  "message.masbw.einsatz.start": "§b%s Soldaten rücken ab nach Viertel %s.§r Zurück in etwa %s Minuten.",
+  "message.masbw.einsatz.cleared_done": "§aDein Trupp hat Viertel %s gesäubert.§r %s Tage Ruhe dort, er macht sich auf den Rückweg.",
+  "message.masbw.einsatz.back": "§b%s Soldaten zurück aus Viertel %s:§r %s Zombies erledigt, keiner verwundet.",
+  "message.masbw.einsatz.back_wounded": "§b%s Soldaten zurück aus Viertel %s:§r %s Zombies erledigt, %s verwundet im Lazarett.",
+  "map.masbw.district.einsatz": "Dein Trupp ist dort im Einsatz: noch etwa %s Minuten bis zurück",
+  "map.masbw.district.send": "Umschalt + Rechtsklick: Trupp hinschicken",
+  "screen.masbw.personal.order.einsatz": "im Einsatz",
+  "screen.masbw.personal.returning": "kommt, sobald die Basis geladen ist"
 }

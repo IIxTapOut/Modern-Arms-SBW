@@ -39,7 +39,7 @@ public final class Viertel extends SavedData {
     private static final String NAME = "masbw_viertel";
     public static final int SIZE = 64;
     /** So weit um den Spieler zeigt die Karte Viertel (in Vierteln). */
-    static final int MAP_CELLS = 12;
+    static final int MAP_CELLS = 24;
     /** Im gesäuberten Viertel: dieser Anteil der Stadt-Zombies um den Spieler. */
     public static final float CLEARED_SHARE = 0.25f;
 
@@ -146,6 +146,16 @@ public final class Viertel extends SavedData {
         return true;
     }
 
+    /** Ein Trupp im Einsatz hat das Viertel gesäubert (zählt wie die nötigen Abschüsse). */
+    public static void clear(ServerLevel sl, int cx, int cz) {
+        Viertel v = get(sl);
+        Entry e = v.entries.computeIfAbsent(key(cx, cz), k -> new Entry());
+        e.kills = 0;
+        e.lastKill = sl.getGameTime();
+        e.clearedUntil = sl.getGameTime() + Config.DISTRICT_DAYS.get() * 24000L;
+        v.setDirty();
+    }
+
     /** Der Name eines Viertels wie ein Planquadrat: Buchstabe für die Spalte (wiederholt sich alle 26), Zahl für die Zeile. */
     public static String name(int cx, int cz) {
         return (char) ('A' + Math.floorMod(cx, 26)) + Integer.toString(cz);
@@ -196,8 +206,9 @@ public final class Viertel extends SavedData {
                 Entry e = v.entries.get(key(cx, cz));
                 int kills = st == State.STARTED ? e.kills : 0;
                 long hours = st == State.CLEARED ? (e.clearedUntil - now + 999) / 1000 : 0;
-                out.add(new MapMarker(MapMarker.Kind.DISTRICT, cx * SIZE, cz * SIZE, st.ordinal(),
-                        name(cx, cz) + ";" + kills + ";" + Config.DISTRICT_KILLS.get() + ";" + hours));
+                int away = de.masbw.soldier.Einsatz.secondsLeft(sl, p.getUUID(), cx, cz);
+                out.add(new MapMarker(MapMarker.Kind.DISTRICT, cx * SIZE, cz * SIZE, away >= 0 && st != State.CLEARED ? 3 : st.ordinal(),
+                        name(cx, cz) + ";" + kills + ";" + Config.DISTRICT_KILLS.get() + ";" + hours + ";" + away));
             }
         return out;
     }

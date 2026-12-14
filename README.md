@@ -484,7 +484,8 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   * Mitspieler aus deinem Team
   * markierte (leuchtende) Gegner
   * SBW-Fahrzeuge mit Söldnerbesatzung, wenn sie markiert oder näher als 96 Blöcke sind
-  * in der Stadt die Viertel, rot, gelb oder grün (siehe *Viertel säubern*), bis 12 Viertel um dich
+  * in der Stadt die Viertel, rot, gelb oder grün (siehe *Viertel säubern*), blau mit deinem Trupp im Einsatz, bis
+    24 Viertel (gut 1,5 km) um dich
 * **Ziel:** Rechtsklick auf die Karte setzt ein Ziel, ein zweiter löscht es. Oben im Bild zeigt ein Kompassbalken
   Richtung und Entfernung zum Ziel. Ziehen verschiebt die Karte, das Mausrad zoomt, die Leertaste springt zu dir.
 * Wo du schon warst, wird auf der Festplatte gespeichert (`masbw/maps`), auch über Neustarts hinweg.
@@ -565,6 +566,19 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
     Zombies um dich (Nachzügler aus den Nachbarvierteln). Horden kommen trotzdem. Wer einen Tag lang im Viertel nichts
     erledigt, fängt dort wieder bei null an. Die Militärkarte zeigt die Viertel rot (unberührt), gelb (angefangen, mit
     Stand) und grün (gesäubert, mit den Stunden, die die Ruhe noch hält).
+  * **Trupp hinschicken:** Auf der Militärkarte Umschalt + Rechtsklick auf ein rotes oder gelbes Viertel schickt deinen
+    Trupp ohne dich hin (die Soldaten, die du mit dem Funkgerät oder in der Personalakte in den Trupp genommen hast und
+    die in deiner Nähe sind). Er zieht ab, ist in der Personalakte „im Einsatz“ und auf der Karte färbt sich das Viertel
+    blau. Gerechnet wird, nicht gekämpft, weil das Land ohne dich nicht geladen ist:
+    * Marsch: 4 Blöcke je Sekunde hin und zurück (je höchstens 5 Minuten).
+    * Kampf: 20 Zombies; jeder Soldat schafft einen alle 10 Sekunden, je Rang 15 % mehr. Drei Rekruten brauchen gut eine
+      Minute, dazu der Marsch.
+    * Danach ist das Viertel gesäubert (wie mit 20 eigenen Abschüssen), die Abschüsse gehen als Erfahrung an die
+      Soldaten (Beförderungen inklusive).
+    * Jeder Soldat kann verwundet werden: 15 %, je Rang 3 und je Rüstungspunkt 1 Prozentpunkt weniger, mindestens 3 %.
+      Wer verwundet ist, kommt ins Lazarett.
+    * Zurück kommen sie am Gefechtsstand (ohne Basis bei dir) und halten dort Stellung, nicht mehr im Trupp. Ist die
+      Basis gerade nicht geladen, tauchen sie auf, sobald du in ihre Nähe kommst.
 
   Im Mod-Paket liegen dazu optional **Zombie Awareness** (Zombies riechen Blut, sehen Licht und hören Explosionen,
   Pfeile sowie aufgehende Kisten und Fässer; TaCZ-Schüsse übernimmt das Addon, siehe oben) und **The Hordes**, mit

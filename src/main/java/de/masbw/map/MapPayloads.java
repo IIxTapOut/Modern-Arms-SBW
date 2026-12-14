@@ -15,7 +15,10 @@ import java.util.List;
 public final class MapPayloads {
     private MapPayloads() {}
 
-    /** action 0: just ask; 1: set the target at x/z; 2: clear the target; 3: set the target on the place shown at x/z. */
+    /**
+     * action 0: just ask; 1: set the target at x/z; 2: clear the target; 3: set the target on the place shown at x/z;
+     * 4: send the squad to clear the city district at x/z ({@link de.masbw.soldier.Einsatz}).
+     */
     public record Request(int action, int x, int z) implements CustomPacketPayload {
         public static final Type<Request> TYPE = new Type<>(MaSbw.id("map_request"));
         public static final StreamCodec<ByteBuf, Request> CODEC = StreamCodec.composite(
@@ -35,6 +38,11 @@ public final class MapPayloads {
                 var site = MapIntel.siteAt(sp, r.x(), r.z());
                 if (site != null) MapIntel.setTarget(sp, new BlockPos(r.x(), 0, r.z()), site.label().isEmpty()
                         ? "map.masbw." + site.kind().name().toLowerCase(java.util.Locale.ROOT) + "|" : site.label());
+            }
+            else if (r.action() == 4) {
+                // Trupp in das Viertel an x/z schicken
+                String why = de.masbw.soldier.Einsatz.start(sp, r.x(), r.z());
+                if (why != null) sp.displayClientMessage(net.minecraft.network.chat.Component.translatable(why), true);
             }
             de.masbw.net.Net.sendToPlayer(sp, new Intel(MapIntel.markersFor(sp)));
         }

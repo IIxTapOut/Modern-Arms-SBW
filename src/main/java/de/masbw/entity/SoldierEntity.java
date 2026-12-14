@@ -731,7 +731,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     public void remove(RemovalReason reason) {
         // endgültig gefallen oder entfernt (nicht ins Lazarett, nicht nur entladen): aus der Personalakte
         if (reason.shouldDestroy() && level() instanceof ServerLevel sl && ownerId != null
-                && de.masbw.soldier.Lazarett.get(sl).patients.stream().noneMatch(pt -> getUUID().equals(pt.entity.hasUUID("UUID") ? pt.entity.getUUID("UUID") : null)))
+                && de.masbw.soldier.Lazarett.get(sl).patients.stream().noneMatch(pt -> getUUID().equals(pt.entity.hasUUID("UUID") ? pt.entity.getUUID("UUID") : null))
+                && !de.masbw.soldier.Einsatz.holds(sl, getUUID()))
             de.masbw.soldier.Personal.strike(sl, getUUID());
         super.remove(reason);
     }

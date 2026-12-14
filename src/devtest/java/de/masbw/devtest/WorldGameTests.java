@@ -448,4 +448,67 @@ public class WorldGameTests {
         }
         h.succeed();
     }
+
+    /**
+     * Viertel säubern lassen: Der Trupp zieht ab (aus der Welt, in der Akte „im Einsatz“), das Viertel wird gesäubert,
+     * die Soldaten kommen mit Erfahrung zurück (oder verwundet ins Lazarett).
+     */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "world_einsatz")
+    public static void squadClearsDistrict(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos at = faraway(h, 3100);
+        int size = de.masbw.world.Viertel.SIZE;
+        int cx = de.masbw.world.Viertel.cellX(at.getX()), cz = de.masbw.world.Viertel.cellZ(at.getZ());
+        BlockPos c = new BlockPos(cx * size + size / 2, 0, cz * size + size / 2);
+        var zone = Sperrzonen.Zone.of(c.getX() - 200, c.getZ() - 200, c.getX() + 200, c.getZ() + 200);
+        Sperrzonen.get(sl).zones.add(zone);
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) sl.setChunkForced((c.getX() >> 4) + x, (c.getZ() >> 4) + z, true);
+        var p = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Kommandeur"));
+        p.moveTo(h.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        var a = de.masbw.entity.SoldierEntity.recruit(p, de.masbw.entity.SoldierRole.RIFLEMAN, net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 1, 3))));
+        var b = de.masbw.entity.SoldierEntity.recruit(p, de.masbw.entity.SoldierRole.MEDIC, net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 1, 3))));
+        java.util.UUID ia = a.getUUID(), ib = b.getUUID();
+        try {
+            de.masbw.world.Viertel.forget(sl, c);
+            h.assertTrue(de.masbw.soldier.Einsatz.start(p, c.getX(), c.getZ()) != null, "ohne Trupp geht es nicht");
+            a.setInTrupp(true);
+            b.setInTrupp(true);
+            h.assertTrue(de.masbw.soldier.Einsatz.start(p, c.getX() + 1000, c.getZ()) != null, "außerhalb der Stadt nicht");
+            String why = de.masbw.soldier.Einsatz.start(p, c.getX(), c.getZ());
+            h.assertTrue(why == null, "Trupp rückt ab: " + why);
+            h.assertTrue(sl.getEntity(ia) == null && sl.getEntity(ib) == null, "aus der Welt");
+            h.assertTrue(de.masbw.soldier.Einsatz.secondsLeft(sl, ia) > 0, "unterwegs");
+            var row = de.masbw.soldier.Personal.menu(p).stream().map(x -> (net.minecraft.nbt.CompoundTag) x)
+                    .filter(x -> x.getUUID("Id").equals(ia)).findFirst().orElse(null);
+            h.assertTrue(row != null && row.getInt("Order") == de.masbw.soldier.Personal.EINSATZ, "Akte: im Einsatz");
+            h.assertFalse(de.masbw.world.Viertel.cleared(sl, c), "noch nicht gesäubert");
+            de.masbw.soldier.Einsatz.finishNow(sl, p.getUUID());
+            de.masbw.soldier.Einsatz.update(sl);
+            h.assertTrue(de.masbw.world.Viertel.cleared(sl, c), "gesäubert");
+            h.assertTrue(de.masbw.soldier.Einsatz.secondsLeft(sl, ia) < 0, "zurück");
+            int back = 0, xp = 0;
+            for (var id : java.util.List.of(ia, ib)) {
+                if (sl.getEntity(id) instanceof de.masbw.entity.SoldierEntity s) {
+                    back++;
+                    xp += s.xp();
+                    h.assertFalse(s.inTrupp(), "nicht mehr im Trupp");
+                } else if (de.masbw.soldier.Lazarett.get(sl).patients.stream().anyMatch(pt -> pt.entity.getUUID("UUID").equals(id))) {
+                    back++;
+                    xp += 10;
+                }
+            }
+            h.assertTrue(back == 2, "beide zurück oder im Lazarett: " + back);
+            h.assertTrue(xp >= 10, "Erfahrung für die Abschüsse: " + xp);
+        } finally {
+            for (var id : java.util.List.of(ia, ib)) {
+                if (sl.getEntity(id) != null) sl.getEntity(id).discard();
+                de.masbw.soldier.Personal.strike(sl, id);
+            }
+            de.masbw.soldier.Lazarett.get(sl).patients.removeIf(pt -> pt.owner.equals(p.getUUID()));
+            de.masbw.world.Viertel.forget(sl, c);
+            Sperrzonen.get(sl).zones.remove(zone);
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) sl.setChunkForced((c.getX() >> 4) + x, (c.getZ() >> 4) + z, false);
+        }
+        h.succeed();
+    }
 }
