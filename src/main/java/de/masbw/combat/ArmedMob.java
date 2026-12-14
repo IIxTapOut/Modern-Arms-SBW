@@ -61,6 +61,11 @@ public interface ArmedMob {
     }
 
     /** Geht zum Nachladen in Deckung. */
+    /** Bleibt im Feuergefecht stehen statt seitlich auszuweichen (MG-Schütze, Scharfschütze): ruhiger Anschlag, genauer. */
+    default boolean holdsGround() {
+        return false;
+    }
+
     default boolean takesCover() {
         return false;
     }

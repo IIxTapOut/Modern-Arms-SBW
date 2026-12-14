@@ -608,6 +608,11 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     }
 
     @Override
+    public boolean holdsGround() {
+        return role() == SoldierRole.MACHINE_GUNNER || role() == SoldierRole.MARKSMAN;
+    }
+
+    @Override
     public int burst(RandomSource rnd) {
         return role() == SoldierRole.MACHINE_GUNNER ? 8 + rnd.nextInt(8) : 3 + rnd.nextInt(3);
     }

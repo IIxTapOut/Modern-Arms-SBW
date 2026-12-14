@@ -53,6 +53,8 @@ public class GunFightGoal extends Goal {
     private boolean blockedLeft;
     /** Nach dem Ausweichen eine Weile auf der freien Seite bleiben, statt zurück in die Linie zu tänzeln. */
     private int sideStick;
+    /** Eben erst blockiert: die Ausweichseite wird einmal gewählt, nicht jeden Tick neu (sonst Zappeln auf der Stelle). */
+    private boolean blockedNew;
 
     public GunFightGoal(ArmedMob armed) {
         this.armed = armed;
@@ -187,6 +189,7 @@ public class GunFightGoal extends Goal {
             if (!TaczGuns.ready(mob)) return;
             // ein Kamerad in der Schusslinie: nicht schießen, zur Seite treten (TaCZ-Kugeln fliegen nicht durch Leute)
             if (friendInLine()) {
+                if (blocked <= 0) blockedNew = true;
                 blocked = 20;
                 return;
             }
@@ -250,7 +253,8 @@ public class GunFightGoal extends Goal {
         Vec3 post = armed.post();
         if (blocked > 0) {
             // weg von der Linie zum Ziel, auf die Seite, auf der kein Kamerad steht
-            if (blocked == 20) {
+            if (blockedNew) {
+                blockedNew = false;
                 blockedLeft = sideOfFriend() < 0;
                 sideStick = 80;
             }
@@ -285,6 +289,12 @@ public class GunFightGoal extends Goal {
                 mob.getNavigation().moveTo(away.x, away.y, away.z, 1.1);
         } else {
             mob.getNavigation().stop();
+            if (armed.holdsGround()) {
+                // MG und Scharfschütze: stehen bleiben, geduckt, über Kimme und Korn
+                mob.getMoveControl().strafe(0, 0);
+                crouch(true);
+                return;
+            }
             if (sideStick > 0) {
                 // eben einem Kameraden aus der Linie gegangen: stehen bleiben und schießen, nicht zurücktänzeln
                 sideStick--;
