@@ -176,6 +176,51 @@ public class FobGameTests {
     }
 
     /**
+     * Ein Fahrzeug, das dort steht, wo ein Gebäude hinkommt, steckt danach nicht in der Wand: Es fährt in eine freie
+     * Bucht seiner Halle (Fahrzeughalle Stufe 1, Pickup mitten in der Hallenwand).
+     */
+    @GameTest(template = "range", timeoutTicks = 100, batch = "fob_rehouse")
+    public static void vehiclesLeaveNewBuildings(GameTestHelper h) {
+        var sl = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(0, 1, 0)).offset(4800, 0, -5200);
+        for (int x = -2; x <= 14; x++) for (int z = -2; z <= 8; z++) sl.getChunk((o.getX() >> 4) + x, (o.getZ() >> 4) + z);
+        int ground = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, o.getX(), o.getZ()) - 1;
+        Object[] old = de.masbw.fob.FobManager.pretendBase(sl, new BlockPos(o.getX(), ground, o.getZ()), ground);
+        boolean had = de.masbw.fob.FobManager.pretendStage(sl, "motor_pool_1", false);
+        VehicleEntity v = null;
+        try {
+            FobPlan plan = FobPlan.get(sl.getServer());
+            // ein Block der Hallenwand: fest, auf Bodenhöhe, mit festen Nachbarn links und rechts
+            FobPiece piece = FobPiece.get(sl.getServer(), "motor_pool_1");
+            java.util.Map<Long, Boolean> solidAt = new java.util.HashMap<>();
+            for (int i = 0; i < piece.blocks.length; i += 4)
+                if (piece.blocks[i + 1] == 1 && piece.palette[piece.blocks[i + 3]].isSolid()) solidAt.put(key(piece.blocks[i], 1, piece.blocks[i + 2]), true);
+            int[] wall = null;
+            for (int i = 0; i < piece.blocks.length && wall == null; i += 4) {
+                int x = piece.blocks[i], z = piece.blocks[i + 2];
+                if (piece.blocks[i + 1] == 1 && solidAt.containsKey(key(x, 1, z)) && solidAt.containsKey(key(x - 2, 1, z)) && solidAt.containsKey(key(x + 2, 1, z)))
+                    wall = new int[]{x, z};
+            }
+            h.assertTrue(wall != null, "eine Hallenwand im Plan");
+            BlockPos w = de.masbw.fob.FobManager.world(sl, wall[0], 0, wall[1]);
+            v = (VehicleEntity) SbwVehicles.type("sodayo_pick_up").create(sl);
+            v.moveTo(w.getX() + 0.5, ground + 1, w.getZ() + 0.5, 0f, 0f);
+            sl.addFreshEntity(v);
+            de.masbw.fob.FobManager.buildNow(sl, "motor_pool_1");
+            h.assertTrue(de.masbw.fob.FobManager.stages(sl).contains("motor_pool_1"), "die Halle steht");
+            h.assertTrue(!VehicleWorkshop.stuck(sl, v), "der Pickup steckt nicht in der Wand: " + v.position() + ", Wand bei " + w);
+            boolean inBay = false;
+            for (var s : VehicleWorkshop.spots(sl, VehicleWorkshop.facility(sl, "motor"))) if (s.holds(v) && s.kind() == 1) inBay = true;
+            h.assertTrue(inBay, "der Pickup steht in einer Hallenbucht: " + v.position());
+        } finally {
+            if (v != null) v.discard();
+            de.masbw.fob.FobManager.pretendStage(sl, "motor_pool_1", had);
+            de.masbw.fob.FobManager.restoreBase(sl, old);
+        }
+        h.succeed();
+    }
+
+    /**
      * Der Zaun des Flugfelds bleibt ganz, egal ob Fahrzeugpark und Ostbereich vor oder nach ihm gebaut werden: Kein
      * anderes Stück legt Stacheldraht oder sonst etwas dorthin, wo das Flugfeld Maschendraht hat (früher lief die
      * Drahtrolle der Anbauten quer durch die Verbindungszäune und riss unten eine Lücke).

@@ -456,7 +456,11 @@ public final class FobManager {
         d.stages.add(j.stage);
         if (j.found) d.stages.addAll(plan.withFound);
         restoreSalvage(level, j);
+        // Fahrzeuge, die auf der Fläche standen und jetzt in einer Wand stecken: in ihre Halle, sonst daneben
+        int moved = j.found ? 0 : VehicleWorkshop.rehouse(level, footprint(level, plan, j.stage));
         ServerPlayer p = j.owner == null ? null : level.getServer().getPlayerList().getPlayer(j.owner);
+        if (p != null && moved > 0)
+            p.displayClientMessage(Component.translatable("message.masbw.fob.vehicles_moved", moved).withStyle(ChatFormatting.GRAY), false);
         if (p != null) {
             FobPlan.Building b = plan.building(j.stage);
             p.displayClientMessage((j.found || b == null ? Component.translatable("message.masbw.fob.founded")
@@ -465,6 +469,28 @@ public final class FobManager {
             level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.9f);
         }
         d.setDirty();
+    }
+
+    /** Die Fläche, die die Stücke einer Stufe in der Welt einnehmen (vom Boden bis 32 Blöcke hoch). Öffentlich für die Tests. */
+    public static net.minecraft.world.phys.AABB footprint(ServerLevel level, FobPlan plan, String stage) {
+        Data d = data(level);
+        int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+        for (String raw : plan.stages.getOrDefault(stage, List.of())) {
+            String name = pieceFor(level, raw);
+            if (name == null) continue;
+            FobPiece piece = FobPiece.get(level.getServer(), name);
+            for (int b = 0; b < piece.blocks.length; b += 4) {
+                if (piece.palette[piece.blocks[b + 3]].isAir()) continue;
+                x0 = Math.min(x0, piece.blocks[b]);
+                x1 = Math.max(x1, piece.blocks[b]);
+                z0 = Math.min(z0, piece.blocks[b + 2]);
+                z1 = Math.max(z1, piece.blocks[b + 2]);
+            }
+        }
+        if (x0 > x1) return new net.minecraft.world.phys.AABB(d.origin, d.origin);
+        BlockPos a = world(level, x0, 0, z0), c = world(level, x1, 0, z1);
+        return new net.minecraft.world.phys.AABB(Math.min(a.getX(), c.getX()), d.baseY - 2, Math.min(a.getZ(), c.getZ()),
+                Math.max(a.getX(), c.getX()) + 1, d.baseY + 32, Math.max(a.getZ(), c.getZ()) + 1);
     }
 
     private static int progress(net.minecraft.server.MinecraftServer server, FobPlan plan, Job j) {

@@ -846,5 +846,6 @@
   "masbw.configuration.soldierLimit.tooltip": "How many recruited soldiers you can command at once.",
   "masbw.configuration.woundedSoldiers.tooltip": "Badly hit soldiers go down wounded until a comrade drags them out of the line of fire and bandages them.",
   "entity.masbw.pilot": "Pilot",
-  "message.masbw.soldier.on_post": "%s stays at their post"
+  "message.masbw.soldier.on_post": "%s stays at their post",
+  "message.masbw.fob.vehicles_moved": "%s vehicle(s) were in the way and have been moved"
 }

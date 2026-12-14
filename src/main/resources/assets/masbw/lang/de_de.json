@@ -846,5 +846,6 @@
   "screen.masbw.dir.nw": "NW",
   "screen.masbw.scroll": "%s–%s von %s · Mausrad blättert",
   "entity.masbw.pilot": "Pilot",
-  "message.masbw.soldier.on_post": "%s bleibt auf seinem Posten"
+  "message.masbw.soldier.on_post": "%s bleibt auf seinem Posten",
+  "message.masbw.fob.vehicles_moved": "%s Fahrzeug(e) standen im Weg und wurden umgeparkt"
 }

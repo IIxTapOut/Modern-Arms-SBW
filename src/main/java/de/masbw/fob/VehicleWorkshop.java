@@ -314,6 +314,76 @@ public final class VehicleWorkshop {
         return null;
     }
 
+    /**
+     * Nach dem Bau eines Gebäudes: Fahrzeuge auf seiner Fläche, die jetzt in Blöcken stecken, fahren auf einen freien
+     * Platz ihrer Anlage (Halle, Landeplatz, Hangar; dieselbe Wahl wie beim Bauen am Terminal), und wo keiner frei ist,
+     * auf freien Boden gleich neben der Fläche. Gibt zurück, wie viele versetzt wurden.
+     */
+    public static int rehouse(ServerLevel level, AABB area) {
+        int moved = 0;
+        for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, area, x -> x.isAlive() && !x.isPassenger())) {
+            if (!stuck(level, v)) continue;
+            if (toSpot(level, v) || toGround(level, v, area)) moved++;
+        }
+        return moved;
+    }
+
+    /** Ob das Fahrzeug in Blöcken steckt. */
+    public static boolean stuck(ServerLevel level, VehicleEntity v) {
+        return level.getBlockCollisions(null, v.getBoundingBox().deflate(0.2).move(0, 0.1, 0)).iterator().hasNext();
+    }
+
+    private static String kindOf(EntityType<?> t) {
+        return SbwVehicles.helicopter(t) ? "rotor" : SbwVehicles.fixedWing(t) ? "fixed" : "ground";
+    }
+
+    /** Auf den ersten freien Platz einer gebauten Anlage seiner Art. */
+    private static boolean toSpot(ServerLevel level, VehicleEntity v) {
+        EntityType<?> type = v.getType();
+        SbwVehicles.Size size = SbwVehicles.size(level, type);
+        String kind = kindOf(type);
+        for (FobPlan.Facility f : FobPlan.get(level.getServer()).facilities.values()) {
+            if (!f.kind().equals(kind)) continue;
+            for (Spot s : spots(level, f)) {
+                if (!s.fits(size)) continue;
+                if (!level.getEntitiesOfClass(VehicleEntity.class, s.box(), x -> x != v).isEmpty()) continue;
+                Vec3 at = placeOn(s, size);
+                if (level.getBlockCollisions(null, room(s, at, size)).iterator().hasNext()) continue;
+                put(v, at, s.yaw());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Auf freien, festen Boden neben der Fläche, in Ringen nach außen. */
+    private static boolean toGround(ServerLevel level, VehicleEntity v, AABB area) {
+        SbwVehicles.Size size = SbwVehicles.size(level, v.getType());
+        double half = Math.max(size.length(), size.width()) / 2 + 0.5;
+        Vec3 c = v.position();
+        for (int r = 4; r <= 64; r += 3) {
+            for (int i = 0; i < 24; i++) {
+                double a = i * Math.PI / 12;
+                double x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+                int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+                AABB room = new AABB(x - half, y + 0.05, z - half, x + half, y + Math.max(1, size.height()), z + half);
+                if (room.intersects(area)) continue;
+                if (!level.getBlockState(BlockPos.containing(x, y - 1, z)).isSolid()) continue;    // kein Wasser, kein Laub
+                if (level.getBlockCollisions(null, room).iterator().hasNext()) continue;
+                if (!level.getEntitiesOfClass(VehicleEntity.class, room, o -> o != v).isEmpty()) continue;
+                put(v, new Vec3(x, y, z), v.getYRot());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void put(VehicleEntity v, Vec3 at, float yaw) {
+        v.setDeltaMovement(Vec3.ZERO);
+        v.moveTo(at.x, at.y, at.z, yaw, 0f);
+        v.setYHeadRot(yaw);
+    }
+
     @Nullable
     public static VehicleEntity rollOut(ServerLevel level, EntityType<?> type) {
         return rollOut(level, facility(level, "motor"), type);

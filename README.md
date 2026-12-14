@@ -300,6 +300,9 @@ SBW-Montagetisch lassen sie sich weiter bauen.
 
 Kettenfahrzeuge (SBW-Typ Panzer) brauchen **Fahrzeughalle Stufe 2**.
 
+Steht ein Fahrzeug dort, wo du ein Gebäude baust, und steckt danach in einer Wand, wird es **umgeparkt**: auf einen
+freien Platz seiner Anlage (Halle, Landeplatz, Hangar), sonst auf freien Boden gleich neben dem Gebäude.
+
 Das **Flugfeld** baut A-10 und Ju 87, beide rollen in einen Hangar. Mehr Flächenflugzeuge gibt es in SBW 0.8.9 und dem
 Vintage Vehicle Pack 0.2.1 nicht: Das Vintage Vehicle Pack bringt keine mit, die anderen beiden von SBW (Tom-6 und
 KV-16) sind ausgeblendet.
