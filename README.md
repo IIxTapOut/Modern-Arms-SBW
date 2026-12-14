@@ -113,6 +113,9 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   M18-Rauch, wenn festgenagelt. Das Schießen selbst macht TaCZ (Ziehen, Magazin, Nachladen, Durchladen, Kugel, Klang).
   Stehend legen sie an, im Laufen schießen sie aus der Hüfte. Die Reserve ist TaCZ' Dummy-Munition an der Waffe:
   Soldaten müssen nachladen, gehen aber nie leer aus.
+* **Schaden:** Deine Soldaten treffen mit **70 %** des Schadens, den die Waffe in deiner Hand macht (einstellbar,
+  Voreinstellungen leicht 85 %, schwer 60 %). Du bist damit der Stärkste, und sie gewinnen trotzdem klar gegen Söldner
+  (45 %). Gemessen auf 10 Blöcke: ein Soldat mit M4A1 legt einen Zombie mit 5 Treffern um (du mit 3).
 * **Niederhalten:** Kugeln, die dicht neben einem Kämpfer einschlagen, drücken ihn in die Hocke und machen ihn
   ungenauer.
 * **Verwundet statt tot:** Unter 30 % Leben gehen Soldaten zu Boden. Ein Kamerad zieht sie aus der Schusslinie und
@@ -142,8 +145,23 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 
 * Spawnen selten unter freiem Himmel (abschaltbar), tragen TaCZ-Waffen (AK-47, AK-74M, SKS, Typ 81, QBZ-95, Uzi,
   UMP45, MP5, Glock 17, M1911, M870, SWD, Kar98k, M700, RPK, PKM) mit **45 % Schaden** (einstellbar). Ihre
-  Schrotflinten treffen davon nur 60 % (also 27 %), damit ein Doppelschuss aus der Nähe keinen Soldaten auf einmal
-  umwirft. Ihre Handgranaten sind genauso abgeschwächt wie ihre Waffen.
+  Schrotflinten treffen davon nur ein Viertel (also gut 11 %), damit ein Schuss aus der Nähe nicht gleich die Hälfte
+  deines Lebens nimmt. Ihre Handgranaten sind genauso abgeschwächt wie ihre Waffen. Wie schnell sie dich erwischen,
+  gemessen mit Treffern, die alle sitzen (du hast 20 Leben; im Spiel gehen viele Kugeln daneben, und du bewegst dich):
+
+  | Söldner mit | ohne Rüstung | in Eisen | in Diamant |
+  |---|---|---|---|
+  | AK-47 (10 Blöcke) | 5 Treffer, gut 3 s | 9 Treffer, knapp 5 s | etwa 12 Treffer |
+  | Glock 17 (10 Blöcke) | 7 Treffer, knapp 5 s | 17 Treffer | 33 Treffer |
+  | M870 (3 Blöcke) | 6 Schüsse, knapp 8 s | etwa 10 Schüsse | etwa 13 Schüsse |
+
+  Die Sekunden zählen ab dem Moment, in dem er dich sieht (mit Reaktionszeit und Anlegen).
+
+  Zum Vergleich: Ein Zombie braucht 7 Schläge gegen dich ohne Rüstung, 15 in Eisen.
+* **Plünderer** (abschaltbar): nur in der Stadt (Sperrzone), im Schnitt alle sieben Minuten, die du dort bist, zwei bis
+  drei zusammen, 36 bis 56 Blöcke von dir und nie zwei Gruppen dicht beieinander. Zerlumpte Kleidung, keine Rüstung, 18 Leben, keine Granaten und kein
+  Verbandszeug. Sie tragen einfache Waffen (Glock 17, M1911, CZ75, Uzi, TEC-9, SKS, Kar98k) mit drei Vierteln des
+  Söldnerschadens und greifen dich, deine Soldaten und Zombies an. Deine Soldaten schießen auf sie wie auf Banditen.
 * Rollen: Schütze, Scharfschütze (Zielfernrohr blitzt vor dem Schuss), Schwerer (MG, zäh), Sanitäter, Offizier
   (funkt sein Ziel an alle Söldner in der Nähe).
 * Beute: TaCZ-Patronen passend zur Waffe, mal eine Granate, ein Medkit, Smaragde. Selten die Waffe selbst, dann als

@@ -881,5 +881,8 @@
   "rank.masbw.2": "Lance Corporal",
   "rank.masbw.3": "Sergeant",
   "rank.masbw.4": "Staff Sergeant",
-  "message.masbw.soldier.promoted": "%s is now %s."
+  "message.masbw.soldier.promoted": "%s is now %s.",
+  "entity.masbw.looter": "Looter",
+  "masbw.configuration.looters": "Looters in the city",
+  "masbw.configuration.looters.tooltip": "Rarely, small groups (2–3) with pistols, cheap SMGs or old rifles; 18 health, 75 % of mercenary damage. They attack you, your soldiers and zombies."
 }

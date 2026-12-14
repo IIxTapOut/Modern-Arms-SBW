@@ -92,6 +92,33 @@ public class DamageReportGameTests {
         return new float[]{a, tg};
     }
 
+    /**
+     * Schadensfaktoren im Moment des Treffers: Soldaten 70 % (der Spieler ist der Stärkste), Söldner 45 %, ihre
+     * Schrotflinten davon ein Viertel, Plünderer drei Viertel. Gilt auch für Waffen, die noch einen alten Faktor tragen.
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "damage_factors")
+    public static void damageFactors(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        SoldierEntity s = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 1))), UUID.randomUUID());
+        s.setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.create("m4a1", 1f)); // alter Faktor 1,0 in der Waffe
+        MercenaryEntity m = ModRegistry.MERCENARY.get().create(sl);
+        m.moveTo(h.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        sl.addFreshEntity(m);
+        try {
+            h.assertTrue(Math.abs(de.masbw.combat.CombatEvents.liveFactor(s) - 0.7f) < 1e-4, "Soldat 70 %: " + de.masbw.combat.CombatEvents.liveFactor(s));
+            m.setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.create("ak47", 1f));
+            h.assertTrue(Math.abs(de.masbw.combat.CombatEvents.liveFactor(m) - 0.45f) < 1e-4, "Söldner 45 %");
+            m.setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.create("m870", 1f));
+            h.assertTrue(Math.abs(de.masbw.combat.CombatEvents.liveFactor(m) - 0.45f * MercenaryEntity.SHOTGUN_DAMAGE) < 1e-4, "Söldner-Schrot");
+            m.makeLooter(sl.random);
+            h.assertTrue(de.masbw.combat.CombatEvents.liveFactor(m) <= 0.45f * MercenaryEntity.LOOTER_DAMAGE + 1e-4, "Plünderer");
+        } finally {
+            s.discard();
+            m.discard();
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "range", timeoutTicks = 1200, batch = "report_damage", required = false)
     public static void damageReport(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
@@ -152,36 +179,43 @@ public class DamageReportGameTests {
                 }
                 b.append('\n');
             }
-        // gemessen: echter Beschuss
-        b.append("\n== Gemessen (echter Beschuss, Schaden nach Rüstung)\n");
-        Vec3 sp = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 1)));
-        SoldierEntity soldier = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, sp, UUID.randomUUID());
-        soldier.setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.create("m4a1", 1f));
-        MercenaryEntity merc = ModRegistry.MERCENARY.get().create(sl);
-        Vec3 mp = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 1, 1)));
-        merc.moveTo(mp.x, mp.y, mp.z, 0f, 0f);
-        merc.setRole(MercenaryRole.RIFLEMAN);
-        merc.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(mp)), MobSpawnType.MOB_SUMMONED, null, null);
-        sl.addFreshEntity(merc);
-        merc.setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.create("ak47", fm));
-        MercenaryEntity shotgun = ModRegistry.MERCENARY.get().create(sl);
-        Vec3 gp = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(7, 1, 1)));
-        shotgun.moveTo(gp.x, gp.y, gp.z, 0f, 0f);
-        shotgun.setRole(MercenaryRole.RIFLEMAN);
-        shotgun.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(gp)), MobSpawnType.MOB_SUMMONED, null, null);
-        sl.addFreshEntity(shotgun);
-        shotgun.setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.create("m870", fm));
-        Zombie za = husk(sl, h.absolutePos(new BlockPos(4, 1, 11)), false);
-        Zombie zm = husk(sl, h.absolutePos(new BlockPos(1, 1, 11)), true);
-        Zombie zs = husk(sl, h.absolutePos(new BlockPos(7, 1, 9)), false);
-        for (Zombie z : new Zombie[]{za, zm, zs}) {
-            HITS.put(z.getUUID(), new ArrayList<>());
-            BULLETS.put(z.getUUID(), new ArrayList<>());
+        try {
+            Files.writeString(new File(sl.getServer().getServerDirectory(), "schaden.txt").toPath(), b.toString());
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
         }
-        soldier.setTarget(za);
-        merc.setTarget(zm);
+        h.succeed();
+    }
+
+    /**
+     * Ein Duell, allein in seinem Testlauf: Schütze (Soldat oder Söldner mit dieser Waffe) gegen einen Wüstenzombie mit
+     * 20 Leben wie der Spieler, auf diese Entfernung, ohne oder mit Eisenrüstung. Gezählt werden die Schüsse (Ticks mit
+     * Schaden) und der Schaden nach Rüstung; das Ergebnis kommt an run-gametest/schaden.txt angehängt.
+     */
+    static void duel(GameTestHelper h, String label, boolean soldier, String gun, int dist, boolean iron) {
+        ServerLevel sl = h.getLevel();
+        float fm = Config.MERCENARY_DAMAGE.get().floatValue();
+        Vec3 sp = CombatGameTests.at(h, 4, 1);
+        LivingEntity shooter;
+        if (soldier) {
+            SoldierEntity s = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, sp, UUID.randomUUID());
+            s.setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.create(gun, 1f));
+            shooter = s;
+        } else {
+            MercenaryEntity m = ModRegistry.MERCENARY.get().create(sl);
+            m.moveTo(sp.x, sp.y, sp.z, 0f, 0f);
+            m.setRole(MercenaryRole.RIFLEMAN);
+            m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(sp)), MobSpawnType.MOB_SUMMONED, null, null);
+            sl.addFreshEntity(m);
+            m.setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.create(gun, fm));
+            shooter = m;
+        }
+        Zombie z = husk(sl, BlockPos.containing(CombatGameTests.at(h, 4, 1 + dist)), iron);
+        Map<Long, Float> perTick = new java.util.TreeMap<>();
+        HITS.put(z.getUUID(), new ArrayList<>());
         long[] last = {System.nanoTime()};
         int[] ticks = {0};
+        float[] hp = {z.getHealth()};
         h.onEachTick(() -> {
             long wait = 50_000_000L - (System.nanoTime() - last[0]);
             if (wait > 0) try {
@@ -191,32 +225,53 @@ public class DamageReportGameTests {
             }
             last[0] = System.nanoTime();
             ticks[0]++;
-            if (za.isAlive()) soldier.setTarget(za);
-            if (zm.isAlive()) merc.setTarget(zm);
-            if (zs.isAlive()) shotgun.setTarget(zs);
+            if (z.isAlive() && shooter instanceof net.minecraft.world.entity.Mob mob) mob.setTarget(z);
+            if (z.getHealth() < hp[0]) perTick.merge(sl.getGameTime(), hp[0] - z.getHealth(), Float::sum);
+            hp[0] = z.getHealth();
         });
         h.succeedWhen(() -> {
-            if ((za.isAlive() || zm.isAlive() || zs.isAlive()) && ticks[0] < 1000) throw new net.minecraft.gametest.framework.GameTestAssertException("läuft");
-            b.append(line("Soldat (M4A1) gegen Zombie", HITS.get(za.getUUID()), za));
-            b.append(line("Söldner (AK-47) gegen Wüstenzombie in Eisenrüstung (wie du)", HITS.get(zm.getUUID()), zm));
-            b.append(line("Söldner (M870, 10 Blöcke) gegen Zombie", HITS.get(zs.getUUID()), zs));
-            b.append("  Kugeln laut TaCZ (Grundschaden, K = Kopf): Soldat ").append(BULLETS.get(za.getUUID()))
-                    .append(" | Söldner AK ").append(BULLETS.get(zm.getUUID())).append(" | Söldner M870 ").append(BULLETS.get(zs.getUUID())).append('\n');
-            HITS.clear();
-            BULLETS.clear();
-            shotgun.discard();
-            zs.discard();
-            soldier.discard();
-            merc.discard();
-            za.discard();
-            zm.discard();
+            if (z.isAlive() && ticks[0] < 600) throw new net.minecraft.gametest.framework.GameTestAssertException("läuft");
+            if (!z.isAlive() && hp[0] > 0) perTick.merge(sl.getGameTime(), hp[0], Float::sum);
+            StringBuilder b = new StringBuilder();
+            b.append(String.format(Locale.ROOT, "  %s: %d Schüsse trafen, Schaden je Schuss %s, Ziel %s nach %.1f s%n", label, perTick.size(),
+                    perTick.values().stream().map(v -> String.format(Locale.ROOT, "%.1f", v)).toList(),
+                    z.isAlive() ? "lebt (" + z.getHealth() + ")" : "tot", ticks[0] / 20f));
+            HITS.remove(z.getUUID());
+            shooter.discard();
+            z.discard();
             try {
-                Files.writeString(new File(sl.getServer().getServerDirectory(), "schaden.txt").toPath(), b.toString());
+                Files.writeString(new File(sl.getServer().getServerDirectory(), "schaden-duelle.txt").toPath(), b.toString(),
+                        java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
             } catch (IOException ex) {
                 throw new RuntimeException(ex);
             }
-            MaSbw.LOG.info("Schadensbericht:\n{}", b);
+            MaSbw.LOG.info("Duell: {}", b.toString().trim());
         });
+    }
+
+    @GameTest(template = "range", timeoutTicks = 700, batch = "report_damage_a", required = false)
+    public static void duelSoldierZombie(GameTestHelper h) {
+        duel(h, "dein Soldat (M4A1, 70 %) gegen Zombie, 10 Blöcke", true, "m4a1", 10, false);
+    }
+
+    @GameTest(template = "range", timeoutTicks = 700, batch = "report_damage_b", required = false)
+    public static void duelMercAkYou(GameTestHelper h) {
+        duel(h, "Söldner (AK-47) gegen dich ohne Rüstung, 10 Blöcke", false, "ak47", 10, false);
+    }
+
+    @GameTest(template = "range", timeoutTicks = 700, batch = "report_damage_c", required = false)
+    public static void duelMercAkIron(GameTestHelper h) {
+        duel(h, "Söldner (AK-47) gegen dich in Eisen, 10 Blöcke", false, "ak47", 10, true);
+    }
+
+    @GameTest(template = "range", timeoutTicks = 700, batch = "report_damage_d", required = false)
+    public static void duelMercShotgunClose(GameTestHelper h) {
+        duel(h, "Söldner (M870) gegen dich ohne Rüstung, 3 Blöcke", false, "m870", 3, false);
+    }
+
+    @GameTest(template = "range", timeoutTicks = 700, batch = "report_damage_e", required = false)
+    public static void duelMercPistol(GameTestHelper h) {
+        duel(h, "Söldner (Glock 17) gegen dich ohne Rüstung, 10 Blöcke", false, "glock_17", 10, false);
     }
 
     static String line(String what, List<Float> hits, LivingEntity t) {

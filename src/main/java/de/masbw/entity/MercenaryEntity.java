@@ -61,9 +61,15 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
     private static final List<String> RIFLES = List.of("ak47", "ak74m", "sks_tactical", "type_81", "qbz_95");
     private static final List<String> SHOTGUNS = List.of("m870", "db_short", "m1897");
     /** Söldner-Schrotflinten: zusätzlicher Schadensfaktor zum Söldnerschaden (Spielgefühl casual). */
-    public static final float SHOTGUN_DAMAGE = 0.6f;
+    public static final float SHOTGUN_DAMAGE = 0.25f;
 
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(MercenaryEntity.class, EntityDataSerializers.INT);
+    /** Plünderer: einfache Waffen, wenig Leben, eigenes Aussehen (siehe {@link #makeLooter}). */
+    private static final EntityDataAccessor<Boolean> LOOTER = SynchedEntityData.defineId(MercenaryEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Waffen der Plünderer: Pistolen, billige MPs, alte Gewehre, keine Schrotflinten. */
+    public static final List<String> LOOTER_GUNS = List.of("glock_17", "m1911", "cz75", "uzi", "tec_9", "sks_tactical", "kar98");
+    /** Schaden der Plünderer gegenüber Söldnern, und ihr Leben. */
+    public static final float LOOTER_DAMAGE = 0.75f, LOOTER_HEALTH = 18f;
     private boolean roleFixed;
     private int bandages, grenades;
     /** Ziel eines Überfalls (Dorf, Basis): ohne Gegner drängt er dorthin. */
@@ -252,6 +258,7 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
     public void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ROLE, 0);
+        this.entityData.define(LOOTER, false);
     }
 
     public MercenaryRole role() {
@@ -331,7 +338,7 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         });
         // im Angriff (Überfall, Angriff auf die Basis, Mörsertrupp) gehen sie auch auf die Soldaten des Spielers los
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, SoldierEntity.class, 10, true, false,
-                e -> (raidCenter != null || patrolCenter != null) && !neutral()) {
+                e -> (raidCenter != null || patrolCenter != null || looter()) && !neutral()) {
             @Override
             public AABB getTargetSearchArea(double r) {
                 return mob.getBoundingBox().inflate(r, SoldierEntity.SEARCH_HEIGHT, r);
@@ -346,6 +353,26 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
     }
 
     // ------------------------------------------------------------------ Ausrüstung
+
+    public boolean looter() {
+        return entityData.get(LOOTER);
+    }
+
+    /**
+     * Macht ihn zum Plünderer (nach finalizeSpawn): Pistole, billige MP oder altes Gewehr mit 75 % des Söldnerschadens,
+     * 18 Leben, keine Rüstung, keine Granaten. Greift Spieler, Soldaten und Zombies an.
+     */
+    public void makeLooter(RandomSource rnd) {
+        entityData.set(LOOTER, true);
+        setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.pick(LOOTER_GUNS, rnd, Config.MERCENARY_DAMAGE.get().floatValue() * LOOTER_DAMAGE));
+        for (EquipmentSlot sl : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
+            setItemSlot(sl, ItemStack.EMPTY);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(LOOTER_HEALTH);
+        setHealth(LOOTER_HEALTH);
+        grenades = 0;
+        bandages = 0;
+        setCustomName(net.minecraft.network.chat.Component.translatable("entity.masbw.looter"));
+    }
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData data, @javax.annotation.Nullable net.minecraft.nbt.CompoundTag masbwTag) {
@@ -468,6 +495,7 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         tag.putInt("Bandages", bandages);
         if (raidCenter != null) tag.putLong("RaidCenter", raidCenter.asLong());
         if (post != 0) tag.putInt("Post", post);
+        if (looter()) tag.putBoolean("Looter", true);
         if (trader) {
             tag.putBoolean("Trader", true);
             tag.put("Offers", getOffers().createTag());
@@ -488,6 +516,7 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         bandages = tag.getInt("Bandages");
         raidCenter = tag.contains("RaidCenter") ? net.minecraft.core.BlockPos.of(tag.getLong("RaidCenter")) : null;
         post = tag.getInt("Post");
+        entityData.set(LOOTER, tag.getBoolean("Looter"));
         trader = tag.getBoolean("Trader");
         if (trader) {
             offers = new net.minecraft.world.item.trading.MerchantOffers(tag.getCompound("Offers"));

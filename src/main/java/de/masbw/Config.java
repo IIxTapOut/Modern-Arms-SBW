@@ -19,7 +19,7 @@ public final class Config {
             .defineInRange("mercenaryDamage", 0.45, 0.05, 2.0);
     public static final ForgeConfigSpec.DoubleValue SOLDIER_DAMAGE = B
             .comment("Schaden der Waffen deiner Soldaten gegenüber derselben SBW-Waffe in Spielerhand.")
-            .defineInRange("soldierDamage", 1.0, 0.05, 3.0);
+            .defineInRange("soldierDamage", 0.7, 0.05, 3.0);
     public static final ForgeConfigSpec.DoubleValue AIM_ERROR = B
             .comment("Faktor auf die Streuung aller KI-Schützen (kleiner = treffsicherer).")
             .defineInRange("aimError", 1.0, 0.1, 4.0);
@@ -101,6 +101,9 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue CITY_ONLY_ZOMBIES = B
             .comment("In der Stadt werden Skelette, Creeper, Spinnen, Endermen und Hexen meist durch Zombies ersetzt.")
             .define("cityOnlyZombies", true);
+    public static final ForgeConfigSpec.BooleanValue LOOTERS = B
+            .comment("Plünderer in der Stadt: selten kleine Gruppen mit einfachen Waffen, schwächer als deine Soldaten.")
+            .define("looters", true);
     public static final ForgeConfigSpec.BooleanValue MERC_POSTS = B
             .comment("Söldnerposten draußen im Land: Handelsposten (friedlich, mit Händler) und Banditenlager.")
             .define("mercPosts", true);
@@ -152,7 +155,7 @@ public final class Config {
         if (p == Preset.CUSTOM) return m;
         boolean relaxed = p == Preset.RELAXED, hard = p == Preset.HARD;
         m.put(MERCENARY_DAMAGE, relaxed ? 0.35 : hard ? 0.8 : 0.45);
-        m.put(SOLDIER_DAMAGE, relaxed ? 1.2 : hard ? 0.8 : 1.0);
+        m.put(SOLDIER_DAMAGE, relaxed ? 0.85 : hard ? 0.6 : 0.7);
         m.put(RAID_CHANCE, relaxed ? 0.02 : hard ? 0.08 : 0.03);
         m.put(BASE_ATTACK_DAYS, relaxed ? 5 : hard ? 2 : 3);
         m.put(BASE_ATTACK_STRENGTH, relaxed ? de.masbw.fob.FobAttacks.Intensity.LIGHT

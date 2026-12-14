@@ -290,4 +290,54 @@ public class WorldGameTests {
         z.discard();
         h.succeed();
     }
+
+    /**
+     * Plünderer: In der Stadt kommt eine Gruppe von 2–3 mit einfachen Waffen (keine Schrotflinte), wenig Leben und eigenem
+     * Namen; solange sie da sind, keine zweite; außerhalb der Stadt keine. Sie greifen Soldaten an.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 100, batch = "world_looters")
+    public static void lootersInTheCity(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos c = faraway(h, 900);
+        var zone = Sperrzonen.Zone.of(c.getX() - 200, c.getZ() - 200, c.getX() + 200, c.getZ() + 200);
+        java.util.List<de.masbw.entity.MercenaryEntity> made = new java.util.ArrayList<>();
+        BlockPos out = faraway(h, 1800);
+        h.assertTrue(de.masbw.world.Looters.spawnGroup(sl, out, null).isEmpty(), "draußen keine Plünderer");
+        Sperrzonen.get(sl).zones.add(zone);
+        // die Chunks ticken lassen, sonst denkt dort niemand
+        Runnable unforce = () -> {
+            for (int x = -4; x <= 4; x++)
+                for (int z = -4; z <= 4; z++) sl.setChunkForced((c.getX() >> 4) + x, (c.getZ() >> 4) + z, false);
+        };
+        for (int x = -4; x <= 4; x++)
+            for (int z = -4; z <= 4; z++) sl.setChunkForced((c.getX() >> 4) + x, (c.getZ() >> 4) + z, true);
+        try {
+            for (int i = 0; i < 10 && made.isEmpty(); i++) made.addAll(de.masbw.world.Looters.spawnGroup(sl, c, null));
+            h.assertTrue(made.size() >= 2 && made.size() <= 3, "eine Gruppe von 2–3: " + made.size());
+            for (var m : made) {
+                h.assertTrue(m.looter(), "als Plünderer markiert");
+                h.assertTrue(m.getMaxHealth() == de.masbw.entity.MercenaryEntity.LOOTER_HEALTH, "18 Leben: " + m.getMaxHealth());
+                String gun = de.masbw.combat.TaczGuns.type(m.getMainHandItem());
+                h.assertFalse("shotgun".equals(gun), "keine Schrotflinte");
+                h.assertTrue(m.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(), "keine Rüstung");
+            }
+            h.assertTrue(de.masbw.world.Looters.spawnGroup(sl, c, null).isEmpty(), "keine zweite Gruppe, solange die erste da ist");
+            var soldier = de.masbw.entity.SoldierEntity.create(sl, de.masbw.entity.SoldierRole.RIFLEMAN,
+                    Vec3.atBottomCenterOf(made.get(0).blockPosition().offset(3, 0, 0)), java.util.UUID.randomUUID());
+            h.runAtTickTime(80, () -> {
+                boolean hostile = made.stream().anyMatch(m -> m.getTarget() == soldier) || soldier.getTarget() instanceof de.masbw.entity.MercenaryEntity;
+                soldier.discard();
+                made.forEach(net.minecraft.world.entity.Entity::discard);
+                Sperrzonen.get(sl).zones.remove(zone);
+                unforce.run();
+                h.assertTrue(hostile, "Plünderer und Soldaten bekämpfen sich");
+                h.succeed();
+            });
+        } catch (RuntimeException e) {
+            made.forEach(net.minecraft.world.entity.Entity::discard);
+            Sperrzonen.get(sl).zones.remove(zone);
+            unforce.run();
+            throw e;
+        }
+    }
 }

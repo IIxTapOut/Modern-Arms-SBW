@@ -51,11 +51,28 @@ public final class CombatEvents {
             e.setCanceled(true);
             return;
         }
-        float f = TaczGuns.damageFactor(owner.getMainHandItem());
+        float f = liveFactor(owner);
         if (f != 1f) e.setBaseAmount(e.getBaseAmount() * f);
         // Söldner treffen den Kopf nicht doppelt so hart (gemütlich: die eigene Seite ist stärker)
         if (owner instanceof de.masbw.entity.MercenaryEntity && e.isHeadShot()) e.setHeadshotMultiplier(Math.min(e.getHeadshotMultiplier(), 1.25f));
         nearMiss(owner, target.getBoundingBox().getCenter(), target);
+    }
+
+    /**
+     * Schadensfaktor im Moment des Treffers, nach den aktuellen Einstellungen (nicht dem, was beim Ausrüsten in die Waffe
+     * geschrieben wurde): Soldaten {@link Config#SOLDIER_DAMAGE}; Söldner {@link Config#MERCENARY_DAMAGE}, mit Schrotflinte
+     * zusätzlich {@link de.masbw.entity.MercenaryEntity#SHOTGUN_DAMAGE}, Plünderer zusätzlich
+     * {@link de.masbw.entity.MercenaryEntity#LOOTER_DAMAGE}; alle anderen der Faktor der Waffe (Spieler: 1).
+     */
+    public static float liveFactor(LivingEntity owner) {
+        if (owner instanceof SoldierEntity) return Config.SOLDIER_DAMAGE.get().floatValue();
+        if (owner instanceof de.masbw.entity.MercenaryEntity m) {
+            float f = Config.MERCENARY_DAMAGE.get().floatValue();
+            if ("shotgun".equals(TaczGuns.type(m.getMainHandItem()))) f *= de.masbw.entity.MercenaryEntity.SHOTGUN_DAMAGE;
+            if (m.looter()) f *= de.masbw.entity.MercenaryEntity.LOOTER_DAMAGE;
+            return f;
+        }
+        return TaczGuns.damageFactor(owner.getMainHandItem());
     }
 
     /** Söldner-Handgranaten sind abgeschwächt wie ihre Waffen ({@link de.masbw.Config#MERCENARY_DAMAGE}). */

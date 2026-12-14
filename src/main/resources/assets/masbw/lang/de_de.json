@@ -881,5 +881,8 @@
   "rank.masbw.2": "Obergefreiter",
   "rank.masbw.3": "Unteroffizier",
   "rank.masbw.4": "Feldwebel",
-  "message.masbw.soldier.promoted": "%s ist jetzt %s."
+  "message.masbw.soldier.promoted": "%s ist jetzt %s.",
+  "entity.masbw.looter": "Plünderer",
+  "masbw.configuration.looters": "Plünderer in der Stadt",
+  "masbw.configuration.looters.tooltip": "Selten kleine Gruppen (2–3) mit Pistolen, billigen MPs oder alten Gewehren; 18 Leben, 75 % des Söldnerschadens. Sie greifen dich, deine Soldaten und Zombies an."
 }

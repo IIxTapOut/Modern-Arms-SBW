@@ -32,9 +32,11 @@ public class MercenaryRenderer extends HumanoidMobRenderer<MercenaryEntity, Merc
         return e.isCrouching() ? new net.minecraft.world.phys.Vec3(0, -0.125, 0) : super.getRenderOffset(e, pt);
     }
 
+    private static final ResourceLocation LOOTER = MaSbw.id("textures/entity/looter.png");
+
     @Override
     public ResourceLocation getTextureLocation(MercenaryEntity e) {
-        return TEX[e.role().ordinal()];
+        return e.looter() ? LOOTER : TEX[e.role().ordinal()];
     }
 
     /** Holds the gun with both hands, shouldered while in a fight. */

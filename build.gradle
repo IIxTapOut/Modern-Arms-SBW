@@ -325,6 +325,8 @@ tasks.register('testWelt') {
         delete new File(dir, 'world')
         delete new File(dir, 'config/masbw-common.toml')   // jedes Mal mit den Standardwerten
         delete new File(dir, 'config/masbw-horden.txt')    // die einmalige Anpassung von The Hordes jedes Mal prüfen
+        delete new File(dir, 'config/masbw-schaden.txt')   // die einmalige Anpassung des Soldatenschadens ebenso
+        delete new File(dir, 'schaden-duelle.txt')        // die Duelle des Schadensberichts hängen an
         // The Hordes hält ohne Spieler alle Welten an (pauseEventServer) - im Testserver ist nie ein Spieler da
         def hordes = new File(dir, 'config/hordes-common.toml')
         hordes.parentFile.mkdirs()
