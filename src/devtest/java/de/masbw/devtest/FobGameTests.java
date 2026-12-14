@@ -30,7 +30,7 @@ public class FobGameTests {
     public static void fobPlanAndPiecesLoad(GameTestHelper h) {
         var server = h.getLevel().getServer();
         FobPlan plan = FobPlan.get(server);
-        h.assertTrue(plan.zones.containsKey("core") && plan.zones.containsKey("airfield"), "Zonen im Plan");
+        h.assertTrue(plan.zones.containsKey("core") && plan.zones.containsKey("airfield_v2"), "Zonen im Plan");
         h.assertTrue(plan.stages.containsKey("found") && !plan.stages.get("found").isEmpty(), "Gründungsstufe");
         for (var stage : plan.stages.values()) {
             for (String entry : stage) {
@@ -278,6 +278,51 @@ public class FobGameTests {
         } finally {
             de.masbw.fob.FobManager.pretendStage(sl, "airfield_1", had);
             de.masbw.fob.FobManager.restoreBase(sl, old);
+        }
+        h.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        h.succeed();
+    }
+
+    /**
+     * Die Verteidigung: Jede Stellung hat festen Boden unter dem Platz ihres Schützen oder Geschützes und darüber Luft
+     * (HPJ-11: 3 x 3 x 3 frei), die Stellungen vor dem Zaun liegen in einer Zone, die ihre Stufe einebnet, und die
+     * Flugabwehr steht innerhalb des Lagers.
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_plan")
+    public static void defencesStandRight(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        FobPlan plan = FobPlan.get(server);
+        List<String> problems = new ArrayList<>();
+        for (FobPlan.Defense df : plan.defenses) {
+            FobPiece piece = FobPiece.get(server, df.stage());
+            java.util.Map<Long, net.minecraft.world.level.block.state.BlockState> at = new java.util.HashMap<>();
+            for (int i = 0; i < piece.blocks.length; i += 4)
+                at.put(key(piece.blocks[i], piece.blocks[i + 1], piece.blocks[i + 2]), piece.palette[piece.blocks[i + 3]]);
+            int x = df.pos()[0], y = df.pos()[1], z = df.pos()[2];
+            var below = at.get(key(x, y - 1, z));
+            if (below == null || !below.isSolid()) problems.add(df.id() + ": kein Boden unter " + x + "," + y + "," + z + " (" + below + ")");
+            int r = df.type().equals("defense_cram") || df.type().equals("defense_sam") ? 1 : 0;
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++)
+                    for (int dy = 0; dy <= (r == 1 ? 2 : 1); dy++) {
+                        var st = at.get(key(x + dx, y + dy, z + dz));
+                        if (st != null && !st.isAir()) problems.add(df.id() + ": " + st.getBlock().getDescriptionId() + " im Platz bei " + (x + dx) + "," + (y + dy) + "," + (z + dz));
+                    }
+            // draußen (vor dem Plan) nur in einer Zone, die die Stufe einebnet
+            var b = plan.building(df.stage());
+            boolean inCore = x >= 0 && z >= 0;
+            if (!inCore) {
+                boolean covered = false;
+                for (String zn : b == null ? new String[0] : b.level().split(",")) {
+                    int[] zr = plan.zones.get(zn.trim());
+                    if (zr != null && x - 3 >= zr[0] && x + 3 < zr[2] && z - 3 >= zr[1] && z + 3 < zr[3]) covered = true;
+                }
+                if (!covered) problems.add(df.id() + ": draußen ohne eingeebnete Zone");
+            }
+            if (df.type().equals("defense_cram") || df.type().equals("defense_sam")) {
+                int[] core = plan.zones.get("core");
+                if (x < core[0] + 4 || x > core[2] - 4 || z < 5 || z > core[3] - 4) problems.add(df.id() + ": Flugabwehr nicht im Lager");
+            }
         }
         h.assertTrue(problems.isEmpty(), String.join("; ", problems));
         h.succeed();

@@ -1,0 +1,144 @@
+package de.masbw.devtest;
+
+import de.masbw.MaSbw;
+import de.masbw.fob.FobDefense;
+import de.masbw.fob.FobManager;
+import de.masbw.fob.FobPlan;
+import de.masbw.fob.SbwVehicles;
+import de.masbw.fob.VehicleWorkshop;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+
+import java.util.List;
+
+/**
+ * Fotos der voll ausgebauten Basis in einer echten Welt: ./gradlew runClient -Pbasisbilder -Pspeicher=3G (unter
+ * xvfb-run). Legt eine flache Kreativwelt an, gründet dort die Basis, baut jede Ausbaustufe (mit Einebnen), stellt die
+ * Verteidigung auf und ein paar Flugzeuge hin, fotografiert die Blickpunkte unten (run/screenshots/basis-*.png) und
+ * beendet das Spiel.
+ */
+@EventBusSubscriber(modid = MaSbw.MODID, value = Dist.CLIENT)
+public final class BasisBilder {
+    private BasisBilder() {}
+
+    /** Blickpunkt: Name, Kamera (Planfeld x, Höhe über der Basis, z), Ziel (Planfeld x, Höhe, z). */
+    private record View(String name, double cx, double cy, double cz, double tx, double ty, double tz) {}
+
+    private static final List<View> VIEWS = List.of(
+            new View("vorfeld", 95, 22, -48, 95, 0, -4),
+            new View("torbunker", 66, 6, -24, 81, 2, -8),
+            new View("mg-nest", 26, 5, -18, 38, 0, -7),
+            new View("flugabwehr", 122, 16, -22, 122, 0, 11),
+            new View("flanke-west", -24, 8, 36, -8, 0, 25),
+            new View("ueberblick", 95, 120, -70, 120, 0, 70),
+            new View("flugfeld", 120, 45, 220, 120, 0, 110));
+
+    private static boolean created;
+    private static int step = -1, wait;
+    private static BlockPos origin;
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ClientTickEvent e) {
+        if (System.getProperty("masbw.basisbilder") == null || e.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (!created) {
+            if (mc.screen instanceof AccessibilityOnboardingScreen) {
+                mc.options.onboardAccessibility = false;
+                mc.options.save();
+                mc.setScreen(new TitleScreen());
+                return;
+            }
+            if (!(mc.screen instanceof TitleScreen)) return;
+            created = true;
+            mc.options.renderDistance().set(14);
+            mc.options.simulationDistance().set(16);
+            LevelSettings settings = new LevelSettings("basisbilder", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                    new GameRules(), WorldDataConfiguration.DEFAULT);
+            mc.createWorldOpenFlows().createFreshLevel("basisbilder-" + System.currentTimeMillis(), settings, new WorldOptions(7L, false, false),
+                    ra -> ra.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
+            return;
+        }
+        if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
+        var server = mc.getSingleplayerServer();
+        if (step < 0) {
+            mc.options.hideGui = true;
+            step = 0;
+            wait = 40;
+            server.execute(() -> {
+                var sl = server.overworld();
+                sl.setDayTime(5000);
+                sl.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+                sl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+                int y = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0) - 1;
+                origin = new BlockPos(0, y, 0);
+                FobManager.pretendBase(sl, origin, y);
+                long t0 = System.currentTimeMillis();
+                FobManager.buildNowComplete(sl, "found");
+                for (FobPlan.Building b : FobPlan.get(server).buildings) {
+                    if (b.id().equals("airfield_2")) continue;     // Stufe 1 zeigt Ost- und B-52-Fläche ohne die Spiegelung
+                    FobManager.buildNowComplete(sl, b.id());
+                }
+                MaSbw.LOG.info("Basisbilder: Basis gebaut in {} ms, Stufen {}", System.currentTimeMillis() - t0, FobManager.stages(sl));
+                var air = VehicleWorkshop.facility(sl, "air");
+                for (String id : new String[]{"ashvehicle:f_16", "ashvehicle:su-57", "ashvehicle:c130", "ashvehicle:b52", "ashvehicle:f-22"}) {
+                    var type = SbwVehicles.type(id);
+                    if (type != null) VehicleWorkshop.rollOut(sl, air, type);
+                }
+            });
+            return;
+        }
+        if (wait-- > 0) return;
+        if (step == 0) {
+            // jetzt erst, wenn das Land um die Basis geladen ist: Schützen und Geschütze
+            server.execute(() -> MaSbw.LOG.info("Basisbilder: aufgestellt {}", FobDefense.place(server.overworld(), true)));
+            step = 1;
+            wait = 60;
+            return;
+        }
+        int n = (step - 1) / 2;
+        if (n >= VIEWS.size()) {
+            MaSbw.LOG.info("Basisbilder fertig: {}", VIEWS.size());
+            mc.stop();
+            return;
+        }
+        View v = VIEWS.get(n);
+        if ((step - 1) % 2 == 0) {
+            var sl = server.overworld();
+            BlockPos c = FobManager.world(sl, (int) v.cx(), 0, (int) v.cz()), t = FobManager.world(sl, (int) v.tx(), 0, (int) v.tz());
+            Vec3 cam = new Vec3(c.getX() + 0.5, origin.getY() + 1 + v.cy(), c.getZ() + 0.5);
+            Vec3 tgt = new Vec3(t.getX() + 0.5, origin.getY() + 1 + v.ty(), t.getZ() + 0.5);
+            Vec3 d = tgt.subtract(cam);
+            float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+            float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+            String cmd = String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", cam.x, cam.y - 1.62, cam.z, yaw, pitch);
+            server.execute(() -> {
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), cmd);
+                for (var sp : server.getPlayerList().getPlayers()) {
+                    sp.getAbilities().flying = true;               // schweben, nicht fallen
+                    sp.onUpdateAbilities();
+                }
+            });
+            wait = 320;                                     // die Software-Grafik braucht, bis das Land gezeichnet ist
+        } else {
+            Screenshot.grab(mc.gameDirectory, "basis-" + v.name() + ".png", mc.getMainRenderTarget(), m -> MaSbw.LOG.info("Bild: {}", m.getString()));
+            wait = 4;
+        }
+        step++;
+    }
+}

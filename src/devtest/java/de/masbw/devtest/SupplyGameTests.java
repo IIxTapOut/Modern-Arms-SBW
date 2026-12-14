@@ -96,7 +96,7 @@ public class SupplyGameTests {
     public static void antiTankPostHitsAnEnemyVehicle(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
         de.masbw.fob.FobDefense.reset();
-        VehicleEntity tow = (VehicleEntity) SbwVehicles.type("tow").create(sl);
+        VehicleEntity tow = (VehicleEntity) de.masbw.fob.FobDefense.Role.AT.type().create(sl);   // die Kornet der Torbunker
         Vec3 ta = CombatGameTests.at(h, 4, 0);
         tow.moveTo(ta.x, ta.y, ta.z, 0f, 0f);
         tow.getPersistentData().putBoolean("masbw_post", true);
@@ -249,6 +249,78 @@ public class SupplyGameTests {
                     }
                 })
                 .thenSucceed();
+    }
+
+    /** Torbunker: die Basis stellt die Kornet aufs Dach und einen MG-Schützen hinein. */
+    @GameTest(template = "range", timeoutTicks = 80, batch = "supply_bunker")
+    public static void gateBunkersAreManned(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0)).offset(3000, 0, -5600);
+        var plan = de.masbw.fob.FobPlan.get(sl.getServer());
+        // das Land der Bunker (Planfeld 81/109, -8 von hier) fest laden und warten, bis seine Wesen geladen sind
+        BlockPos b1 = home.offset(GATE_LEFT, 0, -8), b2 = home.offset(GATE_RIGHT, 0, -8);
+        var forced = SiloGameTests.forceChunks(h, Vec3.atCenterOf(b1), 2);
+        forced.addAll(SiloGameTests.forceChunks(h, Vec3.atCenterOf(home), 1));
+        forced.addAll(SiloGameTests.forceChunks(h, Vec3.atCenterOf(b2), 2));
+        final BlockPos base = home;
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(sl.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(b1))
+                        && sl.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(b2)), "Land geladen"))
+                .thenExecute(() -> bunkersOnce(h, sl, plan, base, forced))
+                .thenSucceed();
+    }
+
+    static final int GATE_LEFT = 81, GATE_RIGHT = 109;
+
+    private static void bunkersOnce(GameTestHelper h, ServerLevel sl, de.masbw.fob.FobPlan plan, BlockPos home,
+                                    List<net.minecraft.world.level.ChunkPos> forced) {
+        // die Höhe erst jetzt, wo das Land geladen ist
+        home = new BlockPos(home.getX(), sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                home.getX(), home.getZ()), home.getZ());
+        // alles in einem Tick: Basis vortäuschen, Vorfeld einebnen, Bunker bauen, besetzen; dann wieder austragen
+        // (eine über Ticks stehen gelassene Basis stört die Nachbartests)
+        Object[] old = FobManager.pretendBase(sl, home, home.getY() - 1);
+        boolean had = FobManager.pretendStage(sl, "defense_at_1", false);
+        de.masbw.fob.FobDefense.reset();
+        List<net.minecraft.world.entity.Entity> made = new java.util.ArrayList<>();
+        try {
+            FobManager.buildNowComplete(sl, "defense_at_1");
+            h.assertTrue(FobManager.stages(sl).contains("defense_at_1"), "die Bunker stehen");
+            h.assertTrue(de.masbw.fob.FobDefense.place(sl, true) >= 4, "aufgestellt");
+            // ein altes Geschütz der Basis ohne Stellung (wie ein TOW-Gestell von früher) wird abgeräumt, die neuen bleiben
+            VehicleEntity stale = (VehicleEntity) SbwVehicles.type("tow").create(sl);
+            stale.moveTo(home.getX() + 30.5, home.getY(), home.getZ() + 30.5);
+            stale.getPersistentData().putBoolean("masbw_post", true);
+            stale.tickCount = de.masbw.fob.FobDefense.RETIRE_AGE + 1;
+            sl.addFreshEntity(stale);
+            made.add(stale);
+            for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(home).inflate(200),
+                    e -> (e instanceof VehicleEntity v && de.masbw.fob.FobDefense.posted(v)) || e instanceof de.masbw.entity.SoldierEntity))
+                e.tickCount = Math.max(e.tickCount, de.masbw.fob.FobDefense.RETIRE_AGE + 1);
+            int gone = de.masbw.fob.FobDefense.retire(sl);
+            h.assertTrue(!stale.isAlive() && gone == 1, "nur das alte Gestell abgeräumt: " + gone);
+            for (var df : plan.defenses) {
+                if (!df.stage().equals("defense_at_1")) continue;
+                BlockPos at = FobManager.world(sl, df.pos()[0], df.pos()[1], df.pos()[2]);
+                h.assertTrue(sl.getBlockState(at.below()).isSolid(), df.id() + ": fester Boden unter " + at);
+                if (df.type().equals("defense_at")) {
+                    var t = de.masbw.fob.FobDefense.standing(sl, at, de.masbw.fob.FobDefense.Role.AT);
+                    h.assertTrue(t != null, df.id() + ": Kornet auf dem Dach");
+                    made.add(t);
+                } else {
+                    var crew = de.masbw.fob.FobDefense.crew(sl, at, "base:" + df.id());
+                    h.assertTrue(crew != null, df.id() + ": MG-Schütze im Bunker");
+                    made.add(crew);
+                }
+            }
+        } finally {
+            made.forEach(net.minecraft.world.entity.Entity::discard);
+            de.masbw.fob.FobDefense.reset();
+            FobManager.pretendStage(sl, "defense_at_1", had);
+            FobManager.restoreBase(sl, old);
+            SiloGameTests.unforce(h, forced);
+        }
+
     }
 
     /** Günstige SBW-Munition: die Rezepte sind geladen (Einstellung an) und machen SBW-Munition. */
