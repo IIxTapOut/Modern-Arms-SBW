@@ -324,3 +324,18 @@ Block B und C sind fertig, Block A laut Besitzer auch. Letzter Testlauf: 69/69 g
 * Wackelige Tests im Blick behalten: `soldierBeatsMercenary` (Echtzeit-Bremse), `mgPostsAreManned` (räumt in `finally`
   auf). Wenn einer ausfällt, erst prüfen, ob ein anderer Test Reste hinterlassen hat.
 * Danach „Später“: Großmächte/Nationen, Karte Tideworn (wartet auf die Datei).
+
+## Stand 14.12. später Nachmittag (erster Account)
+
+* [x] Alle Menüs bei GUI 3 (426 × 240) fotografiert (`-Pbilder`): Bauen (4 Kategorien), Lage, Wache, Lager, Aufträge,
+  Kaserne, Fahrzeug-Terminals, Funkgerät am Außenposten, Einstellungen (4 Seiten). Behoben: Wache-Erklärung lief rechts
+  hinaus, Funkgerät war 252 hoch (jetzt 230 auf kleinen Bildschirmen). Nicht fotografierbar ohne Welt: Militärkarte,
+  Raketensilo, Bauvorschau (brauchen Spieler bzw. Welt).
+* [x] Survival-Prüfung Fahrzeuge: Test `everyVehiclePartCanBeMade`. Triebwerksfan und Strahltriebwerk von AshVehicle gab
+  es nur am SBW-Montagetisch; Werkbank-Rezepte in `data/masbw/recipes/ashvehicle/*_crafting.json`.
+* [x] Testlauf mit `-PmitZombies -PmitEndzeit -PmitKomfort`: 70/70 grün.
+* Zahlen für den Besitzer: ganze Basis ≈ 4.700 Bruchstein, 840 Eisenbarren + 16 Eisenblöcke, je ~200 Sand und Glas,
+  170 Redstone, 160 Kohle. AshVehicle-M1A1 kostet 50 Stahlblöcke (Ausreißer, Rezept des Mods, nicht geändert).
+* Offen zur Entscheidung des Besitzers: Zombie-Zahlen nach dem Spielen nachjustieren (Stadt 24 in 48 Blöcken, Rudel 8,
+  Horde 6 × 12 alle 10 Tage um Mitternacht; Hordenzombies zählen in der Stadt zu den 24).
+
