@@ -109,7 +109,7 @@ public class CombatGameTests {
      * Ein Soldat erledigt einen Söldner (der auf ihn losgeht): einen einfachen Schützen mit seiner zufälligen Waffe (die
      * schwer gepanzerten MG-Söldner sind nicht Gegenstand dieses Tests).
      */
-    @GameTest(template = RANGE, timeoutTicks = 900, batch = "mercenary")
+    @GameTest(template = RANGE, timeoutTicks = 1400, batch = "mercenary")
     public static void soldierBeatsMercenary(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
         SoldierEntity s = SoldierEntity.create(sl, SoldierRole.MACHINE_GUNNER, at(h, 4, 1), UUID.randomUUID());

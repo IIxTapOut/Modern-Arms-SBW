@@ -238,7 +238,7 @@ SBW-Geschütze.
   | 1 Diamant | 6 |
   | 1 Bauplan-Datenchip | 10 |
   | 1 Netherit-Schmiedevorlage | 12 |
-  | 1 Netheritbarren | 16 |
+  | 1 Netheritbarren | 12 |
   | Medkit | 3 |
   | Splitter- oder Rauchgranate | 2 |
 

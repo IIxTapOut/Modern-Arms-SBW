@@ -42,7 +42,7 @@ public final class QuartermasterTrades {
     static final List<Offer> EXTRA = List.of(
             new Offer(6, () -> new ItemStack(Items.DIAMOND)),
             // Netherit ohne Nether: Barren und Schmiedevorlage (für Netherit-Ausrüstung und das SBW-Rezept der Waffenmodule)
-            new Offer(16, () -> new ItemStack(Items.NETHERITE_INGOT)),
+            new Offer(12, () -> new ItemStack(Items.NETHERITE_INGOT)),
             new Offer(12, () -> new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)),
             new Offer(10, () -> sbw("common_blueprint_data_chip", 1)),
             new Offer(3, () -> sbw("medical_kit", 1)),
