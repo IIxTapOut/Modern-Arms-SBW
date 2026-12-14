@@ -856,5 +856,7 @@
   "screen.masbw.fob.cat.living.tip": "Barracks, aid station, power, range",
   "screen.masbw.fob.cat.vehicles.tip": "Motor pool, vehicle park, helicopters, airfield",
   "screen.masbw.fob.cat.supply.tip": "Supply depot, ammo depot, ammo factory, refinery",
-  "screen.masbw.fob.cat.defense.tip": "MG, anti-tank and air defence positions, missile silo"
+  "screen.masbw.fob.cat.defense.tip": "MG, anti-tank and air defence positions, missile silo",
+  "screen.masbw.fob.legend.locked": "locked",
+  "screen.masbw.fob.map.gate": "Main gate"
 }

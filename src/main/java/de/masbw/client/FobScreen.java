@@ -431,64 +431,204 @@ public class FobScreen extends Screen {
         int left = left(), top = top();
         if (!data.getBoolean("founded")) return;
         CompoundTag lay = data.getCompound("layout");
-        int pw = 200, ph = Math.max(80, Math.min(170, height - top - 40));
+        int pw = 230, ph = Math.max(80, Math.min(190, height - top - 30));
         int pw2 = lay.getInt("w"), pd = lay.getInt("d");
         float sc = Math.min(pw / (float) Math.max(1, pw2), ph / (float) Math.max(1, pd));
         int ox = left, oy = top;
         int dw = Math.round(pw2 * sc), dh = Math.round(pd * sc);
-        g.fill(ox - 2, oy - 2, ox + dw + 2, oy + dh + 2, 0xFF2A2E20);
-        g.fill(ox, oy, ox + dw, oy + dh, 0xFF56633A);
+        // Gelände mit feinem Raster (alle 16 Blöcke)
+        g.fill(ox - 2, oy - 2, ox + dw + 2, oy + dh + 2, 0xFF1C2016);
+        g.fill(ox, oy, ox + dw, oy + dh, 0xFF3D4A2C);
+        for (int b = 16; b < pw2; b += 16) g.fill(ox + Math.round(b * sc), oy, ox + Math.round(b * sc) + 1, oy + dh, 0x18FFFFFF);
+        for (int b = 16; b < pd; b += 16) g.fill(ox, oy + Math.round(b * sc), ox + dw, oy + Math.round(b * sc) + 1, 0x18FFFFFF);
         int cell = Math.max(1, lay.getInt("cell"));
         CompoundTag cells = lay.getCompound("cells");
-        String hover = null;
+        // Straßen, Zaun und Plätze des Kerns: Beton
+        for (int c : cells.getIntArray("found")) {
+            int[] r = cellRect(c, cell, sc, ox, oy);
+            g.fill(r[0], r[1], r[2], r[3], 0xFF7A7D6E);
+        }
+        // Gebäude je Familie (Stufe 1 und 2 zusammen): Fläche, Zustand der höchsten gebauten oder nächsten Stufe
+        java.util.Map<String, java.util.List<Integer>> fam = new java.util.LinkedHashMap<>();
+        java.util.Map<String, Integer> famState = new java.util.HashMap<>();
+        java.util.Map<String, String> famName = new java.util.HashMap<>();
         for (String id : cells.getAllKeys()) {
-            int state = "found".equals(id) ? 0 : stateOf(id);
-            int col = switch (state) {
-                case 0 -> "found".equals(id) ? 0xFF8B8F7A : 0xFF6FBF5A;
-                case 1 -> 0xFFD9B44A;
-                default -> 0x55A0A0A0;
-            };
-            for (int c : cells.getIntArray(id)) {
-                int cx = c / 1000, cz = c % 1000;
-                int x0 = ox + Math.round(cx * cell * sc), z0 = oy + Math.round(cz * cell * sc);
-                int x1 = ox + Math.round((cx + 1) * cell * sc), z1 = oy + Math.round((cz + 1) * cell * sc);
-                g.fill(x0, z0, Math.max(x1, x0 + 1), Math.max(z1, z0 + 1), col);
-                if (mx >= x0 && mx < x1 && my >= z0 && my < z1 && !"found".equals(id)) hover = id;
+            if ("found".equals(id)) continue;
+            String f = family(id);
+            for (int c : cells.getIntArray(id)) fam.computeIfAbsent(f, k -> new java.util.ArrayList<>()).add(c);
+            int st = stateOf(id);
+            // gebaut schlägt baubar schlägt gesperrt schlägt geplant: so zeigt die Karte, was dort schon steht
+            int rank = switch (st) { case 0 -> 3; case 1 -> 2; case 2 -> 1; default -> 0; };
+            Integer old = famState.get(f);
+            int oldRank = old == null ? -1 : switch (old) { case 0 -> 3; case 1 -> 2; case 2 -> 1; default -> 0; };
+            if (rank > oldRank) {
+                famState.put(f, st);
+                famName.put(f, nameOf(id));
             }
         }
-        // the main gate
-        g.fill(ox + Math.round(93 * sc), oy - 3, ox + Math.round(98 * sc), oy, 0xFFE8C547);
+        String hover = null;
+        int[] hoverRect = null;
+        java.util.List<Object[]> labels = new java.util.ArrayList<>();
+        // erst Geplantes, dann Baubares, zuletzt Gebautes obenauf
+        java.util.List<String> order = new java.util.ArrayList<>(fam.keySet());
+        order.sort(java.util.Comparator.comparingInt(f -> switch (famState.get(f)) { case 0 -> 3; case 1 -> 2; case 2 -> 1; default -> 0; }));
+        for (String f : order) {
+            java.util.List<Integer> cs = fam.get(f);
+            java.util.Set<Integer> set = new java.util.HashSet<>(cs);
+            int st = famState.get(f);
+            int fill = switch (st) {
+                case 0 -> 0xFF4F8240;
+                case 1 -> 0xFF9C7F2E;
+                case 2 -> 0xFF4C4C46;
+                default -> 0x00000000;
+            };
+            int edge = switch (st) {
+                case 0 -> 0xFF9BE07F;
+                case 1 -> 0xFFF0D060;
+                case 2 -> 0xFF8A8A80;
+                default -> 0xFFA0A098;
+            };
+            long sx = 0, sz = 0;
+            int bx0 = Integer.MAX_VALUE, bx1 = Integer.MIN_VALUE;
+            for (int c : cs) {
+                int[] r = cellRect(c, cell, sc, ox, oy);
+                if (st == 3) {
+                    // geplant: schraffiert
+                    for (int x = r[0]; x < r[2]; x++)
+                        for (int z = r[1]; z < r[3]; z++)
+                            if (((x + z) & 3) == 0) g.fill(x, z, x + 1, z + 1, 0x70FFFFFF);
+                } else g.fill(r[0], r[1], r[2], r[3], fill);
+                // Rand dort, wo die Nachbarzelle nicht zum Gebäude gehört
+                if (!set.contains(c - 1)) g.fill(r[0], r[1], r[2], r[1] + 1, edge);
+                if (!set.contains(c + 1)) g.fill(r[0], r[3] - 1, r[2], r[3], edge);
+                if (!set.contains(c - 1000)) g.fill(r[0], r[1], r[0] + 1, r[3], edge);
+                if (!set.contains(c + 1000)) g.fill(r[2] - 1, r[1], r[2], r[3], edge);
+                if (mx >= r[0] && mx < r[2] && my >= r[1] && my < r[3]) {
+                    hover = f;
+                    hoverRect = r;
+                }
+                sx += r[0] + r[2];
+                sz += r[1] + r[3];
+                bx0 = Math.min(bx0, r[0]);
+                bx1 = Math.max(bx1, r[2]);
+            }
+            // beschriften nur, was dicht beieinander liegt (keine verstreuten Stellungen) und wo die Mitte auf dem
+            // Gebäude selbst liegt
+            int lcx = (int) (sx / (2L * cs.size())), lcz = (int) (sz / (2L * cs.size()));
+            int cmin = Integer.MAX_VALUE, cmax = Integer.MIN_VALUE, rmin = Integer.MAX_VALUE, rmax = Integer.MIN_VALUE;
+            for (int c : cs) {
+                cmin = Math.min(cmin, c / 1000);
+                cmax = Math.max(cmax, c / 1000);
+                rmin = Math.min(rmin, c % 1000);
+                rmax = Math.max(rmax, c % 1000);
+            }
+            boolean dense = cs.size() >= 6 && cs.size() * 10 >= 3 * (cmax - cmin + 1) * (rmax - rmin + 1);
+            int under = (int) Math.floor((lcx - ox) / (cell * sc)) * 1000 + (int) Math.floor((lcz - oy) / (cell * sc));
+            if (dense && set.contains(under)) labels.add(new Object[]{famName.get(f), lcx, lcz, bx1 - bx0, st});
+            else if (cs.size() >= 40) {
+                // große Anlagen mit Freiflächen (Flugfeld): Name in die Mitte ihrer Fläche
+                int[] a0 = cellRect(cmin * 1000 + rmin, cell, sc, ox, oy), a1 = cellRect(cmax * 1000 + rmax, cell, sc, ox, oy);
+                labels.add(new Object[]{famName.get(f), (a0[0] + a1[2]) / 2, (a0[1] + a1[3]) / 2, a1[2] - a0[0], st});
+            }
+        }
+        // Beschriftung in halber Größe am Schwerpunkt, wenn sie in die Breite passt und keine andere verdeckt
+        java.util.List<int[]> placed = new java.util.ArrayList<>();
+        labels.sort(java.util.Comparator.comparingInt(l -> -(int) l[3]));
+        for (Object[] l : labels) {
+            String full = Component.translatable("fob.masbw.building." + l[0]).getString();
+            int cx = (int) l[1], cz = (int) l[2], wide = (int) l[3];
+            String txt = full;
+            if (font.width(txt) / 2 > wide - 2) txt = full.split("[ -]")[0];
+            int tw = font.width(txt) / 2;
+            if (tw > wide - 2) continue;
+            int[] box = {cx - tw / 2 - 1, cz - 3, cx + tw / 2 + 1, cz + 3};
+            boolean clash = false;
+            for (int[] o : placed) if (box[0] < o[2] && o[0] < box[2] && box[1] < o[3] && o[1] < box[3]) clash = true;
+            if (clash) continue;
+            placed.add(box);
+            g.pose().pushPose();
+            g.pose().translate(cx, cz - 2, 0);
+            g.pose().scale(0.5f, 0.5f, 1f);
+            g.drawString(font, txt, -font.width(txt) / 2, 0, (int) l[4] == 3 ? 0xFFBBBBBB : 0xFFFFFFFF, true);
+            g.pose().popPose();
+        }
+        if (hover != null) {
+            // das ganze Gebäude unter der Maus weiß umranden
+            java.util.Set<Integer> set = new java.util.HashSet<>(fam.get(hover));
+            for (int c : set) {
+                int[] r = cellRect(c, cell, sc, ox, oy);
+                if (!set.contains(c - 1)) g.fill(r[0], r[1], r[2], r[1] + 1, 0xFFFFFFFF);
+                if (!set.contains(c + 1)) g.fill(r[0], r[3] - 1, r[2], r[3], 0xFFFFFFFF);
+                if (!set.contains(c - 1000)) g.fill(r[0], r[1], r[0] + 1, r[3], 0xFFFFFFFF);
+                if (!set.contains(c + 1000)) g.fill(r[2] - 1, r[1], r[2], r[3], 0xFFFFFFFF);
+            }
+        }
+        // das Haupttor
+        int gx0 = ox + Math.round(93 * sc), gx1 = ox + Math.round(98 * sc);
+        g.fill(gx0, oy - 3, gx1, oy + 1, 0xFFE8C547);
+        g.pose().pushPose();
+        g.pose().translate((gx0 + gx1) / 2f, oy - 8, 0);
+        g.pose().scale(0.5f, 0.5f, 1f);
+        Component gate = Component.translatable("screen.masbw.fob.map.gate");
+        g.drawString(font, gate, -font.width(gate) / 2, 0, 0xFFE8C547, true);
+        g.pose().popPose();
         for (var t : lay.getList("posts", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             int x = ox + Math.round(c.getInt("x") * sc), z = oy + Math.round(c.getInt("z") * sc);
-            g.fill(x - 2, z - 2, x + 2, z + 2, c.getBoolean("up") ? 0xFF2E7D32 : 0xFFD32F2F);
-            g.fill(x - 1, z - 1, x + 1, z + 1, 0xFFFFFFFF);
+            g.fill(x - 2, z - 2, x + 3, z + 3, 0xFF101010);
+            g.fill(x - 1, z - 1, x + 2, z + 2, c.getBoolean("up") ? 0xFF6FDB6F : 0xFFFF5252);
         }
         for (var t : lay.getList("guards", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             int x = ox + Math.round(c.getFloat("x") * sc), z = oy + Math.round(c.getFloat("z") * sc);
-            if (x >= ox && x < ox + dw && z >= oy && z < oy + dh) g.fill(x - 1, z - 1, x + 2, z + 2, 0xFF4F8DF5);
+            if (x >= ox && x < ox + dw && z >= oy && z < oy + dh) {
+                g.fill(x - 2, z - 2, x + 3, z + 3, 0xFF0D1B3A);
+                g.fill(x - 1, z - 1, x + 2, z + 2, 0xFF5C9DFF);
+            }
         }
         CompoundTag you = lay.getCompound("you");
         int yx = ox + Math.round(you.getFloat("x") * sc), yz = oy + Math.round(you.getFloat("z") * sc);
-        if (yx >= ox && yx < ox + dw && yz >= oy && yz < oy + dh && (net.minecraft.Util.getMillis() / 400) % 2 == 0)
+        if (yx >= ox && yx < ox + dw && yz >= oy && yz < oy + dh && (net.minecraft.Util.getMillis() / 400) % 2 == 0) {
+            g.fill(yx - 3, yz - 3, yx + 4, yz + 4, 0xFF000000);
             g.fill(yx - 2, yz - 2, yx + 3, yz + 3, 0xFFFFFFFF);
-        // legend
-        int ly = oy + dh + 6;
+        }
+        // Maßstab: 50 Blöcke
+        int bar = Math.round(50 * sc);
+        g.fill(ox + 3, oy + dh - 5, ox + 3 + bar, oy + dh - 4, 0xFFFFFFFF);
+        g.fill(ox + 3, oy + dh - 7, ox + 4, oy + dh - 3, 0xFFFFFFFF);
+        g.fill(ox + 2 + bar, oy + dh - 7, ox + 3 + bar, oy + dh - 3, 0xFFFFFFFF);
+        g.pose().pushPose();
+        g.pose().translate(ox + 6 + bar, oy + dh - 7, 0);
+        g.pose().scale(0.5f, 0.5f, 1f);
+        g.drawString(font, "50 m", 0, 0, 0xFFFFFFFF, true);
+        g.pose().popPose();
+        // Legende
+        int ly = oy + dh + 5;
         int lx = ox;
-        for (Object[] e : new Object[][]{{0xFF6FBF5A, "legend.built"}, {0xFFD9B44A, "legend.buildable"}, {0x55A0A0A0, "legend.planned"},
-                {0xFF4F8DF5, "legend.guard"}, {0xFF2E7D32, "legend.post"}, {0xFFFFFFFF, "legend.you"}}) {
+        for (Object[] e : new Object[][]{{0xFF4F8240, "legend.built"}, {0xFF9C7F2E, "legend.buildable"}, {0xFF4C4C46, "legend.locked"},
+                {0x30FFFFFF, "legend.planned"}, {0xFF5C9DFF, "legend.guard"}, {0xFF6FDB6F, "legend.post"}, {0xFFFFFFFF, "legend.you"}}) {
             g.fill(lx, ly + 1, lx + 6, ly + 7, (Integer) e[0]);
+            g.renderOutline(lx, ly + 1, 6, 6, 0x60FFFFFF);
             Component c = Component.translatable("screen.masbw.fob." + e[1]);
             g.drawString(font, c, lx + 9, ly, 0xFFBBBBBB, false);
             lx += 14 + font.width(c);
-            if (lx > ox + dw - 30) {
+            if (lx > ox + dw - 40) {
                 lx = ox;
                 ly += 10;
             }
         }
-        if (hover != null)
-            g.renderTooltip(font, Component.translatable("fob.masbw.building." + nameOf(hover)), mx, my);
+        if (hover != null) {
+            String h = hover;
+            int st = famState.get(h);
+            g.renderTooltip(font, java.util.List.of(
+                    Component.translatable("fob.masbw.building." + famName.get(h)).getVisualOrderText(),
+                    Component.translatable("screen.masbw.fob.legend." + switch (st) {
+                        case 0 -> "built";
+                        case 1 -> "buildable";
+                        case 2 -> "locked";
+                        default -> "planned";
+                    }).withStyle(net.minecraft.ChatFormatting.GRAY).getVisualOrderText()), mx, my);
+        }
         // how the base stands
         int sx = left + dw + 12, line = top;
         int room = left + W - sx;
@@ -529,6 +669,14 @@ public class FobScreen extends Screen {
             y += 10;
         }
         return y;
+    }
+
+    /** Bildschirm-Rechteck einer Zelle des Lageplans (x0, z0, x1, z1), mindestens ein Pixel groß. */
+    private static int[] cellRect(int c, int cell, float sc, int ox, int oy) {
+        int cx = c / 1000, cz = c % 1000;
+        int x0 = ox + Math.round(cx * cell * sc), z0 = oy + Math.round(cz * cell * sc);
+        int x1 = ox + Math.round((cx + 1) * cell * sc), z1 = oy + Math.round((cz + 1) * cell * sc);
+        return new int[]{x0, z0, Math.max(x1, x0 + 1), Math.max(z1, z0 + 1)};
     }
 
     private int stateOf(String id) {
