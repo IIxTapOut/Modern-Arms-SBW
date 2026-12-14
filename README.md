@@ -296,9 +296,13 @@ SBW-Montagetisch lassen sie sich weiter bauen.
 | Landeplatz kurz | 15 × 16, Rotor darf auf jeder Seite 4 Blöcke überstehen | AH-6, Cobra, AH-64 (17,1 lang, Rotor 18,5), Mi-28 |
 | Landeplatz lang | 15 × 22, ebenso | Mi-8 (21,8 lang, Rotor 25,9), Mi-24 (Rotor 23,5) |
 | Hangar | 16 × 16 | A-10, Ju 87 |
-| verladen (Container) | – | AC-130 und was sonst nirgends Platz findet |
+| verladen (Container) | – | was sonst nirgends Platz findet (zurzeit nichts) |
 
 Kettenfahrzeuge (SBW-Typ Panzer) brauchen **Fahrzeughalle Stufe 2**.
+
+Das **Flugfeld** baut A-10 und Ju 87, beide rollen in einen Hangar. Mehr Flächenflugzeuge gibt es in SBW 0.8.9 und dem
+Vintage Vehicle Pack 0.2.1 nicht: Das Vintage Vehicle Pack bringt keine mit, die anderen beiden von SBW (Tom-6 und
+KV-16) sind ausgeblendet.
 
 **Aufrüsten** (zweiter Reiter am Terminal) wirkt auf das einzelne Fahrzeug. Die Werte bleiben beim Fahrzeug, auch
 nach dem Neuladen. Die Teile sieht man am Modell nicht. Bausätze ändern nur Grundwerte: Was ein Fahrzeug ab Werk
