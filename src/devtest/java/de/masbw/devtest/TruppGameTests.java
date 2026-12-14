@@ -88,6 +88,9 @@ public class TruppGameTests {
         Vec3 c = CombatGameTests.at(h, 4, 2).add(2400, 0, 3000);
         for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) sl.getChunk(((int) c.x >> 4) + x, ((int) c.z >> 4) + z);
         c = new Vec3(c.x, sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) c.x, (int) c.z), c.z);
+        // Chunks fest laden, damit alle drei Soldaten wirklich denken (sonst steht einer am Chunkrand still)
+        int cx = (int) c.x >> 4, cz = (int) c.z >> 4;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sl.setChunkForced(cx + x, cz + z, true);
         ServerPlayer p = player(h, c);
         List<SoldierEntity> all = new ArrayList<>();
         for (int i = 0; i < 3; i++) all.add(SoldierEntity.create(sl, SoldierRole.RIFLEMAN, c.add(i - 1, 0, -1), p.getUUID()));
@@ -121,6 +124,7 @@ public class TruppGameTests {
             } finally {
                 all.forEach(SoldierEntity::discard);
                 gone(p);
+                for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sl.setChunkForced(cx + x, cz + z, false);
             }
             h.succeed();
         });

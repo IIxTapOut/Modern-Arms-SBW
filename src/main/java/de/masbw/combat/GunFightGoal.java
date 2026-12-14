@@ -290,9 +290,9 @@ public class GunFightGoal extends Goal {
         } else {
             mob.getNavigation().stop();
             if (armed.holdsGround()) {
-                // MG und Scharfschütze: stehen bleiben, geduckt, über Kimme und Korn
+                // MG und Scharfschütze: stehen bleiben, über Kimme und Korn. Nicht von selbst ducken: hinter halbhoher
+                // Deckung verlöre er dabei das Ziel aus den Augen (geduckt wird nur, wenn er niedergehalten wird)
                 mob.getMoveControl().strafe(0, 0);
-                crouch(true);
                 return;
             }
             if (sideStick > 0) {

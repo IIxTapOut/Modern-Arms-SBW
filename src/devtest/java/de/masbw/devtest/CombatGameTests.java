@@ -117,7 +117,18 @@ public class CombatGameTests {
         sl.addFreshEntity(m);
         s.setTarget(m);
         m.setTarget(s);
-        h.succeedWhen(() -> h.assertTrue(!m.isAlive(), "der Söldner fällt (Soldat " + s.getHealth() + " / Söldner " + m.getHealth() + ")"));
+        int[] shots = {0}, last = {ammo(s)}, hits = {0};
+        float[] hp = {m.getHealth()};
+        h.onEachTick(() -> {
+            int a = ammo(s);
+            if (a < last[0]) shots[0] += last[0] - a;
+            last[0] = a;
+            if (m.getHealth() < hp[0]) hits[0]++;
+            hp[0] = m.getHealth();
+        });
+        h.succeedWhen(() -> h.assertTrue(!m.isAlive(), "der Söldner fällt (Soldat " + s.getHealth() + " / Söldner " + m.getHealth()
+                + ", Söldner " + m.role() + " mit " + de.masbw.combat.TaczGuns.type(m.getMainHandItem()) + ", Soldat " + shots[0]
+                + " Schuss, " + hits[0] + " Treffer)"));
     }
 
     /** Kein Beschuss der eigenen Leute: steht ein Kamerad in der Schusslinie, tritt der Schütze zur Seite und trifft dann. */
