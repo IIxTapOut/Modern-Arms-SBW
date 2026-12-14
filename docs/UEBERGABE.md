@@ -60,9 +60,9 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
 
 ## Block A: Menüs (Dateien: `client/FobScreen.java`, `client/MissionScreen.java`, `client/ClientHooks.java`, `devtest/Bilder.java`)
 
-* [ ] **A0** Bildschirmfotos machen (siehe oben) und Aufträge und Kaserne prüfen: nichts überlappt, nichts unter der
+* [x] **A0** Bildschirmfotos machen (siehe oben) und Aufträge und Kaserne prüfen: nichts überlappt, nichts unter der
   Hotbar, bei GUI 3 und 2.
-* [ ] **A1** Baumenü nach Kategorien. Besitzer: „Baumenü bitte übersichtlicher machen nach Kategorien oder so“.
+* [x] **A1** Baumenü nach Kategorien. Besitzer: „Baumenü bitte übersichtlicher machen nach Kategorien oder so“.
   * Jetzt: 23 Zeilen auf bis zu 8 Seiten (`FobScreen.initBuild/renderBuild`, Zeilen kommen vom Server in
     `FobManager.menuTag` als Liste `b` mit id, name, state 0 gebaut / 1 baubar / 2 gesperrt / 3 geplant, renew, cost).
   * Vorschlag: eine Knopfreihe unter den Reitern.
@@ -71,12 +71,12 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
     * Munition & Ausbildung: ammo, factory, range
     * Verteidigung: defense_*, silo
   * Zuordnung über das Präfix der id im Client. Gewählte Kategorie in einem statischen Feld merken wie `lastTab`.
-* [ ] **A2** Stufen zusammenlegen. Besitzer: „Unterkunft Stufe zwei nicht als extra Gebäude zeigen, sondern das kommt
+* [x] **A2** Stufen zusammenlegen. Besitzer: „Unterkunft Stufe zwei nicht als extra Gebäude zeigen, sondern das kommt
   dann, nachdem Stufe 1 gebaut wurde“.
   * Je Familie (id ohne `_1`/`_2`: motor_pool, barracks, helipads, airfield) nur **eine** Zeile zeigen.
   * Ist Stufe 1 nicht gebaut: Stufe 1. Steht Stufe 1: Stufe 2. Stehen beide: Stufe 2 als „gebaut“.
   * Geht im Client, die Stufen stehen in `plan.json` (`requires`).
-* [ ] **A3** Lageplan (Reiter Lage) schöner. Besitzer: „Die Karte ist mir zu einfach, bitte mal schöner gestalten“.
+* [x] **A3** Lageplan (Reiter Lage) schöner. Besitzer: „Die Karte ist mir zu einfach, bitte mal schöner gestalten“.
   * Jetzt: farbige Zellen je Gebäude (`FobScreen.renderSituation`, Daten aus `FobLayout.layout`: Zellen 4 × 4 Blöcke,
     id → x*1000+z).
   * Ideen:
@@ -85,6 +85,14 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
     * Gelände-Hintergrund mit feinem Raster, Tor beschriftet, Nordpfeil, Maßstab.
     * Hover hebt das Gebäude hervor.
     * Karte breiter, wenn Platz ist.
+* Erledigt (erster Account, 14.12. nachmittags):
+  * A0: Fotos mit `-Pbilder` laufen jetzt (Bedienhilfen-Abfrage beim ersten Start übersprungen, Sprache Deutsch,
+    wartet das Laden ab). Aufträge und Kaserne passen bei GUI 3.
+  * A1/A2: Kategorie-Knöpfe unter den Reitern (`FobScreen.CATS`, Zuordnung in `category()`, ● = etwas ist baubar
+    und bezahlbar), je Familie eine Zeile (`fill()`), sortiert baubar → gesperrt → gebaut. Unter 300 Pixel Höhe
+    kompakt: Zeilen 30 hoch, Beschreibung als Tooltip am Namen, keine Hinweiszeile (`compact()`).
+  * A3: Lageplan zeichnet je Familie die echten Zellen mit Rand, beschriftet dichte Gebäude und große Anlagen (halbe
+    Schriftgröße, ohne Überlappung), Geplantes schraffiert, Maßstab 50 m, Haupttor, Hover umrandet das ganze Gebäude.
 * [ ] **A4** Fahrzeughalle (`client/WorkshopScreen.java`): Die Liste links ist lang. Nach dem Ausmisten (B3)
   prüfen, ob sie passt (Foto: in `Bilder.plan()` einen Workshop-Bildschirm ergänzen, Daten aus
   `VehicleWorkshop`-Menü per Test wie bei `menuSnapshot`).
