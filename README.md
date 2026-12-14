@@ -191,7 +191,7 @@ SBW-Geschütze.
   halben Kosten neu.
 * **Wache:** Soldaten auf Posten stellen. Alarm, Sirene und Durchsagen.
 * **Angriffe:** Söldner greifen die Basis an, standardmäßig alle 3 Tage und in der Stärke *leicht*. Sie kommen mit
-  Fahrzeugen: zuerst ein Pickup mit MG, dann ein LAV-150, bei großer Basis ein BMP-2 (Vintage Vehicle Pack) und später
+  Fahrzeugen: zuerst ein Pickup mit MG, dann ein BTR-4 (Vintage Vehicle Pack), bei großer Basis ein BMP-2 (Vintage Vehicle Pack) und später
   ein T-90M (Vintage Vehicle Pack).
   Ab Stärke *normal* bringen sie manchmal einen SBW-Mörser mit. Es gibt
   keinen Blockschaden, und Angriffe lassen sich im Lagetisch oder in der Config abschalten.
@@ -283,8 +283,10 @@ Am **Fahrzeug-Terminal** der Halle, der Landeplätze und des Flugfelds baust du 
 Vintage Vehicle Pack mit denselben Zutaten wie an der SBW-Montagebank (Faktor `buildCost`). Für die acht Fahrzeuge,
 für die das Vintage Vehicle Pack keinen Bauplan mitbringt (BTR-3, CV90, Ajax, Bushmaster, Pautina, Oplot, M1A2 HV,
 M1A2 SEPv2), liefert das Addon einen, mit Zutaten wie bei ihresgleichen. Das Fahrzeug rollt auf einem
-freien Platz heraus, der groß genug ist. Was nirgends hinpasst oder ein Boot oder Geschütz ist, bekommst du als
-SBW-Container ins Inventar und stellst es selbst auf.
+freien Platz heraus, der groß genug ist. Was nirgends hinpasst, bekommst du als SBW-Container ins Inventar und stellst
+es selbst auf. **Nicht im Terminal:** Boote (Speedboat, Tiny Speedboat), Schiffsgeschütze (5"/54 Mk42, 138,6 mm
+Mle1934, 130 mm BL-132), das HPJ-11 (steht als Basisverteidigung bereit), die Pautina und der LAV-150. Am
+SBW-Montagetisch lassen sie sich weiter bauen.
 
 | Platz | Größe (L × B × H) | Was passt (gemessen an den SBW-Fahrzeugen) |
 |---|---|---|
@@ -294,7 +296,7 @@ SBW-Container ins Inventar und stellst es selbst auf.
 | Landeplatz kurz | 15 × 16, Rotor darf auf jeder Seite 4 Blöcke überstehen | AH-6, Cobra, AH-64 (17,1 lang, Rotor 18,5), Mi-28 |
 | Landeplatz lang | 15 × 22, ebenso | Mi-8 (21,8 lang, Rotor 25,9), Mi-24 (Rotor 23,5) |
 | Hangar | 16 × 16 | A-10, Ju 87 |
-| verladen (Container) | – | AC-130, Boote, Geschütze und Türme |
+| verladen (Container) | – | AC-130 und was sonst nirgends Platz findet |
 
 Kettenfahrzeuge (SBW-Typ Panzer) brauchen **Fahrzeughalle Stufe 2**.
 
@@ -524,7 +526,7 @@ Haufen, Rückendeckung hinten); *Nur erwidern* lässt einen Zombie in 11 Blöcke
 Söldnerposten: Handelsposten mit HESCO-Wall, Drachenzähnen und fünf Mann, der Händler handelt gegen Smaragde; friedlich
 gegenüber Soldaten, nach einem Schuss feindlich; Banditen greifen an; Posten entstehen 250 bis 600 Blöcke entfernt, nicht
 zu dicht. Stacheldraht sticht. Start: Planer einmal, Mosslorn draußen mit Befehlen.
-Aufmunitionieren füllt auch die MGs mit Gewehr- und schwerer Munition (ZTZ-99A, LAV-150, Bradley). Das Zubehör der
+Aufmunitionieren füllt auch die MGs mit Gewehr- und schwerer Munition (ZTZ-99A, BTR-4, Bradley). Das Zubehör der
 ausgeblendeten Waffen ist weg, Fahrzeugmunition bleibt. `inventar.txt` im Testordner listet jeden Gegenstand von SBW,
 Vintage Vehicle Pack und TaCZ mit ausgeblendet, Kreativinventar und Rezepten, dazu Fahrzeug-Zutaten ohne Rezept.
 
