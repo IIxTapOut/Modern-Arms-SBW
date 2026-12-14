@@ -152,7 +152,7 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   * **Erledigt:** Maße passten, aber `rollOut` prüft auch Blöcke im Raum: Der rote Block (Feuerlöscher) im Hangar bei
     x0+2/z0+3 lag unter der Flügelspitze der A-10 (11,5 lang, 13,2 breit). Jetzt an der Wand (x0+1/z0+2). Neuer Test
     `aircraftRollIntoTheHangar` rechnet die Platzwahl mit den Blöcken der Flugfeld-Stücke nach.
-* [ ] **B7** Zaun zwischen Flugfeld und Hauptbasis hat Lücken und geht durch den Stacheldraht (Bild: Maschendraht mit
+* [x] **B7** Zaun zwischen Flugfeld und Hauptbasis hat Lücken und geht durch den Stacheldraht (Bild: Maschendraht mit
   Lücke, Stacheldrahtrolle quer durch).
   * In `tools/gen_fob.py`: die Zäune von `core_perimeter` (Süd-Zaun bei z1 = 79) und vom Flugfeld (`airfield_1`)
     treffen sich.
@@ -161,6 +161,13 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
     mit Tor öffnen. Stacheldraht nicht in die Zaunlinie legen.
   * Nach `python3 tools/gen_fob.py` mit `git status` prüfen, dass nur die gewollten Stücke sich ändern.
   * Test wie `roadAndHqDoorAreOpen`.
+  * **Erledigt:** Ursache waren nicht Kern und Flugfeld, sondern die Anbauten: Die äußere Drahtrolle des Fahrzeugparks
+    (`vehicle_park`) und des Ostbereichs (`east_common`: Schießstand, Raffinerie, Fabrik) lief bei z = 81/82 durch die
+    Verbindungszäune des Flugfelds (x = 25 und x = 164). Wurde ein Anbau nach dem Flugfeld gebaut, ersetzte die Rolle
+    unten den Maschendraht. Jetzt endet die Rolle am Verbindungszaun; vor dem Flugfeld bleibt dort eine Rolle Lücke
+    (der Zaun dahinter ist zu). Test `airfieldFenceStaysWhole`. Prüfskript `tools/zaunkreuz.py` für alle Stücke: Maschendraht, den ein
+    anderes Stück überschreibt (Tore der Anbauten im Kernzaun sind gewollt). In bestehenden Welten: Flugfeld am
+    Lagetisch „Erneuern“.
 * [ ] **B8** Fahrzeuge, die vor Gebäuden gebaut wurden, stehen nach dem Bau im Gebäude (Bild: T-90M steckt in der
   Wand der Halle). Besitzer: „wollen wir das so machen, dass die, wenn Platz ist, automatisch wieder in die Hallen
   etc. zurückgehen“.
