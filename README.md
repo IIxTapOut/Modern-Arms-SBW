@@ -91,7 +91,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.10)
+## Was drin ist (Stand 0.11)
 
 ### Soldaten
 
