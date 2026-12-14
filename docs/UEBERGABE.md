@@ -11,8 +11,9 @@ Erst `CLAUDE.md` lesen (Regeln), dann diese Datei. Erledigtes hier abhaken (Häk
   * **Nie zwei Testläufe gleichzeitig**: Sie teilen sich `run-gametest/` (die Welt wird jeweils neu angelegt) und die
     8 GB Arbeitsspeicher. Ein zweiter Lauf daneben lässt Tests zufällig scheitern oder wird vom Kernel beendet.
   * Große Läufe (Lost Cities, `-PmitEndzeit`): mit `-Pspeicher=3G`, mehr wird abgeschossen.
-  * `soldierbeatsmercenary` ist seit B9 stabil. `baseSitsWhereYouStand` war am 14.12. einmal rot („Basis auf Höhe 63,
-    Boden -61“), im nächsten Lauf grün: noch nicht untersucht.
+  * `soldierbeatsmercenary` ist seit B9 stabil. `baseSitsWhereYouStand` war am 14.12. zweimal rot („Basis auf Höhe 63,
+    Boden -61“), sonst grün: noch nicht untersucht (vielleicht derselbe Mechanismus wie bei `mgPostsAreManned`: ein
+    Test, der eine Basis vortäuscht und vor dem Aufräumen abbricht).
 * **Bildschirmfotos der Lagetisch-Menüs** (neu): erst `./gradlew runGameTestServer` (der Test `menuSnapshot` schreibt die
   echten Menüdaten nach `run-gametest/menu.dat`), dann
   `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pbilder -Pspeicher=3G`. Der Client öffnet
@@ -131,11 +132,23 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
     superbwarfare:lav_150). Am SBW-Montagetisch bleiben sie baubar (Hidden-Test unverändert). Söldnerangriffe: `MRAP` =
     `vvp:btr_4`. Test `workshopListIsTidy`; `sbwVehiclesFitTheBase` überspringt, was kein Terminal baut. Für A4: Die
     Bodenliste hat jetzt 8 Einträge weniger.
-* [ ] **B4** M3A3 Bradley sieht kaputt aus (Bild: Texturen völlig zerstückelt, in der Fahrzeughalle).
+* [x] **B4** M3A3 Bradley sieht kaputt aus (Bild: Texturen völlig zerstückelt, in der Fahrzeughalle).
   * Prüfen, ob das ein Modellfehler des Vintage Vehicle Packs ist (andere Bradley-Fassung vorhanden? `vvp:bradley`
     ist der, den wir nutzen).
   * Wenn ja: diese Fassung ausblenden (`compat/Hidden.java`) und überall auf eine heile umstellen.
   * Mit Shadern (Oculus) und ohne ansehen: `runClient -PmitAllem`, Fahrzeug spawnen, Foto.
+  * **Erledigt:** Neues Werkzeug `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pfahrzeugbilder=vvp:bradley,superbwarfare:bradley -Pspeicher=3G`
+    (`devtest/FahrzeugBilder.java`): flache Welt, jedes Fahrzeug schräg von vorn und von der Seite,
+    `run/screenshots/fahrzeug-*.png`. Vorher `./gradlew --stop`, sonst reicht der Speicher nicht. Ergebnis ohne Shader:
+    `vvp:bradley` (M3A3) zerstückelt (`docs/img/b4_bradley_vvp.png`), T-72B3M mit gleich großer Textur, M1A2 und BMP-2
+    heil, SBWs eigener `superbwarfare:bradley` (M2) heil (`docs/img/b4_bradley_sbw.png`). UV-Daten des M3A3 liegen alle
+    in der Textur; der Fehler steckt in Modell/Textur des VVP 0.2.1. `vvp:bradley` steht jetzt in `Hidden.BROKEN`, der
+    SBW-Bradley ist nicht mehr ausgeblendet; Tests nutzen ihn. Mit Shadern nicht fotografiert (kein Shaderpaket in
+    der Entwicklungsumgebung), ohne Shader reicht der Befund.
+* [x] **Nebenbei:** `mgPostsAreManned` scheiterte je nach Rasterlage der Tests („besetzt bleibt besetzt“: eine andere
+  Stellung bekam ihren Schützen, weil ihr Land zufällig geladen war), brach dann vor dem Aufräumen ab und ließ Basis
+  und Schützen stehen: danach fielen `zombiesandmercenariesfight`, `cityreplacesothermonsters` und
+  `soldiershootszombie` um. Jetzt prüft er nur seine Stellung und räumt im `finally` auf.
 * [x] **B5** Flugfeld baut nur A-10 und Ju-87. Besitzer fragt, woran das liegt.
   * Wahrscheinlich gibt es bei SBW 0.8.9 + Vintage Vehicle Pack 0.2.1 nur diese zwei Flächenflugzeuge
     (`VehicleWorkshop.builds("fixed")` = `SbwVehicles.fixedWing`).
