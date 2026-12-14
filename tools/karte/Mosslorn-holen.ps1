@@ -87,13 +87,16 @@ try {
 }
 Remove-Item $Zip
 
-# Ist The Lost Cities im Profil, entstehen außerhalb der Karte (neues Gelände) Endzeit-Städte: Profil "tallbuildings",
-# wie es Keerdm's Zombie Apocalypse Essentials empfiehlt. Die Karte selbst bleibt, wie sie ist.
+# Ist The Lost Cities im Profil, entstehen außerhalb der Karte (neues Gelände) Endzeit-Städte: unser Profil "endzeit"
+# (tallbuildings mit etwa einem Drittel der Städte, liegt im Paket unter config/lostcities/profiles). Fehlt es, das
+# Profil "tallbuildings", wie es Keerdm's Zombie Apocalypse Essentials empfiehlt. Die Karte selbst bleibt, wie sie ist.
 $mods = Join-Path (Split-Path $Saves) "mods"
 if (Get-ChildItem $mods -Filter "lostcities-*.jar" -ErrorAction SilentlyContinue) {
     $sc = Join-Path $Ziel "serverconfig"
     New-Item -ItemType Directory -Force -Path $sc | Out-Null
-    Set-Content -Path (Join-Path $sc "lostcities-server.toml") -Encoding ASCII -Value "[profiles]`r`n`tselectedProfile = `"tallbuildings`"`r`n"
+    $lcProfil = "tallbuildings"
+    if (Test-Path (Join-Path (Split-Path $Saves) "config\lostcities\profiles\endzeit.json")) { $lcProfil = "endzeit" }
+    Set-Content -Path (Join-Path $sc "lostcities-server.toml") -Encoding ASCII -Value "[profiles]`r`n`tselectedProfile = `"$lcProfil`"`r`n"
     Write-Host "The Lost Cities: außerhalb der Karte entstehen Endzeit-Städte."
 }
 

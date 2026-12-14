@@ -290,6 +290,7 @@ tasks.register('modpack', Exec) {
     def ziel = layout.buildDirectory.file("Modern-Arms-SBW-${project.version}.mrpack")
     inputs.files tasks.named('reobfJar'), 'gradle.properties', 'tools/modpack.py'
     inputs.dir 'tools/karte'
+    inputs.dir 'tools/lostcities'
     outputs.files ziel, 'pack/manifest.json'
     doFirst {
         commandLine 'python3', 'tools/modpack.py', file('gradle.properties').path, jar.get().path, file('tools/karte').path,
@@ -336,7 +337,7 @@ if (project.hasProperty('mitAllem')) {
         for (k in ['zombie_awareness', 'coroutil', 'hordes', 'atlas_lib', 'lostcities', 'immersive_weathering', 'moonlight',
                    'keerdm', 'embeddium', 'oculus', 'cloth_config', 'playeranimator', 'ferritecore',
                    'modernfix', 'entityculling', 'memoryleakfix', 'badoptimizations', 'jei',
-                   'mezzconfig', 'distanthorizons', 'xaero_minimap', 'corpse']) {
+                   'mezzconfig', 'distanthorizons', 'xaero_minimap', 'corpse', 'chunky']) {
             def slug = [zombie_awareness: 'zombie-awareness', coroutil: 'coroutil', hordes: 'the-hordes', atlas_lib: 'atlas-lib',
                         lostcities: 'the-lost-cities', immersive_weathering: 'immersive-weathering', moonlight: 'moonlight',
                         keerdm: 'keerdm-zombie-apocolypse-essentials', etf: 'entitytexturefeatures', emf: 'entity-model-features',
@@ -344,7 +345,7 @@ if (project.hasProperty('mitAllem')) {
                         ferritecore: 'ferrite-core', modernfix: 'modernfix', immediatelyfast: 'immediatelyfast',
                         entityculling: 'entityculling', memoryleakfix: 'memoryleakfix', badoptimizations: 'badoptimizations',
                         jei: 'jei', mezzconfig: 'mezzconfig', distanthorizons: 'distanthorizons',
-                        xaero_minimap: 'xaeros-minimap', corpse: 'corpse'][k]
+                        xaero_minimap: 'xaeros-minimap', corpse: 'corpse', chunky: 'chunky'][k]
             modRuntimeOnly "maven.modrinth:${slug}:${project.property(k + '_version')}"
         }
     }

@@ -2,8 +2,8 @@
 """
 Baut das Modrinth-Paket (.mrpack) für Modern Arms SBW: In der Modrinth App "Profil hinzufügen" -> "Aus Datei
 importieren", dann lädt die App alle Mods, Shader und das Ressourcenpaket selbst von Modrinth. Im Paket selbst stecken
-nur das Addon (es liegt nicht auf Modrinth), das Skript für die Karte Mosslorn und eine kleine options.txt, die das
-Zombie-Ressourcenpaket einschaltet.
+nur das Addon (es liegt nicht auf Modrinth), das Skript für die Karte Mosslorn, unser Lost-Cities-Profil "endzeit"
+(weniger Städte, tools/lostcities) und eine kleine options.txt, die das Zombie-Ressourcenpaket einschaltet.
 
 Die Versionen stehen fest in gradle.properties (dieselben, mit denen das Addon getestet wird). Die Datei-Adressen und
 Prüfsummen holt das Skript von der Modrinth-API.
@@ -77,6 +77,7 @@ ENTRIES = [
     # Komfort
     ("xaero_minimap_version", "mods", CLIENT, None),
     ("corpse_version", "mods", BOTH, None),
+    ("chunky_version", "mods", BOTH, None),
     # Leistung und Komfort (aus dem Profil "Modded Military")
     ("ferritecore_version", "mods", BOTH, None),
     ("modernfix_version", "mods", BOTH, None),
@@ -101,6 +102,16 @@ def sha1(path):
     return h.hexdigest()
 
 
+# Lost-Cities-Profile aus tools/lostcities: liegen im Spiel unter config/lostcities/profiles
+LC_PROFILES = "config/lostcities/profiles"
+
+
+def lc_files(karte):
+    """Die Profile neben tools/karte (tools/lostcities/*.json)."""
+    d = os.path.join(os.path.dirname(os.path.abspath(karte)), "lostcities")
+    return [os.path.join(d, fn) for fn in sorted(os.listdir(d)) if fn.endswith(".json")] if os.path.isdir(d) else []
+
+
 def write_manifest(path, version, files, jar, karte):
     """Liste für Update.bat. Was eine frühere Liste hatte und jetzt fehlt, kommt nach "remove"."""
     tag = "v" + version
@@ -111,6 +122,10 @@ def write_manifest(path, version, files, jar, karte):
     for fn in sorted(os.listdir(karte)):
         fp = os.path.join(karte, fn)
         entries.append({"path": fn, "url": f"https://raw.githubusercontent.com/{REPO}/{tag}/tools/karte/{fn}",
+                        "sha1": sha1(fp), "size": os.path.getsize(fp)})
+    for fp in lc_files(karte):
+        fn = os.path.basename(fp)
+        entries.append({"path": f"{LC_PROFILES}/{fn}", "url": f"https://raw.githubusercontent.com/{REPO}/{tag}/tools/lostcities/{fn}",
                         "sha1": sha1(fp), "size": os.path.getsize(fp)})
     remove = set()
     if os.path.exists(path):
@@ -171,6 +186,8 @@ def main():
         z.write(jar, "overrides/mods/" + os.path.basename(jar))
         for fn in sorted(os.listdir(karte)):
             z.write(os.path.join(karte, fn), "overrides/" + fn)
+        for fp in lc_files(karte):
+            z.write(fp, f"overrides/{LC_PROFILES}/{os.path.basename(fp)}")
         # das Zombie-Ressourcenpaket gleich eingeschaltet (nur in einem neuen Profil; Minecraft ergänzt den Rest)
         # Shader Complementary Unbound gleich eingeschaltet, mit der Voreinstellung oben
         z.writestr("overrides/config/oculus.properties", f"enableShaders=true\nshaderPack={SHADER}\n")
