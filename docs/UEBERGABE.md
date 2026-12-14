@@ -136,17 +136,22 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
     ist der, den wir nutzen).
   * Wenn ja: diese Fassung ausblenden (`compat/Hidden.java`) und überall auf eine heile umstellen.
   * Mit Shadern (Oculus) und ohne ansehen: `runClient -PmitAllem`, Fahrzeug spawnen, Foto.
-* [ ] **B5** Flugfeld baut nur A-10 und Ju-87. Besitzer fragt, woran das liegt.
+* [x] **B5** Flugfeld baut nur A-10 und Ju-87. Besitzer fragt, woran das liegt.
   * Wahrscheinlich gibt es bei SBW 0.8.9 + Vintage Vehicle Pack 0.2.1 nur diese zwei Flächenflugzeuge
     (`VehicleWorkshop.builds("fixed")` = `SbwVehicles.fixedWing`).
   * Im `inventar.txt` nachzählen und dem Besitzer sagen. Ausgeblendete Flugzeuge (Tom-6) bleiben draußen.
-* [ ] **B6** A-10 erscheint auf dem Vorfeld statt im Hangar, obwohl sie hineinpasst.
+  * **Erledigt:** Gezählt in den Fahrzeugdaten (`Type: Airplane`): SBW hat A-10A, Ju 87, Tom-6, KV-16 (die letzten
+    beiden ausgeblendet), das Vintage Vehicle Pack keine. README „Fahrzeuge in der Basis“ sagt das jetzt.
+* [x] **B6** A-10 erscheint auf dem Vorfeld statt im Hangar, obwohl sie hineinpasst.
   * Plätze in `tools/gen_fob.py` `vehicle_spots()`: airfield_1 = Hangars (Art 3, Höhe 4,0) zuerst, dann Abstellplätze
     (Art 4).
   * Die Wahl des Platzes in `VehicleWorkshop` (Spot, maxHeight, along/across) prüfen. Vermutlich ist die A-10 mit
     Flügeln breiter als der Hangar innen (x0+1..x1-1) oder höher als 4,0.
   * Test `VehicleSizeGameTests` (passt die A-10 in den Hangar?) und `FobGameTests` „fob_fit“ schreibt eine Tabelle,
     wo jedes Fahrzeug Platz hat: dort nachsehen und die Hangarmaße in gen_fob anpassen oder die Prüfung korrigieren.
+  * **Erledigt:** Maße passten, aber `rollOut` prüft auch Blöcke im Raum: Der rote Block (Feuerlöscher) im Hangar bei
+    x0+2/z0+3 lag unter der Flügelspitze der A-10 (11,5 lang, 13,2 breit). Jetzt an der Wand (x0+1/z0+2). Neuer Test
+    `aircraftRollIntoTheHangar` rechnet die Platzwahl mit den Blöcken der Flugfeld-Stücke nach.
 * [ ] **B7** Zaun zwischen Flugfeld und Hauptbasis hat Lücken und geht durch den Stacheldraht (Bild: Maschendraht mit
   Lücke, Stacheldrahtrolle quer durch).
   * In `tools/gen_fob.py`: die Zäune von `core_perimeter` (Süd-Zaun bei z1 = 79) und vom Flugfeld (`airfield_1`)
