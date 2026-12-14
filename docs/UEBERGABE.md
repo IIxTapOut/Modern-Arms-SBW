@@ -7,7 +7,7 @@ Erst `CLAUDE.md` lesen (Regeln), dann diese Datei. Erledigtes hier abhaken (Häk
 
 * Repo: `https://github.com/IIxTapOut/Modern-Arms-SBW` (öffentlich), Klon nach `/home/claude/modern-arms-sbw`.
   Forge 1.20.1, ModDevGradle legacyforge, Java 17 (Gradle lädt das JDK selbst).
-* Bauen und testen: `./gradlew compileJava` und `./gradlew runGameTestServer` (etwa 2 Minuten, 58 Tests).
+* Bauen und testen: `./gradlew compileJava` und `./gradlew runGameTestServer` (etwa 4 Minuten, 82 Tests).
   * **Nie zwei Testläufe gleichzeitig**: Sie teilen sich `run-gametest/` (die Welt wird jeweils neu angelegt) und die
     8 GB Arbeitsspeicher. Ein zweiter Lauf daneben lässt Tests zufällig scheitern oder wird vom Kernel beendet.
   * Große Läufe (Lost Cities, `-PmitEndzeit`): mit `-Pspeicher=3G`, mehr wird abgeschossen.
@@ -339,3 +339,24 @@ Block B und C sind fertig, Block A laut Besitzer auch. Letzter Testlauf: 69/69 g
 * Offen zur Entscheidung des Besitzers: Zombie-Zahlen nach dem Spielen nachjustieren (Stadt 24 in 48 Blöcken, Rudel 8,
   Horde 6 × 12 alle 10 Tage um Mitternacht; Hordenzombies zählen in der Stadt zu den 24).
 
+
+## Stand 14.12. abends (erster Account)
+
+Neu auf `main`, alles mit Test (zuletzt 82/82 grün):
+
+* [x] M1A1 kostet wie die anderen Panzer (`data/masbw/recipes/ashvehicle/m1a1abrams.json`, Test `abramsCostsLikeOtherTanks`).
+* [x] **Lazarett** (`soldier/Lazarett.java`): feste Soldaten fallen nicht, sondern kommen verwundet ins Lazarett
+  (Sanitätsstation 3 min, sonst Gefechtsstand 10 min, ohne Basis neben dem Kommandeur) und zählen weiter zum Limit.
+* [x] **Ränge** (`SoldierEntity.RANK_XP`, `soldier/SoldierXp.java`): Nachname, Rekrut bis Feldwebel durch Abschüsse.
+* [x] **Neue Mods im Paket**: Sound Physics Remastered, Sophisticated Backpacks (+Core), Flashier Flashlights.
+* [x] **Plünderer** (`world/Looters.java`, `MercenaryEntity.makeLooter`): selten in der Sperrzone, 2–3, einfache Waffen.
+* [x] **Schaden**: Faktor wird beim Treffer aus der Einstellung gelesen (`CombatEvents.liveFactor`), nicht mehr der in
+  die Waffe gebackene. Soldaten 70 % (`compat/DamageMigration` stellt alte Welten einmal um, Merker
+  `config/masbw-schaden.txt`), Söldner-Schrot ein Viertel. Schadensbericht: `DamageReportGameTests` (nicht Pflicht)
+  schreibt `run-gametest/schaden.txt` (gerechnet) und `schaden-duelle.txt` (gemessen, ein Duell je Batch).
+  Achtung bei Kampftests: Kämpfer mit `CombatGameTests.at(h, x, z)` stellen, `absolutePos(x, 1, z)` steckt am Rand der
+  Teststrecke im Stein (keine Sicht, 0 Treffer).
+* [x] **Stadtviertel säubern** (`world/Viertel.java`): 64er-Raster in Sperrzonen, 20 Abschüsse = 3 Tage ohne Nachschub,
+  Karte rot/gelb/grün (`MapMarker.Kind.DISTRICT`, `MilitaryMapScreen.drawDistricts`). Die Kartendarstellung ist nicht
+  fotografiert (Militärkarte braucht einen Spieler im Client); im Spiel einmal ansehen.
+* Abgelehnt vom Besitzer: Funkunterstützung, Plündertrupp, VVP-Rüstung beschaffbar machen. Nationen „erstmal weg“.
