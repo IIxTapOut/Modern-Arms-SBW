@@ -297,13 +297,21 @@ SBW-Montagetisch lassen sie sich weiter bauen.
 | Langer Abstellplatz | 24 lang | FH-77 (19,4 lang) |
 | Landeplatz kurz | 15 × 16, Rotor darf auf jeder Seite 4 Blöcke überstehen | AH-6, Cobra, AH-64 (17,1 lang, Rotor 18,5), Mi-28 |
 | Landeplatz lang | 15 × 22, ebenso | Mi-8 (21,8 lang, Rotor 25,9), Mi-24 (Rotor 23,5) |
-| Hangar | 16 × 16 | A-10, Ju 87 |
+| Hangar | 16 × 16 × 4 | A-10, Ju 87 |
+| Große Abstellfläche | 36 × 28, unter freiem Himmel | große Flugzeuge (zurzeit keine) |
 | verladen (Container) | – | was sonst nirgends Platz findet (zurzeit nichts) |
 
 Kettenfahrzeuge (SBW-Typ Panzer) brauchen **Fahrzeughalle Stufe 2**.
 
 Steht ein Fahrzeug dort, wo du ein Gebäude baust, und steckt danach in einer Wand, wird es **umgeparkt**: auf einen
 freien Platz seiner Anlage (Halle, Landeplatz, Hangar), sonst auf freien Boden gleich neben dem Gebäude.
+
+**Flugfeld-Terminals:** Jeder Hangar hat an der Rückwand ein eigenes Terminal. Es baut, was in einen Hangar passt, und
+stellt es in **seinen** Hangar (ist der belegt, in einen anderen freien). Am Rand jeder großen Abstellfläche, zum Vorfeld
+hin, steht ein Terminal mit Laterne: Es baut nur Flugzeuge, die in keinen Hangar passen, und stellt sie auf seine
+Fläche. Das Terminal im Tower baut weiter alles auf den ersten freien Platz. Hangars und große Flächen sind leer: Kein
+Block steht im Weg (geprüft im Test). Beim ausgebauten Flugfeld (Stufe 2) liegt der hintere Zaun drei Blöcke weiter
+hinten, damit die Wachtürme nicht in die großen Flächen ragen.
 
 Das **Flugfeld** baut A-10 und Ju 87, beide rollen in einen Hangar. Mehr Flächenflugzeuge gibt es in SBW 0.8.9 und dem
 Vintage Vehicle Pack 0.2.1 nicht: Das Vintage Vehicle Pack bringt keine mit, die anderen beiden von SBW (Tom-6 und
