@@ -311,7 +311,7 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   Sperrzone werden beim ersten Öffnen gefüllt, selbst gestellte nie. Abschaltbar und einstellbar auf der Seite
   *Ressourcen* (`cityLoot`, `cityLootChance`).
 * **Zombies:** Zombies greifen auch Söldner und deine Soldaten an, und beide schießen zurück (*Gegner*, `zombiesVsAll`).
-  Im Mod-Paket liegen dazu optional **Zombie Awareness** (Zombies riechen Blut, hören Schüsse, sehen Licht) und
+  Im Mod-Paket liegen dazu optional **Zombie Awareness** (Zombies riechen Blut, sehen Licht und hören Explosionen, Pfeile sowie aufgehende Kisten und Fässer; TaCZ-Schüsse hören sie nicht, die spielt TaCZ nur bei den Spielern ab) und
   **The Hordes** (in manchen Nächten zieht eine Horde zur Basis), mit CoroUtil und Atlas Lib, die sie brauchen.
 
 ## Einstellungen
