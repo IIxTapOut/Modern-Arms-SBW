@@ -99,7 +99,7 @@ public final class Bilder {
                     return new de.masbw.client.FobScreen(table, data, 0);
                 }));
             }
-            for (int tab : new int[]{1, 2}) {
+            for (int tab : new int[]{1, 2, 4}) {
                 int t = tab;
                 out.add(new Shot("tab" + tab, scale, () -> {
                     de.masbw.client.FobScreen.lastTab = t;
@@ -110,6 +110,13 @@ public final class Bilder {
                 if (data.contains(ws[0])) out.add(new Shot(ws[0].substring(3) + "-" + ws[1], scale, () -> {
                     de.masbw.client.WorkshopScreen.lastGroup = ws[1];
                     return new de.masbw.client.WorkshopScreen(table, data.getCompound(ws[0]), 0, 0, 0);
+                }));
+            if (data.contains("radio"))
+                out.add(new Shot("funk", scale, () -> new de.masbw.client.RadioScreen(table, data.getCompound("radio"))));
+            for (de.masbw.settings.Settings.Tab st : de.masbw.settings.Settings.Tab.values())
+                out.add(new Shot("einstellungen-" + st.name().toLowerCase(java.util.Locale.ROOT), scale, () -> {
+                    de.masbw.client.SettingsScreen.firstTab = st;
+                    return de.masbw.client.SettingsScreen.open(new TitleScreen());
                 }));
             out.add(new Shot("auftraege", scale, () -> new de.masbw.client.MissionScreen(table, data)));
             out.add(new Shot("kaserne", scale, () -> new de.masbw.client.ClientHooks.BarracksScreen(table)));

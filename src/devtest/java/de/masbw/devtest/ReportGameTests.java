@@ -205,6 +205,14 @@ public class ReportGameTests {
                     if (tag != null) t.put("ws_hangar", tag);
                     break;
                 }
+            // ein Außenposten 500 Blöcke östlich: das Menü seines Funkgeräts
+            BlockPos hq = de.masbw.fob.Outposts.baseCentre(sl);
+            if (hq != null) {
+                var o = de.masbw.fob.Outposts.found(sl, new BlockPos(hq.getX() + 500 - de.masbw.fob.Outposts.OW / 2, 0,
+                        hq.getZ() - de.masbw.fob.Outposts.OD / 2), net.minecraft.world.level.block.Rotation.NONE, origin.getY() - 1, new int[0], null);
+                o.state = de.masbw.fob.Outposts.State.WORKING;
+                t.put("radio", de.masbw.fob.OutpostPayloads.data(p, o));
+            }
             java.io.File f = new java.io.File(sl.getServer().getServerDirectory(), "menu.dat");
             net.minecraft.nbt.NbtIo.writeCompressed(t, f);
             de.masbw.MaSbw.LOG.info("Lagetisch-Daten geschrieben: {} ({} Gebäude, {} Aufträge, Halle {}, Hangar {} Fahrzeuge)", f.getAbsolutePath(),
@@ -214,6 +222,7 @@ public class ReportGameTests {
             throw new RuntimeException(e);
         } finally {
             stages.removeAll(added);
+            de.masbw.fob.Outposts.clear(sl);
             de.masbw.fob.FobManager.restoreBase(sl, old);
         }
         h.succeed();

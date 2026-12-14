@@ -44,7 +44,9 @@ public class SettingsScreen extends Screen {
     private final boolean remote;
     private CompoundTag original, edits;
     private boolean editable, waiting;
-    private Settings.Tab tab = Settings.Tab.COMBAT;
+    private Settings.Tab tab = firstTab;
+    /** Mit welcher Seite das Menü aufgeht (für die Bildschirmfotos der Tests). */
+    public static Settings.Tab firstTab = Settings.Tab.COMBAT;
     private int scroll;
     /** The rows of the page in view: entry, its widget, its reset button. */
     private final List<Row> rows = new ArrayList<>();

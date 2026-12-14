@@ -416,14 +416,13 @@ public class FobScreen extends Screen {
         g.drawString(font, Component.translatable(data.getBoolean("alarm") ? "screen.masbw.fob.alarm.state_on" : "screen.masbw.fob.alarm.state_off"),
                 left, guardsY() + 54, data.getBoolean("alarm") ? 0xFFFF5555 : 0xFF8FC97A);
         int y = guardsY() + 84;
-        for (String line : new String[]{"guard.help1", "guard.help2", "guard.help3"}) {
-            g.drawString(font, Component.translatable("screen.masbw.fob." + line), left, y, 0xFF9A9A9A);
-            y += 12;
-        }
+        // Erklärung umbrochen auf die Breite (bei großer GUI-Skalierung lief sie rechts hinaus)
         if (data.getInt("defAll") > 0) {
             int up = data.getInt("defUp"), all = data.getInt("defAll");
-            g.drawString(font, Component.translatable("screen.masbw.fob.defense", up, all), left, y + 6, up < all ? 0xFFFF6B6B : 0xFF8FC97A);
+            y = wrapped(g, Component.translatable("screen.masbw.fob.defense", up, all), left, y, W - 4, up < all ? 0xFFFF6B6B : 0xFF8FC97A) + 6;
         }
+        for (String line : new String[]{"guard.help1", "guard.help2", "guard.help3"})
+            y = wrapped(g, Component.translatable("screen.masbw.fob." + line), left, y, W - 4, 0xFF9A9A9A) + 2;
     }
 
     /** The plan of the base on the left, how it stands on the right. */

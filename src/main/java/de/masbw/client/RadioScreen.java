@@ -21,7 +21,19 @@ import net.minecraft.util.Mth;
  * in here after dying.
  */
 public class RadioScreen extends Screen {
-    private static final int W = 372, H = 252;
+    private static final int W = 372;
+
+    /**
+     * Kleiner Bildschirm (große GUI-Skalierung, etwa 240 hoch): der Lage-Bildschirm 16 niedriger (er hat unten Luft),
+     * Karten und Knöpfe rücken nach, das Gerät ist 230 statt 252 hoch.
+     */
+    private boolean compact() {
+        return height < 262;
+    }
+
+    private int h() {
+        return compact() ? 230 : 252;
+    }
     private static final int OLIVE = 0xFF4B5320, OLIVE_DARK = 0xFF2E3318, OLIVE_LIGHT = 0xFF6B7536, SCREEN = 0xFF0C1A0F,
             SCREEN_LINE = 0xFF1C3320, GREEN = 0xFF8CFF8C, GREEN_DIM = 0xFF4FA35A, AMBER = 0xFFFFC14D, RED = 0xFFFF6B5B,
             DIESEL = 0xFFE0A040, AMMO_C = 0xFFB0C060;
@@ -58,7 +70,7 @@ public class RadioScreen extends Screen {
     }
 
     private int top() {
-        return Math.max(4, (height - H) / 2);
+        return Math.max(4, (height - h()) / 2);
     }
 
     private void send(String action) {
@@ -71,11 +83,11 @@ public class RadioScreen extends Screen {
         boolean here = data.getBoolean("respawn");
         Button respawn = Button.builder(Component.translatable("screen.masbw.radio.respawn",
                         Component.translatable(here ? "screen.masbw.radio.on" : "screen.masbw.radio.off")), b -> send("respawn"))
-                .bounds(l + 12, t + H - 28, 200, 20).build();
+                .bounds(l + 12, t + h() - (compact() ? 25 : 28), 200, 20).build();
         respawn.setTooltip(Tooltip.create(Component.translatable("screen.masbw.radio.respawn.tip")));
         addRenderableWidget(respawn);
         addRenderableWidget(Button.builder(Component.translatable("screen.masbw.radio.close"), b -> onClose())
-                .bounds(l + W - 92, t + H - 28, 80, 20).build());
+                .bounds(l + W - 92, t + h() - (compact() ? 25 : 28), 80, 20).build());
     }
 
     @Override
@@ -92,7 +104,7 @@ public class RadioScreen extends Screen {
     }
 
     private int cardY() {
-        return top() + 150;
+        return top() + (compact() ? 137 : 150);
     }
 
     @Override
@@ -126,11 +138,11 @@ public class RadioScreen extends Screen {
         // the set: olive casing with a darker rim, screws in the corners, a handle on top
         g.fill(l + W / 2 - 50, t - 6, l + W / 2 + 50, t, OLIVE_DARK);
         g.fill(l + W / 2 - 46, t - 4, l + W / 2 + 46, t, OLIVE);
-        g.fill(l - 2, t - 2, l + W + 2, t + H + 2, 0xFF1A1D0E);
-        g.fill(l, t, l + W, t + H, OLIVE);
+        g.fill(l - 2, t - 2, l + W + 2, t + h() + 2, 0xFF1A1D0E);
+        g.fill(l, t, l + W, t + h(), OLIVE);
         g.fill(l, t, l + W, t + 1, OLIVE_LIGHT);
-        g.fill(l, t, l + 1, t + H, OLIVE_LIGHT);
-        for (int[] c : new int[][]{{l + 4, t + 4}, {l + W - 7, t + 4}, {l + 4, t + H - 7}, {l + W - 7, t + H - 7}}) {
+        g.fill(l, t, l + 1, t + h(), OLIVE_LIGHT);
+        for (int[] c : new int[][]{{l + 4, t + 4}, {l + W - 7, t + 4}, {l + 4, t + h() - 7}, {l + W - 7, t + h() - 7}}) {
             g.fill(c[0], c[1], c[0] + 3, c[1] + 3, OLIVE_DARK);
             g.fill(c[0] + 1, c[1], c[0] + 2, c[1] + 3, 0xFF8A9150);
         }
@@ -148,7 +160,7 @@ public class RadioScreen extends Screen {
         badge(g, l + W - 12, t + 9);
 
         // the screen
-        int sx = l + 10, sy = t + 34, sw = W - 20, sh = 106;
+        int sx = l + 10, sy = t + 34, sw = W - 20, sh = compact() ? 90 : 106;
         g.fill(sx - 1, sy - 1, sx + sw + 1, sy + sh + 1, 0xFF050805);
         g.fill(sx, sy, sx + sw, sy + sh, SCREEN);
         for (int y = sy + 1; y < sy + sh; y += 3) g.fill(sx, y, sx + sw, y + 1, 0x30000000);
