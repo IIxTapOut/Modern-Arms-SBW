@@ -25,8 +25,8 @@ M = lambda n: f'{MOD}:{n}'
 # ------------------------------------------------------------------ master plan
 W, D = 288, 204                       # whole plan, both sides of the airfield and the east annex included
 CORE = (25, 0, 165, 84)               # x0, z0, x1, z1 (end exclusive): the part levelled when the base is founded
-AIRFIELD = (0, 84, 190, 165)          # reserved, levelled when the airfield is built
-AIRFIELD2 = (0, 165, 190, 204)        # beyond the runway, levelled when the airfield is extended
+AIRFIELD = (0, 84, 266, 186)          # reserved, levelled when the airfield is built (east of the runway: the B-52 stand)
+AIRFIELD2 = (0, 186, 266, 204)        # beyond the runway, levelled when the airfield is extended
 PARK = (0, 0, 25, 84)                 # vehicle park west of the camp, beside the motor pool: levelled when built
 EAST = (165, 0, 288, 84)              # east annex beyond the helipads: shooting range and refinery, levelled when the first is built
 GATE_X = 95                           # centre of the main gate / main road
@@ -51,15 +51,18 @@ PLOTS = {
 LOT = (38, 38, 63, 45)
 LOT_STALLS = ((39, 62),)                # one long stall: the FH-77 is 19.4 long
 AIRFIELD_PLAN = {
-    # four hardened aircraft shelters (concrete arches, 16 wide and 16 deep inside: every jet fits), two stands
-    # for the big aircraft (AC-130, B-21, V-22) either side, the apron lane in front, the taxiway, the runway
-    'hangars': [(x, 87, x + 17, 103) for x in (44, 63, 110, 129)],
-    'stands': [(4, 88, 41, 116), (148, 88, 185, 116)],      # 38 x 29: the AC-130 spans 36 and is 27 long
-    'tower': (100, 87, 107, 95),
-    'apron': (42, 104, 147, 116),
-    'taxiway': (4, 117, 185, 123),
-    'runway': (8, 134, 182, 148),         # 175 x 15; the longest take-off roll is about 26 blocks
-    'fence': (2, 85, 187, 160),
+    # Ausgelegt für AshVehicle: vier rechteckige Schutzbauten, innen 24 breit, 32 tief, 9 hoch (die größten Jäger:
+    # F-22 27,7 lang, Su-25 22,3 Spannweite, 8,1 hoch); zwei große Abstellflächen 51 x 32 für C-130, AC-130 und B-2
+    # (31,1 lang / 41,5 breit, 50,5 Spannweite) und östlich der Startbahn eine für die B-52 (50,1 x 63,2). Die Flugzeuge
+    # rollen aus dem Hangar direkt auf den Rollweg. Stufe 2 spiegelt Hangars und Westfläche hinter die Startbahn.
+    'hangars': [(x, 86, x + 25, 118) for x in (57, 100, 127, 154)],
+    'stands': [(3, 86, 55, 118, 'east')],                   # gespiegelt mit Stufe 2; Seite des Terminals
+    'stands_east': [(181, 86, 233, 118, 'west'), (191, 125, 258, 177, 'west')],   # nur Stufe 1: Ostfläche, B-52
+    'tower': (83, 87, 90, 95),
+    'taxiway': (4, 119, 185, 125),
+    'taxi_east': (186, 119, 258, 124),    # Rollweg zur Ostfläche und zur B-52
+    'runway': (8, 134, 182, 148),         # 175 x 15
+    'fence': (2, 85, 264, 184),
     'back_gate': (90, 79, 100, 79),
 }
 # helicopter landing zone: two pads 15 x 15 (the UH-60 rotor is 15.6 across), the operations hut beside them
@@ -2134,31 +2137,23 @@ def helipads_service():
 
 
 def hangar(p, x0, z0, x1, z1, number):
-    """Hardened aircraft shelter: a concrete arch over x0..x1 (open at the front, z1, towards the apron), a closed
-    back wall with a personnel door and an exhaust vent, lights along the crown, a yellow lead-in line."""
-    cx = (x0 + x1) / 2
-    R, Ri = (x1 - x0 + 1) / 2 + 0.5, (x1 - x0 + 1) / 2 - 0.5
+    """Flugzeug-Schutzbau: Betonwände an drei Seiten, flaches Dach in Höhe HANGAR_H, vorn (z1, zum Rollweg) offen.
+    An der Rückwand Stahltür, Lüftung, Werkbank, Kisten, Feuerlöscher und das Terminal des Hangars; Lampen im Dach,
+    eine gelbe Leitlinie."""
+    H = HANGAR_H
     for x in range(x0, x1 + 1):
-        dx = abs(x + 0.5 - (cx + 0.5))
-        yo = int((R * R - dx * dx) ** 0.5) if dx < R else 0
-        yi = int((Ri * Ri - dx * dx) ** 0.5) if dx < Ri else -1
         for z in range(z0, z1 + 1):
-            for y in range(0, yo + 1):
-                shell = y >= max(yi, 0) or yi < 0
-                back = z == z0
-                if shell or back:
-                    p.set(x, y, z, CONC_D if (z in (z0, z1) and shell) or y == 0 and shell else CONC)
-                else:
-                    p.set(x, y, z, 'air')
-            # floor
-            p.set(x, -1, z, FLOOR if yi >= 0 else CONC_D)
-    # apron in front of the door, lead-in line, lights at the crown
-    mid = int(cx)
+            wall = x in (x0, x1) or z == z0
+            for y in range(0, H):
+                p.set(x, y, z, (CONC_D if y == 0 or z in (z0, z1) else CONC) if wall else 'air')
+            p.set(x, H, z, CONC_D)
+            p.set(x, -1, z, FLOOR if not wall else CONC_D)
+    mid = (x0 + x1) // 2
     for z in range(z0 + 2, z1 + 1):
         p.set(mid, -1, z, 'yellow_concrete')
-    for z in range(z0 + 2, z1, 4):
-        p.set(mid, int(Ri), z, 'sea_lantern')
-    # back wall: steel door, vent, workbench, tool chests, a fire extinguisher (red block)
+    for z in range(z0 + 3, z1, 5):
+        for x in (x0 + 6, x1 - 6):
+            p.set(x, H, z, 'sea_lantern')
     steel_door(p, mid + 3, z0, 'north')
     for x in (mid - 3, mid - 2):
         for y in (3, 4):
@@ -2168,10 +2163,13 @@ def hangar(p, x0, z0, x1, z1, number):
     # das Terminal dieses Hangars an der Rückwand: baut, was in den Hangar passt, und stellt es hier hinein
     p.set(x0 + 4, 0, z0 + 1, M('vehicle_terminal'), {'facing': 'south'})
     p.set(x1 - 2, 0, z0 + 1, 'barrel', {'facing': 'up'})
-    p.set(x1 - 2, 0, z0 + 2, 'barrel', {'facing': 'up'})
-    # dicht an der Wand: weiter innen stößt die A-10 (13,2 Spannweite) mit der Flügelspitze daran
+    p.set(x1 - 3, 0, z0 + 1, 'barrel', {'facing': 'up'})
+    # dicht an der Wand: weiter innen stößt ein Flügel daran
     p.set(x0 + 1, 0, z0 + 2, 'red_concrete')
-    sign_wall(p, mid, int(Ri) + 1, z1 + 1, 'south', ['HANGAR %d' % number])   # on the arch over the opening
+    sign_wall(p, mid, H - 1, z1 + 1, 'south', ['HANGAR %d' % number])   # über der Öffnung
+
+
+HANGAR_H = 9            # lichte Höhe der Hangars (das Dach liegt in dieser Höhe)
 
 
 def control_tower(p, x0, z0, x1, z1):
@@ -2211,7 +2209,7 @@ def control_tower(p, x0, z0, x1, z1):
 
 
 MIRROR_Z = AIRFIELD_PLAN['runway'][1] + AIRFIELD_PLAN['runway'][3]      # z -> MIRROR_Z - z: the far side of the runway
-AF2_BACK = 3        # so weit liegt der hintere Zaun von Stufe 2 hinter dem gespiegelten vorderen
+AF2_BACK = 5        # so weit liegt der hintere Zaun von Stufe 2 hinter dem gespiegelten vorderen
 FLIP = {'north': 'south', 'south': 'north'}
 
 
@@ -2226,9 +2224,27 @@ def mirrored(src, dst):
         dst.set(x, y, MIRROR_Z - z, name, pr, src.nbt.get((x, y, z)))
 
 
+def stand(p, sx0, sz0, sx1, sz1, side):
+    """Große Abstellfläche: Beton mit gelbem Rand, Leitlinie und Haltebalken; das Terminal der Fläche mit Laterne am
+    Rand außerhalb (side: Seite in x), es baut nur die großen Flugzeuge."""
+    for x in range(sx0, sx1 + 1):
+        for z in range(sz0, sz1 + 1):
+            edge = x in (sx0, sx1) or z == sz0
+            p.set(x, -1, z, 'yellow_concrete' if edge else CONC)
+    mid = (sx0 + sx1) // 2
+    for z in range(sz0 + 2, sz1 + 1):
+        p.set(mid, -1, z, 'yellow_concrete')
+    for x in range(mid - 3, mid + 4):
+        p.set(x, -1, sz0 + 3, 'white_concrete')          # stop bar for the nose wheel
+    tx = sx1 if side == 'east' else sx0
+    tz = (sz0 + sz1) // 2
+    p.set(tx, 0, tz, M('vehicle_terminal'), {'facing': side})
+    p.set(tx, 1, tz, 'lantern')
+
+
 def flight_line(p, first_hangar=1):
-    """One side of the runway: the taxiway with its links to both runway ends, the apron lane, the two stands for
-    the big aircraft and the four shelters."""
+    """One side of the runway: the taxiway with its links to both runway ends, the big stand on the west and the
+    four shelters, opening straight onto the taxiway."""
     a = AIRFIELD_PLAN
     rx0, rz0, rx1, rz1 = a['runway']
     tx0, tz0, tx1, tz1 = a['taxiway']
@@ -2244,24 +2260,8 @@ def flight_line(p, first_hangar=1):
             p.set(xa_ + 3, -1, z, 'yellow_concrete')
     for x in range(tx0, tx1 + 1, 6):
         p.set(x, -1, tz1, 'light_blue_concrete')
-    ax0, az0, ax1, az1 = a['apron']
-    for x in range(ax0, ax1 + 1):
-        for z in range(az0, az1 + 1):
-            p.set(x, -1, z, CONC)
-    for (sx0, sz0, sx1, sz1) in a['stands']:
-        for x in range(sx0, sx1 + 1):
-            for z in range(sz0, sz1 + 1):
-                edge = x in (sx0, sx1) or z == sz0
-                p.set(x, -1, z, 'yellow_concrete' if edge else CONC)
-        mid = (sx0 + sx1) // 2
-        for z in range(sz0 + 2, sz1 + 1):
-            p.set(mid, -1, z, 'yellow_concrete')
-        for x in range(mid - 3, mid + 4):
-            p.set(x, -1, sz0 + 3, 'white_concrete')          # stop bar for the nose wheel
-        # das Terminal der Fläche am Rand zum Vorfeld, außerhalb der Fläche: baut die großen Flugzeuge
-        inner = sx1 if sx1 < a['apron'][0] else sx0             # die Seite zum Vorfeld
-        p.set(inner, 0, (sz0 + sz1) // 2, M('vehicle_terminal'), {'facing': 'east' if inner == sx1 else 'west'})
-        p.set(inner, 1, (sz0 + sz1) // 2, 'lantern')
+    for st in a['stands']:
+        stand(p, *st)
     for i, (x0, z0, x1, z1) in enumerate(a['hangars']):
         hangar(p, x0, z0, x1, z1, first_hangar + i)
 
@@ -2288,8 +2288,8 @@ def airfield(level=1):
                 for z in range(old - 6, old + 1):
                     for y in range(0, 10):
                         p.set(x, y, z, 'air')
-    # road from the back gate of the camp down to the apron
-    for z in range(CORE[3], a['apron'][1]):
+    # road from the back gate of the camp down to the taxiway
+    for z in range(CORE[3], a['taxiway'][1]):
         for x in range(GATE_X - 3, GATE_X + 4):
             p.set(x, -1, z, ASPHALT)
         for x in (GATE_X - 4, GATE_X + 4):
@@ -2314,12 +2314,20 @@ def airfield(level=1):
         p.set(rx0, -1, z, 'lime_concrete')
         p.set(rx1, -1, z, 'red_concrete')
     flight_line(p)
+    # östlich: Rollweg zur Ostfläche und zur B-52-Fläche (nicht gespiegelt)
+    ex0, ez0, ex1, ez1 = a['taxi_east']
+    for x in range(ex0, ex1 + 1):
+        for z in range(ez0, ez1 + 1):
+            p.set(x, -1, z, ASPHALT)
+        p.set(x, -1, (ez0 + ez1) // 2, 'yellow_concrete')
+    for st in a['stands_east']:
+        stand(p, *st)
     if level >= 2:
         far = Piece('far_side')
         flight_line(far, len(a['hangars']) + 1)
         mirrored(far, p)
     control_tower(p, *a['tower'])
-    windsock(p, a['tower'][2] + 2, a['tower'][1], (1, 0), 7)
+    windsock(p, 100, 130, (1, 0), 7)          # zwischen Rollweg und Startbahn
     # the fence: chain-link with barbed wire round the airfield, open to the camp at the road; short links join it
     # to the camp's wire either side so the strip between the two is closed too
     def fence_at(x, z):
@@ -2721,9 +2729,10 @@ MASTS = [(90, 12, 'east', 'found'), (100, 14, 'west', 'found'),            # ins
          (111, 77, 'north', 'power_1'),                                    # the generator yard
          (25, 20, 'west', 'vehicle_park_1'), (25, 40, 'west', 'vehicle_park_1'), (25, 66, 'west', 'vehicle_park_1'),
          (152, 39, 'west', 'helipads_1'), (152, 77, 'west', 'helipads_1'),
-         (62, 103, 'south', 'airfield_1'), (84, 103, 'south', 'airfield_1'), (106, 103, 'south', 'airfield_1'),
-         (128, 103, 'south', 'airfield_1')]
+         (56, 118, 'south', 'airfield_1'), (126, 118, 'south', 'airfield_1'), (153, 118, 'south', 'airfield_1'),
+         (180, 118, 'south', 'airfield_1')]
 MASTS += [(x, MIRROR_Z - z, 'north', 'airfield_2') for (x, z, f, st) in MASTS if st == 'airfield_1']
+MASTS += [(234, 118, 'south', 'airfield_1'), (189, 150, 'east', 'airfield_1')]       # Ostfläche, B-52
 MASTS += [(174, 39, 'east', 'refinery_1'), (217, 48, 'south', 'refinery_1'), (166, 32, 'north', 'range_1'),
           (186, 56, 'west', 'factory_1')]
 
@@ -3472,12 +3481,16 @@ def vehicle_spots():
     spots['vehicle_park_1'] = [[x0, z0, x1, z1, 1, 0, 58, 5] for (x0, z0, x1, z1) in PARK_STALLS]
     spots['helipads_1'] = [[a, b, c, d, 0, 1, 0, 2] for (a, b, c, d) in HELIPADS]
     af = AIRFIELD_PLAN
-    spots['airfield_1'] = [[x0 + 1, z0 + 1, x1 - 1, z1, 0, 1, 40, 3] for (x0, z0, x1, z1) in af['hangars']] + \
-                          [[x0 + 1, z0 + 1, x1 - 1, z1, 0, 1, 0, 4] for (x0, z0, x1, z1) in af['stands']]
+    # Hangars: lichte Höhe HANGAR_H; große Flächen unter freiem Himmel. Die Ostfläche und die B-52-Fläche gibt es nur
+    # einmal (Stufe 1), Hangars und Westfläche spiegelt Stufe 2
+    spots['airfield_1'] = [[x0 + 1, z0 + 1, x1 - 1, z1, 0, 1, HANGAR_H * 10, 3] for (x0, z0, x1, z1) in af['hangars']] + \
+                          [[x0 + 1, z0 + 1, x1 - 1, z1, 0, 1, 0, 4] for (x0, z0, x1, z1, side) in af['stands']]
+    east = [[x0 + 1, z0 + 1, x1 - 1, z1, 0, 1, 0, 4] for (x0, z0, x1, z1, side) in af['stands_east']]
     # level 2: the same again beyond the runway, noses pointing back towards it; near side first
     mz = MIRROR_Z
-    spots['airfield_2'] = spots['airfield_1'] + [[s[0], mz - s[3], s[2], mz - s[1], 0, -1, s[6], s[7]]
-                                                for s in spots['airfield_1']]
+    spots['airfield_2'] = spots['airfield_1'] + east + [[s[0], mz - s[3], s[2], mz - s[1], 0, -1, s[6], s[7]]
+                                                       for s in spots['airfield_1']]
+    spots['airfield_1'] = spots['airfield_1'] + east
     return spots
 
 
