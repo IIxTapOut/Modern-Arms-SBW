@@ -67,7 +67,11 @@ public final class CityLoot {
         ATTACHMENT(r -> com.tacz.guns.api.item.builder.AttachmentItemBuilder.create()
                 .setId(TaczGuns.id(ATTACHMENTS[r.nextInt(ATTACHMENTS.length)])).build()),
         GUN(CityLoot::gun),
-        RARE(r -> new ItemStack(Items.GOLDEN_APPLE));
+        RARE(r -> new ItemStack(Items.GOLDEN_APPLE)),
+        /** Schrott: Rohstoffe für Basis und Fahrzeuge (Stahl, Kupfer, Redstone, Eisen, Lapis, Kohle). */
+        SCRAP(CityLoot::scrap),
+        /** Ein Schatz: Diamanten, Netherit-Bruchstück, Wolfram, Hartmetall, ein Bauplan-Datenchip oder eine starke Waffe. */
+        TREASURE(CityLoot::treasure);
 
         final Function<RandomSource, ItemStack> roll;
 
@@ -78,17 +82,20 @@ public final class CityLoot {
 
     /**
      * Themen: welche Funde wie oft (Gewichte in der Reihenfolge von {@link Kind}: Patronen, Essen, Material, Sanität,
-     * Granaten, Smaragde, Aufsätze, Waffen, Seltenes). "city" gilt für Kisten ohne eigenes Thema.
+     * Granaten, Smaragde, Aufsätze, Waffen, Seltenes, Schrott, Schätze). "city" gilt für Kisten ohne eigenes Thema.
+     * Munition gibt es reichlich, damit man draußen nicht ständig zurück muss. Schätze liegen vor allem in der
+     * Megastruktur, in Bibliotheken und Bürotürmen (Tresore), in Lost-Cities-Städten und Verliesen.
      */
     public static final java.util.Map<String, int[]> THEMES = java.util.Map.of(
-            "city", new int[]{40, 25, 18, 10, 6, 8, 4, 3, 1},
-            "house", new int[]{35, 22, 15, 12, 3, 8, 3, 2, 0},
-            "office", new int[]{30, 6, 20, 10, 3, 22, 5, 2, 1},
-            "kitchen", new int[]{8, 80, 4, 4, 0, 2, 0, 0, 2},
-            "bathroom", new int[]{8, 6, 4, 80, 0, 2, 0, 0, 0},
-            "car", new int[]{40, 6, 20, 8, 10, 4, 7, 5, 0},
-            "books", new int[]{20, 4, 10, 6, 2, 40, 12, 2, 4},
-            "mega", new int[]{30, 0, 5, 5, 10, 5, 22, 18, 5});
+            "city", new int[]{40, 25, 18, 10, 6, 8, 4, 3, 1, 10, 0},
+            "house", new int[]{35, 22, 15, 12, 3, 8, 3, 2, 0, 8, 0},
+            "office", new int[]{30, 6, 20, 10, 3, 22, 5, 2, 1, 12, 1},
+            "kitchen", new int[]{8, 80, 4, 4, 0, 2, 0, 0, 2, 2, 0},
+            "bathroom", new int[]{8, 6, 4, 80, 0, 2, 0, 0, 0, 2, 0},
+            "car", new int[]{40, 6, 20, 8, 10, 4, 7, 5, 0, 25, 1},
+            "books", new int[]{20, 4, 10, 6, 2, 40, 12, 2, 4, 2, 6},
+            "mega", new int[]{30, 0, 5, 5, 10, 5, 22, 18, 5, 12, 12},
+            "lostcity", new int[]{40, 20, 15, 10, 6, 8, 5, 4, 1, 12, 3});
 
     private static ItemStack pickOf(RandomSource r, Item[] items, int min, int max) {
         return new ItemStack(items[r.nextInt(items.length)], min + r.nextInt(max - min + 1));
@@ -97,6 +104,33 @@ public final class CityLoot {
     private static ItemStack sbw(String id, int n) {
         Item it = SbwSupplies.sbw(id);
         return it == Items.AIR ? new ItemStack(Items.BREAD, n) : new ItemStack(it, n);
+    }
+
+    static final String[] STRONG_GUNS = {"hk416d", "scar_l", "g36k", "m249", "pkm", "mk14", "scar_mk20", "ai_awp"};
+
+    private static ItemStack scrap(RandomSource r) {
+        return switch (r.nextInt(6)) {
+            case 0 -> sbw("steel_ingot", 1 + r.nextInt(3));
+            case 1 -> new ItemStack(Items.COPPER_INGOT, 3 + r.nextInt(6));
+            case 2 -> new ItemStack(Items.REDSTONE, 3 + r.nextInt(6));
+            case 3 -> new ItemStack(Items.IRON_INGOT, 2 + r.nextInt(4));
+            case 4 -> new ItemStack(Items.LAPIS_LAZULI, 2 + r.nextInt(5));
+            default -> new ItemStack(Items.COAL, 3 + r.nextInt(6));
+        };
+    }
+
+    private static ItemStack treasure(RandomSource r) {
+        int pick = r.nextInt(13);
+        if (pick < 3) return new ItemStack(Items.DIAMOND, 1 + r.nextInt(3));
+        if (pick < 4) return new ItemStack(Items.NETHERITE_SCRAP);
+        if (pick < 6) return sbw("tungsten_ingot", 3 + r.nextInt(4));
+        if (pick < 8) return sbw("cemented_carbide_ingot", 2 + r.nextInt(3));
+        if (pick < 10) return sbw(pick == 9 && r.nextInt(3) == 0 ? "rare_blueprint_data_chip" : "common_blueprint_data_chip", 1);
+        ItemStack g = TaczGuns.forDrop(TaczGuns.create(STRONG_GUNS[r.nextInt(STRONG_GUNS.length)], 1f));
+        IGun ig = IGun.getIGunOrNull(g);
+        if (ig == null) return new ItemStack(Items.DIAMOND, 2);
+        ig.setCurrentAmmoCount(g, TaczGuns.magazine(g));
+        return g;
     }
 
     /** Eine Waffe, meist eine Pistole, ohne Reserve und mit einem angebrochenen Magazin. */

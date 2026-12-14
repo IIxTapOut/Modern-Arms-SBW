@@ -100,6 +100,38 @@ public class WorldGameTests {
         h.succeed();
     }
 
+    /**
+     * Jedes Thema kennt jeden Fund. Schrott (Stahl, Kupfer ...) gibt es in Autos reichlich, Schätze (Diamanten, Netherit,
+     * starke Waffen) fast nur in der Megastruktur und in Bibliotheken; in gewöhnlichen Wohnungen keine.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "world_loot")
+    public static void scrapAndTreasure(GameTestHelper h) {
+        CityLoot.testChance = 1.0;
+        try {
+            for (var e : CityLoot.THEMES.entrySet())
+                h.assertTrue(e.getValue().length == CityLoot.Kind.values().length, "Thema " + e.getKey() + " kennt jeden Fund");
+            var rnd = net.minecraft.util.RandomSource.create(7);
+            java.util.Map<String, int[]> got = new java.util.HashMap<>();
+            var treasure = java.util.Set.of(net.minecraft.world.item.Items.DIAMOND, net.minecraft.world.item.Items.NETHERITE_SCRAP,
+                    de.masbw.fob.SbwSupplies.sbw("tungsten_ingot"), de.masbw.fob.SbwSupplies.sbw("cemented_carbide_ingot"));
+            for (String theme : new String[]{"car", "mega", "house"}) {
+                int[] n = new int[2];
+                for (int i = 0; i < 1000; i++)
+                    for (ItemStack st : CityLoot.roll(rnd, theme)) {
+                        if (st.is(de.masbw.fob.SbwSupplies.sbw("steel_ingot")) || st.is(net.minecraft.world.item.Items.COPPER_INGOT)) n[0]++;
+                        if (treasure.contains(st.getItem())) n[1]++;
+                    }
+                got.put(theme, n);
+            }
+            h.assertTrue(got.get("car")[0] > 100, "Schrott im Auto: " + got.get("car")[0]);
+            h.assertTrue(got.get("mega")[1] > 50, "Schätze in der Megastruktur: " + got.get("mega")[1]);
+            h.assertTrue(got.get("house")[1] == 0, "keine Schätze in Wohnungen: " + got.get("house")[1]);
+        } finally {
+            CityLoot.testChance = null;
+        }
+        h.succeed();
+    }
+
     /** Die Kisten der Map mit kaputtem Tabellennamen bekommen über die Beutetabelle Stadtbeute (Thema Haus). */
     @GameTest(template = RANGE, timeoutTicks = 20, batch = "world_loot")
     public static void mapLootTablesGetCityLoot(GameTestHelper h) {

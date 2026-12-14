@@ -13,6 +13,9 @@
     "masbw:city_books",
     "masbw:city_mega",
     "masbw:city_lostcities",
-    "masbw:city_lostcities_rail"
+    "masbw:city_lostcities_rail",
+    "masbw:city_dungeon",
+    "masbw:city_ancient_city",
+    "masbw:city_stronghold_library"
   ]
 }

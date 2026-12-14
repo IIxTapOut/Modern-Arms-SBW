@@ -1,6 +1,6 @@
 {
   "type": "masbw:city_loot",
-  "theme": "city",
+  "theme": "lostcity",
   "conditions": [
     {
       "condition": "forge:loot_table_id",

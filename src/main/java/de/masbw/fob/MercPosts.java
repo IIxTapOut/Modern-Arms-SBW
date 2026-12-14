@@ -305,7 +305,13 @@ public final class MercPosts extends SavedData {
             if (sl.getBlockEntity(b) instanceof BarrelBlockEntity be) {
                 List<ItemStack> loot = new ArrayList<>();
                 for (int i = 0; i < (p.hostile ? 3 : 1); i++) loot.addAll(CityLoot.roll(r, p.hostile ? "mega" : "kitchen"));
-                for (int i = 0; i < loot.size() && i < be.getContainerSize(); i++) be.setItem(r.nextInt(be.getContainerSize()), loot.get(i));
+                // jeder Fund in ein eigenes, zufälliges Fach (nicht über einen anderen)
+                List<Integer> free = new ArrayList<>();
+                for (int i = 0; i < be.getContainerSize(); i++) if (be.getItem(i).isEmpty()) free.add(i);
+                for (ItemStack st : loot) {
+                    if (free.isEmpty()) break;
+                    be.setItem(free.remove(r.nextInt(free.size())), st);
+                }
                 be.getPersistentData().putBoolean("masbw_city_loot", true);
             }
         }
