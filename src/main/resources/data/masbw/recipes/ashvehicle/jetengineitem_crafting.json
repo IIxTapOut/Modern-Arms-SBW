@@ -1,0 +1,13 @@
+{
+  "conditions": [{"type": "forge:mod_loaded", "modid": "ashvehicle"}],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["SFS", "TMF"],
+  "key": {
+    "S": {"item": "superbwarfare:steel_ingot"},
+    "F": {"item": "ashvehicle:enginefanitem"},
+    "T": {"item": "superbwarfare:tungsten_rod"},
+    "M": {"item": "superbwarfare:large_motor"}
+  },
+  "result": {"item": "ashvehicle:jetengineitem"}
+}

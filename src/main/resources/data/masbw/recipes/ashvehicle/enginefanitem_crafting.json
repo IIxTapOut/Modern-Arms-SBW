@@ -1,0 +1,11 @@
+{
+  "conditions": [{"type": "forge:mod_loaded", "modid": "ashvehicle"}],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" P ", "PSP", " P "],
+  "key": {
+    "P": {"item": "superbwarfare:large_propeller"},
+    "S": {"item": "superbwarfare:steel_ingot"}
+  },
+  "result": {"item": "ashvehicle:enginefanitem", "count": 2}
+}

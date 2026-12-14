@@ -473,6 +473,45 @@ public class FobGameTests {
     }
 
     /**
+     * Survival: Jedes Bauteil jedes Fahrzeugs, das die Terminals anbieten, lässt sich an Werkbank, Ofen, Hochofen oder
+     * Schmiedetisch herstellen, oder es ist ein Vanilla-Gegenstand. (Die Triebwerksfans von AshVehicle gab es nur am
+     * SBW-Montagetisch; dafür gibt es eigene Werkbank-Rezepte.)
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_parts")
+    public static void everyVehiclePartCanBeMade(GameTestHelper h) {
+        var sl = h.getLevel();
+        var ra = sl.registryAccess();
+        java.util.Set<net.minecraft.world.item.Item> makeable = new java.util.HashSet<>();
+        for (var r : sl.getRecipeManager().getRecipes()) {
+            var type = r.getType();
+            if (type == net.minecraft.world.item.crafting.RecipeType.CRAFTING || type == net.minecraft.world.item.crafting.RecipeType.SMELTING
+                    || type == net.minecraft.world.item.crafting.RecipeType.BLASTING || type == net.minecraft.world.item.crafting.RecipeType.SMITHING)
+                makeable.add(r.getResultItem(ra).getItem());
+        }
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        for (var r : de.masbw.fob.SbwVehicles.recipes(sl)) {
+            boolean offered = false;
+            for (String kind : new String[]{"ground", "rotor", "fixed"}) offered |= de.masbw.fob.VehicleWorkshop.builds(kind, r);
+            if (!offered) continue;
+            var type = de.masbw.fob.SbwVehicles.resultType(r);
+            for (var c : de.masbw.fob.VehicleWorkshop.costOf(r)) {
+                boolean ok = false;
+                for (var st : c.ingredient().getItems()) {
+                    var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem());
+                    if ("minecraft".equals(id.getNamespace()) || makeable.contains(st.getItem())) ok = true;
+                }
+                if (!ok) {
+                    var items = c.ingredient().getItems();
+                    missing.add(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type) + " braucht "
+                            + (items.length == 0 ? "?" : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(items[0].getItem())));
+                }
+            }
+        }
+        h.assertTrue(missing.isEmpty(), "nicht herstellbar: " + String.join(", ", new java.util.TreeSet<>(missing)));
+        h.succeed();
+    }
+
+    /**
      * AshVehicle in der Basis: Jedes Fahrzeug mit Bauplan baut ein Terminal (Halle, Landeplätze oder Flugfeld; das
      * Schlauchboot nicht, Boote baut die Basis nicht), die Versorgung repariert, lädt die Energie und legt Munition für
      * jede Waffe in den Laderaum (außer der ausgeblendeten Atombombe), und die Bausätze lassen sich einbauen. Ein
