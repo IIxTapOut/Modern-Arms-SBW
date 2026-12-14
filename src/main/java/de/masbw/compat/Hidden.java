@@ -42,7 +42,7 @@ public final class Hidden {
     public static final Set<String> VEHICLES = Set.of(
             "prism_tank", "kirov", "annihilator", "laser_tower", "waveforce_tower", "kv_16", "yx_100",
             "air_sheep", "happiest_ghast", "wheel_chair", "tom_6",
-            "bmp_2", "bradley", "mi_28");
+            "bmp_2", "bradley", "mi_28", "m_1a_2", "t_90a");
 
     /** SBW-"Waffen", die bleiben: Javelin, Igla, das Reparaturwerkzeug und die interne Fahrzeugwaffe. */
     public static final Set<String> KEEP_GUNS = Set.of("javelin", "igla_9k38", "repair_tool", "vehicle_gun");

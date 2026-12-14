@@ -64,11 +64,11 @@ public class SupplyGameTests {
         h.succeed();
     }
 
-    /** Aufmunitionieren legt jede Munitionssorte jeder Waffe in den Laderaum (M1A2: Wuchtgeschoss, Spreng, MG). */
+    /** Aufmunitionieren legt jede Munitionssorte jeder Waffe in den Laderaum (M1A2 SEP II: Wuchtgeschoss, Spreng, MG). */
     @GameTest(template = "range", timeoutTicks = 40, batch = "supply_arm")
     public static void everyShellTypeIsLoaded(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
-        VehicleEntity v = (VehicleEntity) SbwVehicles.type("m_1a_2").create(sl);
+        VehicleEntity v = (VehicleEntity) SbwVehicles.type("vvp:m1a2_sep_ii").create(sl);
         Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
         v.moveTo(at.x, at.y, at.z);
         sl.addFreshEntity(v);
@@ -80,7 +80,7 @@ public class SupplyGameTests {
                 ItemStack st = v.getItem(i);
                 if (!st.isEmpty()) got.add(BuiltInRegistries.ITEM.getKey(st.getItem()).getPath());
             }
-            h.assertTrue(got.contains("large_shell_gs") && got.contains("large_shell_he"), "beide Granatsorten: " + got);
+            h.assertTrue(got.contains("ap_shell") && got.contains("he_shell"), "beide Granatsorten: " + got);
             h.assertTrue(got.size() >= 3, "dazu die MG-Munition: " + got);
             if (FobAmmo.needed()) h.assertTrue(FobAmmo.stock(sl) < 500, "aus dem Vorrat bezahlt");
             v.discard();

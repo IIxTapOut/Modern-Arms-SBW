@@ -141,7 +141,7 @@ public class OutpostGameTests {
             h.assertTrue(level.getBlockState(o.radio()).is(ModBlocks.OUTPOST_RADIO.get()), "the radio stands at " + o.radio());
             // a damaged tank in the first hall is repaired
             var hall = Outposts.halls(o).get(0);
-            var tank = (VehicleEntity) SbwVehicles.type("m_1a_2").create(level);
+            var tank = (VehicleEntity) SbwVehicles.type("vvp:m1a2_sep_ii").create(level);
             Vec3 c = hall.getCenter();
             tank.moveTo(c.x, hall.minY + 1, c.z, 0f, 0f);
             level.addFreshEntity(tank);

@@ -157,7 +157,7 @@ public class SiloGameTests {
                 .thenExecuteAfter(40, () -> {
                     for (int i = 0; i < 3; i++) {
                         int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) to.x, (int) to.z + off[i]);
-                        tank[i] = (VehicleEntity) SbwVehicles.type("m_1a_2").create(lvl);
+                        tank[i] = (VehicleEntity) SbwVehicles.type("vvp:m1a2_sep_ii").create(lvl);
                         tank[i].moveTo(to.x, y, to.z + off[i], 0f, 0f);
                         lvl.addFreshEntity(tank[i]);
                     }

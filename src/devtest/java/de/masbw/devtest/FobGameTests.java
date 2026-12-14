@@ -138,13 +138,13 @@ public class FobGameTests {
             float da = ha - a.getHealth(), db = hb - b.getHealth();
             h.assertTrue(db > 0 && da < db * 0.9f, "Reaktivpanzerung: Schaden " + da + " statt " + db);
             h.assertTrue(SbwKits.fitted(a).size() == 3, "drei Bausätze gemerkt");
-            // der M1A2 hat ab Werk Nebelwerfer: alle Bausätze lassen sie ihm
-            VehicleEntity m = (VehicleEntity) SbwVehicles.type("superbwarfare:m_1a_2").create(sl);
+            // der M1A2 SEP II hat ab Werk Nebelwerfer: alle Bausätze lassen sie ihm
+            VehicleEntity m = (VehicleEntity) SbwVehicles.type("vvp:m1a2_sep_ii").create(sl);
             m.moveTo(at.x + 12, at.y, at.z);
             sl.addFreshEntity(m);
             boolean own = m.hasDecoy();
             for (SbwKits.Kit k : SbwKits.Kit.values()) if (k.fits(m.getType())) SbwKits.fit(m, k);
-            h.assertTrue(own && m.hasDecoy(), "M1A2 behält seine Nebelwerfer: " + own + " -> " + m.hasDecoy());
+            h.assertTrue(own && m.hasDecoy(), "M1A2 SEP II behält seine Nebelwerfer: " + own + " -> " + m.hasDecoy());
             h.succeed();
         });
     }
@@ -155,7 +155,7 @@ public class FobGameTests {
         var sl = h.getLevel();
         Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
         List<VehicleEntity> vs = new ArrayList<>();
-        for (String id : new String[]{"superbwarfare:m_1a_2", "superbwarfare:lav_150", "vvp:bradley"}) {
+        for (String id : new String[]{"superbwarfare:ztz_99a", "superbwarfare:lav_150", "vvp:bradley"}) {
             VehicleEntity v = (VehicleEntity) SbwVehicles.type(id).create(sl);
             v.moveTo(at.x + vs.size() * 12, at.y, at.z);
             sl.addFreshEntity(v);
