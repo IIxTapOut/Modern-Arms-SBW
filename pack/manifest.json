@@ -14,6 +14,12 @@
    "size": 26689077
   },
   {
+   "path": "mods/ashvehicle-1.20.1-4.6-8.9.jar",
+   "url": "https://cdn.modrinth.com/data/j7CRHkQ6/versions/6aRMLtaH/ashvehicle-1.20.1-4.6-8.9.jar",
+   "sha1": "39ca1075af4870d7bb2fda00964213994c72f7ed",
+   "size": 18695193
+  },
+  {
    "path": "mods/tacz-forge-1.20.1-1.2.0-hotfix2.jar",
    "url": "https://cdn.modrinth.com/data/SzzJttH8/versions/AZ6eoM0j/tacz-forge-1.20.1-1.2.0-hotfix2.jar",
    "sha1": "8a92d49ebb38c53eb463a1662997e33e886c7d01",
@@ -238,8 +244,8 @@
   {
    "path": "mods/masbw-0.10.0.jar",
    "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/mods/masbw-0.10.0.jar",
-   "sha1": "4c2f9963667bc60223fab64297fc9d64aff31c9e",
-   "size": 3365752
+   "sha1": "4274a08255a596226111f9a3e52d87d81ad1fabe",
+   "size": 3382421
   },
   {
    "path": "Mosslorn-holen.bat",
