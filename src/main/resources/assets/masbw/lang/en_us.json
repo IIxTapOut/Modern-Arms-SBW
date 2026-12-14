@@ -848,5 +848,13 @@
   "entity.masbw.pilot": "Pilot",
   "message.masbw.soldier.on_post": "%s stays at their post",
   "message.masbw.fob.vehicles_moved": "%s vehicle(s) were in the way and have been moved",
-  "message.masbw.workshop.no_big_aircraft": "This terminal builds large aircraft for the parking stand. There are none at the moment; smaller ones are built at the hangar or tower terminal."
+  "message.masbw.workshop.no_big_aircraft": "This terminal builds large aircraft for the parking stand. There are none at the moment; smaller ones are built at the hangar or tower terminal.",
+  "screen.masbw.fob.cat.living": "Quarters",
+  "screen.masbw.fob.cat.vehicles": "Vehicles",
+  "screen.masbw.fob.cat.supply": "Supply",
+  "screen.masbw.fob.cat.defense": "Defence",
+  "screen.masbw.fob.cat.living.tip": "Barracks, aid station, power, range",
+  "screen.masbw.fob.cat.vehicles.tip": "Motor pool, vehicle park, helicopters, airfield",
+  "screen.masbw.fob.cat.supply.tip": "Supply depot, ammo depot, ammo factory, refinery",
+  "screen.masbw.fob.cat.defense.tip": "MG, anti-tank and air defence positions, missile silo"
 }

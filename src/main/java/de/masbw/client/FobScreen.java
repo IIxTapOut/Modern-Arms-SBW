@@ -31,13 +31,33 @@ import java.util.List;
  * </ul>
  */
 public class FobScreen extends Screen {
-    private static final int ROW = 40, W = 380;
+    private static final int W = 380;
     /** Below the list: the page line and the help line. */
-    private static final int BELOW = 30 + 14;
+    /**
+     * Kleiner Bildschirm (große GUI-Skalierung, etwa 426 × 240): Zeilen des Baumenüs kompakt (Name und Kosten, die
+     * Beschreibung als Tooltip am Namen), ohne Hinweiszeile darunter. So passen vier Gebäude statt zwei.
+     */
+    private boolean compact() {
+        return height < 300;
+    }
+
+    private int row() {
+        return compact() ? 30 : 40;
+    }
+
+    /** Platz unter der Liste: Blättern und (nicht kompakt) die Hinweiszeile. */
+    private int below() {
+        return compact() ? 24 : 30 + 14;
+    }
     private static final String[] INTENSITY = {"light", "normal", "heavy", "extreme"};
     public static final String[] TABS = {"build", "situation", "guard", "missions", "depot"};
     /** The tab last open (kept while the game runs). */
     public static int lastTab;
+    /** Kategorien des Baumenüs; gewählte bleibt beim Neuaufbau und beim nächsten Öffnen. */
+    public static final String[] CATS = {"living", "vehicles", "supply", "defense"};
+    public static int lastCat;
+    /** Die Zeilen der gewählten Kategorie: je Gebäudefamilie eine (Stufe 2 erst, wenn Stufe 1 steht). */
+    private final List<CompoundTag> shown = new ArrayList<>();
     private final BlockPos table;
     private final CompoundTag data;
     private final List<CompoundTag> rows = new ArrayList<>();
@@ -54,8 +74,46 @@ public class FobScreen extends Screen {
         ListTag st = data.getList("store", Tag.TAG_COMPOUND);
         for (int i = 0; i < st.size(); i++) store.merge(item(st.getCompound(i).getString("item")), st.getCompound(i).getInt("n"), Integer::sum);
         this.page = Math.max(0, page);
+        fill();
         this.tab = data.getBoolean("founded") ? Math.max(0, Math.min(TABS.length - 1, lastTab)) : 0;
         if (this.tab == 3) this.tab = 0;
+    }
+
+    /** Kategorie eines Gebäudes nach dem Anfang seiner id. */
+    static int category(String id) {
+        if (id.startsWith("defense") || id.startsWith("silo")) return 3;
+        if (id.startsWith("motor_pool") || id.startsWith("vehicle_park") || id.startsWith("helipads") || id.startsWith("airfield")) return 1;
+        if (id.startsWith("depot") || id.startsWith("ammo") || id.startsWith("factory") || id.startsWith("refinery")) return 2;
+        return 0;
+    }
+
+    /** Familie: die id ohne die Stufe am Ende (motor_pool_2 → motor_pool). */
+    static String family(String id) {
+        return id.replaceFirst("_\\d+$", "");
+    }
+
+    /**
+     * Welche Zeilen das Baumenü in der gewählten Kategorie zeigt. Je Familie nur eine: die niedrigste Stufe, die noch
+     * nicht steht; stehen alle, die höchste (als gebaut). Oben, was sich bauen lässt, dann Gesperrtes, dann Gebautes.
+     */
+    private void fill() {
+        shown.clear();
+        java.util.Map<String, CompoundTag> pick = new java.util.LinkedHashMap<>();
+        for (CompoundTag r : rows) {
+            String id = r.getString("id");
+            if (category(id) != lastCat) continue;
+            String fam = family(id);
+            CompoundTag cur = pick.get(fam);
+            if (cur == null) pick.put(fam, r);
+            else if (cur.getInt("state") == 0) pick.put(fam, r); // die vorige Stufe steht: die nächste zeigen
+        }
+        shown.addAll(pick.values());
+        shown.sort(java.util.Comparator.comparingInt(r -> switch (r.getInt("state")) {
+            case 1 -> 0;
+            case 2 -> 1;
+            case 0 -> 2;
+            default -> 3;
+        }));
     }
 
     /** The tab bar along the top of the table's screens; the missions tab opens the missions screen. */
@@ -91,17 +149,25 @@ public class FobScreen extends Screen {
     }
 
     private int pages() {
-        return Math.max(1, (rows.size() + perPage() - 1) / perPage());
+        return Math.max(1, (shown.size() + perPage() - 1) / perPage());
     }
 
     /** Buildings on a page: up to seven, fewer in a small window so the lines below stay on the screen. */
     private int perPage() {
-        return Math.max(2, Math.min(7, (height - 70 - BELOW) / ROW));
+        return Math.max(2, Math.min(7, (height - 70 - below() - CAT_H) / row()));
+    }
+
+    /** Höhe der Kategorie-Reihe über der Liste des Baumenüs. */
+    private static final int CAT_H = 22;
+
+    /** Wo die Liste des Baumenüs beginnt (unter der Kategorie-Reihe). */
+    private int listTop() {
+        return top() + (tab == 0 && data.getBoolean("founded") ? CAT_H : 0);
     }
 
     /** Where the tab's content starts (under the title, the subtitle and the tab bar). */
     private int top() {
-        return Math.max(62, (height - (perPage() * ROW + BELOW)) / 2 + 24);
+        return Math.max(62, (height - (perPage() * row() + below() + (tab == 0 ? CAT_H : 0))) / 2 + 24);
     }
 
     private int left() {
@@ -117,11 +183,32 @@ public class FobScreen extends Screen {
     }
 
     private void initBuild() {
-        int left = left(), top = top();
+        int left = left(), top = listTop();
+        if (data.getBoolean("founded")) {
+            int bw = (W + 4) / CATS.length - 4;
+            for (int c = 0; c < CATS.length; c++) {
+                int cat = c;
+                boolean ready = false;
+                for (CompoundTag r : rows)
+                    if (category(r.getString("id")) == c && r.getInt("state") == 1 && affordable(r, store)) ready = true;
+                Component label = Component.translatable("screen.masbw.fob.cat." + CATS[c]);
+                if (ready) label = label.copy().append(Component.literal(" ●").withStyle(net.minecraft.ChatFormatting.GOLD));
+                Button b = Button.builder(label, btn -> {
+                    lastCat = cat;
+                    page = 0;
+                    fill();
+                    rebuildWidgets();
+                }).bounds(left - 4 + c * (bw + 4), top() , bw, 18)
+                        .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.masbw.fob.cat." + CATS[c] + ".tip")))
+                        .build();
+                b.active = c != lastCat;
+                addRenderableWidget(b);
+            }
+        }
         for (int k = 0; k < perPage(); k++) {
             int i = page * perPage() + k;
-            if (i >= rows.size()) break;
-            CompoundTag r = rows.get(i);
+            if (i >= shown.size()) break;
+            CompoundTag r = shown.get(i);
             int state = r.getInt("state");
             boolean renew = state == 0 && r.getBoolean("renew");
             Component label = switch (state) {
@@ -132,7 +219,7 @@ public class FobScreen extends Screen {
             };
             String id = (renew ? "#renew:" : "") + r.getString("id");
             Button b = Button.builder(label, btn -> de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, id)))
-                    .bounds(left + W - 84, top + k * ROW + 9, 80, 20)
+                    .bounds(left + W - 84, top + k * row() + (compact() ? 4 : 9), 80, 20)
                     .tooltip(renew ? net.minecraft.client.gui.components.Tooltip.create(
                             Component.translatable("screen.masbw.fob.renew.tip")) : null).build();
             b.active = (state == 1 || renew) && affordable(r, store) && !data.getBoolean("busy");
@@ -141,14 +228,14 @@ public class FobScreen extends Screen {
                 // see it first: the building as a hologram where it will stand
                 Button look = Button.builder(Component.translatable("screen.masbw.fob.preview"),
                                 btn -> de.masbw.client.ui.BuildPreviewScreen.request(table, r, this))
-                        .bounds(left + W - 84 - 62, top + k * ROW + 9, 58, 20)
+                        .bounds(left + W - 84 - 62, top + k * row() + (compact() ? 4 : 9), 58, 20)
                         .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.masbw.fob.preview.tip")))
                         .build();
                 addRenderableWidget(look);
             }
         }
         if (pages() > 1) {
-            int y = top + perPage() * ROW + 4;
+            int y = top + perPage() * row() + 2;
             Button prev = Button.builder(Component.literal("<"), b -> {
                 page--;
                 rebuildWidgets();
@@ -266,20 +353,29 @@ public class FobScreen extends Screen {
     }
 
     private void renderBuild(GuiGraphics g, int mx, int my) {
-        int left = left(), top = top();
+        int left = left(), top = listTop();
+        Component hoverDesc = null;
         for (int k = 0; k < perPage(); k++) {
             int i = page * perPage() + k;
-            if (i >= rows.size()) break;
-            CompoundTag r = rows.get(i);
-            int y = top + k * ROW, state = r.getInt("state");
-            g.fill(left - 4, y - 2, left + W, y + ROW - 4, state == 0 ? 0x80203820 : 0x80000000);
+            if (i >= shown.size()) break;
+            CompoundTag r = shown.get(i);
+            int y = top + k * row(), state = r.getInt("state");
+            g.fill(left - 4, y - 2, left + W, y + row() - 4, state == 0 ? 0x80203820 : 0x80000000);
             String name = r.getString("name");
             g.drawString(font, Component.translatable("fob.masbw.building." + name), left, y + 1,
                     state == 3 ? 0xFF888888 : 0xFFFFFFFF);
-            String desc = Component.translatable("fob.masbw.building." + name + ".desc").getString();
+            Component descC = Component.translatable("fob.masbw.building." + name + ".desc");
             int room = W - (data.getBoolean("founded") ? 158 : 96);
-            if (font.width(desc) > room) desc = font.plainSubstrByWidth(desc, room - font.width("…")) + "…";
-            g.drawString(font, desc, left, y + 11, 0xFFAAAAAA);
+            int cy = compact() ? y + 9 : y + 20;
+            if (compact()) {
+                // Beschreibung als Tooltip am Namen
+                int nw = font.width(Component.translatable("fob.masbw.building." + name));
+                if (mx >= left && mx < left + nw && my >= y && my < y + 9) hoverDesc = descC;
+            } else {
+                String desc = descC.getString();
+                if (font.width(desc) > room) desc = font.plainSubstrByWidth(desc, room - font.width("…")) + "…";
+                g.drawString(font, desc, left, y + 11, 0xFFAAAAAA);
+            }
             ListTag cost = r.getList("cost", Tag.TAG_COMPOUND);
             int x = left;
             for (int c = 0; c < cost.size() && (state != 0 || r.getBoolean("renew")); c++) {
@@ -288,20 +384,23 @@ public class FobScreen extends Screen {
                 int need = ct.getInt("n"), got = haveWithStore(it);
                 String txt = need + "";
                 if (x + 18 + font.width(txt) > left + W - (data.getBoolean("founded") ? 150 : 88)) {
-                    g.drawString(font, "…", x, y + 25, 0xFFAAAAAA);
+                    g.drawString(font, "…", x, cy + 5, 0xFFAAAAAA);
                     break;
                 }
-                g.renderItem(new ItemStack(it), x, y + 20);
-                g.drawString(font, txt, x + 17, y + 25, creative() || got >= need ? 0xFF7FDF7F : 0xFFFF6B6B);
+                g.renderItem(new ItemStack(it), x, cy);
+                g.drawString(font, txt, x + 17, cy + 5, creative() || got >= need ? 0xFF7FDF7F : 0xFFFF6B6B);
                 x += 22 + font.width(txt);
-                if (mx >= x - 22 - font.width(txt) && mx < x - 4 && my >= y + 20 && my < y + 36)
+                if (mx >= x - 22 - font.width(txt) && mx < x - 4 && my >= cy && my < cy + 16)
                     g.renderTooltip(font, Component.translatable("screen.masbw.fob.cost", new ItemStack(it).getHoverName(), got, need), mx, my);
             }
         }
         if (pages() > 1)
-            g.drawCenteredString(font, (page + 1) + " / " + pages(), width / 2, top + perPage() * ROW + 10, 0xFFCCCCCC);
-        g.drawCenteredString(font, Component.translatable("screen.masbw.fob.help"), width / 2,
-                top + perPage() * ROW + (pages() > 1 ? 30 : 6), 0xFF999999);
+            g.drawCenteredString(font, (page + 1) + " / " + pages(), width / 2, top + perPage() * row() + 8, 0xFFCCCCCC);
+        if (!compact())
+            g.drawCenteredString(font, Component.translatable("screen.masbw.fob.help"), width / 2,
+                    top + perPage() * row() + (pages() > 1 ? 30 : 6), 0xFF999999);
+        if (hoverDesc != null)
+            g.renderTooltip(font, font.split(hoverDesc, 200), mx, my);
     }
 
     private void renderGuard(GuiGraphics g) {

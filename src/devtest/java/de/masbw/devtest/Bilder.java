@@ -38,11 +38,28 @@ public final class Bilder {
         if (src == null || e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (shots == null) {
+            // beim ersten Start fragt Minecraft erst nach Bedienhilfen: überspringen
+            if (mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) {
+                mc.options.onboardAccessibility = false;
+                mc.options.save();
+                mc.setScreen(new TitleScreen());
+                return;
+            }
             if (!(mc.screen instanceof TitleScreen)) return;
+            // auf Deutsch wie beim Besitzer (die Texte sind länger als die englischen)
+            if (!"de_de".equals(mc.options.languageCode)) {
+                mc.options.languageCode = "de_de";
+                mc.getLanguageManager().setSelected("de_de");
+                mc.options.save();
+                mc.reloadResourcePacks();
+                return;
+            }
+            if (mc.getOverlay() != null) return;
             shots = plan(new File(src));
             wait = 40;
             return;
         }
+        if (mc.getOverlay() != null) return; // Ressourcen laden noch (Sprachwechsel)
         if (wait-- > 0) return;
         if (step >= shots.size() * 2) {
             MaSbw.LOG.info("Bilder fertig: {}", shots.size());
@@ -74,7 +91,15 @@ public final class Bilder {
         }
         BlockPos table = BlockPos.ZERO;
         for (int scale : new int[]{3, 2}) {
-            for (int tab : new int[]{0, 1, 2}) {
+            for (int cat = 0; cat < de.masbw.client.FobScreen.CATS.length; cat++) {
+                int c = cat;
+                out.add(new Shot("bauen-" + de.masbw.client.FobScreen.CATS[cat], scale, () -> {
+                    de.masbw.client.FobScreen.lastTab = 0;
+                    de.masbw.client.FobScreen.lastCat = c;
+                    return new de.masbw.client.FobScreen(table, data, 0);
+                }));
+            }
+            for (int tab : new int[]{1, 2}) {
                 int t = tab;
                 out.add(new Shot("tab" + tab, scale, () -> {
                     de.masbw.client.FobScreen.lastTab = t;

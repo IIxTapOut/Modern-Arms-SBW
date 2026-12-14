@@ -848,5 +848,13 @@
   "entity.masbw.pilot": "Pilot",
   "message.masbw.soldier.on_post": "%s bleibt auf seinem Posten",
   "message.masbw.fob.vehicles_moved": "%s Fahrzeug(e) standen im Weg und wurden umgeparkt",
-  "message.masbw.workshop.no_big_aircraft": "Dieses Terminal baut große Flugzeuge für die Abstellfläche. Zurzeit gibt es keine; kleinere baut das Terminal im Hangar oder im Tower."
+  "message.masbw.workshop.no_big_aircraft": "Dieses Terminal baut große Flugzeuge für die Abstellfläche. Zurzeit gibt es keine; kleinere baut das Terminal im Hangar oder im Tower.",
+  "screen.masbw.fob.cat.living": "Unterkunft",
+  "screen.masbw.fob.cat.vehicles": "Fahrzeuge",
+  "screen.masbw.fob.cat.supply": "Nachschub",
+  "screen.masbw.fob.cat.defense": "Verteidigung",
+  "screen.masbw.fob.cat.living.tip": "Unterkunft, Sanitätsstation, Strom, Schießstand",
+  "screen.masbw.fob.cat.vehicles.tip": "Fahrzeughalle, Fahrzeugpark, Hubschrauber, Flugfeld",
+  "screen.masbw.fob.cat.supply.tip": "Nachschublager, Munitionslager, Munitionsfabrik, Raffinerie",
+  "screen.masbw.fob.cat.defense.tip": "MG-, Panzer- und Flugabwehrstellungen, Raketensilo"
 }
