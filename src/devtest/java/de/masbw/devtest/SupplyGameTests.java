@@ -150,9 +150,13 @@ public class SupplyGameTests {
     public static void baseGunsFireWithoutPause(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
         de.masbw.fob.FobDefense.reset();
+        // weit weg von allen anderen Tests: das Geschütz sucht sich Ziele im Umkreis von 256 Blöcken
+        Vec3 c = CombatGameTests.at(h, 4, 0).add(-3600, 0, -4200);
+        int cx = (int) Math.floor(c.x) >> 4, cz = (int) Math.floor(c.z) >> 4;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sl.setChunkForced(cx + x, cz + z, true);
+        int gy = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(c.x), (int) Math.floor(c.z));
         VehicleEntity gun = (VehicleEntity) SbwVehicles.type("hpj_11").create(sl);
-        Vec3 ga = CombatGameTests.at(h, 4, 0);
-        gun.moveTo(ga.x, ga.y, ga.z, 0f, 0f);
+        gun.moveTo(c.x, gy, c.z, 0f, 0f);
         if (gun instanceof com.atsuishio.superbwarfare.entity.vehicle.base.AutoAimableEntity a) {
             a.setOwnerUUID(java.util.UUID.randomUUID());
             a.setActive(true);
@@ -163,8 +167,8 @@ public class SupplyGameTests {
         List<Husk> husks = new java.util.ArrayList<>();
         for (int i = 0; i < 4; i++) {
             Husk z = EntityType.HUSK.create(sl);
-            Vec3 za = CombatGameTests.at(h, 1 + i * 2, 24);
-            z.moveTo(za.x, za.y, za.z, 180f, 0f);
+            double zx = c.x - 3 + i * 2, zz = c.z + 24;
+            z.moveTo(zx, sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(zx), (int) Math.floor(zz)), zz, 180f, 0f);
             z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
             z.setHealth(1000);
             z.setNoAi(true);
@@ -182,12 +186,14 @@ public class SupplyGameTests {
             if (tick[0] == 220) {
                 float hurt = 0;
                 for (Husk z : husks) hurt += 1000 - z.getHealth();
+                MaSbw.LOG.info("Basisverteidigung: HPJ-11 in 10 Sekunden {} Schuss, {} Schaden an den Zielen", shells.size(), hurt);
                 try {
                     h.assertTrue(shells.size() >= 60, "in 10 Sekunden nur " + shells.size() + " Schuss (Schaden an den Zielen "
                             + hurt + ", Laderaum " + FobServices.count(gun, new ItemStack(de.masbw.fob.SbwSupplies.sbw("small_shell_ap"))) + ")");
                 } finally {
                     gun.discard();
                     husks.forEach(Husk::discard);
+                    for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sl.setChunkForced(cx + x, cz + z, false);
                     de.masbw.fob.FobDefense.reset();
                 }
                 h.succeed();
