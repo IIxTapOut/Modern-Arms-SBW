@@ -228,13 +228,21 @@ SBW-Geschütze.
   Basis nicht selbst herstellt. Munition macht die Fabrik, Strom die Raffinerie; die Smaragde aus der Stadt werden hier
   zu Baumaterial:
 
-  | Für 1 Smaragd | | Teurer | Smaragde |
-  |---|---|---|---|
-  | 3 Eisenbarren | | 1 Wolframbarren | 2 |
-  | 4 Kupferbarren | | 1 Hartmetallbarren | 3 |
-  | 6 Redstone, 6 Lapislazuli | | 1 Diamant | 6 |
-  | 8 Kohle, 8 Glas, 32 Bruchstein | | 1 Bauplan-Datenchip | 10 |
-  | 2 Stahlbarren | | Medkit 3, Spreng- oder Rauchgranate 2 | |
+  | Ware | Smaragde |
+  |---|---|
+  | 3 Eisenbarren, 4 Kupferbarren, 2 Stahlbarren | je 1 |
+  | 6 Redstone, 6 Lapislazuli | je 1 |
+  | 8 Kohle, 8 Glas, 32 Bruchstein | je 1 |
+  | 1 Wolframbarren | 2 |
+  | 1 Hartmetallbarren | 3 |
+  | 1 Diamant | 6 |
+  | 1 Bauplan-Datenchip | 10 |
+  | 1 Netherit-Schmiedevorlage | 12 |
+  | 1 Netheritbarren | 16 |
+  | Medkit | 3 |
+  | Splitter- oder Rauchgranate | 2 |
+
+  Netherit gibt es hier, damit niemand in den Nether muss.
 
   Zum Vergleich: Die ganze Basis braucht rund 980 Eisen (gut 300 Smaragde), ein Kampfpanzer etwa 200 Eisen, je 160
   Kupfer und Redstone, 110 Glas und 45 Hartmetall.

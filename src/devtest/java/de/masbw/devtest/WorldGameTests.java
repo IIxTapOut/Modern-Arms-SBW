@@ -327,7 +327,7 @@ public class WorldGameTests {
      * Plünderer: In der Stadt kommt eine Gruppe von 2–3 mit einfachen Waffen (keine Schrotflinte), wenig Leben und eigenem
      * Namen; solange sie da sind, keine zweite; außerhalb der Stadt keine. Sie greifen Soldaten an.
      */
-    @GameTest(template = RANGE, timeoutTicks = 100, batch = "world_looters")
+    @GameTest(template = RANGE, timeoutTicks = 260, batch = "world_looters")
     public static void lootersInTheCity(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
         BlockPos c = faraway(h, 900);
@@ -356,14 +356,26 @@ public class WorldGameTests {
             h.assertTrue(de.masbw.world.Looters.spawnGroup(sl, c, null).isEmpty(), "keine zweite Gruppe, solange die erste da ist");
             var soldier = de.masbw.entity.SoldierEntity.create(sl, de.masbw.entity.SoldierRole.RIFLEMAN,
                     Vec3.atBottomCenterOf(made.get(0).blockPosition().offset(3, 0, 0)), java.util.UUID.randomUUID());
-            h.runAtTickTime(80, () -> {
-                boolean hostile = made.stream().anyMatch(m -> m.getTarget() == soldier) || soldier.getTarget() instanceof de.masbw.entity.MercenaryEntity;
+            // bis sich einer den anderen als Ziel nimmt (die Zielsuche läuft nur ab und zu), höchstens 12 Sekunden
+            boolean[] done = {false};
+            Runnable end = () -> {
+                done[0] = true;
                 soldier.discard();
                 made.forEach(net.minecraft.world.entity.Entity::discard);
                 Sperrzonen.get(sl).zones.remove(zone);
                 unforce.run();
-                h.assertTrue(hostile, "Plünderer und Soldaten bekämpfen sich");
-                h.succeed();
+            };
+            h.onEachTick(() -> {
+                if (done[0]) return;
+                if (made.stream().anyMatch(m -> m.getTarget() == soldier) || soldier.getTarget() instanceof de.masbw.entity.MercenaryEntity) {
+                    end.run();
+                    h.succeed();
+                }
+            });
+            h.runAtTickTime(250, () -> {
+                if (done[0]) return;
+                end.run();
+                h.fail("Plünderer und Soldaten bekämpfen sich");
             });
         } catch (RuntimeException e) {
             made.forEach(net.minecraft.world.entity.Entity::discard);

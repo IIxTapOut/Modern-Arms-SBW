@@ -351,6 +351,7 @@ public class SupplyGameTests {
                         var offers = q.getOffers();
                         h.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(net.minecraft.world.item.Items.IRON_INGOT)), "verkauft Eisen");
                         h.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(de.masbw.fob.SbwSupplies.sbw("steel_ingot"))), "verkauft Stahl");
+                        h.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(net.minecraft.world.item.Items.NETHERITE_INGOT)), "verkauft Netherit");
                         var iron = offers.stream().filter(o -> o.getResult().is(net.minecraft.world.item.Items.IRON_INGOT)).findFirst().get();
                         for (int i = 0; i < 100; i++) {
                             iron.increaseUses();
