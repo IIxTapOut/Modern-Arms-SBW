@@ -60,6 +60,8 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
     private static final List<String> SMGS = List.of("uzi", "ump45", "hk_mp5a5", "tec_9");
     private static final List<String> RIFLES = List.of("ak47", "ak74m", "sks_tactical", "type_81", "qbz_95");
     private static final List<String> SHOTGUNS = List.of("m870", "db_short", "m1897");
+    /** Söldner-Schrotflinten: zusätzlicher Schadensfaktor zum Söldnerschaden (Spielgefühl casual). */
+    public static final float SHOTGUN_DAMAGE = 0.6f;
 
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(MercenaryEntity.class, EntityDataSerializers.INT);
     private boolean roleFixed;
@@ -355,7 +357,12 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         applyRoleAttributes();
         MercenaryRole role = role();
         float dmg = Config.MERCENARY_DAMAGE.get().floatValue();
-        if (getMainHandItem().isEmpty()) setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.pick(role.guns == null ? randomPool(rnd) : role.guns, rnd, dmg));
+        if (getMainHandItem().isEmpty()) {
+            ItemStack gun = TaczGuns.pick(role.guns == null ? randomPool(rnd) : role.guns, rnd, dmg);
+            // Schrotflinten auf kurze Distanz noch schwächer: ein Doppelschuss soll keinen Soldaten auf einmal umwerfen
+            if ("shotgun".equals(TaczGuns.type(gun))) gun.getOrCreateTag().putFloat(TaczGuns.DAMAGE_TAG, dmg * SHOTGUN_DAMAGE);
+            setItemSlot(EquipmentSlot.MAINHAND, gun);
+        }
         if (role == MercenaryRole.MEDIC) bandages = 3;
         setDropChance(EquipmentSlot.MAINHAND, 0f); // die Waffe fällt über dropCustomDeathLoot (ohne Söldner-Abschwächung)
         float hard = difficulty.getSpecialMultiplier();

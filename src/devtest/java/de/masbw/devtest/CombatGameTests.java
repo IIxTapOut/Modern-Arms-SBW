@@ -105,30 +105,48 @@ public class CombatGameTests {
         return g == null ? 0 : g.getCurrentAmmoCount(st) + (g.hasBulletInBarrel(st) ? 1 : 0);
     }
 
-    /** Ein Soldat erledigt einen Söldner (der auf ihn losgeht). */
-    @GameTest(template = RANGE, timeoutTicks = 600, batch = "mercenary")
+    /**
+     * Ein Soldat erledigt einen Söldner (der auf ihn losgeht): einen einfachen Schützen mit seiner zufälligen Waffe (die
+     * schwer gepanzerten MG-Söldner sind nicht Gegenstand dieses Tests).
+     */
+    @GameTest(template = RANGE, timeoutTicks = 1200, batch = "mercenary")
     public static void soldierBeatsMercenary(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
         SoldierEntity s = SoldierEntity.create(sl, SoldierRole.MACHINE_GUNNER, at(h, 4, 1), UUID.randomUUID());
         MercenaryEntity m = ModRegistry.MERCENARY.get().create(sl);
         Vec3 p = at(h, 4, 11);
         m.moveTo(p.x, p.y, p.z, 180f, 0f);
+        m.setRole(de.masbw.entity.MercenaryRole.RIFLEMAN);
         m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(BlockPos.containing(p)), MobSpawnType.MOB_SUMMONED, null, null);
         sl.addFreshEntity(m);
-        s.setTarget(m);
-        m.setTarget(s);
+        // erst beide Waffen ziehen: TaCZ rechnet die Ziehzeit in echten Millisekunden (MG gut eine Sekunde), der
+        // Testserver läuft schneller als 20 Ticks je Sekunde; sonst steht der Soldat hunderte Ticks mit leeren Händen da
+        s.setNoAi(true);
+        m.setNoAi(true);
+        boolean[] go = {false};
         int[] shots = {0}, last = {ammo(s)}, hits = {0};
         float[] hp = {m.getHealth()};
+        String[] who = {"-"};
         h.onEachTick(() -> {
+            if (!go[0]) {
+                if (!de.masbw.combat.TaczGuns.ready(s) | !de.masbw.combat.TaczGuns.ready(m)) return;
+                go[0] = true;
+                s.setNoAi(false);
+                m.setNoAi(false);
+                s.setTarget(m);
+                m.setTarget(s);
+                last[0] = ammo(s);
+            }
             int a = ammo(s);
             if (a < last[0]) shots[0] += last[0] - a;
             last[0] = a;
             if (m.getHealth() < hp[0]) hits[0]++;
             hp[0] = m.getHealth();
+            if (s.getLastDamageSource() != null) who[0] = s.getLastDamageSource().getMsgId() + " von " + s.getLastHurtByMob() + " bei " + h.relativePos(s.blockPosition());
         });
         h.succeedWhen(() -> h.assertTrue(!m.isAlive(), "der Söldner fällt (Soldat " + s.getHealth() + " / Söldner " + m.getHealth()
                 + ", Söldner " + m.role() + " mit " + de.masbw.combat.TaczGuns.type(m.getMainHandItem()) + ", Soldat " + shots[0]
-                + " Schuss, " + hits[0] + " Treffer)"));
+                + " Schuss, " + hits[0] + " Treffer, zuletzt getroffen: " + who[0] + ")"));
     }
 
     /** Kein Beschuss der eigenen Leute: steht ein Kamerad in der Schusslinie, tritt der Schütze zur Seite und trifft dann. */

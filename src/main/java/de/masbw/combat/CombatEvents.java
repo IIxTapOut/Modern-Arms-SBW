@@ -15,7 +15,8 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 /**
  * Was Geschosse (TaCZ-Kugeln, SBW-Projektile) mit unseren Kämpfern machen: Kugeln fliegen durch die eigenen Leute
  * (Kommandeur und seine Soldaten, Söldner untereinander), Einschläge dicht neben einem Kämpfer halten ihn nieder, und
- * der Schadensfaktor an der Waffe eines Kämpfers (abgeschwächte Söldner, stärkere eigene Soldaten) wirkt.
+ * der Schadensfaktor an der Waffe eines Kämpfers (abgeschwächte Söldner, stärkere eigene Soldaten) wirkt, bei Söldnern
+ * auch für ihre Handgranaten.
  */
 @EventBusSubscriber(modid = MaSbw.MODID)
 public final class CombatEvents {
@@ -55,6 +56,15 @@ public final class CombatEvents {
         // Söldner treffen den Kopf nicht doppelt so hart (gemütlich: die eigene Seite ist stärker)
         if (owner instanceof de.masbw.entity.MercenaryEntity && e.isHeadShot()) e.setHeadshotMultiplier(Math.min(e.getHeadshotMultiplier(), 1.25f));
         nearMiss(owner, target.getBoundingBox().getCenter(), target);
+    }
+
+    /** Söldner-Handgranaten sind abgeschwächt wie ihre Waffen ({@link de.masbw.Config#MERCENARY_DAMAGE}). */
+    @SubscribeEvent
+    public static void onGrenadeHurt(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
+        if (e.getEntity().level().isClientSide) return;
+        if (e.getSource().getDirectEntity() instanceof com.atsuishio.superbwarfare.entity.projectile.HandGrenadeEntity g
+                && g.getOwner() instanceof de.masbw.entity.MercenaryEntity)
+            e.setAmount(e.getAmount() * de.masbw.Config.MERCENARY_DAMAGE.get().floatValue());
     }
 
     @SubscribeEvent
