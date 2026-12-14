@@ -164,6 +164,7 @@ dependencies {
     optikMods "maven.modrinth:entity-model-features:${emf_version}"
     komfortMods "maven.modrinth:xaeros-minimap:${xaero_minimap_version}"
     komfortMods "maven.modrinth:corpse:${corpse_version}"
+    komfortMods "maven.modrinth:chunky:${chunky_version}"
     zusatzMods "maven.modrinth:mixinbooster:${mixinbooster_version}"
     zusatzMods "curse.maven:accelerated-rendering-1314021:${accelerated_rendering_file}"
 }
@@ -183,6 +184,7 @@ tasks.register('modsOrdner') {
     inputs.files configurations.pflichtMods, configurations.empfohleneMods, configurations.zombieMods, configurations.zusatzMods,
             configurations.endzeitMods, configurations.optikMods, configurations.komfortMods
     inputs.dir 'tools/karte'
+    inputs.dir 'tools/lostcities'
     outputs.dirs ziel, zusatz, karte
     doLast {
         delete ziel, zusatz
@@ -204,6 +206,11 @@ tasks.register('modsOrdner') {
         copy {
             into karte
             from 'tools/karte'
+        }
+        // unser Lost-Cities-Profil: gehört in den config-Ordner des Spiels
+        copy {
+            into karte.get().dir('config/lostcities/profiles')
+            from 'tools/lostcities'
         }
         def liste = ziel.get().file('LIESMICH.txt').asFile
         liste.text = """Alle .jar-Dateien in diesem Ordner in den mods-Ordner des Spiels kopieren (Minecraft ${minecraft_version}, Forge ${forge_version}).
@@ -230,7 +237,8 @@ Overhaul (von Modrinth, in den resourcepacks-Ordner) jedem Zombie ein eigenes Au
 ${configurations.optikMods.resolve().collect { '  ' + it.name }.join('\n')}
 
 Komfort (optional): Xaero's Minimap zeigt oben in der Ecke die Gegend (passt zur Weltkarte von Xaero), Corpse legt
-beim Tod eine Leiche hin, in der alle Sachen liegen, statt sie zu verstreuen.
+beim Tod eine Leiche hin, in der alle Sachen liegen, statt sie zu verstreuen, Chunky erzeugt Gelände vorab
+(/chunky radius 3000, /chunky start).
 ${configurations.komfortMods.resolve().collect { '  ' + it.name }.join('\n')}
 
 Einfacher geht es mit der Modrinth App: Modern-Arms-SBW-<Version>.mrpack importieren, dann lädt sie alles selbst.
@@ -241,7 +249,8 @@ dem Vintage Vehicle Pack nur zusammen mit MixinBooster. Beide gehören dann mit 
 ${configurations.zusatzMods.resolve().collect { '  ' + it.name }.join('\n')}
 
 Karte (Ordner karte): Mosslorn-holen.bat lädt die Stadtkarte Mosslorn von der Seite ihres Autors (etwa 550 MB) und
-entpackt sie in saves/Mosslorn. Die Stadt wird beim ersten Start automatisch zur Sperrzone.
+entpackt sie in saves/Mosslorn. Die Stadt wird beim ersten Start automatisch zur Sperrzone. Den Ordner config aus
+karte in den Spielordner kopieren (neben mods): darin liegt das Lost-Cities-Profil "endzeit" mit weniger Städten.
 """
     }
 }
