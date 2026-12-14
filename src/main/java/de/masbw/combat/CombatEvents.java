@@ -26,7 +26,7 @@ public final class CombatEvents {
         Entity owner = e.getOwner();
         Entity target = e.getTarget();
         if (owner == null || target.level().isClientSide) return;
-        if (Config.NO_FRIENDLY_FIRE.get() && friends(owner, target)) {
+        if ((Config.NO_FRIENDLY_FIRE.get() && friends(owner, target)) || spared(owner, target)) {
             e.setCanceled(true);
             return;
         }
@@ -46,7 +46,7 @@ public final class CombatEvents {
         LivingEntity owner = e.getAttacker();
         Entity target = e.getHurtEntity();
         if (owner == null || target == null) return;
-        if (Config.NO_FRIENDLY_FIRE.get() && friends(owner, target)) {
+        if ((Config.NO_FRIENDLY_FIRE.get() && friends(owner, target)) || spared(owner, target)) {
             e.setCanceled(true);
             return;
         }
@@ -62,6 +62,17 @@ public final class CombatEvents {
         Entity owner = e.getAmmo().getOwner();
         if (owner == null || owner.level().isClientSide) return;
         nearMiss(owner, e.getHitResult().getLocation(), null);
+    }
+
+    /**
+     * Ein friedlicher Söldnerposten und deine Seite treffen sich nicht aus Versehen: ein Söldner des Postens nicht dich
+     * oder deine Soldaten (er schießt auf einen Zombie neben dir), deine Soldaten nicht ihn. Schießt du selbst auf ihn,
+     * zählt das: Der Posten wird feindlich.
+     */
+    public static boolean spared(Entity owner, Entity target) {
+        if (owner instanceof de.masbw.entity.MercenaryEntity m && m.neutral())
+            return target instanceof net.minecraft.world.entity.player.Player || target instanceof SoldierEntity;
+        return owner instanceof SoldierEntity && target instanceof de.masbw.entity.MercenaryEntity m && m.neutral();
     }
 
     /** Gleiche Seite: Kommandeur und Soldaten, oder Söldner untereinander. */

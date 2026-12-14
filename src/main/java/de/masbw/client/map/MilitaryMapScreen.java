@@ -358,6 +358,16 @@ public class MilitaryMapScreen extends Screen {
                 g.fill(x, y - 2, x + 1, y + 1, INK);
                 if (m.kind() == MapMarker.Kind.CAMP_CLEARED) cross(g, x, y);
             }
+            case TRADE_POST -> {
+                // ein Handelsposten: ein Zelt in Bernstein mit einem Smaragd davor
+                int c = 0xFFE0A030;
+                for (int i = 0; i <= 6; i++) {
+                    g.fill(x - i - 1, y - 6 + i, x + i + 2, y - 5 + i, INK);
+                    if (i > 0) g.fill(x - i, y - 6 + i, x + i + 1, y - 5 + i, c);
+                }
+                g.fill(x - 1, y + 2, x + 2, y + 5, INK);
+                g.fill(x, y + 3, x + 1, y + 4, 0xFF2ECC71);
+            }
             case CHECKPOINT, CHECKPOINT_CLEARED -> {
                 // a barrier on two posts
                 int c = m.kind() == MapMarker.Kind.CHECKPOINT ? FOE : 0xFF8A8270;

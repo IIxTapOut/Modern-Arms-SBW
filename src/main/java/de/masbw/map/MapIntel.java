@@ -159,7 +159,10 @@ public class MapIntel extends SavedData {
             }
         }
         // die Basis (und später die Außenposten), egal wie weit
-        if (sl.dimension() == net.minecraft.world.level.Level.OVERWORLD) out.addAll(Outposts.markers(sl));
+        if (sl.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+            out.addAll(Outposts.markers(sl));
+            out.addAll(de.masbw.fob.MercPosts.markers(sl));
+        }
         BlockPos t = target(p);
         if (t != null) out.add(new MapMarker(MapMarker.Kind.TARGET, t.getX(), t.getZ(), 0f, p.getPersistentData().getString(TARGET_NAME)));
         for (BlockPos mission : de.masbw.fob.Missions.activeTargets(sl))

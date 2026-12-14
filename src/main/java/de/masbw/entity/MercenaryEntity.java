@@ -55,7 +55,7 @@ import java.util.List;
  * Bewaffneter Söldner mit einer SBW-Waffe. Kämpft wie ein Soldat (Abstand, Ausweichen, Deckung, Flanke, Granaten),
  * zielt aber schlechter, und seine Waffe macht weniger Schaden (einstellbar) – gefährlich, aber schlagbar.
  */
-public class MercenaryEntity extends Monster implements ArmedMob {
+public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.world.item.trading.Merchant {
     private static final List<String> PISTOLS = List.of("glock_17", "m1911", "cz75", "m9a4");
     private static final List<String> SMGS = List.of("uzi", "ump45", "hk_mp5a5", "tec_9");
     private static final List<String> RIFLES = List.of("ak47", "ak74m", "sks_tactical", "type_81", "qbz_95");
@@ -71,6 +71,131 @@ public class MercenaryEntity extends Monster implements ArmedMob {
     @org.jetbrains.annotations.Nullable
     private net.minecraft.world.phys.Vec3 patrolCenter;
     private double patrolRadius;
+    /** Zu welchem Söldnerposten er gehört (0: keinem). Ein friedlicher Posten greift niemanden an. */
+    private int post;
+    /** Der Händler eines Handelspostens. */
+    private boolean trader;
+    @org.jetbrains.annotations.Nullable
+    private net.minecraft.world.item.trading.MerchantOffers offers;
+    @org.jetbrains.annotations.Nullable
+    private Player tradingPlayer;
+    private long restocked;
+
+    public int postId() {
+        return post;
+    }
+
+    public void setPost(int id) {
+        post = id;
+        setPersistenceRequired();
+    }
+
+    /** Gehört zu einem Posten, der (noch) friedlich ist: greift weder dich noch deine Soldaten an. */
+    public boolean neutral() {
+        return post != 0 && level() instanceof ServerLevel sl && de.masbw.fob.MercPosts.neutral(sl, post);
+    }
+
+    public boolean trader() {
+        return trader;
+    }
+
+    public void makeTrader(RandomSource rnd) {
+        trader = true;
+        offers = MercTrades.offers(rnd);
+        restocked = level().getGameTime();
+        setCustomName(net.minecraft.network.chat.Component.translatable("entity.masbw.trader"));
+        setCustomNameVisible(true);
+        setPersistenceRequired();
+    }
+
+    public void stopTrading() {
+        if (tradingPlayer != null) {
+            tradingPlayer.closeContainer();
+            tradingPlayer = null;
+        }
+    }
+
+    // ------------------------------------------------------------------ Handel (wie ein Dorfbewohner)
+
+    @Override
+    public void setTradingPlayer(@org.jetbrains.annotations.Nullable Player p) {
+        tradingPlayer = p;
+    }
+
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public Player getTradingPlayer() {
+        return tradingPlayer;
+    }
+
+    @Override
+    public net.minecraft.world.item.trading.MerchantOffers getOffers() {
+        if (offers == null) offers = new net.minecraft.world.item.trading.MerchantOffers();
+        return offers;
+    }
+
+    @Override
+    public void overrideOffers(net.minecraft.world.item.trading.MerchantOffers o) {
+        offers = o;
+    }
+
+    @Override
+    public void notifyTrade(net.minecraft.world.item.trading.MerchantOffer offer) {
+        offer.increaseUses();
+        playSound(SoundEvents.VILLAGER_YES, 0.6f, 0.7f);
+    }
+
+    @Override
+    public void notifyTradeUpdated(ItemStack stack) {
+    }
+
+    @Override
+    public int getVillagerXp() {
+        return 0;
+    }
+
+    @Override
+    public void overrideXp(int xp) {
+    }
+
+    @Override
+    public boolean showProgressBar() {
+        return false;
+    }
+
+    @Override
+    public SoundEvent getNotifyTradeSound() {
+        return SoundEvents.VILLAGER_YES;
+    }
+
+    @Override
+    public boolean isClientSide() {
+        return level().isClientSide;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        // Handel endet, wenn der Kunde weggeht, stirbt oder der Posten feindlich wird
+        if (tradingPlayer != null && !level().isClientSide
+                && (!tradingPlayer.isAlive() || tradingPlayer.distanceToSqr(this) > 8 * 8 || !neutral())) stopTrading();
+    }
+
+    /** Rechtsklick auf den Händler eines friedlichen Postens: Handel. */
+    @Override
+    public net.minecraft.world.InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!trader || !isAlive()) return super.mobInteract(player, hand);
+        if (level().isClientSide) return net.minecraft.world.InteractionResult.SUCCESS;
+        if (!neutral() || getTarget() != null || tradingPlayer != null) return net.minecraft.world.InteractionResult.PASS;
+        if (level().getGameTime() - restocked > 24000) {
+            for (var o : getOffers()) o.resetUses();
+            restocked = level().getGameTime();
+        }
+        setTradingPlayer(player);
+        getLookControl().setLookAt(player);
+        openTradingScreen(player, getDisplayName(), 1);
+        return net.minecraft.world.InteractionResult.CONSUME;
+    }
 
     @org.jetbrains.annotations.Nullable
     public net.minecraft.core.BlockPos raidCenter() {
@@ -196,7 +321,7 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, MercenaryEntity.class).setAlertOthers());
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, e -> !neutral()) {
             @Override
             public AABB getTargetSearchArea(double r) {
                 return mob.getBoundingBox().inflate(r, SoldierEntity.SEARCH_HEIGHT, r);
@@ -204,7 +329,7 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         });
         // im Angriff (Überfall, Angriff auf die Basis, Mörsertrupp) gehen sie auch auf die Soldaten des Spielers los
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, SoldierEntity.class, 10, true, false,
-                e -> raidCenter != null || patrolCenter != null) {
+                e -> (raidCenter != null || patrolCenter != null) && !neutral()) {
             @Override
             public AABB getTargetSearchArea(double r) {
                 return mob.getBoundingBox().inflate(r, SoldierEntity.SEARCH_HEIGHT, r);
@@ -335,6 +460,12 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         tag.putString("Role", role().id());
         tag.putInt("Bandages", bandages);
         if (raidCenter != null) tag.putLong("RaidCenter", raidCenter.asLong());
+        if (post != 0) tag.putInt("Post", post);
+        if (trader) {
+            tag.putBoolean("Trader", true);
+            tag.put("Offers", getOffers().createTag());
+            tag.putLong("Restocked", restocked);
+        }
         if (patrolCenter != null) {
             tag.putDouble("PatrolX", patrolCenter.x);
             tag.putDouble("PatrolY", patrolCenter.y);
@@ -349,6 +480,12 @@ public class MercenaryEntity extends Monster implements ArmedMob {
         grenades = tag.getInt("Grenades");
         bandages = tag.getInt("Bandages");
         raidCenter = tag.contains("RaidCenter") ? net.minecraft.core.BlockPos.of(tag.getLong("RaidCenter")) : null;
+        post = tag.getInt("Post");
+        trader = tag.getBoolean("Trader");
+        if (trader) {
+            offers = new net.minecraft.world.item.trading.MerchantOffers(tag.getCompound("Offers"));
+            restocked = tag.getLong("Restocked");
+        }
         if (tag.contains("PatrolRadius"))
             setPatrol(new net.minecraft.world.phys.Vec3(tag.getDouble("PatrolX"), tag.getDouble("PatrolY"), tag.getDouble("PatrolZ")), tag.getDouble("PatrolRadius"));
         for (MercenaryRole r : MercenaryRole.values()) {

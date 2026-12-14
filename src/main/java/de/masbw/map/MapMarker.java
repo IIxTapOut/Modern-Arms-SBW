@@ -48,7 +48,9 @@ public record MapMarker(Kind kind, int x, int z, float yaw, String label) {
         /** An abandoned military installation, and one whose vault has been opened. */
         RUIN, RUIN_EXPLORED,
         /** The base of a great power (its nation in the label: "map.masbw.nation_base_ID|"). */
-        NATION_BASE;
+        NATION_BASE,
+        /** Ein Handelsposten der Söldner, friedlich (feindliche Posten sind Lager: CAMP). */
+        TRADE_POST;
 
         /** A place one can go to (the map snaps its target onto it). */
         public boolean site() {

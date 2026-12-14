@@ -11,4 +11,8 @@ final class Access {
     static BlockPos site(ServerLevel level, BlockPos origin, RandomSource rnd, int min, int max) {
         return de.masbw.fob.Missions.testSite(level, origin, rnd, min, max);
     }
+
+    static void planPost(ServerLevel level, BlockPos at) {
+        de.masbw.fob.MercPosts.testPlan(level, at);
+    }
 }

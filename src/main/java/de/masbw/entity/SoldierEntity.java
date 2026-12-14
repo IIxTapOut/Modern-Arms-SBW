@@ -396,7 +396,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         targetSelector.addGoal(1, new DefendOwnerGoal(this));
         targetSelector.addGoal(2, new HurtByTargetGoal(this, SoldierEntity.class));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
-                e -> e instanceof Enemy && !(e instanceof SoldierEntity)
+                e -> e instanceof Enemy && !(e instanceof SoldierEntity) && !(e instanceof MercenaryEntity m && m.neutral())
                         && (!holdFire || e.distanceToSqr(this) < HOLD_FIRE_RANGE * HOLD_FIRE_RANGE)) {
             @Override
             public AABB getTargetSearchArea(double r) {

@@ -98,6 +98,9 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue CITY_ONLY_ZOMBIES = B
             .comment("In der Stadt werden Skelette, Creeper, Spinnen, Endermen und Hexen meist durch Zombies ersetzt.")
             .define("cityOnlyZombies", true);
+    public static final ForgeConfigSpec.BooleanValue MERC_POSTS = B
+            .comment("Söldnerposten draußen im Land: Handelsposten (friedlich, mit Händler) und Banditenlager.")
+            .define("mercPosts", true);
     public static final ForgeConfigSpec.BooleanValue BABY_ZOMBIES = B
             .comment("Baby-Zombies (auch Baby-Wüstenzombies und -Ertrunkene). Aus: jeder Zombie ist erwachsen, auch die schon da sind.")
             .define("babyZombies", false);
