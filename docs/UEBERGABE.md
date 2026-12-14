@@ -11,8 +11,8 @@ Erst `CLAUDE.md` lesen (Regeln), dann diese Datei. Erledigtes hier abhaken (Häk
   * **Nie zwei Testläufe gleichzeitig**: Sie teilen sich `run-gametest/` (die Welt wird jeweils neu angelegt) und die
     8 GB Arbeitsspeicher. Ein zweiter Lauf daneben lässt Tests zufällig scheitern oder wird vom Kernel beendet.
   * Große Läufe (Lost Cities, `-PmitEndzeit`): mit `-Pspeicher=3G`, mehr wird abgeschossen.
-  * `soldierbeatsmercenary` scheitert gelegentlich: Der Söldner zieht zufällig eine Schrotflinte und gewinnt auf kurze
-    Distanz. Siehe Aufgabe B9.
+  * `soldierbeatsmercenary` ist seit B9 stabil. `baseSitsWhereYouStand` war am 14.12. einmal rot („Basis auf Höhe 63,
+    Boden -61“), im nächsten Lauf grün: noch nicht untersucht.
 * **Bildschirmfotos der Lagetisch-Menüs** (neu): erst `./gradlew runGameTestServer` (der Test `menuSnapshot` schreibt die
   echten Menüdaten nach `run-gametest/menu.dat`), dann
   `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pbilder -Pspeicher=3G`. Der Client öffnet
@@ -114,7 +114,7 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   * **Erledigt:** `SoldierEntity.onPost()` (Besatzung `garrison != 0` oder Wache mit `guardPost`): Rechtsklick mit
     leerer Hand und mit Funkgerät wirkt nicht, Funkbefehle überspringen sie. Abziehen am Lagetisch (`FobGuards.recall`)
     geht weiter. Test `postsStayPut`.
-* [ ] **B3** Fahrzeughalle ausmisten. Raus aus der Bauliste der Halle:
+* [x] **B3** Fahrzeughalle ausmisten. Raus aus der Bauliste der Halle:
   * 5"/54 Mk42, 138,6 mm Mle1934, 130 mm/58 BL-132 (Schiffsgeschütze)
   * Tiny Speedboat
   * Pautina
@@ -127,6 +127,10 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   * LAV-150 wird auch bei Söldnerangriffen eingesetzt (`fob/FobAttacks.java`, Stufe 2 nach dem Pickup): durch ein
     anderes Radfahrzeug ersetzen (zum Beispiel BTR aus dem Vintage Vehicle Pack, wenn vorhanden, sonst BMP-2).
   * Überall im Hidden-Test (`HiddenGameTests`), in `serviceArmsEveryGun` (nutzt lav_150!) und im README anpassen.
+  * **Erledigt:** `VehicleWorkshop.builds`: „ground“ nur LAND und CIVILIAN, dazu `NOT_BUILT` (vvp:pautina,
+    superbwarfare:lav_150). Am SBW-Montagetisch bleiben sie baubar (Hidden-Test unverändert). Söldnerangriffe: `MRAP` =
+    `vvp:btr_4`. Test `workshopListIsTidy`; `sbwVehiclesFitTheBase` überspringt, was kein Terminal baut. Für A4: Die
+    Bodenliste hat jetzt 8 Einträge weniger.
 * [ ] **B4** M3A3 Bradley sieht kaputt aus (Bild: Texturen völlig zerstückelt, in der Fahrzeughalle).
   * Prüfen, ob das ein Modellfehler des Vintage Vehicle Packs ist (andere Bradley-Fassung vorhanden? `vvp:bradley`
     ist der, den wir nutzen).
