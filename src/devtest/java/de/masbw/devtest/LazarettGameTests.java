@@ -111,4 +111,74 @@ public class LazarettGameTests {
         }
         h.succeed();
     }
+
+    /**
+     * Rüstung: Rechtsklick mit einem Brustpanzer zieht ihn dem Soldaten an, das Kettenhemd kommt zurück; die Rüstung
+     * zählt. Schleichend mit leerer Hand gibt er alles ab.
+     */
+    @GameTest(template = "range", timeoutTicks = 30, batch = "lazarett_ruestung")
+    public static void soldiersWearGivenArmor(GameTestHelper h) {
+        var sl = h.getLevel();
+        var p = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(UUID.randomUUID(), "Kommandeur"));
+        p.getInventory().clearContent();
+        SoldierEntity s = SoldierEntity.recruit(p, SoldierRole.RIFLEMAN, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6))));
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        int[] before = {0};
+        h.runAtTickTime(2, () -> {
+            before[0] = s.getArmorValue();
+            p.setItemInHand(hand, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
+            s.mobInteract(p, hand);
+            h.assertTrue(s.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE), "trägt Diamant");
+            h.assertTrue(p.getInventory().contains(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE)), "Kettenhemd zurück");
+            h.assertFalse(p.getInventory().contains(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE)), "Brustpanzer abgegeben");
+            p.setItemInHand(hand, net.minecraft.world.item.ItemStack.EMPTY);
+        });
+        h.runAtTickTime(6, () -> {
+            try {
+                h.assertTrue(s.getArmorValue() > before[0], "mehr Rüstung: " + before[0] + " -> " + s.getArmorValue());
+                p.setShiftKeyDown(true);
+                s.mobInteract(p, hand);
+                p.setShiftKeyDown(false);
+                h.assertTrue(s.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()
+                        && s.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(), "alles abgegeben");
+                h.assertTrue(p.getInventory().contains(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE)), "Diamant zurück");
+            } finally {
+                s.discard();
+                p.getInventory().clearContent();
+            }
+            h.succeed();
+        });
+    }
+
+    /**
+     * Rangvorteile: Ab Unteroffizier trifft der Scharfschütze weiter und die Panzerabwehr trägt mehr Flugkörper; ein
+     * Feldwebel in der Nähe macht die anderen Soldaten seines Kommandeurs ruhiger.
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "lazarett_vorteile")
+    public static void veteransGetPerks(GameTestHelper h) {
+        var sl = h.getLevel();
+        var p = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(UUID.randomUUID(), "Kommandeur"));
+        SoldierEntity sniper = SoldierEntity.recruit(p, SoldierRole.MARKSMAN, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 1, 6))));
+        SoldierEntity at = SoldierEntity.recruit(p, SoldierRole.ANTI_TANK, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6))));
+        SoldierEntity rifle = SoldierEntity.recruit(p, SoldierRole.RIFLEMAN, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(6, 1, 6))));
+        try {
+            float far = sniper.band()[1];
+            h.assertTrue(at.maxRockets() == SoldierEntity.MAX_ROCKETS && !sniper.veteran(), "Rekruten ohne Vorteil");
+            sniper.setXp(SoldierEntity.RANK_XP[SoldierEntity.VETERAN_RANK]);
+            at.setXp(SoldierEntity.RANK_XP[SoldierEntity.VETERAN_RANK]);
+            h.assertTrue(sniper.veteran() && sniper.band()[1] > far, "Scharfschütze weiter: " + sniper.band()[1]);
+            h.assertTrue(at.maxRockets() == SoldierEntity.VETERAN_ROCKETS, "mehr Flugkörper");
+            float spread = rifle.spread(false);
+            rifle.updateLead();
+            h.assertFalse(rifle.led(), "kein Feldwebel da");
+            at.setXp(SoldierEntity.RANK_XP[SoldierEntity.RANK_XP.length - 1]);
+            rifle.updateLead();
+            h.assertTrue(rifle.led() && rifle.spread(false) < spread, "Feldwebel daneben macht ruhiger");
+        } finally {
+            sniper.discard();
+            at.discard();
+            rifle.discard();
+        }
+        h.succeed();
+    }
 }

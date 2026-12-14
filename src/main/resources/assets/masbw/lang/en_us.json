@@ -896,5 +896,16 @@
   "masbw.configuration.districtKills.tooltip": "This many zombies have to fall in a district (killed by you, your soldiers or your vehicles) to clear it.",
   "masbw.configuration.districtDays": "Quiet in a district (days)",
   "masbw.configuration.districtDays.tooltip": "For this many days no new zombies come into a cleared district. Then they seep back.",
-  "entity.masbw.quartermaster": "Quartermaster"
+  "entity.masbw.quartermaster": "Quartermaster",
+  "message.masbw.soldier.armor": "%s now wears %s",
+  "message.masbw.soldier.armor_off": "%s hands you his armor",
+  "message.masbw.soldier.armor_none": "%s wears no armor",
+  "message.masbw.soldier.veteran.rifleman": "§7%s now fires longer bursts.",
+  "message.masbw.soldier.veteran.machine_gunner": "§7%s now suppresses twice as hard.",
+  "message.masbw.soldier.veteran.marksman": "§7%s now hits up to 90 blocks away.",
+  "message.masbw.soldier.veteran.medic": "§7%s now patches up faster and fully.",
+  "message.masbw.soldier.veteran.anti_tank": "§7%s now carries 4 missiles.",
+  "message.masbw.soldier.veteran.engineer": "§7%s now repairs twice as fast.",
+  "message.masbw.soldier.veteran.radio": "§7%s now calls mortar fire almost twice as often.",
+  "message.masbw.soldier.veteran.leader": "§7Sergeant %s now steadies all your soldiers within 24 blocks (10 %% less spread)."
 }

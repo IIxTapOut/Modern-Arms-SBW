@@ -423,7 +423,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         if (getTarget() == null && tickCount % 50 == 0 && getHealth() < getMaxHealth()) heal(1f);
         if (getTarget() != null && (!getTarget().isAlive() || allied(this, getTarget()))) setTarget(null);
         if (rocketCooldown > 0) rocketCooldown--;
-        if (role() == SoldierRole.ANTI_TANK && rockets < MAX_ROCKETS && getTarget() == null && tickCount % ROCKET_RESUPPLY == 0) rockets++;
+        if (role() == SoldierRole.ANTI_TANK && rockets < maxRockets() && getTarget() == null && tickCount % ROCKET_RESUPPLY == 0) rockets++;
+        if ((tickCount + getId()) % 40 == 0) updateLead();
         if (role() == SoldierRole.RADIO) tickRadio();
         // im SBW-Fahrzeug: nicht auf dem Fahrersitz hocken, den soll der Spieler haben
         if (tickCount % 20 == 0 && getVehicle() instanceof VehicleEntity v && v.getSeatIndex(this) == 0) {
@@ -471,7 +472,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     }
 
     static void firstAid(SoldierEntity by, LivingEntity patient) {
-        float want = patient.getMaxHealth() * (by.role() == SoldierRole.MEDIC ? 0.8f : RECOVERED_AT);
+        float want = patient.getMaxHealth() * (by.role() == SoldierRole.MEDIC ? (by.veteran() ? 1f : 0.8f) : RECOVERED_AT);
         if (patient.getHealth() < want) patient.setHealth(want);
         if (patient instanceof SoldierEntity w) w.setWounded(false);
         by.swing(InteractionHand.OFF_HAND);
@@ -487,7 +488,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     }
 
     public void addRocket() {
-        rockets = Math.min(MAX_ROCKETS, rockets + 1);
+        rockets = Math.min(maxRockets(), rockets + 1);
     }
 
     /** Ein SBW-Fahrzeug mit feindlicher Besatzung. */
@@ -615,7 +616,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         strikeAt = at;
         strikeShells = STRIKE_SHELLS;
         strikeDelay = STRIKE_DELAY;
-        radioCooldown = RADIO_COOLDOWN;
+        radioCooldown = veteran() ? VETERAN_RADIO_COOLDOWN : RADIO_COOLDOWN;
         level().playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.NEUTRAL, 1f, 0.6f);
         if (owner() instanceof ServerPlayer sp && sp.distanceToSqr(this) < 200 * 200)
             sp.displayClientMessage(Component.translatable("message.masbw.soldier.radio_strike", getDisplayName(),
@@ -642,10 +643,49 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     @Override
     public float spread(boolean moving) {
         // mit jedem Rang 8 % ruhiger (Feldwebel: 68 % der Streuung eines Rekruten)
-        return (role().spread + (moving ? 0.8f : 0f)) * (1f - 0.08f * rank());
+        return (role().spread + (moving ? 0.8f : 0f)) * (1f - 0.08f * rank()) * (led ? LED_SPREAD : 1f);
     }
 
     // ------------------------------------------------------------------ Erfahrung und Rang
+
+    /** Ab diesem Rang (Unteroffizier) hat jede Rolle ihren Vorteil, siehe {@link #veteran()}. */
+    public static final int VETERAN_RANK = 3;
+    /** So weit macht ein Feldwebel die Soldaten seines Kommandeurs ruhiger (Streuung × {@link #LED_SPREAD}). */
+    public static final double LEAD_RANGE = 24;
+    public static final float LED_SPREAD = 0.9f;
+    /** Panzerabwehr: Flugkörper eines Veteranen. */
+    public static final int VETERAN_ROCKETS = 4;
+    /** Funker: Pause zwischen zwei Mörserschlägen eines Veteranen. */
+    public static final int VETERAN_RADIO_COOLDOWN = 700;
+    private boolean led;
+
+    /**
+     * Unteroffizier oder Feldwebel: Schützen feuern längere Stöße, MG-Schützen halten doppelt so stark nieder,
+     * Scharfschützen treffen bis 90 statt 70 Blöcke, Sanitäter flicken schneller und ganz, Panzerabwehr trägt 4 Flugkörper,
+     * Pioniere reparieren doppelt so schnell, Funker rufen fast doppelt so oft Mörserfeuer.
+     */
+    public boolean veteran() {
+        return rank() >= VETERAN_RANK;
+    }
+
+    /** Ein Feldwebel desselben Kommandeurs in der Nähe (alle zwei Sekunden neu nachgesehen). */
+    public boolean led() {
+        return led;
+    }
+
+    public void updateLead() {
+        led = false;
+        if (ownerId == null) return;
+        for (SoldierEntity o : level().getEntitiesOfClass(SoldierEntity.class, getBoundingBox().inflate(LEAD_RANGE),
+                o -> o != this && o.isAlive() && ownerId.equals(o.ownerId) && o.rank() >= RANK_XP.length - 1)) {
+            led = true;
+            return;
+        }
+    }
+
+    public int maxRockets() {
+        return veteran() ? VETERAN_ROCKETS : MAX_ROCKETS;
+    }
 
     /** Abschüsse bis zum Rang: Rekrut, Gefreiter, Obergefreiter, Unteroffizier, Feldwebel. */
     public static final int[] RANK_XP = {0, 10, 30, 75, 150};
@@ -687,6 +727,10 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             if (owner() instanceof ServerPlayer sp)
                 sp.sendSystemMessage(Component.translatable("message.masbw.soldier.promoted", surname,
                         Component.translatable("rank.masbw." + rank())));
+            if (owner() instanceof ServerPlayer sp && rank() == VETERAN_RANK)
+                sp.sendSystemMessage(Component.translatable("message.masbw.soldier.veteran." + role().name().toLowerCase(java.util.Locale.ROOT), surname));
+            if (owner() instanceof ServerPlayer sp && rank() == RANK_XP.length - 1)
+                sp.sendSystemMessage(Component.translatable("message.masbw.soldier.veteran.leader", surname));
             playSound(SoundEvents.PLAYER_LEVELUP, 0.5f, 1.2f);
         }
     }
@@ -707,6 +751,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             setCustomName(name);
             givenName = name.getString();
         }
+        var range = getAttribute(Attributes.FOLLOW_RANGE);
+        if (range != null && role() == SoldierRole.MARKSMAN) range.setBaseValue(veteran() ? 112.0 : 96.0);
         var hp = getAttribute(Attributes.MAX_HEALTH);
         if (hp != null) {
             hp.removeModifier(RANK_HEALTH);
@@ -719,7 +765,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     @Override
     public float[] band() {
         return switch (role()) {
-            case MARKSMAN -> new float[]{20, 70};
+            case MARKSMAN -> new float[]{20, veteran() ? 90 : 70};
             case MACHINE_GUNNER -> new float[]{10, 30};
             case MEDIC -> new float[]{6, 16};
             case ENGINEER -> new float[]{4, 12};
@@ -739,7 +785,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     @Override
     public int burst(RandomSource rnd) {
-        return role() == SoldierRole.MACHINE_GUNNER ? 8 + rnd.nextInt(8) : 3 + rnd.nextInt(3);
+        if (role() == SoldierRole.MACHINE_GUNNER) return 8 + rnd.nextInt(8);
+        return role() == SoldierRole.RIFLEMAN && veteran() ? 5 + rnd.nextInt(4) : 3 + rnd.nextInt(3);
     }
 
     @Nullable
@@ -789,6 +836,36 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                 player.displayClientMessage(Component.translatable("message.masbw.soldier.swap", getDisplayName(),
                         getMainHandItem().getHoverName()), true);
                 playSound(SoundEvents.ARMOR_EQUIP_IRON, 1f, 1f);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+        // Rüstung: anziehen (die alte bekommst du zurück); schleichend mit leerer Hand alles ausziehen
+        EquipmentSlot armorSlot = held.isEmpty() ? null : Mob.getEquipmentSlotForItem(held);
+        if (armorSlot != null && armorSlot.getType() == EquipmentSlot.Type.ARMOR) {
+            if (!client) {
+                ItemStack old = getItemBySlot(armorSlot);
+                ItemStack given = held.split(1);
+                setItemSlot(armorSlot, given);
+                setDropChance(armorSlot, 0f);
+                if (!old.isEmpty() && !player.getInventory().add(old)) player.drop(old, false);
+                player.displayClientMessage(Component.translatable("message.masbw.soldier.armor", getDisplayName(), given.getHoverName()), true);
+                playSound(SoundEvents.ARMOR_EQUIP_GENERIC, 1f, 1f);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (held.isEmpty() && player.isShiftKeyDown()) {
+            if (!client) {
+                int n = 0;
+                for (EquipmentSlot sl : EquipmentSlot.values()) {
+                    if (sl.getType() != EquipmentSlot.Type.ARMOR || getItemBySlot(sl).isEmpty()) continue;
+                    ItemStack old = getItemBySlot(sl);
+                    setItemSlot(sl, ItemStack.EMPTY);
+                    if (!player.getInventory().add(old)) player.drop(old, false);
+                    n++;
+                }
+                player.displayClientMessage(Component.translatable(n > 0 ? "message.masbw.soldier.armor_off" : "message.masbw.soldier.armor_none",
+                        getDisplayName()), true);
+                if (n > 0) playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 1f, 1f);
             }
             return InteractionResult.sidedSuccess(client);
         }
@@ -1179,9 +1256,9 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                 return;
             }
             s.getNavigation().stop();
-            if (++work >= 25) {
-                patient.heal(8f);
-                s.medicCooldown = 160;
+            if (++work >= (s.veteran() ? 15 : 25)) {
+                patient.heal(s.veteran() ? 12f : 8f);
+                s.medicCooldown = s.veteran() ? 100 : 160;
                 s.swing(InteractionHand.OFF_HAND);
                 s.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.NEUTRAL, 1f, 1.1f);
                 if (s.level() instanceof ServerLevel sl)
@@ -1303,9 +1380,9 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             }
             s.getNavigation().stop();
             if (s.getPose() == Pose.STANDING) s.setPose(Pose.CROUCHING);
-            if (++work >= (s.role() == SoldierRole.MEDIC ? 30 : 50)) {
+            if (++work >= (s.role() == SoldierRole.MEDIC ? (s.veteran() ? 18 : 30) : 50)) {
                 firstAid(s, casualty);
-                if (s.role() == SoldierRole.MEDIC) s.medicCooldown = 160;
+                if (s.role() == SoldierRole.MEDIC) s.medicCooldown = s.veteran() ? 100 : 160;
                 casualty = null;
             }
         }
@@ -1442,7 +1519,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                 s.swing(InteractionHand.MAIN_HAND);
                 s.level().playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_USE, SoundSource.NEUTRAL, 0.35f, 1.5f);
             }
-            if (++work >= REPAIR_TICKS) {
+            if (++work >= (s.veteran() ? REPAIR_TICKS / 2 : REPAIR_TICKS)) {
                 v.heal(v.getMaxHealth() * REPAIR_STEP);
                 work = 0;
                 if (s.level() instanceof ServerLevel sl)

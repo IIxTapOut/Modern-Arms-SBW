@@ -113,7 +113,11 @@ public final class CombatEvents {
         double r = Suppression.RADIUS;
         for (LivingEntity e : owner.level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r),
                 e -> e instanceof ArmedMob && e.isAlive() && e != owner && !friends(owner, e))) {
-            if (e == hit || e.getBoundingBox().inflate(r).contains(at)) Suppression.hit(e);
+            if (e == hit || e.getBoundingBox().inflate(r).contains(at)) {
+                Suppression.hit(e);
+                // ein MG-Schütze ab Unteroffizier hält doppelt so stark nieder
+                if (owner instanceof SoldierEntity s && s.role() == de.masbw.entity.SoldierRole.MACHINE_GUNNER && s.veteran()) Suppression.hit(e);
+            }
         }
     }
 }

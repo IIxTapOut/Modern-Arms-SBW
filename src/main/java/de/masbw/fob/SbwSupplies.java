@@ -115,7 +115,7 @@ public final class SbwSupplies {
             given++;
         }
         if (s.role() == SoldierRole.ANTI_TANK) {
-            while (s.rockets() < SoldierEntity.MAX_ROCKETS && stock.left() > 0) {
+            while (s.rockets() < s.maxRockets() && stock.left() > 0) {
                 s.addRocket();
                 stock.take();
                 given++;

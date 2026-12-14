@@ -896,5 +896,16 @@
   "masbw.configuration.districtKills.tooltip": "So viele Zombies müssen in einem Viertel fallen (durch dich, deine Soldaten oder eure Fahrzeuge), bis es gesäubert ist.",
   "masbw.configuration.districtDays": "Ruhe im Viertel (Tage)",
   "masbw.configuration.districtDays.tooltip": "So viele Tage kommen in einem gesäuberten Viertel keine neuen Zombies nach. Danach sickern sie zurück.",
-  "entity.masbw.quartermaster": "Quartiermeister"
+  "entity.masbw.quartermaster": "Quartiermeister",
+  "message.masbw.soldier.armor": "%s trägt jetzt %s",
+  "message.masbw.soldier.armor_off": "%s gibt dir seine Rüstung",
+  "message.masbw.soldier.armor_none": "%s trägt keine Rüstung",
+  "message.masbw.soldier.veteran.rifleman": "§7%s feuert jetzt längere Feuerstöße.",
+  "message.masbw.soldier.veteran.machine_gunner": "§7%s hält Gegner jetzt doppelt so stark nieder.",
+  "message.masbw.soldier.veteran.marksman": "§7%s trifft jetzt bis 90 Blöcke weit.",
+  "message.masbw.soldier.veteran.medic": "§7%s flickt jetzt schneller und ganz.",
+  "message.masbw.soldier.veteran.anti_tank": "§7%s trägt jetzt 4 Flugkörper.",
+  "message.masbw.soldier.veteran.engineer": "§7%s repariert jetzt doppelt so schnell.",
+  "message.masbw.soldier.veteran.radio": "§7%s ruft jetzt fast doppelt so oft Mörserfeuer.",
+  "message.masbw.soldier.veteran.leader": "§7Feldwebel %s macht jetzt alle deine Soldaten in 24 Blöcken um ihn ruhiger (10 %% weniger Streuung)."
 }

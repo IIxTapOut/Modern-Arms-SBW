@@ -128,9 +128,27 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   Söldner 3): Rekrut, Gefreiter (10), Obergefreiter (30), Unteroffizier (75), Feldwebel (150). Jeder Rang gibt
   **4 Leben mehr** und streut **8 % weniger**; eine Meldung sagt dir, wer befördert wurde. Über dem Kopf steht Rang und
   Name, solange du ihn nicht selbst umbenannt hast.
+* **Rangvorteile:** Ab Unteroffizier hat jede Rolle einen Vorteil (eine Meldung sagt ihn dir):
+
+  | Rolle | Vorteil ab Unteroffizier |
+  |---|---|
+  | Schütze | längere Feuerstöße (5–8 statt 3–5 Schuss) |
+  | MG-Schütze | hält doppelt so stark nieder |
+  | Scharfschütze | trifft bis 90 statt 70 Blöcke, sieht weiter |
+  | Sanitäter | flickt schneller (fast doppelt so schnell) und ganz statt zu 80 %, heilt 12 statt 8 Leben |
+  | Panzerabwehr | 4 statt 3 Flugkörper |
+  | Pionier | repariert doppelt so schnell |
+  | Funker | Mörserfeuer alle 35 statt 60 Sekunden |
+
+  Ein **Feldwebel** macht zusätzlich alle deine Soldaten in 24 Blöcken um ihn ruhiger (10 % weniger Streuung).
+* **Rüstung geben:** Rechtsklick mit einem Helm, Brustpanzer, einer Hose oder Stiefeln auf einen deiner Soldaten zieht
+  sie ihm an; was er vorher trug, bekommst du zurück. Schleichen + Rechtsklick mit leerer Hand: Er gibt dir seine ganze
+  Rüstung. Neue Soldaten tragen Eisenhelm (außer Scharfschützen) und Schützen, MG-Schützen und Panzerabwehr ein
+  Kettenhemd. Die Rüstung geht nicht kaputt und bleibt auch im Lazarett an ihm.
 * **Keine Kugeln in die eigenen Leute** (abschaltbar): Treffer auf dich und deine Soldaten richten nichts an, und wer
   einen Kameraden in der Schusslinie hat, schießt nicht, sondern tritt zur Seite.
-* **Rechtsklick auf einen eigenen Soldaten:** Mit leerer Hand schaltest du zwischen Folgen und Halten um. Mit einer
+* **Rechtsklick auf einen eigenen Soldaten:** Mit leerer Hand schaltest du zwischen Folgen und Halten um (schleichend:
+  Rüstung abgeben, siehe oben). Mit einer
   TaCZ-Waffe in der Hand tauschst du sie gegen seine (seine bekommst du ohne die Reserve). Wachen auf ihrem Posten
   (Wachhäuschen, Wachtürme, MG-Stellungen, Außenposten) bleiben dort: Rechtsklick und Funk lassen sie nicht folgen,
   abziehen kannst du deine Wachen nur am Lagetisch.
