@@ -1,0 +1,84 @@
+package de.masbw.devtest;
+
+import de.masbw.MaSbw;
+import de.masbw.entity.SoldierEntity;
+import de.masbw.entity.SoldierRole;
+import de.masbw.fob.FobManager;
+import de.masbw.soldier.Lazarett;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import java.util.UUID;
+
+/** Feste Soldaten fallen nicht: Lazarett statt Tod, zurück an der Sanitätsstation. */
+@GameTestHolder(MaSbw.MODID)
+@PrefixGameTestTemplate(false)
+public class LazarettGameTests {
+
+    @GameTest(template = "range", timeoutTicks = 80, batch = "lazarett")
+    public static void soldiersGoToHospitalInsteadOfDying(GameTestHelper h) {
+        var sl = h.getLevel();
+        BlockPos origin = h.absolutePos(new BlockPos(0, 1, 0)).offset(9000, 0, 0);
+        Object[] old = FobManager.pretendBase(sl, origin, origin.getY() - 1);
+        var stages = FobManager.testStages(sl);
+        boolean had = stages.contains("medical_1");
+        if (!had) stages.add("medical_1");
+        int[] r = de.masbw.fob.FobPlan.get(sl.getServer()).plots.get("medical");
+        BlockPos st = FobManager.world(sl, (r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2);
+        for (int x = -1; x <= 1; x++)
+            for (int z = -1; z <= 1; z++) sl.setChunkForced((st.getX() >> 4) + x, (st.getZ() >> 4) + z, true);
+        UUID owner = UUID.randomUUID();
+        Lazarett laz = Lazarett.get(sl);
+        int before = laz.patients.size();
+        UUID[] id = new UUID[1];
+        Runnable cleanup = () -> {
+            while (laz.patients.size() > before) laz.patients.remove(laz.patients.size() - 1);
+            if (!had) stages.remove("medical_1");
+            for (int x = -1; x <= 1; x++)
+                for (int z = -1; z <= 1; z++) sl.setChunkForced((st.getX() >> 4) + x, (st.getZ() >> 4) + z, false);
+            FobManager.restoreBase(sl, old);
+        };
+        try {
+            SoldierEntity s = SoldierEntity.create(sl, SoldierRole.MEDIC, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6))), owner);
+            s.setCustomName(Component.literal("Gefreiter Krause"));
+            id[0] = s.getUUID();
+            s.hurt(sl.damageSources().generic(), 10000f);
+            h.assertTrue(s.isRemoved(), "aus der Welt genommen");
+            h.assertTrue(Lazarett.count(sl, owner) == 1, "liegt im Lazarett und zählt zum Limit");
+            // Besatzung (garrison) fällt wie bisher
+            SoldierEntity crew = SoldierEntity.garrison(sl, owner, 7, SoldierRole.RIFLEMAN, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 1, 6))), 0f);
+            crew.hurt(sl.damageSources().generic(), 10000f);
+            h.assertTrue(Lazarett.count(sl, owner) == 1, "Besatzung kommt nicht ins Lazarett");
+            crew.discard();
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+        // nach der Genesung (hier sofort) zurück an der Sanitätsstation
+        h.runAtTickTime(30, () -> {
+            laz.patients.get(laz.patients.size() - 1).ready = sl.getGameTime();
+            Lazarett.release(sl);
+        });
+        h.runAtTickTime(45, () -> {
+            try {
+                h.assertTrue(Lazarett.count(sl, owner) == 0, "entlassen");
+                var back = sl.getEntity(id[0]);
+                h.assertTrue(back instanceof SoldierEntity, "derselbe Soldat ist zurück");
+                SoldierEntity b = (SoldierEntity) back;
+                h.assertTrue(b.isAlive() && b.getHealth() == b.getMaxHealth(), "mit vollem Leben");
+                h.assertTrue("Gefreiter Krause".equals(b.getCustomName() == null ? "" : b.getCustomName().getString()), "mit seinem Namen");
+                h.assertTrue(b.role() == SoldierRole.MEDIC && owner.equals(b.getOwnerUUID()), "Rolle und Kommandeur bleiben");
+                h.assertTrue(b.position().distanceTo(Vec3.atCenterOf(st)) < 12, "an der Sanitätsstation: " + b.blockPosition() + " / " + st);
+                b.discard();
+            } finally {
+                cleanup.run();
+            }
+            h.succeed();
+        });
+    }
+}

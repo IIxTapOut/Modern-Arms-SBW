@@ -867,5 +867,13 @@
   "screen.masbw.workshop.group.plane": "Aircraft",
   "screen.masbw.workshop.group.drone": "Drones",
   "screen.masbw.workshop.group.heli": "Helicopters",
-  "screen.masbw.workshop.group.other": "Other"
+  "screen.masbw.workshop.group.other": "Other",
+  "message.masbw.lazarett.admitted_station": "%s is badly wounded and taken to the aid station. Back in about %s minutes.",
+  "message.masbw.lazarett.admitted_hq": "%s is badly wounded and taken to the command post (no aid station). Back in about %s minutes.",
+  "message.masbw.lazarett.admitted": "%s is badly wounded and being treated. Back with you in about %s minutes.",
+  "message.masbw.lazarett.back_station": "%s is fit again and waiting in the aid station.",
+  "message.masbw.lazarett.back_hq": "%s is fit again and waiting in the command post.",
+  "message.masbw.lazarett.back": "%s is fit again and with you.",
+  "masbw.configuration.soldiersSurvive": "Soldiers don't die (field hospital)",
+  "masbw.configuration.soldiersSurvive.tooltip": "Recruited soldiers don't die: a lethal hit sends them to the base's field hospital (aid station 3 minutes, otherwise command post 10 minutes), then they are fit again."
 }

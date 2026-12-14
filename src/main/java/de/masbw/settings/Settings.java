@@ -46,7 +46,7 @@ public final class Settings {
 
     static {
         add(Tab.COMBAT, Config.MERCENARY_DAMAGE, Config.SOLDIER_DAMAGE, Config.AIM_ERROR, Config.FLANKING, Config.NO_FRIENDLY_FIRE,
-                Config.WOUNDED_SOLDIERS);
+                Config.WOUNDED_SOLDIERS, Config.SOLDIERS_SURVIVE);
         add(Tab.ENEMIES, Config.MERCENARY_SPAWNS, Config.MERCENARY_RAIDS, Config.RAID_CHANCE, Config.BASE_ATTACKS,
                 Config.BASE_ATTACK_DAYS, Config.BASE_ATTACK_STRENGTH, Config.MAP_DISCOVERY, Config.ZOMBIES_VS_ALL,
                 Config.CITY_ZOMBIES, Config.WILD_ZOMBIES, Config.CITY_ONLY_ZOMBIES, Config.SHOT_ALERT, Config.BABY_ZOMBIES, Config.MERC_POSTS);

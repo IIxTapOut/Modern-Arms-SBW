@@ -867,5 +867,13 @@
   "screen.masbw.workshop.group.plane": "Flugzeuge",
   "screen.masbw.workshop.group.drone": "Drohnen",
   "screen.masbw.workshop.group.heli": "Hubschrauber",
-  "screen.masbw.workshop.group.other": "Sonstige"
+  "screen.masbw.workshop.group.other": "Sonstige",
+  "message.masbw.lazarett.admitted_station": "%s ist schwer verwundet und wird in die Sanitätsstation gebracht. In etwa %s Minuten wieder einsatzbereit.",
+  "message.masbw.lazarett.admitted_hq": "%s ist schwer verwundet und wird in den Gefechtsstand gebracht (keine Sanitätsstation). In etwa %s Minuten wieder einsatzbereit.",
+  "message.masbw.lazarett.admitted": "%s ist schwer verwundet und wird versorgt. In etwa %s Minuten wieder bei dir.",
+  "message.masbw.lazarett.back_station": "%s ist wieder fit und wartet in der Sanitätsstation.",
+  "message.masbw.lazarett.back_hq": "%s ist wieder fit und wartet im Gefechtsstand.",
+  "message.masbw.lazarett.back": "%s ist wieder fit und bei dir.",
+  "masbw.configuration.soldiersSurvive": "Soldaten fallen nicht (Lazarett)",
+  "masbw.configuration.soldiersSurvive.tooltip": "Angeworbene Soldaten fallen nicht: tödlich getroffen kommen sie ins Lazarett der Basis (Sanitätsstation 3 Minuten, sonst Gefechtsstand 10 Minuten) und sind danach wieder einsatzbereit."
 }

@@ -29,6 +29,9 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue WOUNDED_SOLDIERS = B
             .comment("Schwer getroffene Soldaten gehen verwundet zu Boden, statt zu sterben, und werden von Kameraden geborgen.")
             .define("woundedSoldiers", true);
+    public static final ForgeConfigSpec.BooleanValue SOLDIERS_SURVIVE = B
+            .comment("Angeworbene Soldaten fallen nicht: tödlich getroffen kommen sie ins Lazarett der Basis und sind nach einigen Minuten wieder einsatzbereit.")
+            .define("soldiersSurvive", true);
     public static final ForgeConfigSpec.BooleanValue FLANKING = B
             .comment("Kämpfer flankieren ein Ziel, das sich hinter Deckung verschanzt.")
             .define("flanking", true);

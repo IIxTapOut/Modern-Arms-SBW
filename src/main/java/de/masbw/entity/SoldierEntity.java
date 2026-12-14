@@ -747,6 +747,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     @Override
     public void die(DamageSource cause) {
+        // feste Soldaten fallen nicht: ab ins Lazarett
+        if (!level().isClientSide && de.masbw.soldier.Lazarett.admit(this)) return;
         if (!level().isClientSide && owner() instanceof ServerPlayer sp)
             sp.sendSystemMessage(Component.translatable("message.masbw.soldier.fallen", getDisplayName(),
                     Component.translatable("soldier_role.masbw." + role().id())));
