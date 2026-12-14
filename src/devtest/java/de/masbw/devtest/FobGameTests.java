@@ -268,7 +268,7 @@ public class FobGameTests {
             int[] st = plan.spots.get("airfield_1").stream().filter(x -> x[7] == 4).findFirst().orElseThrow();
             var hangarSpot = VehicleWorkshop.homeSpot(sl, f, de.masbw.fob.FobManager.world(sl, hg[0] + 3, 0, hg[1]));
             var standSpot = VehicleWorkshop.homeSpot(sl, f, de.masbw.fob.FobManager.world(sl, st[2] + 1, 0, (st[1] + st[3]) / 2));
-            var towerSpot = VehicleWorkshop.homeSpot(sl, f, de.masbw.fob.FobManager.world(sl, 101, 0, 93));
+            var towerSpot = VehicleWorkshop.homeSpot(sl, f, de.masbw.fob.FobManager.world(sl, 84, 0, 93));   // Terminal im Tower
             h.assertTrue(hangarSpot != null && hangarSpot.kind() == 3, "das Hangar-Terminal gehört zum Hangar");
             h.assertTrue(standSpot != null && standSpot.kind() == 4, "das Terminal am Rand gehört zur großen Fläche");
             h.assertTrue(towerSpot == null, "das Tower-Terminal gehört zu keinem Platz");
@@ -319,8 +319,9 @@ public class FobGameTests {
     }
 
     /**
-     * Die Flugzeuge rollen in einen Hangar, nicht aufs Vorfeld: Auf dem ersten Hangarplatz liegt nichts in ihrem Raum
-     * (gerechnet wie beim Bauen am Terminal, mit den Blöcken des Flugfeld-Stücks).
+     * Jedes Flugzeug hat seinen Platz: Was in einen Hangar passt, rollt in einen Hangar (ohne an etwas darin zu stoßen),
+     * die großen (C-130, AC-130, B-2, B-52) auf eine große Abstellfläche; keins kommt nur verladen (gerechnet wie beim
+     * Bauen am Terminal, mit den Blöcken des Flugfeld-Stücks).
      */
     @GameTest(template = "range", timeoutTicks = 20, batch = "fob_plan")
     public static void aircraftRollIntoTheHangar(GameTestHelper h) {
@@ -355,7 +356,12 @@ public class FobGameTests {
                     where = kind == 3 ? "Hangar" : "Art " + kind;
                     break;
                 }
-                if (!"Hangar".equals(where)) problems.add(stage + ": " + SbwVehicles.id(t) + " kommt auf " + where);
+                boolean hangarSize = false;
+                for (int[] sp : plan.spots.getOrDefault(stage, List.of()))
+                    if (sp[7] == 3 && size.reach() <= sp[3] - sp[1] + 1 - 0.1 && size.span() <= sp[2] - sp[0] + 1 - 0.1 && size.height() <= sp[6] / 10.0)
+                        hangarSize = true;
+                if (where == null) problems.add(stage + ": " + SbwVehicles.id(t) + " hat keinen Platz (" + size + ")");
+                else if (hangarSize && !"Hangar".equals(where)) problems.add(stage + ": " + SbwVehicles.id(t) + " kommt auf " + where + " statt in den Hangar");
             }
         }
         h.assertTrue(problems.isEmpty(), String.join("; ", problems));
@@ -419,6 +425,90 @@ public class FobGameTests {
             h.assertTrue(ground.contains(keep), keep + " fehlt in der Halle: " + ground);
         h.assertTrue(SbwVehicles.type(de.masbw.fob.FobAttacks.MRAP) != null, "Fahrzeug der Söldner: " + de.masbw.fob.FobAttacks.MRAP);
         h.succeed();
+    }
+
+    /**
+     * AshVehicle in der Basis: Jedes Fahrzeug mit Bauplan baut ein Terminal (Halle, Landeplätze oder Flugfeld; das
+     * Schlauchboot nicht, Boote baut die Basis nicht), die Versorgung repariert, lädt die Energie und legt Munition für
+     * jede Waffe in den Laderaum (außer der ausgeblendeten Atombombe), und die Bausätze lassen sich einbauen. Ein
+     * Fahrzeug nach dem anderen, weit weg von den anderen Tests.
+     */
+    @GameTest(template = "range", timeoutTicks = 400, batch = "fob_ash")
+    public static void ashVehiclesWorkWithTheBase(GameTestHelper h) {
+        var sl = h.getLevel();
+        List<com.atsuishio.superbwarfare.recipe.vehicle.VehicleAssemblingRecipe> ash = new ArrayList<>();
+        for (var r : SbwVehicles.recipes(sl)) {
+            EntityType<?> t = SbwVehicles.resultType(r);
+            if (t != null && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace().equals("ashvehicle")) ash.add(r);
+        }
+        h.assertTrue(ash.size() >= 35, "AshVehicle ist geladen: " + ash.size() + " Baupläne");
+        Vec3 c = CombatGameTests.at(h, 4, 0).add(5200, 0, 5200);
+        var forced = SiloGameTests.forceChunks(h, c, 3);
+        int y = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(c.x), (int) Math.floor(c.z));
+        List<String> problems = new ArrayList<>();
+        double oldAmmo = de.masbw.fob.FobAmmo.stock(sl), oldFuel = de.masbw.fob.FobFuel.stock(sl);
+        int[] i = {0};
+        VehicleEntity[] cur = {null};
+        h.onEachTick(() -> {
+            if (cur[0] != null) {
+                VehicleEntity v = cur[0];
+                String id = SbwVehicles.id(v.getType());
+                de.masbw.fob.FobAmmo.set(sl, 100000);
+                de.masbw.fob.FobFuel.set(sl, 100000);
+                v.setHealth(v.getMaxHealth() * 0.5f);
+                float hurt = v.getHealth();
+                if (v.getMaxEnergy() > 0 && v.getEnergyStorage() != null) v.setEnergy(0);
+                for (int k = 0; k < 20; k++) FobServices.service(v, List.of("repair", "fuel", "arm"));
+                if (v.getHealth() <= hurt) problems.add(id + ": nicht repariert");
+                if (v.getMaxEnergy() > 0 && v.getEnergyStorage() != null && v.getEnergy() <= 0) problems.add(id + ": keine Energie");
+                for (var d : v.getGunDataMap().values()) {
+                    var cs = d.get(com.atsuishio.superbwarfare.data.gun.GunProp.AMMO_CONSUMER);
+                    if (cs == null) continue;
+                    for (var cn : cs) {
+                        boolean player = cn.getType() == com.atsuishio.superbwarfare.data.gun.AmmoConsumer.AmmoConsumeType.PLAYER_AMMO;
+                        var st = cn.stack();
+                        if (!player && (st == null || st.isEmpty())) continue;
+                        if (!player && de.masbw.compat.Hidden.item(st.getItem())) continue;
+                        if (cn.count(d, v) <= 0) problems.add(id + ": ohne Munition " + cn.getAmmo());
+                    }
+                }
+                int kits = 0;
+                for (SbwKits.Kit k : SbwKits.Kit.values()) {
+                    if (!k.fits(v.getType())) continue;
+                    try {
+                        SbwKits.fit(v, k);
+                        kits++;
+                    } catch (RuntimeException e) {
+                        problems.add(id + ": Bausatz " + k.id() + " " + e);
+                    }
+                }
+                if (kits == 0 || SbwKits.fitted(v).size() != kits) problems.add(id + ": Bausätze " + SbwKits.fitted(v).size() + "/" + kits);
+                v.discard();
+                cur[0] = null;
+                return;
+            }
+            if (i[0] >= ash.size()) {
+                de.masbw.fob.FobAmmo.set(sl, oldAmmo);
+                de.masbw.fob.FobFuel.set(sl, oldFuel);
+                SiloGameTests.unforce(h, forced);
+                h.assertTrue(problems.isEmpty(), String.join("; ", problems));
+                h.succeed();
+                return;
+            }
+            var r = ash.get(i[0]++);
+            EntityType<?> t = SbwVehicles.resultType(r);
+            String id = SbwVehicles.id(t);
+            boolean built = false;
+            for (String kind : new String[]{"ground", "rotor", "fixed"}) built |= VehicleWorkshop.builds(kind, r);
+            if (!built && !id.equals("rubber_boat")) problems.add(id + ": baut kein Terminal");
+            if (!(t.create(sl) instanceof VehicleEntity v)) {
+                problems.add(id + ": kein Fahrzeug");
+                return;
+            }
+            v.moveTo(c.x, y + 1, c.z, 0f, 0f);
+            sl.addFreshEntity(v);
+            cur[0] = v;
+        });
     }
 
     /** Aufmunitionieren füllt jede Munitionssorte, auch das MG mit Gewehrmunition ("@RifleAmmo", M1A2) und schwerer Munition. */
