@@ -1,0 +1,15 @@
+{
+  "conditions": [{"type": "forge:mod_loaded", "modid": "ashvehicle"}],
+  "type": "superbwarfare:vehicle_assembling",
+  "category": "land",
+  "inputs": [
+    "1 superbwarfare:large_motor",
+    "1 superbwarfare:large_battery_pack",
+    "1 superbwarfare:heavy_armament_module",
+    "4 superbwarfare:steel_block",
+    "2 superbwarfare:track"
+  ],
+  "result": {
+    "entity": "ashvehicle:m1a1abrams"
+  }
+}

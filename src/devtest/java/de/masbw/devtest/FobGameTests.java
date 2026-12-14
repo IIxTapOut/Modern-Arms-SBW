@@ -472,6 +472,33 @@ public class FobGameTests {
         h.succeed();
     }
 
+    /** Der M1A1 Abrams von AshVehicle kostet so viel wie die anderen Kampfpanzer (nicht 50 Stahlblöcke), ein Bauplan je Fahrzeug. */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_parts")
+    public static void abramsCostsLikeOtherTanks(GameTestHelper h) {
+        var sl = h.getLevel();
+        var abrams = de.masbw.fob.SbwVehicles.type("ashvehicle:m1a1abrams");
+        if (abrams == null) {
+            h.succeed(); // ohne AshVehicle nichts zu prüfen
+            return;
+        }
+        java.util.Set<Object> seen = new java.util.HashSet<>();
+        int steel = -1;
+        for (var r : de.masbw.fob.SbwVehicles.recipes(sl)) {
+            var t = de.masbw.fob.SbwVehicles.resultType(r);
+            h.assertTrue(seen.add(t), "zwei Baupläne für " + t);
+            if (t != abrams) continue;
+            steel = 0;
+            for (var c : de.masbw.fob.VehicleWorkshop.costOf(r))
+                for (var st : c.ingredient().getItems())
+                    if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).getPath().equals("steel_block")) {
+                        steel += c.n();
+                        break;
+                    }
+        }
+        h.assertTrue(steel >= 0 && steel <= 5, "M1A1 braucht " + steel + " Stahlblöcke");
+        h.succeed();
+    }
+
     /**
      * Survival: Jedes Bauteil jedes Fahrzeugs, das die Terminals anbieten, lässt sich an Werkbank, Ofen, Hochofen oder
      * Schmiedetisch herstellen, oder es ist ein Vanilla-Gegenstand. (Die Triebwerksfans von AshVehicle gab es nur am

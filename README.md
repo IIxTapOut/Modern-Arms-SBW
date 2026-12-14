@@ -332,7 +332,9 @@ Die Teile dafür entstehen in Survival an der Werkbank: SBW-Motoren, Stahl- und 
 Waffenmodule (aus Eisen, Bleiglanz, Scheelit/Wolfram und Silber, die Erze bringt SBW mit). Die **Triebwerksfans** und
 **Strahltriebwerke** von AshVehicle gab es nur am SBW-Montagetisch; das Addon fügt Werkbank-Rezepte hinzu (4 große
 Propeller um einen Stahlbarren = 2 Fans; 2 Stahlbarren, 2 Fans, Wolframstab und großer Motor = 1 Strahltriebwerk).
-Ausreißer: Der M1A1 Abrams von AshVehicle will 50 Stahlblöcke, die anderen Kampfpanzer 2 bis 5.
+Der M1A1 Abrams von AshVehicle wollte 50 Stahlblöcke, 8 Ketten und ein Strahltriebwerk; das Addon gibt ihm einen
+eigenen Bauplan wie den anderen Kampfpanzern (großer Motor, großer Akku, schweres Waffenmodul, 4 Stahlblöcke, 2 Ketten).
+Gibt es für ein Fahrzeug einen Bauplan des Addons, nehmen die Terminals immer diesen.
 
 Das **Flugfeld** baut 29 Flugzeuge: A-10 und Ju 87 von SBW, alle anderen von **AshVehicle**. Was in einen Hangar passt,
 baut das Hangar-Terminal; C-130, AC-130, B-2 und B-52 bauen die Terminals an den großen Flächen. Die Hangars sind

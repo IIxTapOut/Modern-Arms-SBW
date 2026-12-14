@@ -134,13 +134,25 @@ public final class SbwVehicles {
     }
 
     /** Alle Baupläne des SBW-Montagetischs, die ein Fahrzeug ergeben. */
+    /**
+     * Die Baupläne der Terminals, je Fahrzeug einer. Gibt es für ein Fahrzeug auch ein Rezept des Addons (Namensraum
+     * masbw, etwa der M1A1 Abrams von AshVehicle mit Kosten wie die anderen Kampfpanzer statt 50 Stahlblöcken), gilt
+     * dieses.
+     */
     public static List<VehicleAssemblingRecipe> recipes(Level level) {
-        List<VehicleAssemblingRecipe> out = new ArrayList<>();
+        java.util.Map<EntityType<?>, VehicleAssemblingRecipe> byType = new java.util.LinkedHashMap<>();
         for (Object h : level.getRecipeManager().getAllRecipesFor(ModRecipes.VEHICLE_ASSEMBLING_TYPE.get())) {
-            if (h instanceof VehicleAssemblingRecipe r && !r.result.entityTypeString.isEmpty() && resultType(r) != null
-                    && !de.masbw.compat.Hidden.vehicle(resultType(r))) out.add(r);
+            if (!(h instanceof VehicleAssemblingRecipe r) || r.result.entityTypeString.isEmpty()) continue;
+            EntityType<?> t = resultType(r);
+            if (t == null || de.masbw.compat.Hidden.vehicle(t)) continue;
+            VehicleAssemblingRecipe old = byType.get(t);
+            if (old == null || ours(r) && !ours(old)) byType.put(t, r);
         }
-        return out;
+        return new ArrayList<>(byType.values());
+    }
+
+    private static boolean ours(VehicleAssemblingRecipe r) {
+        return de.masbw.MaSbw.MODID.equals(r.getId().getNamespace());
     }
 
     @Nullable
