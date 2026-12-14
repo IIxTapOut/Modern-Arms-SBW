@@ -45,7 +45,7 @@ wie sie sind. Wer will, trägt es in der Modrinth App beim Profil unter *Einstel
 | Zombies | Zombie Awareness (+ CoroUtil), The Hordes (+ Atlas Lib) |
 | Endzeit | The Lost Cities, Keerdm's Zombie Apocalypse Essentials (TaCZ), Immersive Weathering, Moonlight |
 | Aussehen | Entity Texture Features, Entity Model Features, Bray's Zombie Overhaul (Ressourcenpaket) |
-| Komfort | Xaero's Minimap, Corpse (beim Tod bleibt eine Leiche mit allen Sachen liegen), Chunky (Gelände vorab erzeugen) |
+| Komfort | Xaero's Minimap, Corpse (beim Tod bleibt eine Leiche mit allen Sachen liegen), Sophisticated Backpacks (Rucksäcke für Beute), Flashier Flashlights (Taschenlampe mit Batterie, echte Schatten, läuft mit Shadern), Sound Physics Remastered (Hall und Dämpfung: Schüsse klingen in Häuserschluchten und Gebäuden echt), Chunky (Gelände vorab erzeugen) |
 | Leistung | FerriteCore, ModernFix, ImmediatelyFast, Entity Culling, Memory Leak Fix, BadOptimizations, JEI (+ MezzConfig), Distant Horizons |
 | Shader | **Complementary Unbound** (eingeschaltet), Bliss, Hysteria |
 

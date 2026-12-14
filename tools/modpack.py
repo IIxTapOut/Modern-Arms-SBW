@@ -81,6 +81,10 @@ ENTRIES = [
     # Komfort
     ("xaero_minimap_version", "mods", CLIENT, None),
     ("corpse_version", "mods", BOTH, None),
+    ("sound_physics_version", "mods", CLIENT, None),
+    ("backpacks_version", "mods", BOTH, None),
+    ("sophisticated_core_version", "mods", BOTH, None),
+    ("flashlights_version", "mods", BOTH, None),
     ("chunky_version", "mods", BOTH, None),
     # Leistung und Komfort (aus dem Profil "Modded Military")
     ("ferritecore_version", "mods", BOTH, None),

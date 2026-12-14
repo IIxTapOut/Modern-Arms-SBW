@@ -168,6 +168,10 @@ dependencies {
     optikMods "maven.modrinth:entity-model-features:${emf_version}"
     komfortMods "maven.modrinth:xaeros-minimap:${xaero_minimap_version}"
     komfortMods "maven.modrinth:corpse:${corpse_version}"
+    komfortMods "maven.modrinth:sound-physics-remastered:${sound_physics_version}"
+    komfortMods "maven.modrinth:sophisticated-backpacks:${backpacks_version}"
+    komfortMods "maven.modrinth:sophisticated-core:${sophisticated_core_version}"
+    komfortMods "maven.modrinth:flashier-flashlights:${flashlights_version}"
     komfortMods "maven.modrinth:chunky:${chunky_version}"
     zusatzMods "maven.modrinth:mixinbooster:${mixinbooster_version}"
     zusatzMods "curse.maven:accelerated-rendering-1314021:${accelerated_rendering_file}"
@@ -240,7 +244,8 @@ Aussehen (optional): Entity Texture Features und Entity Model Features, damit da
 Overhaul (von Modrinth, in den resourcepacks-Ordner) jedem Zombie ein eigenes Aussehen gibt.
 ${configurations.optikMods.resolve().collect { '  ' + it.name }.join('\n')}
 
-Komfort (optional): Xaero's Minimap zeigt oben in der Ecke die Gegend (passt zur Weltkarte von Xaero), Corpse legt
+Komfort (optional): Sound Physics (Hall), Sophisticated Backpacks (Rucksäcke), Flashier Flashlights (Taschenlampe).
+Xaero's Minimap zeigt oben in der Ecke die Gegend (passt zur Weltkarte von Xaero), Corpse legt
 beim Tod eine Leiche hin, in der alle Sachen liegen, statt sie zu verstreuen, Chunky erzeugt Gelände vorab
 (/chunky radius 3000, /chunky start).
 ${configurations.komfortMods.resolve().collect { '  ' + it.name }.join('\n')}
@@ -351,7 +356,8 @@ if (project.hasProperty('mitAllem')) {
         for (k in ['zombie_awareness', 'coroutil', 'hordes', 'atlas_lib', 'lostcities', 'immersive_weathering', 'moonlight',
                    'keerdm', 'embeddium', 'oculus', 'cloth_config', 'playeranimator', 'ferritecore',
                    'modernfix', 'entityculling', 'memoryleakfix', 'badoptimizations', 'jei',
-                   'mezzconfig', 'distanthorizons', 'xaero_minimap', 'corpse', 'chunky']) {
+                   'mezzconfig', 'distanthorizons', 'xaero_minimap', 'corpse', 'chunky', 'sound_physics', 'backpacks',
+                   'sophisticated_core', 'flashlights']) {
             def slug = [zombie_awareness: 'zombie-awareness', coroutil: 'coroutil', hordes: 'the-hordes', atlas_lib: 'atlas-lib',
                         lostcities: 'the-lost-cities', immersive_weathering: 'immersive-weathering', moonlight: 'moonlight',
                         keerdm: 'keerdm-zombie-apocolypse-essentials', etf: 'entitytexturefeatures', emf: 'entity-model-features',
@@ -359,7 +365,9 @@ if (project.hasProperty('mitAllem')) {
                         ferritecore: 'ferrite-core', modernfix: 'modernfix', immediatelyfast: 'immediatelyfast',
                         entityculling: 'entityculling', memoryleakfix: 'memoryleakfix', badoptimizations: 'badoptimizations',
                         jei: 'jei', mezzconfig: 'mezzconfig', distanthorizons: 'distanthorizons',
-                        xaero_minimap: 'xaeros-minimap', corpse: 'corpse', chunky: 'chunky'][k]
+                        xaero_minimap: 'xaeros-minimap', corpse: 'corpse', chunky: 'chunky',
+                        sound_physics: 'sound-physics-remastered', backpacks: 'sophisticated-backpacks',
+                        sophisticated_core: 'sophisticated-core', flashlights: 'flashier-flashlights'][k]
             modRuntimeOnly "maven.modrinth:${slug}:${project.property(k + '_version')}"
         }
     }
@@ -370,6 +378,8 @@ if (project.hasProperty('mitKomfort')) {
     dependencies {
         modRuntimeOnly "maven.modrinth:xaeros-minimap:${xaero_minimap_version}"
         modRuntimeOnly "maven.modrinth:corpse:${corpse_version}"
+        modRuntimeOnly "maven.modrinth:sophisticated-backpacks:${backpacks_version}"
+        modRuntimeOnly "maven.modrinth:sophisticated-core:${sophisticated_core_version}"
     }
 }
 
