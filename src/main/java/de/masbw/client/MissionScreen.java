@@ -16,7 +16,9 @@ import net.minecraft.network.chat.Component;
  * the mission under way with how it stands.
  */
 public class MissionScreen extends Screen {
-    private static final int W = 380, ROW = 46, ACTIVE = 62;
+    private static final int ROW = 46, ACTIVE = 62, BUTTON = 84;
+    /** Erste sichtbare Zeile der Angebote (Mausrad blättert); bleibt beim Neuaufbau erhalten. */
+    private static int first;
     private static final String[] DIRS = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
     private final BlockPos table;
     private final CompoundTag data, missions;
@@ -37,22 +39,43 @@ public class MissionScreen extends Screen {
         return missions.contains("active");
     }
 
+    /** Breite der Liste: höchstens 380, auf kleinen Bildschirmen (große GUI-Skalierung) schmaler. */
+    private int w() {
+        return Math.min(380, width - 24);
+    }
+
     private int left() {
-        return width / 2 - W / 2;
+        return width / 2 - w() / 2;
+    }
+
+    /** Wie viele Angebote untereinander passen (der Rest per Mausrad). */
+    private int visible() {
+        return Math.max(1, (height - 8 - offersTopFor(top())) / ROW);
     }
 
     private int top() {
         int h = 20 + (busy() ? ACTIVE + 16 : 0) + offers().size() * ROW + 30;
-        return Math.max(50, (height - h) / 2 + 12);
+        return Math.max(50, Math.min((height - h) / 2 + 12, height));
+    }
+
+    private int offersTopFor(int top) {
+        return top + 20 + (busy() ? ACTIVE + 16 : 0);
+    }
+
+    /** Text auf eine Breite kürzen (mit …), damit nichts in die Knöpfe läuft. */
+    private Component fit(Component c, int w) {
+        if (font.width(c) <= w) return c;
+        return Component.literal(font.plainSubstrByWidth(c.getString(), w - font.width("…")) + "…").withStyle(c.getStyle());
     }
 
     private int offersTop() {
-        return top() + 20 + (busy() ? ACTIVE + 16 : 0);
+        return offersTopFor(top());
     }
 
     @Override
     public void init() {
-        int left = left();
+        int left = left(), W = w();
+        first = Math.max(0, Math.min(first, offers().size() - visible()));
         FobScreen.tabs(this, this::addRenderableWidget, table, data, 3, top() - 26);
         if (busy()) {
             addRenderableWidget(Button.builder(Component.translatable("screen.masbw.missions.abandon"),
@@ -60,11 +83,11 @@ public class MissionScreen extends Screen {
                     .bounds(left + W - 84, top() + 20 + ACTIVE - 24, 80, 20).build());
         }
         ListTag l = offers();
-        for (int i = 0; i < l.size(); i++) {
+        for (int i = first; i < Math.min(l.size(), first + visible()); i++) {
             int idx = i;
             Button b = Button.builder(Component.translatable("screen.masbw.missions.accept"),
                     x -> de.masbw.net.Net.sendToServer(new FobPayloads.Build(table, "#mission:accept:" + idx)))
-                    .bounds(left + W - 84, offersTop() + i * ROW + 20, 80, 20).build();
+                    .bounds(left + W - BUTTON, offersTop() + (i - first) * ROW + 12, 80, 20).build();
             b.active = !busy();
             addRenderableWidget(b);
         }
@@ -96,7 +119,7 @@ public class MissionScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         super.render(g, mx, my, pt);
-        int left = left(), top = top();
+        int left = left(), top = top(), W = w(), text = W - BUTTON - 6;
         g.drawCenteredString(font, Component.translatable("screen.masbw.missions.title", missions.getInt("done")), width / 2, top - 40, 0xFFE8C547);
         if (busy()) {
             CompoundTag a = missions.getCompound("active");
@@ -105,7 +128,7 @@ public class MissionScreen extends Screen {
             String type = a.getString("type");
             g.drawString(font, Component.translatable("screen.masbw.missions.active",
                     Component.translatable("mission.masbw." + type)), left, y + 1, 0xFFE8B030);
-            g.drawString(font, where(a), left, y + 13, 0xFFCCCCCC);
+            g.drawString(font, fit(where(a), text), left, y + 13, 0xFFCCCCCC);
             String phase = a.getString("phase");
             Object a2 = phase.startsWith("village") ? String.format(java.util.Locale.ROOT, "%d:%02d", a.getInt("a1") / 60, a.getInt("a1") % 60) : a.getInt("a1");
             g.drawString(font, Component.translatable("screen.masbw.missions.phase." + phase, a.getInt("left"), a2, a.getInt("a2")), left, y + 25, 0xFFFFD27F);
@@ -118,17 +141,31 @@ public class MissionScreen extends Screen {
         if (l.isEmpty())
             g.drawCenteredString(font, Component.translatable(busy() ? "screen.masbw.missions.after" : "screen.masbw.missions.none"),
                     width / 2, oy + 6, 0xFF999999);
-        for (int i = 0; i < l.size(); i++) {
+        for (int i = first; i < Math.min(l.size(), first + visible()); i++) {
             CompoundTag m = l.getCompound(i);
-            int y = oy + i * ROW;
+            int y = oy + (i - first) * ROW;
             g.fill(left - 4, y - 2, left + W, y + ROW - 4, 0x80000000);
             String type = m.getString("type");
-            g.drawString(font, Component.translatable("mission.masbw." + type), left, y + 1, busy() ? 0xFF999999 : 0xFFFFFFFF);
-            g.drawString(font, Component.translatable("mission.masbw." + type + ".desc"), left, y + 11, 0xFFAAAAAA);
-            g.drawString(font, Component.translatable("screen.masbw.missions.enemy", m.getInt("squad")).append("  ").append(where(m)),
-                    left, y + 21, 0xFFCCCCCC);
-            g.drawString(font, pay(m), left, y + 31, 0xFF7FD27F);
+            g.drawString(font, fit(Component.translatable("mission.masbw." + type), text), left, y + 1, busy() ? 0xFF999999 : 0xFFFFFFFF);
+            g.drawString(font, fit(Component.translatable("mission.masbw." + type + ".desc"), text), left, y + 11, 0xFFAAAAAA);
+            g.drawString(font, fit(where(m), text), left, y + 21, 0xFFCCCCCC);
+            g.drawString(font, fit(pay(m).copy().append("  ·  ").append(Component.translatable("screen.masbw.missions.enemy", m.getInt("squad"))
+                    .withStyle(net.minecraft.ChatFormatting.GRAY)), text), left, y + 31, 0xFF7FD27F);
         }
+        if (l.size() > visible())
+            g.drawCenteredString(font, Component.translatable("screen.masbw.scroll", first + 1, Math.min(l.size(), first + visible()), l.size()),
+                    width / 2, Math.min(height - 10, oy + visible() * ROW), 0xFF999999);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double delta) {
+        int max = Math.max(0, offers().size() - visible());
+        int n = Math.max(0, Math.min(max, first - (int) Math.signum(delta)));
+        if (n != first) {
+            first = n;
+            rebuildWidgets();
+        }
+        return true;
     }
 
     @Override

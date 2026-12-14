@@ -835,5 +835,15 @@
   "direction.masbw.south": "Süden",
   "direction.masbw.southwest": "Südwesten",
   "direction.masbw.west": "Westen",
-  "direction.masbw.northwest": "Nordwesten"
+  "direction.masbw.northwest": "Nordwesten",
+  "screen.masbw.dir.n": "N",
+  "screen.masbw.dir.ne": "NO",
+  "screen.masbw.dir.e": "O",
+  "screen.masbw.dir.se": "SO",
+  "screen.masbw.dir.s": "S",
+  "screen.masbw.dir.sw": "SW",
+  "screen.masbw.dir.w": "W",
+  "screen.masbw.dir.nw": "NW",
+  "screen.masbw.scroll": "%s–%s von %s · Mausrad blättert",
+  "entity.masbw.pilot": "Pilot"
 }

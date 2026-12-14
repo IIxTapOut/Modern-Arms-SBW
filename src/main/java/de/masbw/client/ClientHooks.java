@@ -57,27 +57,50 @@ public final class ClientHooks {
         Minecraft.getInstance().setScreen(new BarracksScreen(pos));
     }
 
-    /** Eine Zeile je Rolle: was sie kann, was sie kostet, ein Knopf zum Anwerben. */
+    /**
+     * Eine Zeile je Rolle: was sie kann, was sie kostet, ein Knopf zum Anwerben. Passen nicht alle Rollen auf den
+     * Bildschirm (große GUI-Skalierung), blättert das Mausrad; die Liste wird schmaler, wenn der Bildschirm schmal ist.
+     */
     public static class BarracksScreen extends Screen {
         private final BlockPos pos;
         private static final int ROW = 38;
+        private static int first;
 
         public BarracksScreen(BlockPos pos) {
             super(Component.translatable("screen.masbw.barracks"));
             this.pos = pos;
         }
 
+        private static int count() {
+            return SoldierRole.values().length;
+        }
+
+        private int w() {
+            return Math.min(344, width - 24);
+        }
+
+        private int left() {
+            return width / 2 - w() / 2;
+        }
+
+        private int visible() {
+            return Math.max(1, Math.min(count(), (height - 34 - 14) / ROW));
+        }
+
         private int top() {
-            return Math.max(34, height / 2 - (SoldierRole.values().length * ROW) / 2 + 8);
+            return Math.max(34, height / 2 - (visible() * ROW) / 2 + 8);
         }
 
         @Override
         public void init() {
-            int left = width / 2 - 170;
+            first = Math.max(0, Math.min(first, count() - visible()));
+            int left = left();
             for (SoldierRole r : SoldierRole.values()) {
-                int y = top() + r.ordinal() * ROW;
+                int i = r.ordinal() - first;
+                if (i < 0 || i >= visible()) continue;
+                int y = top() + i * ROW;
                 addRenderableWidget(Button.builder(Component.translatable("screen.masbw.barracks.hire", r.cost),
-                        b -> de.masbw.net.Net.sendToServer(new RecruitPayload(pos, r.ordinal()))).bounds(left + 250, y + 6, 90, 20).build());
+                        b -> de.masbw.net.Net.sendToServer(new RecruitPayload(pos, r.ordinal()))).bounds(left + w() - 94, y + 6, 90, 20).build());
             }
         }
 
@@ -100,18 +123,37 @@ public final class ClientHooks {
         public void render(GuiGraphics g, int mx, int my, float pt) {
             renderBackground(g);
             super.render(g, mx, my, pt);
-            int left = width / 2 - 170;
+            int left = left(), w = w();
             g.drawCenteredString(font, title, width / 2, top() - 30, 0xFFE8C547);
             g.drawCenteredString(font, Component.translatable("screen.masbw.barracks.emeralds", emeralds()), width / 2, top() - 17, 0xFF7FDF7F);
             for (SoldierRole r : SoldierRole.values()) {
-                int y = top() + r.ordinal() * ROW;
-                g.fill(left - 4, y - 2, left + 344, y + ROW - 3, 0x80000000);
+                int i = r.ordinal() - first;
+                if (i < 0 || i >= visible()) continue;
+                int y = top() + i * ROW;
+                g.fill(left - 4, y - 2, left + w, y + ROW - 3, 0x80000000);
                 g.renderItem(icon(r), left, y + 8);
                 g.drawString(font, Component.translatable("soldier_role.masbw." + r.id()), left + 22, y + 2, 0xFFFFFFFF);
-                g.drawWordWrap(font, Component.translatable("soldier_role.masbw." + r.id() + ".desc"), left + 22, y + 14, 222, 0xFFAAAAAA);
+                // Beschreibung: zwei Zeilen links vom Knopf, was nicht passt, wird gekürzt
+                var lines = font.split(Component.translatable("soldier_role.masbw." + r.id() + ".desc"), w - 22 - 100);
+                for (int k = 0; k < Math.min(2, lines.size()); k++)
+                    g.drawString(font, lines.get(k), left + 22, y + 14 + k * 10, 0xFFAAAAAA);
             }
-            g.drawCenteredString(font, Component.translatable("screen.masbw.barracks.help"), width / 2,
-                    top() + SoldierRole.values().length * ROW + 2, 0xFF999999);
+            int below = top() + visible() * ROW + 2;
+            if (visible() < count())
+                g.drawCenteredString(font, Component.translatable("screen.masbw.scroll", first + 1, first + visible(), count()),
+                        width / 2, Math.min(height - 10, below), 0xFF999999);
+            else
+                g.drawCenteredString(font, Component.translatable("screen.masbw.barracks.help"), width / 2, below, 0xFF999999);
+        }
+
+        @Override
+        public boolean mouseScrolled(double mx, double my, double delta) {
+            int n = Math.max(0, Math.min(count() - visible(), first - (int) Math.signum(delta)));
+            if (n != first) {
+                first = n;
+                rebuildWidgets();
+            }
+            return true;
         }
 
         @Override
