@@ -47,6 +47,8 @@ legacyForge {
             logLevel = org.slf4j.event.Level.INFO
             // -Pspeicher=4G: mehr Arbeitsspeicher für das Spiel (große Karten, Lost Cities)
             if (project.hasProperty('speicher')) jvmArgument "-Xmx${project.speicher}"
+            // -Pbilder (runClient): Bildschirmfotos der Lagetisch-Menüs aus run-gametest/menu.dat (Test menuSnapshot)
+            if (project.hasProperty('bilder')) systemProperty 'masbw.bilder', project.file('run-gametest/menu.dat').absolutePath
         }
     }
 
@@ -286,10 +288,10 @@ tasks.register('modpack', Exec) {
     def ziel = layout.buildDirectory.file("Modern-Arms-SBW-${project.version}.mrpack")
     inputs.files tasks.named('reobfJar'), 'gradle.properties', 'tools/modpack.py'
     inputs.dir 'tools/karte'
-    outputs.file ziel
+    outputs.files ziel, 'pack/manifest.json'
     doFirst {
         commandLine 'python3', 'tools/modpack.py', file('gradle.properties').path, jar.get().path, file('tools/karte').path,
-                ziel.get().asFile.path
+                ziel.get().asFile.path, file('pack/manifest.json').path
     }
 }
 
@@ -308,9 +310,17 @@ tasks.register('testWelt') {
                                       : '["Horde Event"]\n\tpauseEventServer = false\n'
         def props = new File(dir, 'server.properties')
         def lines = props.exists() ? props.readLines().findAll { !it.startsWith('level-type=') && !it.startsWith('generator-settings=') } : []
-        lines << 'level-type=minecraft\\:flat'
+        // Lost Cities baut in flachen Welten keine Städte: zum Messen (-PlcProfil) eine normale Welt
+        lines << (project.hasProperty('lcProfil') ? 'level-type=minecraft\\:normal' : 'level-type=minecraft\\:flat')
         lines << 'generator-settings={}'
         props.text = lines.join('\n') + '\n'
+        // -PlcProfil=<Name>: Lost Cities in der Testwelt mit diesem Profil (dazu -PmitEndzeit); unser Profil "endzeit" liegt bei
+        if (project.hasProperty('lcProfil')) {
+            copy { from 'tools/lostcities'; into new File(dir, 'config/lostcities/profiles') }
+            def lc = new File(dir, 'world/serverconfig/lostcities-server.toml')
+            lc.parentFile.mkdirs()
+            lc.text = "[profiles]\n\tselectedProfile = \"${project.property('lcProfil')}\"\n"
+        }
     }
 }
 tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn 'testWelt' }

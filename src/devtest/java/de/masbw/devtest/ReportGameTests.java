@@ -3,6 +3,7 @@ package de.masbw.devtest;
 import de.masbw.MaSbw;
 import de.masbw.compat.Hidden;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -102,6 +103,7 @@ public class ReportGameTests {
     /** Bericht: erzeugt Lost Cities in dieser Welt Städte, und wo? (für die Mosslorn-Probe mit Lost Cities) */
     @GameTest(template = "range", timeoutTicks = 400, batch = "report_lc", required = false)
     public static void lostCitiesReport(GameTestHelper h) {
+        density(h.getLevel());
         var sl = h.getLevel();
         StringBuilder b = new StringBuilder("LC-BERICHT aktiv=" + de.masbw.compat.Cities.lostCitiesActive(sl)
                 + " Sperrzonen=" + de.masbw.world.Sperrzonen.get(sl).zones);
@@ -132,6 +134,73 @@ public class ReportGameTests {
                     break outer;
                 }
         de.masbw.MaSbw.LOG.info(b.toString());
+        h.succeed();
+    }
+
+    /** Wie viel Stadt: Anteil der Stadt-Chunks auf 6 x 6 km und wie viele getrennte Städte (zusammenhängende Flächen). */
+    static void density(net.minecraft.server.level.ServerLevel sl) {
+        int n = 375, city = 0; // 375 x 375 Chunks = 6 x 6 km
+        boolean[][] c = new boolean[n][n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                if (c[i][j] = de.masbw.compat.Cities.lostCity(sl, 8000 + i * 16, 8000 + j * 16)) city++;
+        int blobs = 0, big = 0;
+        boolean[][] seen = new boolean[n][n];
+        java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) {
+                if (!c[i][j] || seen[i][j]) continue;
+                blobs++;
+                int size = 0;
+                q.add(new int[]{i, j});
+                seen[i][j] = true;
+                while (!q.isEmpty()) {
+                    int[] p = q.poll();
+                    size++;
+                    for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                        int a = p[0] + d[0], b = p[1] + d[1];
+                        if (a >= 0 && b >= 0 && a < n && b < n && c[a][b] && !seen[a][b]) {
+                            seen[a][b] = true;
+                            q.add(new int[]{a, b});
+                        }
+                    }
+                }
+                if (size >= 20) big++;
+            }
+        de.masbw.MaSbw.LOG.info(String.format("LC-DICHTE auf 6x6 km: %.1f %% Stadt, %d Städte (davon %d mit mindestens 20 Chunks)",
+                100.0 * city / (n * n), blobs, big));
+    }
+
+    /**
+     * Die Daten des Lagetischs einer gegründeten Basis (einige Gebäude stehen) nach run-gametest/menu.dat: daraus macht
+     * der Entwicklungs-Client mit -Pbilder Bildschirmfotos der Menüs (Bauen, Lage, Aufträge, Kaserne).
+     */
+    @GameTest(template = "range", timeoutTicks = 40, batch = "report_menu", required = false)
+    public static void menuSnapshot(GameTestHelper h) {
+        var sl = h.getLevel();
+        BlockPos origin = h.absolutePos(new BlockPos(0, 1, 0));
+        Object[] old = de.masbw.fob.FobManager.pretendBase(sl, origin, origin.getY() - 1);
+        var stages = de.masbw.fob.FobManager.testStages(sl);
+        java.util.List<String> added = new java.util.ArrayList<>();
+        for (String s : new String[]{"found", "motor_pool_1", "barracks_1", "depot_1", "defense_mg_1", "power_1"})
+            if (!stages.contains(s)) {
+                stages.add(s);
+                added.add(s);
+            }
+        var p = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Kommandeur"));
+        p.moveTo(origin.getX() + 95, origin.getY(), origin.getZ() + 45);
+        try {
+            var t = de.masbw.fob.FobManager.menuTag(p);
+            java.io.File f = new java.io.File(sl.getServer().getServerDirectory(), "menu.dat");
+            net.minecraft.nbt.NbtIo.writeCompressed(t, f);
+            de.masbw.MaSbw.LOG.info("Lagetisch-Daten geschrieben: {} ({} Gebäude, {} Aufträge)", f.getAbsolutePath(),
+                    t.getList("b", 10).size(), t.getCompound("missions").getList("offers", 10).size());
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        } finally {
+            stages.removeAll(added);
+            de.masbw.fob.FobManager.restoreBase(sl, old);
+        }
         h.succeed();
     }
 }

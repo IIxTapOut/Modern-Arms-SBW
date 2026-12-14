@@ -883,6 +883,11 @@ public final class FobManager {
 
     /** Opens (or refreshes) the build menu at the situation table for this player. */
     public static void openMenu(ServerPlayer p, BlockPos table) {
+        de.masbw.net.Net.sendToPlayer(p, new FobPayloads.Menu(table, menuTag(p)));
+    }
+
+    /** Alles, was der Lagetisch für diesen Spieler zeigt (auch für die Bildschirmfotos der Tests). */
+    public static CompoundTag menuTag(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
         Data d = data(level);
         FobPlan plan = FobPlan.get(level.getServer());
@@ -944,7 +949,7 @@ public final class FobManager {
             list.add(e);
         }
         t.put("b", list);
-        de.masbw.net.Net.sendToPlayer(p, new FobPayloads.Menu(table, t));
+        return t;
     }
 
     /** Who may change the attack settings at the table: the owner of a single-player world, or an operator. */
@@ -1345,6 +1350,11 @@ public final class FobManager {
         int n = 0;
         for (FobPlan.Building b : FobPlan.get(level.getServer()).buildings) if (d.stages.contains(b.id())) n++;
         return n;
+    }
+
+    /** Für Tests: die gebauten Stufen der Basis (die echte Liste, zum Hinzufügen und Entfernen). */
+    public static java.util.Collection<String> testStages(ServerLevel level) {
+        return data(level).stages;
     }
 
     /** For tests: turns the pretend base. */
