@@ -90,7 +90,7 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
 
 ## Block B: Basis und Fahrzeuge (Dateien: `fob/*` außer FobLayout-Darstellung, `tools/gen_fob.py`, `compat/Hidden.java`, `entity/SoldierEntity.java`)
 
-* [ ] **B1** Basisverteidigung lädt zu langsam nach. Besitzer saß im 30-mm-Flak (SBW HPJ-11, Station „Flugabwehr“ /
+* [x] **B1** Basisverteidigung lädt zu langsam nach. Besitzer saß im 30-mm-Flak (SBW HPJ-11, Station „Flugabwehr“ /
   „Nahbereichsschutz“): „lädt unglaublich langsam nach, einmal alle 2–3 Sekunden, und die Schüsse sind in einer halben
   Sekunde weg … ob die Basisverteidigung grundsätzlich deutlich schneller nachlädt oder vielleicht unendlich Munition hat“.
   * Ansehen: `fob/FobDefense.java` (wie Geschütze bestückt und nachgeladen werden), `FobAmmo` (Basisvorrat),
@@ -100,12 +100,20 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   * Wenn das SBW-Magazin selbst die Pause macht (Nachladezeit des Geschützes): per `propertyOverrideString` an diesem
     einen Fahrzeug verkürzen, nichts an SBW ändern.
   * Test: Station bauen, Ziel (Husk oder Fahrzeug-Attrappe), Schüsse über 10 Sekunden zählen.
-* [ ] **B2** MG-Schützen der Basisverteidigung folgen bei Rechtsklick. Besitzer: „die sollen immer fest auf ihrem Platz
+  * **Erledigt:** Ursache war die Munition, nicht SBW: Das HPJ-11 hat kein Magazin (1200 Schuss/min), die Basis legte
+    ihm 4 Granaten (Magazin 1 × `ARM_MAGS`) in den Laderaum und füllte alle 5 s nach. Jetzt `FobDefense.feedGuns`:
+    jede Viertelsekunde 64 Schuss je Munitionssorte, umsonst, solange das Geschütz Strom hat. Test
+    `baseGunsFireWithoutPause` (weit abseits, das HPJ-11 zielt 256 Blöcke weit): 119 Schuss in 10 s, die Pausen
+    macht nur noch die SBW-Rohrhitze.
+* [x] **B2** MG-Schützen der Basisverteidigung folgen bei Rechtsklick. Besitzer: „die sollen immer fest auf ihrem Platz
   bleiben und den verteidigen“.
   * Ansehen: wie die Besatzung der MG-Stellungen erzeugt wird (`FobDefense`/`FobGuards`, Stellungen in `plan.json`
     `defenses`) und `SoldierEntity.mobInteract` (Rechtsklick schaltet Folgen/Halten um).
   * Stellungsbesatzung (und Wachen auf Posten) dürfen per Rechtsklick nicht in Folgen wechseln, auch nicht per Funk.
   * Test: Besatzung anklicken, sie bleibt auf ihrem Platz.
+  * **Erledigt:** `SoldierEntity.onPost()` (Besatzung `garrison != 0` oder Wache mit `guardPost`): Rechtsklick mit
+    leerer Hand und mit Funkgerät wirkt nicht, Funkbefehle überspringen sie. Abziehen am Lagetisch (`FobGuards.recall`)
+    geht weiter. Test `postsStayPut`.
 * [ ] **B3** Fahrzeughalle ausmisten. Raus aus der Bauliste der Halle:
   * 5"/54 Mk42, 138,6 mm Mle1934, 130 mm/58 BL-132 (Schiffsgeschütze)
   * Tiny Speedboat
@@ -152,9 +160,15 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
     versetzen (dieselbe Platzwahl wie beim Bauen im Terminal), sonst auf den Abstellplatz davor.
   * Ansehen: `FobManager` (Job TERRAFORM/BUILD) und `VehicleWorkshop.vehiclesAt`/Spot-Wahl.
   * Test: Fahrzeug auf die Fläche stellen, Stufe bauen, Fahrzeug steht danach frei.
-* [ ] **B9** Kampftest `soldierbeatsmercenary` gelegentlich rot (Söldner mit Schrotflinte gewinnt). Entweder den Söldner
+* [x] **B9** Kampftest `soldierbeatsmercenary` gelegentlich rot (Söldner mit Schrotflinte gewinnt). Entweder den Söldner
   im Test eine feste Waffe tragen lassen, oder Söldner-Schrotflinten im Nahkampf schwächer (Söldnerschaden gilt
   schon); casual: Der Soldat soll gewinnen.
+  * **Erledigt:** Eigentliche Ursache: TaCZ rechnet die Ziehzeit in echten Millisekunden (PKM 1,17 s), der Testserver
+    läuft schneller als 20 TPS, der MG-Schütze stand im Test hunderte Ticks ohne gezogene Waffe. Der Test lässt jetzt
+    beide erst ziehen, der Söldner ist ein einfacher Schütze. Dazu fürs Spiel: Söldner-Schrotflinten 60 % des
+    Söldnerschadens (`MercenaryEntity.SHOTGUN_DAMAGE`), Söldner-Handgranaten mit `MERCENARY_DAMAGE` (vorher voll).
+  * **Achtung für alle Tests:** Tests laufen teils gleichzeitig nebeneinander. Was weit schießt (Geschütze, Mörser),
+    gehört weit weg von den anderen (siehe `baseGunsFireWithoutPause`), sonst trifft es fremde Testfiguren.
 
 ## Block C: Paket und Veröffentlichung (Dateien: `tools/modpack.py`, `tools/karte/*`, `tools/lostcities/*`, `gradle.properties`, `README.md`)
 
