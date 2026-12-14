@@ -8,7 +8,11 @@ Zombie-Ressourcenpaket einschaltet.
 Die Versionen stehen fest in gradle.properties (dieselben, mit denen das Addon getestet wird). Die Datei-Adressen und
 Prüfsummen holt das Skript von der Modrinth-API.
 
-Aufruf (macht ./gradlew modpack): tools/modpack.py <gradle.properties> <addon.jar> <tools/karte> <ziel.mrpack>
+Außerdem schreibt es pack/manifest.json: die Liste für Update.bat (Ein-Klick-Update im Profilordner). Das Addon selbst
+lädt Update.bat aus dem GitHub-Release v<Version>, die Skripte aus dem Repo beim selben Tag, alles andere von Modrinth.
+Dateien, die in früheren Fassungen dabei waren und jetzt fehlen, stehen unter "remove" (Update.bat löscht sie).
+
+Aufruf (macht ./gradlew modpack): tools/modpack.py <gradle.properties> <addon.jar> <tools/karte> <ziel.mrpack> <manifest.json>
 """
 import hashlib
 import json
@@ -16,6 +20,24 @@ import os
 import sys
 import urllib.request
 import zipfile
+
+REPO = "IIxTapOut/Modern-Arms-SBW"
+SHADER = "Complementary-Unbound.zip"
+# Shader-Voreinstellung: Profil "Mittel", etwas entsättigt (düsterer), weniger Dunst als üblich, keine Polarlichter
+SHADER_SETTINGS = """SHADOW_QUALITY=2
+shadowDistance=128.0
+WATER_REFLECT_QUALITY=2
+BLOCK_REFLECT_QUALITY=1
+LIGHTSHAFT_QUALI_DEFINE=1
+SSAO_QUALI_DEFINE=2
+FXAA_DEFINE=1
+DETAIL_QUALITY=2
+CLOUD_QUALITY=2
+T_SATURATION=0.80
+T_VIBRANCE=0.85
+ATM_FOG_MULT=0.65
+AURORA_CONDITION=0
+"""
 
 BOTH = {"client": "required", "server": "required"}
 CLIENT = {"client": "required", "server": "unsupported"}
@@ -65,9 +87,40 @@ ENTRIES = [
     ("jei_version", "mods", BOTH, None),
     ("mezzconfig_version", "mods", BOTH, None),
     ("distanthorizons_version", "mods", CLIENT, None),
+    ("complementary_unbound_version", "shaderpacks", CLIENT_OPT, SHADER),
     ("bliss_version", "shaderpacks", CLIENT_OPT, None),
     ("hysteria_version", "shaderpacks", CLIENT_OPT, None),
 ]
+
+
+def sha1(path):
+    h = hashlib.sha1()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def write_manifest(path, version, files, jar, karte):
+    """Liste für Update.bat. Was eine frühere Liste hatte und jetzt fehlt, kommt nach "remove"."""
+    tag = "v" + version
+    entries = [{"path": f["path"], "url": f["downloads"][0], "sha1": f["hashes"]["sha1"], "size": f["fileSize"]} for f in files]
+    entries.append({"path": "mods/" + os.path.basename(jar),
+                    "url": f"https://github.com/{REPO}/releases/download/{tag}/{os.path.basename(jar)}",
+                    "sha1": sha1(jar), "size": os.path.getsize(jar)})
+    for fn in sorted(os.listdir(karte)):
+        fp = os.path.join(karte, fn)
+        entries.append({"path": fn, "url": f"https://raw.githubusercontent.com/{REPO}/{tag}/tools/karte/{fn}",
+                        "sha1": sha1(fp), "size": os.path.getsize(fp)})
+    remove = set()
+    if os.path.exists(path):
+        old = json.load(open(path, encoding="utf-8"))
+        remove = set(old.get("remove", [])) | {e["path"] for e in old.get("files", [])}
+    now = {e["path"] for e in entries}
+    data = {"version": version, "files": entries, "remove": sorted(remove - now)}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1, ensure_ascii=False)
+        f.write("\n")
 
 
 def props(path):
@@ -87,7 +140,7 @@ def api(url):
 
 
 def main():
-    gp, jar, karte, out = sys.argv[1:5]
+    gp, jar, karte, out, manifest = sys.argv[1:6]
     p = props(gp)
     ids = [p[e[0]] for e in ENTRIES]
     versions = {v["id"]: v for v in api("https://api.modrinth.com/v2/versions?ids=" + urllib.request.quote(json.dumps(ids)))}
@@ -102,6 +155,7 @@ def main():
             "downloads": [f["url"]],
             "fileSize": f["size"],
         })
+    write_manifest(manifest, p["mod_version"], files, jar, karte)
     index = {
         "formatVersion": 1,
         "game": "minecraft",
@@ -118,6 +172,9 @@ def main():
         for fn in sorted(os.listdir(karte)):
             z.write(os.path.join(karte, fn), "overrides/" + fn)
         # das Zombie-Ressourcenpaket gleich eingeschaltet (nur in einem neuen Profil; Minecraft ergänzt den Rest)
+        # Shader Complementary Unbound gleich eingeschaltet, mit der Voreinstellung oben
+        z.writestr("overrides/config/oculus.properties", f"enableShaders=true\nshaderPack={SHADER}\n")
+        z.writestr(f"overrides/shaderpacks/{SHADER}.txt", SHADER_SETTINGS)
         # Bray's trägt die Formatnummer neuerer Versionen (läuft aber ab Format 10): als bestätigt eintragen, sonst wirft
         # 1.20.1 es beim Start wieder aus der Liste
         z.writestr("overrides/options.txt",

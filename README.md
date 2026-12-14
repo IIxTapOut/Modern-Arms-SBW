@@ -26,9 +26,15 @@ Minecraft **1.20.1** mit **Forge 47.4** (getestet mit 47.4.29).
 Modrinth App links auf **+** (Profil hinzufügen) → **Aus Datei importieren** → die `.mrpack` wählen. Die App legt ein
 neues Profil mit Forge 1.20.1 an und lädt alle Mods, die Shader und das Zombie-Ressourcenpaket selbst von Modrinth; das
 Addon und das Karten-Skript stecken im Paket. Danach im Profilordner (*Ordner öffnen*) `Mosslorn-holen.bat`
-doppelklicken: Es findet den `saves`-Ordner des Profils von selbst. Eine neue Version: neue `.mrpack` importieren
-(neues Profil) und den Ordner `saves` aus dem alten Profil mitnehmen, oder nur die neue `masbw-…jar` in den
-`mods`-Ordner des Profils legen (die alte löschen).
+doppelklicken: Es findet den `saves`-Ordner des Profils von selbst.
+
+**Ein-Klick-Update:** Im Profilordner liegt `Update.bat`. Spiel schließen, doppelklicken: Es holt die aktuelle Liste
+(`pack/manifest.json` hier im Repo) und lädt nur, was sich geändert hat. Das Addon kommt aus dem GitHub-Release der
+Version, die anderen Mods von Modrinth, jede Datei mit Prüfsumme. Was eine frühere Fassung mitgebracht hat und nicht
+mehr dazugehört, löscht es, auch alte `masbw-…jar`. Eigene Mods, Welten, Einstellungen und Shader-Einstellungen bleiben,
+wie sie sind. Wer will, trägt es in der Modrinth App beim Profil unter *Einstellungen → Launch hooks → Pre-launch* ein
+(`Update.bat leise`), dann läuft es vor jedem Start (nicht ausprobiert). Für ein Profil aus einem älteren Paket ohne
+`Update.bat`: die Datei einmal aus `tools/karte` hier im Repo in den Profilordner legen.
 
 | Im Modrinth-Paket | |
 |---|---|
@@ -37,8 +43,9 @@ doppelklicken: Es findet den `saves`-Ordner des Profils von selbst. Eine neue Ve
 | Zombies | Zombie Awareness (+ CoroUtil), The Hordes (+ Atlas Lib) |
 | Endzeit | The Lost Cities, Keerdm's Zombie Apocalypse Essentials (TaCZ), Immersive Weathering, Moonlight |
 | Aussehen | Entity Texture Features, Entity Model Features, Bray's Zombie Overhaul (Ressourcenpaket) |
-| Leistung, Komfort | FerriteCore, ModernFix, ImmediatelyFast, Entity Culling, Memory Leak Fix, BadOptimizations, JEI (+ MezzConfig), Distant Horizons |
-| Shader | Bliss, Hysteria |
+| Komfort | Xaero's Minimap, Corpse (beim Tod bleibt eine Leiche mit allen Sachen liegen) |
+| Leistung | FerriteCore, ModernFix, ImmediatelyFast, Entity Culling, Memory Leak Fix, BadOptimizations, JEI (+ MezzConfig), Distant Horizons |
+| Shader | **Complementary Unbound** (eingeschaltet), Bliss, Hysteria |
 
 Nicht dabei, obwohl im Profil *Modded Military*: Sinytra Connector, Forgified Fabric API und Continuity. Connector lädt
 Fabric-Mods in Forge; mit SBW, TaCZ und GeckoLib ist das ein häufiger Absturzgrund, und Continuity (verbundene
@@ -77,7 +84,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.9)
+## Was drin ist (Stand 0.10)
 
 ### Soldaten
 
@@ -131,6 +138,35 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 * Beute: TaCZ-Patronen passend zur Waffe, mal eine Granate, ein Medkit, Smaragde. Selten die Waffe selbst, dann als
   ganz normale TaCZ-Waffe ohne Abschwächung und ohne Reserve.
 
+### Söldnerposten
+
+Andere Überlebende draußen im Land: Lager aus HESCO-Wällen mit Stacheldraht davor, Drachenzähnen (SBW-Panzersperren)
+vor dem Tor, Sandsäcken, Wachturm mit Scheinwerfer, Unterständen aus Wellblech, Generator und Fässern mit Beute.
+
+* **Handelsposten** (zwei von drei): ein Händler und vier Wachen. Sie lassen dich und deine Soldaten in Ruhe und
+  halten sich die Zombies vom Leib; ihre Querschläger treffen dich nicht, deine Soldaten schießen nicht auf sie.
+  Rechtsklick auf den Händler öffnet den Handel:
+
+  | Er verkauft | für Smaragde | | Er kauft | gibt 1 Smaragd |
+  |---|---|---|---|---|
+  | 20 Schuss TaCZ-Munition (2 Kaliber) | 1 | | 24 verrottetes Fleisch | ✔ |
+  | Medkit | 4 | | 6 Eisenbarren | ✔ |
+  | Splittergranate, Rauchgranate | 2 | | 3 Goldbarren | ✔ |
+  | 4 Brot, 3 Steak | 1 | | 8 Schwarzpulver | ✔ |
+  | ein Aufsatz | 6 | | | |
+  | eine Pistole oder Langwaffe | 10 / 18 | | | |
+
+  Jeder Händler hat seine eigene Auswahl und füllt jeden Tag nach.
+* **Wer auf einen von ihnen schießt** (du oder deine Soldaten), macht den ganzen Posten zum Feind.
+* **Banditenlager** (einer von drei): sechs bis sieben Söldner (Offizier, MG-Schütze, Scharfschütze auf dem Turm,
+  Sanitäter, Schützen), feindlich, mit drei Mal so viel Beute in den vier Fässern.
+* **Wo:** 250 bis 600 Blöcke von dir, mindestens 500 Blöcke auseinander, höchstens zwei im Umkreis von 1200 Blöcken;
+  nie in einer Sperrzone oder Stadt, nicht näher als 350 Blöcke an der Basis und 250 an einem Außenposten. Gebaut wird
+  ein Posten erst, wenn du auf 112 Blöcke herankommst.
+* **Karte:** Auf 80 Blöcke hast du ihn entdeckt; dann steht er auf der Militärkarte (Handelsposten als bernsteinfarbenes
+  Zelt, Banditen als Söldnerlager). Sind alle tot, ist er geräumt.
+* Abschaltbar auf der Seite *Gegner* (`mercPosts`).
+
 ### Stützpunkt (Basis)
 
 Die Basis aus Modern Arms, umgebaut auf die Fahrzeuge von SBW und dem Vintage Vehicle Pack, SBW-Energie und
@@ -138,6 +174,8 @@ SBW-Geschütze.
 
 ![Die voll ausgebaute Basis](docs/img/basis_layout.png)
 
+* **Start:** Beim ersten Betreten einer Welt bekommst du den Stützpunkt-Planer, solange es noch keine Basis gibt
+  (craften geht auch: Papier, Karte, Eisenbarren, Kompass).
 * **Stützpunkt-Planer:** Stell dich dorthin, wo das Haupttor stehen soll, und schau in Richtung Basis. Ein Rechtsklick
   vermisst das Gelände und zeigt die Umrisse, ein zweiter Rechtsklick an derselben Stelle gründet die Basis.
   Schleichen + Rechtsklick bricht ab. Du hast eine Basis pro Welt. Gelände mit über 15 % Wasser wird abgelehnt.
@@ -326,6 +364,11 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   Google-Drive-Freigabe (etwa 550 MB) und entpackt sie in `saves/Mosslorn`. Fragt nach dem `saves`-Ordner: Enter nimmt
   den normalen Launcher, sonst den Ordner einer CurseForge- oder Prism-Instanz angeben. Der Distant-Horizons-Speicher
   und die Spielerdaten des Autors bleiben weg. Für `runClient` macht `./gradlew karteHolen` dasselbe.
+* **Start draußen:** Wer Mosslorn zum ersten Mal betritt und in der Stadt steht, wird hinausgebracht: auf trockenes
+  Land mindestens 1300 Blöcke von der Stadtmitte und 200 Blöcke von jeder Sperrzone und Lost-Cities-Stadt, mit Platz für
+  die Basis. Dort liegt dann auch der Weltspawn; eine Meldung sagt, in welcher Richtung die Stadt liegt.
+* **Befehle:** Die Karte hat Cheats aus. Beim ersten Start schaltet das Addon sie einmal ein (`/tp`, `/gamemode`); wie
+  sonst auch gelten sie für die Welt, nicht nur für eine Sitzung.
 * **Sperrzone:** Erkennt das Addon beim ersten Start die Karte (ihr Datenpaket `mosslorn_loot`), legt es Stadt, Brücken
   und das Wasser drumherum als Sperrzone fest, aus den Regionsdateien der Karte vermessen:
 
@@ -392,7 +435,8 @@ Weathering und Moonlight.
   Städte. `Mosslorn-holen.bat` schreibt dazu, wenn Lost Cities im Profil ist, in die Welt
   `serverconfig/lostcities-server.toml` mit dem Profil `tallbuildings` (das empfiehlt Keerdm). Ausprobiert auf der
   echten Karte: Lost Cities ist aktiv, die Karte wird als Sperrzone erkannt, weit draußen entstehen Stadt-Chunks.
-* **Neue Welten:** Beim Erstellen unter *Weitere Weltoptionen* den Knopf *Cities* drücken und ein Profil wählen.
+* **Neue Welten:** Unter *Welttyp* steht Lost Cities nicht. Beim Erstellen im Reiter *Mehr* den Knopf *Cities*
+  drücken und ein Profil wählen (`tallbuildings`, `wasteland`, …); ohne Profil entsteht eine normale Welt.
 * **Lost-Cities-Städte zählen wie die Stadt einer Karte:** keine Aufträge, Außenposten oder Basis darin (die Gebäude
   bleiben heil), dichtere Zombies, Stadtbeute in den Stadtkisten (`lostcitychest`) und U-Bahn-Kisten.
 * Die Basis also außerhalb einer Stadt planen; der Planer lehnt Flächen ab, die eine Stadt berühren.
@@ -401,7 +445,17 @@ Weathering und Moonlight.
 
 Optional, im Modrinth-Paket dabei: **Entity Texture Features** und **Entity Model Features** und das Ressourcenpaket
 **Bray's Zombie Overhaul**: Zombies sehen verschieden aus, je nach Zufall, Biom und Höhe. Das Paket ist im
-Modrinth-Profil gleich eingeschaltet (sonst *Optionen → Ressourcenpakete*).
+Modrinth-Profil gleich eingeschaltet (sonst *Optionen → Ressourcenpakete*). Es trägt die Formatnummer neuerer
+Minecraft-Versionen, läuft laut seiner eigenen Angabe aber ab Format 10 (1.20.1 ist 15): Die Warnung „für eine neuere
+Version“ mit *Ja* bestätigen, im Paket ist es schon als bestätigt eingetragen.
+
+**Shader:** Complementary Unbound, im Paket gleich eingeschaltet und voreingestellt: Profil *Mittel* (Schatten 128
+Blöcke weit, einfache Spiegelungen), Farben auf 80 % entsättigt (Vibranz 85 %), Dunst auf 65 %, keine Polarlichter.
+Düsterer als Vanilla, aber nachts und im Nebel bleibt die Sicht gut, und es läuft deutlich leichter als Bliss.
+Ändern unter *Optionen → Grafik → Shader-Pakete → Einstellungen*.
+
+**Minikarte:** Xaero's Minimap oben in der Ecke, passend zur Weltkarte von Xaero (die das Vintage Vehicle Pack ohnehin
+braucht). **Corpse:** Beim Tod bleibt eine Leiche mit all deinen Sachen liegen, statt dass alles verstreut wird.
 
 **Keine Baby-Zombies:** Das Addon macht jeden Zombie erwachsen (auch Wüstenzombies und Ertrunkene, auch die schon da
 sind); einstellbar auf der Seite *Gegner* (`babyZombies`).
@@ -459,6 +513,9 @@ zu Zombies; ein Zombie, der in der Basis zur Welt käme, steht hinter dem Rand; 
 nicht.
 Trupp: Funkgerät nimmt auf und entlässt, Befehle nur an den Trupp; drei Soldaten folgen in Formation (nicht auf einem
 Haufen, Rückendeckung hinten); *Nur erwidern* lässt einen Zombie in 11 Blöcken in Ruhe, *Feuer frei* nicht.
+Söldnerposten: Handelsposten mit HESCO-Wall, Drachenzähnen und fünf Mann, der Händler handelt gegen Smaragde; friedlich
+gegenüber Soldaten, nach einem Schuss feindlich; Banditen greifen an; Posten entstehen 250 bis 600 Blöcke entfernt, nicht
+zu dicht. Stacheldraht sticht. Start: Planer einmal, Mosslorn draußen mit Befehlen.
 Aufmunitionieren füllt auch die MGs mit Gewehr- und schwerer Munition (ZTZ-99A, LAV-150, Bradley). Das Zubehör der
 ausgeblendeten Waffen ist weg, Fahrzeugmunition bleibt. `inventar.txt` im Testordner listet jeden Gegenstand von SBW,
 Vintage Vehicle Pack und TaCZ mit ausgeblendet, Kreativinventar und Rezepten, dazu Fahrzeug-Zutaten ohne Rezept.
