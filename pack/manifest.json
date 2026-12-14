@@ -1,0 +1,270 @@
+{
+ "version": "0.10.0",
+ "files": [
+  {
+   "path": "mods/superbwarfare-0.8.9-final-mc1.20.1-6effe4385-all.jar",
+   "url": "https://cdn.modrinth.com/data/Cd3DYqzn/versions/LAITrju0/superbwarfare-0.8.9-final-mc1.20.1-6effe4385-all.jar",
+   "sha1": "3869bd1b156a8eb4db3e1b655ca4705f77be2558",
+   "size": 31691008
+  },
+  {
+   "path": "mods/vvp-alpha-beta-1.20.1-0.2.1.jar",
+   "url": "https://cdn.modrinth.com/data/ScHJEcrM/versions/tY4CHyPC/vvp-alpha-beta-1.20.1-0.2.1.jar",
+   "sha1": "330790d70c2e7ee0c114e729b53759f6bbfb8e15",
+   "size": 26689077
+  },
+  {
+   "path": "mods/tacz-forge-1.20.1-1.2.0-hotfix2.jar",
+   "url": "https://cdn.modrinth.com/data/SzzJttH8/versions/AZ6eoM0j/tacz-forge-1.20.1-1.2.0-hotfix2.jar",
+   "sha1": "8a92d49ebb38c53eb463a1662997e33e886c7d01",
+   "size": 68743903
+  },
+  {
+   "path": "mods/kotlinforforge-4.13.0-all.jar",
+   "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/mgARHmaN/kotlinforforge-4.13.0-all.jar",
+   "sha1": "f751c96d858698ddf944cdf45badd0065ddf7e8d",
+   "size": 8131545
+  },
+  {
+   "path": "mods/curios-forge-5.14.1+1.20.1.jar",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/IPQlZkz1/curios-forge-5.14.1%2B1.20.1.jar",
+   "sha1": "452175b95ad3db6ff58bb8968f6bf7a9d1e0f480",
+   "size": 398066
+  },
+  {
+   "path": "mods/geckolib-forge-1.20.1-4.8.4.jar",
+   "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/aC5KMoNg/geckolib-forge-1.20.1-4.8.4.jar",
+   "sha1": "50e1407869ef0e909e3bdda9328b8bd7db03fdc0",
+   "size": 1038209
+  },
+  {
+   "path": "mods/snassets_particles-1.0.1.jar",
+   "url": "https://cdn.modrinth.com/data/3w6lq0GG/versions/LyEE9aSZ/snassets_particles-1.0.1.jar",
+   "sha1": "39d5fedd9a921e71b1e1654065a080eece50a7ab",
+   "size": 575663
+  },
+  {
+   "path": "mods/xaeroworldmap-forge-1.20.1-1.47.0.jar",
+   "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/KtEupJvB/xaeroworldmap-forge-1.20.1-1.47.0.jar",
+   "sha1": "6715c1d3758a3805589d82c41dc581537fe185cd",
+   "size": 1429424
+  },
+  {
+   "path": "mods/Patchouli-1.20.1-85-FORGE.jar",
+   "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/94dtOLgZ/Patchouli-1.20.1-85-FORGE.jar",
+   "sha1": "d4614507d6e4c7cb464bba5eca891978272062ef",
+   "size": 642732
+  },
+  {
+   "path": "mods/cloth-config-11.1.165-forge.jar",
+   "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/XDxq18VI/cloth-config-11.1.165-forge.jar",
+   "sha1": "9649282f21d2c8c5a9b7be819b42a68f16fb4194",
+   "size": 1182234
+  },
+  {
+   "path": "mods/player-animation-lib-forge-1.0.2-rc1+1.20.jar",
+   "url": "https://cdn.modrinth.com/data/gedNE4y2/versions/xe2EVE6q/player-animation-lib-forge-1.0.2-rc1%2B1.20.jar",
+   "sha1": "16808f94a41d45d8e986b4e4ea6b02ba57fa058a",
+   "size": 181437
+  },
+  {
+   "path": "mods/embeddium-0.3.31+mc1.20.1.jar",
+   "url": "https://cdn.modrinth.com/data/sk9rgfiA/versions/UTbfe5d1/embeddium-0.3.31%2Bmc1.20.1.jar",
+   "sha1": "bb2fa8f3e493af16af9160d049f96c614a1faf2f",
+   "size": 1320675
+  },
+  {
+   "path": "mods/oculus-mc1.20.1-1.8.0.jar",
+   "url": "https://cdn.modrinth.com/data/GchcoXML/versions/iQ1SwGc3/oculus-mc1.20.1-1.8.0.jar",
+   "sha1": "984f774e71790deaec674c7587bd24e0711871b2",
+   "size": 2851119
+  },
+  {
+   "path": "mods/zombieawareness-1.20.1-1.13.1.jar",
+   "url": "https://cdn.modrinth.com/data/mMTOWOaA/versions/vmo9rLxO/zombieawareness-1.20.1-1.13.1.jar",
+   "sha1": "173c30c8918da57be9398b3687ea19a81455c2c1",
+   "size": 291139
+  },
+  {
+   "path": "mods/coroutil-forge-1.20.1-1.3.7.jar",
+   "url": "https://cdn.modrinth.com/data/rLLJ1OZM/versions/6rPDKAT8/coroutil-forge-1.20.1-1.3.7.jar",
+   "sha1": "7f5f0b62a638b6053c95919cbe8c2bea2e0c93d0",
+   "size": 64187
+  },
+  {
+   "path": "mods/The-Hordes-1.20.1-1.6.3j-all.jar",
+   "url": "https://cdn.modrinth.com/data/O3HDffUR/versions/kA9W8haO/The-Hordes-1.20.1-1.6.3j-all.jar",
+   "sha1": "1baf5218423c030337953650b2415ca34aa3933b",
+   "size": 619633
+  },
+  {
+   "path": "mods/Atlas Lib-1.20.1-1.1.12.jar",
+   "url": "https://cdn.modrinth.com/data/G6VHtQr4/versions/PKJi0BrP/Atlas%20Lib-1.20.1-1.1.12.jar",
+   "sha1": "17534bfd6878afc2da5d990fe6fc348b2606530c",
+   "size": 124436
+  },
+  {
+   "path": "mods/lostcities-1.20-7.5.10.jar",
+   "url": "https://cdn.modrinth.com/data/8VDCUS3b/versions/uCXKEQFe/lostcities-1.20-7.5.10.jar",
+   "sha1": "1cdffc11fe49e828b644276547caaaa060bcf054",
+   "size": 1553056
+  },
+  {
+   "path": "mods/immersive_weathering-1.20.1-2.0.5-forge.jar",
+   "url": "https://cdn.modrinth.com/data/jkskOO9i/versions/Fl2lADP9/immersive_weathering-1.20.1-2.0.5-forge.jar",
+   "sha1": "d89ad3793ffb97df27f415ac6cc07c61460dd9f3",
+   "size": 2269048
+  },
+  {
+   "path": "mods/moonlight-1.20-2.16.39-forge.jar",
+   "url": "https://cdn.modrinth.com/data/twkfQtEc/versions/rF6052yd/moonlight-1.20-2.16.39-forge.jar",
+   "sha1": "12405de298c0d6c8ba53effdc5c8f28edee3aadc",
+   "size": 1423451
+  },
+  {
+   "path": "mods/Keerdm Zombie Apocalypse Essentials (TACZ) 1.4.jar",
+   "url": "https://cdn.modrinth.com/data/3fQsJ7YN/versions/rL9Eu5oo/Keerdm%20Zombie%20Apocalypse%20Essentials%20%28TACZ%29%201.4.jar",
+   "sha1": "8cc0c7b9ae920428f3a00cec10455781613ffacc",
+   "size": 241869
+  },
+  {
+   "path": "mods/entity_texture_features-7.2.9-1.20.1-forge.jar",
+   "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/yls43rF8/entity_texture_features-7.2.9-1.20.1-forge.jar",
+   "sha1": "c5b919fcd5fff1ef5aa9e83d0a8824c24332a81a",
+   "size": 1012373
+  },
+  {
+   "path": "mods/entity_model_features-3.3.16-1.20.1-forge.jar",
+   "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/iFX8r3e5/entity_model_features-3.3.16-1.20.1-forge.jar",
+   "sha1": "069b346e61ec478dcbe7265ab224016f18478ac8",
+   "size": 861615
+  },
+  {
+   "path": "resourcepacks/Brays-Zombie-Overhaul.zip",
+   "url": "https://cdn.modrinth.com/data/5cgIzEsV/versions/YLttPsfB/%C2%A76Bray%27s%20Zombie%20Overhaul%20v1.4.zip",
+   "sha1": "e6adf09935175f325bf95552af9480f33972081d",
+   "size": 258598
+  },
+  {
+   "path": "mods/xaerominimap-forge-1.20.1-26.6.0.jar",
+   "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/dB6E0CY9/xaerominimap-forge-1.20.1-26.6.0.jar",
+   "sha1": "ee73886f2f5f27bf28cffa7cc8f2b9b4540df2aa",
+   "size": 2196194
+  },
+  {
+   "path": "mods/corpse-forge-1.20.1-1.0.23.jar",
+   "url": "https://cdn.modrinth.com/data/WrpuIfhw/versions/7fc0hJN6/corpse-forge-1.20.1-1.0.23.jar",
+   "sha1": "78a776f057588a84a86c57dbe376b9b26f69f2c4",
+   "size": 245643
+  },
+  {
+   "path": "mods/Chunky-1.3.146.jar",
+   "url": "https://cdn.modrinth.com/data/fALzjamp/versions/4FTDk9wv/Chunky-1.3.146.jar",
+   "sha1": "0b782d12b4ac3b03a94c28f32e9b2d5587d1dd50",
+   "size": 341451
+  },
+  {
+   "path": "mods/ferritecore-6.0.1-forge.jar",
+   "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/DG5Fn9Sz/ferritecore-6.0.1-forge.jar",
+   "sha1": "417fb6ce8f52abf40bd9d0390371790f9576f8ba",
+   "size": 123034
+  },
+  {
+   "path": "mods/modernfix-forge-5.28.9+mc1.20.1.jar",
+   "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/bN1zN6sT/modernfix-forge-5.28.9%2Bmc1.20.1.jar",
+   "sha1": "3bc9424f39067142bea6852c33cd6e88d8e9adf9",
+   "size": 1045690
+  },
+  {
+   "path": "mods/ImmediatelyFast-Forge-1.5.5+1.20.4.jar",
+   "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/rvsLEEZU/ImmediatelyFast-Forge-1.5.5%2B1.20.4.jar",
+   "sha1": "9eacd407b7dea636d375dc47335d92f616484ea2",
+   "size": 532063
+  },
+  {
+   "path": "mods/entityculling-forge-1.12.3-mc1.20.1.jar",
+   "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/cpYS7AdN/entityculling-forge-1.12.3-mc1.20.1.jar",
+   "sha1": "07642eb0a0ad168c1299bf33ca41a8f044d9f42e",
+   "size": 1532642
+  },
+  {
+   "path": "mods/memoryleakfix-forge-1.17+-1.1.5.jar",
+   "url": "https://cdn.modrinth.com/data/NRjRiSSD/versions/3w0IxNtk/memoryleakfix-forge-1.17%2B-1.1.5.jar",
+   "sha1": "9f60142dd94631800386a16a4ad70ad9e84cd78a",
+   "size": 227925
+  },
+  {
+   "path": "mods/BadOptimizations-3.0.1-1.20.1.jar",
+   "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/o0bSalN4/BadOptimizations-3.0.1-1.20.1.jar",
+   "sha1": "959ca433a73c221422109a0dd02fd0a6ec75fd3a",
+   "size": 444649
+  },
+  {
+   "path": "mods/jei-1.20.1-forge-15.75.0.244.jar",
+   "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/8v3RFqan/jei-1.20.1-forge-15.75.0.244.jar",
+   "sha1": "b937806f542099faf1b8df9b88ab425158a55183",
+   "size": 6629966
+  },
+  {
+   "path": "mods/mezz_config-1.20.1-forge-0.7.3.jar",
+   "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/eqVRAF1i/mezz_config-1.20.1-forge-0.7.3.jar",
+   "sha1": "343f826f385ba3b2cddf77a4ecff964dc142fc9b",
+   "size": 387068
+  },
+  {
+   "path": "mods/DistantHorizons-3.4.1-1.20.1-fabric-forge.jar",
+   "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/OyenP0BB/DistantHorizons-3.4.1-1.20.1-fabric-forge.jar",
+   "sha1": "b823027f82f214f7abd3de422923cb7cfd6ec2a3",
+   "size": 29585742
+  },
+  {
+   "path": "shaderpacks/Complementary-Unbound.zip",
+   "url": "https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip",
+   "sha1": "25b3b06a6101c1e401e1d4074beaa9b23fe77cc5",
+   "size": 567670
+  },
+  {
+   "path": "shaderpacks/Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip",
+   "url": "https://cdn.modrinth.com/data/ZvMtQlho/versions/kC2Y8q1P/Bliss_v2.1.2_%28Chocapic13_Shaders_edit%29.zip",
+   "sha1": "ded6c8a98305f8aff90ef781e7585b33b8452cfd",
+   "size": 1791406
+  },
+  {
+   "path": "shaderpacks/Hysteria-Shaders-Universal-v1.2.1.zip",
+   "url": "https://cdn.modrinth.com/data/iHC8BZn4/versions/u7oNAXa5/Hysteria-Shaders-Universal-v1.2.1.zip",
+   "sha1": "9831e55480e806139b316701abfbecab517fdc95",
+   "size": 1578052
+  },
+  {
+   "path": "mods/masbw-0.10.0.jar",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/mods/masbw-0.10.0.jar",
+   "sha1": "755123c1e8c779a28e4d0b0c01e438eb803d2d7a",
+   "size": 3362537
+  },
+  {
+   "path": "Mosslorn-holen.bat",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/Mosslorn-holen.bat",
+   "sha1": "d7d2b1acd0b6c53eaddc0195906baaaccf406400",
+   "size": 203
+  },
+  {
+   "path": "Mosslorn-holen.ps1",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/Mosslorn-holen.ps1",
+   "sha1": "90de20e3ca1a680d5a1d6cd675f8d6c222f4189f",
+   "size": 5978
+  },
+  {
+   "path": "Update.bat",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/Update.bat",
+   "sha1": "04b05ec00659f78e2c2526a8a4dbb06d74f615d3",
+   "size": 979
+  },
+  {
+   "path": "config/lostcities/profiles/endzeit.json",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/config/lostcities/profiles/endzeit.json",
+   "sha1": "d30f4b3cc653f6dd21f01f34b572a659b9a1a9a2",
+   "size": 5325
+  }
+ ],
+ "remove": []
+}

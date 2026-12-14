@@ -8,15 +8,18 @@ nur das Addon (es liegt nicht auf Modrinth), das Skript für die Karte Mosslorn,
 Die Versionen stehen fest in gradle.properties (dieselben, mit denen das Addon getestet wird). Die Datei-Adressen und
 Prüfsummen holt das Skript von der Modrinth-API.
 
-Außerdem schreibt es pack/manifest.json: die Liste für Update.bat (Ein-Klick-Update im Profilordner). Das Addon selbst
-lädt Update.bat aus dem GitHub-Release v<Version>, die Skripte aus dem Repo beim selben Tag, alles andere von Modrinth.
-Dateien, die in früheren Fassungen dabei waren und jetzt fehlen, stehen unter "remove" (Update.bat löscht sie).
+Außerdem schreibt es pack/manifest.json: die Liste für Update.bat (Ein-Klick-Update im Profilordner). Das Addon, die
+Skripte und die Lost-Cities-Profile legt es nach pack/dateien (kommt mit ins Repo, kein GitHub-Release nötig); Update.bat
+lädt sie von dort über raw.githubusercontent.com (Zweig main), alles andere von Modrinth. Manifest und pack/dateien
+entstehen zusammen und werden zusammen committet, deshalb passen die Prüfsummen immer. Dateien, die in früheren
+Fassungen dabei waren und jetzt fehlen, stehen unter "remove" (Update.bat löscht sie).
 
 Aufruf (macht ./gradlew modpack): tools/modpack.py <gradle.properties> <addon.jar> <tools/karte> <ziel.mrpack> <manifest.json>
 """
 import hashlib
 import json
 import os
+import shutil
 import sys
 import urllib.request
 import zipfile
@@ -113,20 +116,20 @@ def lc_files(karte):
 
 
 def write_manifest(path, version, files, jar, karte):
-    """Liste für Update.bat. Was eine frühere Liste hatte und jetzt fehlt, kommt nach "remove"."""
-    tag = "v" + version
+    """Liste für Update.bat. Eigene Dateien kommen nach pack/dateien. Was eine frühere Liste hatte und jetzt fehlt, kommt
+    nach "remove"."""
     entries = [{"path": f["path"], "url": f["downloads"][0], "sha1": f["hashes"]["sha1"], "size": f["fileSize"]} for f in files]
-    entries.append({"path": "mods/" + os.path.basename(jar),
-                    "url": f"https://github.com/{REPO}/releases/download/{tag}/{os.path.basename(jar)}",
-                    "sha1": sha1(jar), "size": os.path.getsize(jar)})
-    for fn in sorted(os.listdir(karte)):
-        fp = os.path.join(karte, fn)
-        entries.append({"path": fn, "url": f"https://raw.githubusercontent.com/{REPO}/{tag}/tools/karte/{fn}",
-                        "sha1": sha1(fp), "size": os.path.getsize(fp)})
-    for fp in lc_files(karte):
-        fn = os.path.basename(fp)
-        entries.append({"path": f"{LC_PROFILES}/{fn}", "url": f"https://raw.githubusercontent.com/{REPO}/{tag}/tools/lostcities/{fn}",
-                        "sha1": sha1(fp), "size": os.path.getsize(fp)})
+    own = [("mods/" + os.path.basename(jar), jar)]
+    own += [(fn, os.path.join(karte, fn)) for fn in sorted(os.listdir(karte))]
+    own += [(f"{LC_PROFILES}/{os.path.basename(fp)}", fp) for fp in lc_files(karte)]
+    dateien = os.path.join(os.path.dirname(os.path.abspath(path)), "dateien")
+    shutil.rmtree(dateien, ignore_errors=True)
+    for rel, src in own:
+        dst = os.path.join(dateien, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst)
+        entries.append({"path": rel, "url": f"https://raw.githubusercontent.com/{REPO}/main/pack/dateien/{rel}",
+                        "sha1": sha1(src), "size": os.path.getsize(src)})
     remove = set()
     if os.path.exists(path):
         old = json.load(open(path, encoding="utf-8"))

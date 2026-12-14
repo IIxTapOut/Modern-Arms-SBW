@@ -301,6 +301,7 @@ tasks.register('modpack', Exec) {
     inputs.dir 'tools/karte'
     inputs.dir 'tools/lostcities'
     outputs.files ziel, 'pack/manifest.json'
+    outputs.dir 'pack/dateien'
     doFirst {
         commandLine 'python3', 'tools/modpack.py', file('gradle.properties').path, jar.get().path, file('tools/karte').path,
                 ziel.get().asFile.path, file('pack/manifest.json').path
