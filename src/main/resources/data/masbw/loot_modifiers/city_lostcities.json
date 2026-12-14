@@ -1,0 +1,10 @@
+{
+  "type": "masbw:city_loot",
+  "theme": "city",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "lostcities:chests/lostcitychest"
+    }
+  ]
+}

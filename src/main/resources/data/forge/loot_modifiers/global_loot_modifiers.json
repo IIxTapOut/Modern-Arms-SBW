@@ -11,6 +11,8 @@
     "masbw:city_bathroom",
     "masbw:city_car",
     "masbw:city_books",
-    "masbw:city_mega"
+    "masbw:city_mega",
+    "masbw:city_lostcities",
+    "masbw:city_lostcities_rail"
   ]
 }

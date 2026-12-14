@@ -86,9 +86,17 @@ public final class Sperrzonen extends SavedData {
     }
 
     /** Liegt der Punkt (mit so viel Abstand drumherum) in einer Sperrzone? Nur in der Oberwelt. */
+    /**
+     * Liegt der Punkt (mit Abstand) in einer Sperrzone? Städte von The Lost Cities zählen mit: geprüft werden der Punkt
+     * und die vier Ecken im Abstand.
+     */
     public static boolean blocked(ServerLevel level, int x, int z, int margin) {
         if (level.dimension() != Level.OVERWORLD) return false;
         for (Zone zone : get(level).zones) if (zone.contains(x, z, margin)) return true;
+        if (de.masbw.compat.Cities.lostCity(level, x, z)) return true;
+        if (margin > 0)
+            for (int[] c : new int[][]{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}})
+                if (de.masbw.compat.Cities.lostCity(level, x + c[0] * margin, z + c[1] * margin)) return true;
         return false;
     }
 
@@ -97,6 +105,11 @@ public final class Sperrzonen extends SavedData {
         if (level.dimension() != Level.OVERWORLD) return false;
         for (Zone zone : get(level).zones)
             if (zone.overlaps(Math.min(ax1, ax2), Math.min(az1, az2), Math.max(ax1, ax2), Math.max(az1, az2))) return true;
+        // Lost Cities: jeden Chunk der Fläche fragen
+        if (de.masbw.compat.Cities.lostCitiesActive(level))
+            for (int x = Math.min(ax1, ax2); x <= Math.max(ax1, ax2); x += 16)
+                for (int z = Math.min(az1, az2); z <= Math.max(az1, az2); z += 16)
+                    if (de.masbw.compat.Cities.lostCity(level, x, z)) return true;
         return false;
     }
 

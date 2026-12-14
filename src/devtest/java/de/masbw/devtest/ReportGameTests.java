@@ -98,4 +98,40 @@ public class ReportGameTests {
         }
         h.succeed();
     }
+
+    /** Bericht: erzeugt Lost Cities in dieser Welt Städte, und wo? (für die Mosslorn-Probe mit Lost Cities) */
+    @GameTest(template = "range", timeoutTicks = 400, batch = "report_lc", required = false)
+    public static void lostCitiesReport(GameTestHelper h) {
+        var sl = h.getLevel();
+        StringBuilder b = new StringBuilder("LC-BERICHT aktiv=" + de.masbw.compat.Cities.lostCitiesActive(sl)
+                + " Sperrzonen=" + de.masbw.world.Sperrzonen.get(sl).zones);
+        for (int[] c : new int[][]{{0, 0}, {212, 199}, {3000, 3000}, {-3000, 0}, {2000, -2500}}) {
+            int city = 0, n = 0;
+            for (int dx = -160; dx <= 160; dx += 16)
+                for (int dz = -160; dz <= 160; dz += 16) {
+                    n++;
+                    if (de.masbw.compat.Cities.lostCity(sl, c[0] + dx, c[1] + dz)) city++;
+                }
+            b.append(String.format(" | um %d,%d: %d von %d Chunks Stadt, gesperrt %s", c[0], c[1], city, n,
+                    de.masbw.world.Sperrzonen.blocked(sl, c[0], c[1], 0)));
+        }
+        // einen Stadt-Chunk weit draußen wirklich erzeugen und schauen, ob dort Gebäude stehen
+        outer:
+        for (int x = 3000; x < 4000; x += 16)
+            for (int z = 3000; z < 3200; z += 16)
+                if (de.masbw.compat.Cities.lostCity(sl, x, z)) {
+                    var ch = sl.getChunk(x >> 4, z >> 4);
+                    int built = 0;
+                    for (int y = sl.getSeaLevel(); y < sl.getSeaLevel() + 60; y++)
+                        for (int i = 0; i < 16; i++) {
+                            var st = ch.getBlockState(new net.minecraft.core.BlockPos(x + i, y, z + i));
+                            String id = BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+                            if (id.contains("brick") || id.contains("glass") || id.contains("concrete") || id.contains("planks") || id.contains("stone_brick")) built++;
+                        }
+                    b.append(String.format(" | Stadt-Chunk %d,%d erzeugt: %d Gebäudeblöcke auf der Diagonale", x, z, built));
+                    break outer;
+                }
+        de.masbw.MaSbw.LOG.info(b.toString());
+        h.succeed();
+    }
 }
