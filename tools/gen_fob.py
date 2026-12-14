@@ -8,7 +8,7 @@ levels the ground and lays the pieces block by block, bottom layer first.
 
 Real FOBs are the model: a chain-link fence with a barbed-wire outrigger and concertina rolls in front of it,
 HESCO barriers and sandbagged fighting positions, timber guard towers with corrugated roofs, an entry control
-point with a chicane and a drop arm, plywood "SEA huts" with low-pitched metal roofs.
+point with a drop arm (no chicane, the road stays free for tanks), plywood "SEA huts" with low-pitched metal roofs.
 """
 import gzip, json, math, os, random, sys
 
@@ -415,15 +415,10 @@ ECP_BOOTH = (GATE_X + 5, FENCE['z0'] + 6)   # x0, z0 of the guard booth at the e
 
 
 def core_ecp():
-    """Entry control point inside the main gate: a chicane of concrete barriers, the guard booth with a sandbagged
-    front, the drop arm, STOP signs, lights."""
+    """Entry control point inside the main gate: the guard booth with a sandbagged front, the drop arm, STOP signs,
+    lights. No chicane on the road: tanks have to get through."""
     p = Piece('core_ecp', 5)
     za = FENCE['z0']
-    # chicane: barrier rows from alternate sides narrow the road to five blocks
-    for x in range(GATE_X - 3, GATE_X - 1):
-        p.set(x, 0, za + 3, 'andesite_wall')
-    for x in range(GATE_X + 2, GATE_X + 4):
-        p.set(x, 0, za + 6, 'andesite_wall')
     # guard booth: a small concrete hut with windows all round, sandbags in front, a flat roof
     bx0, bz0 = ECP_BOOTH
     concrete_building(p, bx0, bz0, bx0 + 3, bz0 + 3, 3)
@@ -599,8 +594,9 @@ def hq(level=1):
     win = [(x, y, z) for x in (hx0 + 3, hx0 + 7, hx0 + 11) for z in (hz0, hz1) for y in (1, 2)]
     top = concrete_building(p, hx0, hz0, hx1, hz1, 4, win, [(hx0 + 4, cz), (cx, cz), (hx1 - 4, cz)])
     steel_door(p, hx0, hz0 + 6, 'west')
-    # blast wall: T-walls in front of the door, open at both ends
-    t_wall_row(p, hx0 - 3, hz0 + 3, hx0 - 3, hz0 + 9)
+    # blast wall: three T-walls two blocks in front of the door, walk round them on either side (the longer row used to
+    # stand right behind the gap in the HESCO and shut the way in)
+    t_wall_row(p, hx0 - 2, hz0 + 5, hx0 - 2, hz0 + 7)
     for x, z in ((hx0 + 5, hz0 + 2), (hx1 - 5, hz1 - 2)):
         roof_unit(p, x, top + 1, z)
     # inside: the situation table in the middle, desks with screens along the long walls, the drone terminal
@@ -2756,7 +2752,7 @@ def power(level=1):
 # ------------------------------------------------------------------ east annex: shooting range and refinery
 EAST_GATE = (33, 37)                   # the cross road runs out through the camp's east fence here
 # battle stations on alarm (FobAlarm), after the guard posts: inside the fighting positions on the sides and at the back,
-# a line behind the main gate either side of the chicane
+# a line behind the main gate either side of the road
 STATIONS = [[FENCE['x0'] + 2, 0, z] for z in (22, 60)] + [[FENCE['x1'] - 2, 0, z] for z in (22, 60)] + \
            [[x, 0, FENCE['z1'] - 2] for x in (60, 130)] + \
            [[GATE_X + dx, 0, FENCE['z0'] + 10] for dx in (-9, -6, 9, 12)]

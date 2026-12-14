@@ -52,6 +52,51 @@ public class FobGameTests {
         h.succeed();
     }
 
+    /** Feste Blöcke (in Kniehöhe oder Kopfhöhe) eines Stücks, als Plan-Koordinaten x,z. */
+    private static java.util.Set<Long> solid(FobPiece p) {
+        java.util.Set<Long> out = new java.util.HashSet<>();
+        for (int i = 0; i < p.blocks.length; i += 4)
+            if ((p.blocks[i + 1] == 0 || p.blocks[i + 1] == 1) && p.palette[p.blocks[i + 3]].blocksMotion())
+                out.add(((long) p.blocks[i] << 32) | (p.blocks[i + 2] & 0xffffffffL));
+        return out;
+    }
+
+    /**
+     * Die Hauptstraße hinter dem Tor ist frei (keine Schikane mehr: Panzer müssen durch), und zur Tür des Gefechtsstands
+     * kommt man von der Straße aus zu Fuß (früher stand die Splitterschutzwand direkt hinter der Lücke im HESCO-Wall).
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_plan")
+    public static void roadAndHqDoorAreOpen(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        FobPlan plan = FobPlan.get(server);
+        var ecp = solid(FobPiece.get(server, "core_ecp"));
+        for (int x = plan.gateX - 3; x <= plan.gateX + 3; x++)
+            for (int z = 0; z <= 16; z++)
+                h.assertFalse(ecp.contains(((long) x << 32) | z), "Hindernis auf der Hauptstraße bei " + x + "," + z);
+        var hq = solid(FobPiece.get(server, "hq_1"));
+        int[] r = plan.plots.get("hq");
+        int x0 = r[0] - 2, z0 = r[1] - 2, x1 = r[2] + 2, z1 = r[3] + 2;
+        // Breitensuche von der Straße vor dem Hof (Westen) bis vor die Tür (Westwand des Gebäudes, x0+5, z0+10)
+        int sx = r[0] - 1, sz = r[1] + 10, tx = r[0] + 4, tz = r[1] + 10;
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+        q.add(new int[]{sx, sz});
+        seen.add(((long) sx << 32) | sz);
+        boolean found = false;
+        while (!q.isEmpty() && !found) {
+            int[] c = q.poll();
+            if (c[0] == tx && c[1] == tz) found = true;
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + d[0], z = c[1] + d[1];
+                long k = ((long) x << 32) | (z & 0xffffffffL);
+                if (x < x0 || z < z0 || x > x1 || z > z1 || hq.contains(k) || !seen.add(k)) continue;
+                q.add(new int[]{x, z});
+            }
+        }
+        h.assertTrue(found, "Weg zur Tür des Gefechtsstands");
+        h.succeed();
+    }
+
     /**
      * Die Basis kommt auf die Höhe, auf der man beim Vermessen steht, auch wenn das weit unter dem Meeresspiegel liegt
      * (flache Welt: Boden bei -61, Meeresspiegel 63). Früher wurde sie auf Meereshöhe gehoben: ein riesiges Plateau.
