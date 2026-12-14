@@ -875,5 +875,11 @@
   "message.masbw.lazarett.back_hq": "%s ist wieder fit und wartet im Gefechtsstand.",
   "message.masbw.lazarett.back": "%s ist wieder fit und bei dir.",
   "masbw.configuration.soldiersSurvive": "Soldaten fallen nicht (Lazarett)",
-  "masbw.configuration.soldiersSurvive.tooltip": "Angeworbene Soldaten fallen nicht: tödlich getroffen kommen sie ins Lazarett der Basis (Sanitätsstation 3 Minuten, sonst Gefechtsstand 10 Minuten) und sind danach wieder einsatzbereit."
+  "masbw.configuration.soldiersSurvive.tooltip": "Angeworbene Soldaten fallen nicht: tödlich getroffen kommen sie ins Lazarett der Basis (Sanitätsstation 3 Minuten, sonst Gefechtsstand 10 Minuten) und sind danach wieder einsatzbereit.",
+  "rank.masbw.0": "Rekrut",
+  "rank.masbw.1": "Gefreiter",
+  "rank.masbw.2": "Obergefreiter",
+  "rank.masbw.3": "Unteroffizier",
+  "rank.masbw.4": "Feldwebel",
+  "message.masbw.soldier.promoted": "%s ist jetzt %s."
 }

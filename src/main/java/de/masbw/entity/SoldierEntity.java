@@ -152,6 +152,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     public static SoldierEntity recruit(ServerPlayer owner, SoldierRole role, Vec3 at) {
         SoldierEntity s = create(owner.serverLevel(), role, at, owner.getUUID());
+        s.applyRank();
         s.setYRot(owner.getYRot() + 180f);
         return s;
     }
@@ -640,7 +641,79 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     @Override
     public float spread(boolean moving) {
-        return role().spread + (moving ? 0.8f : 0f);
+        // mit jedem Rang 8 % ruhiger (Feldwebel: 68 % der Streuung eines Rekruten)
+        return (role().spread + (moving ? 0.8f : 0f)) * (1f - 0.08f * rank());
+    }
+
+    // ------------------------------------------------------------------ Erfahrung und Rang
+
+    /** Abschüsse bis zum Rang: Rekrut, Gefreiter, Obergefreiter, Unteroffizier, Feldwebel. */
+    public static final int[] RANK_XP = {0, 10, 30, 75, 150};
+    /** Mehr Leben je Rang. */
+    public static final float HEALTH_PER_RANK = 4f;
+    private static final UUID RANK_HEALTH = UUID.fromString("6f1c2d34-5b8e-4a7d-9c21-0e5f3a8b7d10");
+    static final String[] SURNAMES = {"Müller", "Schmidt", "Schneider", "Fischer", "Weber", "Meyer", "Wagner", "Becker",
+            "Schulz", "Hoffmann", "Koch", "Richter", "Klein", "Wolf", "Schröder", "Neumann", "Schwarz", "Braun", "Zimmermann",
+            "Krüger", "Hartmann", "Lange", "Werner", "Krause", "Lehmann", "Köhler", "Maier", "Herrmann", "Walter", "König",
+            "Huber", "Kaiser", "Fuchs", "Peters", "Lang", "Scholz", "Möller", "Weiß", "Jung", "Hahn", "Vogel", "Keller",
+            "Günther", "Frank", "Berger", "Winkler", "Roth", "Beck", "Lorenz", "Baumann", "Franke", "Albrecht", "Ludwig",
+            "Winter", "Simon", "Kraus", "Böhm", "Schuster", "Jäger", "Otto", "Sommer", "Brandt", "Haas", "Graf"};
+    private int xp;
+    private String surname = "";
+    /** Der Name, den das Addon zuletzt vergeben hat; hat der Spieler umbenannt (Namensschild), bleibt sein Name. */
+    private String givenName = "";
+
+    public int xp() {
+        return xp;
+    }
+
+    public int rank() {
+        int r = 0;
+        for (int i = 0; i < RANK_XP.length; i++) if (xp >= RANK_XP[i]) r = i;
+        return r;
+    }
+
+    /** Fester Soldat (angeworben, keine Besatzung): bekommt Namen, Rang und Lazarett. */
+    public boolean regular() {
+        return ownerId != null && garrison == 0;
+    }
+
+    /** Ein Abschuss: Erfahrung (Söldner und Fahrzeuge zählen dreifach), bei neuem Rang Beförderung. */
+    public void gainXp(int n) {
+        int before = rank();
+        xp += n;
+        if (rank() > before) {
+            applyRank();
+            if (owner() instanceof ServerPlayer sp)
+                sp.sendSystemMessage(Component.translatable("message.masbw.soldier.promoted", surname,
+                        Component.translatable("rank.masbw." + rank())));
+            playSound(SoundEvents.PLAYER_LEVELUP, 0.5f, 1.2f);
+        }
+    }
+
+    /** Für Tests und Befehle: Erfahrung setzen. */
+    public void setXp(int n) {
+        xp = n;
+        applyRank();
+    }
+
+    /** Name „Rang Nachname“ und das Leben des Rangs. */
+    void applyRank() {
+        if (!regular()) return;
+        if (surname.isEmpty()) surname = SURNAMES[random.nextInt(SURNAMES.length)];
+        String current = getCustomName() == null ? "" : getCustomName().getString();
+        if (getCustomName() == null || current.equals(givenName)) {
+            Component name = Component.translatable("rank.masbw." + rank()).append(" " + surname);
+            setCustomName(name);
+            givenName = name.getString();
+        }
+        var hp = getAttribute(Attributes.MAX_HEALTH);
+        if (hp != null) {
+            hp.removeModifier(RANK_HEALTH);
+            if (rank() > 0)
+                hp.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(RANK_HEALTH, "masbw rank",
+                        HEALTH_PER_RANK * rank(), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
+        }
     }
 
     @Override
@@ -785,6 +858,9 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             tag.putDouble("PostZ", post.z);
         }
         tag.putInt("Grenades", grenades);
+        tag.putInt("Xp", xp);
+        tag.putString("Surname", surname);
+        tag.putString("GivenName", givenName);
         tag.putInt("Rockets", rockets);
         tag.putInt("RadioCooldown", radioCooldown);
         if (inTrupp) tag.putBoolean("Trupp", true);
@@ -802,6 +878,11 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         guardPost = tag.contains("GuardPost") ? tag.getString("GuardPost") : null;
         garrison = tag.getInt("Garrison");
         grenades = tag.getInt("Grenades");
+        xp = tag.getInt("Xp");
+        surname = tag.getString("Surname");
+        givenName = tag.getString("GivenName");
+        // ältere feste Soldaten bekommen beim Laden Namen und Rang (ein selbst gegebener Name bleibt)
+        if (regular() && (surname.isEmpty() || getCustomName() == null)) applyRank();
         rockets = tag.getInt("Rockets");
         radioCooldown = tag.getInt("RadioCooldown");
         inTrupp = tag.getBoolean("Trupp");

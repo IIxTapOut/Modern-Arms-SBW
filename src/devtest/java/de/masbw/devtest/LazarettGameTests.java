@@ -81,4 +81,34 @@ public class LazarettGameTests {
             h.succeed();
         });
     }
+
+    /**
+     * Erfahrung: Angeworbene Soldaten heißen „Rang Nachname“; Abschüsse befördern sie (10 → Gefreiter), mit mehr Leben und
+     * weniger Streuung. Der Rang übersteht das Lazarett (er steckt in den gespeicherten Daten).
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "lazarett_rang")
+    public static void killsPromoteSoldiers(GameTestHelper h) {
+        var sl = h.getLevel();
+        var p = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(UUID.randomUUID(), "Kommandeur"));
+        SoldierEntity s = SoldierEntity.recruit(p, SoldierRole.RIFLEMAN, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6))));
+        try {
+            String name = s.getCustomName() == null ? "" : s.getCustomName().getString();
+            h.assertTrue(name.startsWith("Rekrut ") || name.startsWith("Recruit "), "Name mit Rang: " + name);
+            float hp0 = s.getMaxHealth(), sp0 = s.spread(false);
+            s.setXp(9);
+            var husk = h.spawn(net.minecraft.world.entity.EntityType.HUSK, new BlockPos(6, 1, 6));
+            husk.hurt(sl.damageSources().mobAttack(s), 1000f);
+            h.assertTrue(s.rank() == 1, "befördert nach dem zehnten Abschuss: Rang " + s.rank() + ", " + s.xp() + " Erfahrung");
+            String now = s.getCustomName().getString();
+            h.assertTrue(now.startsWith("Gefreiter ") || now.startsWith("Private "), "Name: " + now);
+            h.assertTrue(s.getMaxHealth() == hp0 + SoldierEntity.HEALTH_PER_RANK, "mehr Leben: " + s.getMaxHealth());
+            h.assertTrue(s.spread(false) < sp0, "ruhigere Hand");
+            var tag = new net.minecraft.nbt.CompoundTag();
+            s.saveWithoutId(tag);
+            h.assertTrue(tag.getInt("Xp") == 10 && !tag.getString("Surname").isEmpty(), "Erfahrung und Name gespeichert");
+        } finally {
+            s.discard();
+        }
+        h.succeed();
+    }
 }
