@@ -21,6 +21,7 @@ public final class SoldierXp {
     public static void killed(LivingDeathEvent e) {
         if (e.getEntity().level().isClientSide) return;
         if (!(e.getSource().getEntity() instanceof SoldierEntity s) || !s.regular() || !(e.getEntity() instanceof Enemy)) return;
+        s.addKill();
         s.gainXp(e.getEntity() instanceof MercenaryEntity ? 3 : 1);
     }
 }

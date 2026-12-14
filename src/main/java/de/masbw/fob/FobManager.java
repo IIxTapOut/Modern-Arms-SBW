@@ -929,6 +929,7 @@ public final class FobManager {
         t.putBoolean("founded", d.founded);
         t.putBoolean("busy", d.job != null);
         t.putInt("baseY", d.baseY);
+        t.put("personal", de.masbw.soldier.Personal.menu(p));
         if (d.founded) {
             int mine = 0;
             for (var g : FobGuards.guards(level)) if (g.commandedBy(p)) mine++;

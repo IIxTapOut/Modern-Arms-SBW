@@ -89,6 +89,9 @@ public class MaSbw {
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.FobClientHooks.preview(p)));
         de.masbw.net.Net.playToClient(de.masbw.fob.FobPayloads.Menu.TYPE, de.masbw.fob.FobPayloads.Menu.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.FobClientHooks.menu(p)));
+        de.masbw.net.Net.playToServer(de.masbw.soldier.Personal.Action.TYPE, de.masbw.soldier.Personal.Action.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.soldier.Personal.handle(sp, p));
+        });
         de.masbw.net.Net.playToServer(de.masbw.fob.VehicleWorkshop.Action.TYPE, de.masbw.fob.VehicleWorkshop.Action.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.fob.VehicleWorkshop.handle(sp, p));
         });

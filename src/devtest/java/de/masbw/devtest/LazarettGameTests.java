@@ -181,4 +181,41 @@ public class LazarettGameTests {
         }
         h.succeed();
     }
+
+    /**
+     * Personalakte: Ein angeworbener Soldat steht in der Akte (auch wenn er gerade nicht da ist), im Lazarett mit Restzeit;
+     * umbenennen und in den Trupp holen gehen vom Lagetisch; wer endgültig fällt, ist gestrichen.
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "lazarett_personal")
+    public static void personnelFile(GameTestHelper h) {
+        var sl = h.getLevel();
+        var p = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(UUID.randomUUID(), "Kommandeur"));
+        p.moveTo(h.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        SoldierEntity s = SoldierEntity.recruit(p, SoldierRole.MEDIC, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6))));
+        SoldierEntity b = SoldierEntity.recruit(p, SoldierRole.RIFLEMAN, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(6, 1, 6))));
+        try {
+            var menu = de.masbw.soldier.Personal.menu(p);
+            h.assertTrue(menu.size() == 2, "zwei in der Akte: " + menu.size());
+            de.masbw.soldier.Personal.act(p, new de.masbw.soldier.Personal.Action(BlockPos.ZERO, s.getUUID(), 0, "Doc"));
+            h.assertTrue("Doc".equals(s.getCustomName().getString()), "umbenannt");
+            de.masbw.soldier.Personal.act(p, new de.masbw.soldier.Personal.Action(BlockPos.ZERO, s.getUUID(), 1, ""));
+            h.assertTrue(s.inTrupp(), "im Trupp");
+            de.masbw.soldier.Personal.act(p, new de.masbw.soldier.Personal.Action(BlockPos.ZERO, s.getUUID(), 0, ""));
+            h.assertTrue(s.getCustomName().getString().contains(" "), "leer: wieder Rang und Name: " + s.getCustomName().getString());
+            // ins Lazarett: bleibt in der Akte, mit Restzeit
+            h.assertTrue(Lazarett.admit(s), "ins Lazarett");
+            var row = de.masbw.soldier.Personal.menu(p).stream().map(t -> (net.minecraft.nbt.CompoundTag) t)
+                    .filter(t -> t.getUUID("Id").equals(s.getUUID())).findFirst().orElse(null);
+            h.assertTrue(row != null && row.getInt("Order") == de.masbw.soldier.Personal.LAZARETT && row.getInt("Left") > 0, "im Lazarett mit Restzeit: " + row);
+            // endgültig gefallen (z. B. entfernt): gestrichen
+            b.discard();
+            h.assertTrue(de.masbw.soldier.Personal.menu(p).size() == 1, "der andere gestrichen");
+        } finally {
+            Lazarett.get(sl).patients.removeIf(pt -> pt.owner.equals(p.getUUID()));
+            s.discard();
+            b.discard();
+            de.masbw.soldier.Personal.strike(sl, s.getUUID());
+        }
+        h.succeed();
+    }
 }

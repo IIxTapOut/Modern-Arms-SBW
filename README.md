@@ -141,6 +141,12 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   | Funker | Mörserfeuer alle 35 statt 60 Sekunden |
 
   Ein **Feldwebel** macht zusätzlich alle deine Soldaten in 24 Blöcken um ihn ruhiger (10 % weniger Streuung).
+* **Personalakte** (Lagetisch, Reiter *Personal*): alle deine Soldaten mit Rang und Fortschritt zur nächsten
+  Beförderung (★ ab Unteroffizier), Rolle, Abschüssen, Leben, Rüstung, Auftrag (folgt dir, hält Stellung, im Trupp, auf
+  Wache, im Lazarett mit Restzeit) und Ort (in der Basis oder wie weit weg). Auch wer weit draußen in nicht geladenem
+  Land steht, ist drin, mit dem Stand von seiner letzten Meldung (alle 5 Sekunden). Ein Klick wählt einen aus: unten
+  umbenennen (leer lassen gibt ihm wieder „Rang Nachname“) und in den Trupp holen oder entlassen, solange er in
+  geladenem Land steht. Wer endgültig fällt, verschwindet aus der Akte.
 * **Rüstung geben:** Rechtsklick mit einem Helm, Brustpanzer, einer Hose oder Stiefeln auf einen deiner Soldaten zieht
   sie ihm an; was er vorher trug, bekommst du zurück. Schleichen + Rechtsklick mit leerer Hand: Er gibt dir seine ganze
   Rüstung. Neue Soldaten tragen Eisenhelm (außer Scharfschützen) und Schützen, MG-Schützen und Panzerabwehr ein

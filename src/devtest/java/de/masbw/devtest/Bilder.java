@@ -119,6 +119,7 @@ public final class Bilder {
                     return de.masbw.client.SettingsScreen.open(new TitleScreen());
                 }));
             out.add(new Shot("auftraege", scale, () -> new de.masbw.client.MissionScreen(table, data)));
+            out.add(new Shot("personal", scale, () -> new de.masbw.client.PersonnelScreen(table, data)));
             out.add(new Shot("kaserne", scale, () -> new de.masbw.client.ClientHooks.BarracksScreen(table)));
         }
         return out;

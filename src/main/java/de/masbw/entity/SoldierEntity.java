@@ -154,6 +154,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         SoldierEntity s = create(owner.serverLevel(), role, at, owner.getUUID());
         s.applyRank();
         s.setYRot(owner.getYRot() + 180f);
+        s.report();
         return s;
     }
 
@@ -425,6 +426,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         if (rocketCooldown > 0) rocketCooldown--;
         if (role() == SoldierRole.ANTI_TANK && rockets < maxRockets() && getTarget() == null && tickCount % ROCKET_RESUPPLY == 0) rockets++;
         if ((tickCount + getId()) % 40 == 0) updateLead();
+        if ((tickCount + getId()) % de.masbw.soldier.Personal.REPORT == 0) report();
         if (role() == SoldierRole.RADIO) tickRadio();
         // im SBW-Fahrzeug: nicht auf dem Fahrersitz hocken, den soll der Spieler haben
         if (tickCount % 20 == 0 && getVehicle() instanceof VehicleEntity v && v.getSeatIndex(this) == 0) {
@@ -698,7 +700,41 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             "Huber", "Kaiser", "Fuchs", "Peters", "Lang", "Scholz", "Möller", "Weiß", "Jung", "Hahn", "Vogel", "Keller",
             "Günther", "Frank", "Berger", "Winkler", "Roth", "Beck", "Lorenz", "Baumann", "Franke", "Albrecht", "Ludwig",
             "Winter", "Simon", "Kraus", "Böhm", "Schuster", "Jäger", "Otto", "Sommer", "Brandt", "Haas", "Graf"};
-    private int xp;
+    private int xp, kills;
+
+    public int kills() {
+        return kills;
+    }
+
+    /** Ein Abschuss für die Personalakte (die Erfahrung kommt über {@link #gainXp}). */
+    public void addKill() {
+        kills++;
+    }
+
+    /** Meldung an die Personalakte: Stand, Ort und Auftrag. */
+    public void report() {
+        int o = onPost() ? de.masbw.soldier.Personal.POST : inTrupp ? de.masbw.soldier.Personal.TRUPP
+                : order() == Order.HOLD ? de.masbw.soldier.Personal.HOLD : de.masbw.soldier.Personal.FOLLOW;
+        de.masbw.soldier.Personal.report(this, o);
+    }
+
+    /** Neuer Name vom Lagetisch; leer: wieder „Rang Nachname“. */
+    public void rename(String name) {
+        if (name.isEmpty()) {
+            setCustomName(null);
+            givenName = "";
+            applyRank();
+        } else setCustomName(Component.literal(name));
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        // endgültig gefallen oder entfernt (nicht ins Lazarett, nicht nur entladen): aus der Personalakte
+        if (reason.shouldDestroy() && level() instanceof ServerLevel sl && ownerId != null
+                && de.masbw.soldier.Lazarett.get(sl).patients.stream().noneMatch(pt -> getUUID().equals(pt.entity.hasUUID("UUID") ? pt.entity.getUUID("UUID") : null)))
+            de.masbw.soldier.Personal.strike(sl, getUUID());
+        super.remove(reason);
+    }
     private String surname = "";
     /** Der Name, den das Addon zuletzt vergeben hat; hat der Spieler umbenannt (Namensschild), bleibt sein Name. */
     private String givenName = "";
@@ -936,6 +972,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         }
         tag.putInt("Grenades", grenades);
         tag.putInt("Xp", xp);
+        tag.putInt("Kills", kills);
         tag.putString("Surname", surname);
         tag.putString("GivenName", givenName);
         tag.putInt("Rockets", rockets);
@@ -956,6 +993,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         garrison = tag.getInt("Garrison");
         grenades = tag.getInt("Grenades");
         xp = tag.getInt("Xp");
+        kills = tag.getInt("Kills");
         surname = tag.getString("Surname");
         givenName = tag.getString("GivenName");
         // ältere feste Soldaten bekommen beim Laden Namen und Rang (ein selbst gegebener Name bleibt)

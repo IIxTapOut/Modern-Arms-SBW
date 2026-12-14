@@ -119,6 +119,7 @@ public final class Lazarett extends SavedData {
         p.ready = sl.getGameTime() + (station(sl) != null ? WITH_STATION : WITHOUT);
         Lazarett l = get(sl);
         l.patients.add(p);
+        Personal.report(s, Personal.LAZARETT);
         l.setDirty();
         ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(p.owner);
         if (owner != null)

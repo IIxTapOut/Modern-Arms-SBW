@@ -50,7 +50,7 @@ public class FobScreen extends Screen {
         return compact() ? 24 : 30 + 14;
     }
     private static final String[] INTENSITY = {"light", "normal", "heavy", "extreme"};
-    public static final String[] TABS = {"build", "situation", "guard", "missions", "depot"};
+    public static final String[] TABS = {"build", "situation", "guard", "missions", "depot", "personal"};
     /** The tab last open (kept while the game runs). */
     public static int lastTab;
     /** Kategorien des Baumenüs; gewählte bleibt beim Neuaufbau und beim nächsten Öffnen. */
@@ -76,7 +76,7 @@ public class FobScreen extends Screen {
         this.page = Math.max(0, page);
         fill();
         this.tab = data.getBoolean("founded") ? Math.max(0, Math.min(TABS.length - 1, lastTab)) : 0;
-        if (this.tab == 3) this.tab = 0;
+        if (this.tab == 3 || this.tab == 5) this.tab = 0;
     }
 
     /** Kategorie eines Gebäudes nach dem Anfang seiner id. */
@@ -119,7 +119,7 @@ public class FobScreen extends Screen {
     /** The tab bar along the top of the table's screens; the missions tab opens the missions screen. */
     static void tabs(Screen s, java.util.function.Consumer<Button> add, BlockPos table, CompoundTag data, int current, int top) {
         if (!data.getBoolean("founded")) return;
-        int w = 74, x0 = s.width / 2 - (TABS.length * (w + 2)) / 2;
+        int w = Math.min(74, (s.width - 12) / TABS.length - 2), x0 = s.width / 2 - (TABS.length * (w + 2)) / 2;
         for (int i = 0; i < TABS.length; i++) {
             int idx = i;
             String key = "screen.masbw.fob.tab." + TABS[i];
@@ -127,6 +127,7 @@ public class FobScreen extends Screen {
                     ? Component.translatable(key).append(" ▶") : Component.translatable(key);
             Button b = Button.builder(label, btn -> {
                 if (idx == 3) Minecraft.getInstance().setScreen(new MissionScreen(table, data));
+                else if (idx == 5) Minecraft.getInstance().setScreen(new PersonnelScreen(table, data));
                 else {
                     lastTab = idx;
                     Minecraft.getInstance().setScreen(new FobScreen(table, data, 0));
@@ -142,6 +143,10 @@ public class FobScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof MissionScreen) {
             mc.setScreen(new MissionScreen(table, data));
+            return;
+        }
+        if (mc.screen instanceof PersonnelScreen) {
+            mc.setScreen(new PersonnelScreen(table, data));
             return;
         }
         int page = mc.screen instanceof FobScreen s ? s.page : 0;

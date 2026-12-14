@@ -189,8 +189,25 @@ public class ReportGameTests {
             }
         var p = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Kommandeur"));
         p.moveTo(origin.getX() + 95, origin.getY(), origin.getZ() + 45);
+        // Personalakte: ein paar Soldaten verschiedener Ränge und Aufträge, einer im Lazarett
+        java.util.List<de.masbw.entity.SoldierEntity> crew = new java.util.ArrayList<>();
+        de.masbw.entity.SoldierRole[] roles = de.masbw.entity.SoldierRole.values();
+        int[] xps = {160, 80, 34, 12, 3, 0, 45};
+        for (int i = 0; i < roles.length; i++) {
+            var s = de.masbw.entity.SoldierEntity.recruit(p, roles[i], net.minecraft.world.phys.Vec3.atBottomCenterOf(origin.offset(90 + i, 1, 40)));
+            s.setXp(xps[i]);
+            for (int k = 0; k < xps[i] * 2 / 3; k++) s.addKill();
+            if (i == 1) s.setInTrupp(true);
+            if (i == 2) s.orderHold(s.position());
+            if (i == 4) s.setHealth(s.getMaxHealth() * 0.4f);
+            s.report();
+            crew.add(s);
+        }
+        de.masbw.soldier.Lazarett.admit(crew.get(6));
         try {
             var t = de.masbw.fob.FobManager.menuTag(p);
+            crew.forEach(net.minecraft.world.entity.Entity::discard);
+            de.masbw.soldier.Lazarett.get(sl).patients.removeIf(pt -> pt.owner.equals(p.getUUID()));
             // die Terminals: Fahrzeughalle, ein Hangar, der Tower (zeigt alles)
             var motor = de.masbw.fob.VehicleWorkshop.facility(sl, "motor");
             var air = de.masbw.fob.VehicleWorkshop.facility(sl, "air");
