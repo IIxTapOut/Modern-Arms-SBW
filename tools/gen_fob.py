@@ -24,13 +24,19 @@ M = lambda n: f'{MOD}:{n}'
 
 # ------------------------------------------------------------------ master plan
 W, D = 288, 204                       # whole plan, both sides of the airfield and the east annex included
+MARGIN = 24                           # vor dem Plan (Vorfeld, Flanken): negative Planfelder für die Stellungen draußen
 CORE = (25, 0, 165, 84)               # x0, z0, x1, z1 (end exclusive): the part levelled when the base is founded
 AIRFIELD = (0, 84, 266, 186)          # reserved, levelled when the airfield is built (east of the runway: the B-52 stand)
 AIRFIELD2 = (0, 186, 266, 204)        # beyond the runway, levelled when the airfield is extended
+# Vorfeld vor dem Hauptzaun (MG-Nester, Torbunker) und die Streifen vor West- und Ostzaun (MG-Nester an den Flanken):
+# eingeebnet, wenn die Stellungen gebaut werden
+VORFELD = (28, -14, 164, 0)
+WESTEN = (-14, 10, 0, 76)
+OSTEN = (288, 10, 302, 76)
 PARK = (0, 0, 25, 84)                 # vehicle park west of the camp, beside the motor pool: levelled when built
 EAST = (165, 0, 288, 84)              # east annex beyond the helipads: shooting range and refinery, levelled when the first is built
 GATE_X = 95                           # centre of the main gate / main road
-BLEND = 25                            # blocks over which the levelled ground runs out into the terrain
+BLEND = 15                            # blocks over which the levelled ground runs out into the terrain
 # perimeter lines (core): concertina at the edge, the fence, a patrol road inside
 FENCE = {'x0': 29, 'x1': 160, 'z0': 4, 'z1': 79}
 PLOTS = {
@@ -90,7 +96,7 @@ class Piece:
         self.rnd = random.Random(seed)
 
     def set(self, x, y, z, name, props=None, nbt=None):
-        assert 0 <= x < W and 0 <= z < D and -24 <= y < 60, (self.name, x, y, z, name)
+        assert -MARGIN <= x < W + MARGIN and -MARGIN <= z < D + MARGIN and -24 <= y < 60, (self.name, x, y, z, name)
         if ':' not in name:
             name = 'minecraft:' + name
         self.blocks[(x, y, z)] = (name, dict(props or {}))
@@ -3331,38 +3337,145 @@ def factory(level=1):
 
 # fixed defences along the fence (FobDefense): id, building, kind, pad centre (x, z) and the side it faces (dx, dz).
 # Each stands on a concrete pad behind a low ring of sandbags open towards the inside.
+# Stellungen: (id, Stufe, Art, (x, z), Blickrichtung (x, z), Höhe, Bauform). Bauformen: nest (MG-Nest aus Sandsäcken
+# auf dem Boden), bunker_mg/bunker_at (Torbunker: MG-Schütze hinter der Schießscharte, Kornet auf dem Dach), aa
+# (HPJ-11 in einer Flugabwehrstellung), platform (erhöhte Feuerplattform am Zaun)
+GATE_BUNKERS = [(GATE_X - 14, -8), (GATE_X + 14, -8)]
+BUNKER_ROOF = 3                         # Dach der Torbunker (die Kornet steht darauf)
+AA_SITES = {'defense_cram_1': (108, 7, 120, 15), 'defense_sam_1': (124, 7, 136, 15)}   # Flugabwehrstellungen hinter dem Tor
 DEFENSES = [
-    ('mg1', 'defense_mg_1', 'defense_mg', (55, 10), (0, -1)), ('mg2', 'defense_mg_1', 'defense_mg', (135, 10), (0, -1)),
-    ('mg3', 'defense_mg_1', 'defense_mg', (78, 76), (0, 1)), ('mg4', 'defense_mg_1', 'defense_mg', (123, 76), (0, 1)),
-    ('cram1', 'defense_cram_1', 'defense_cram', (32, 52), (-1, 0)), ('cram2', 'defense_cram_1', 'defense_cram', (157, 52), (1, 0)),
-    ('sam1', 'defense_sam_1', 'defense_sam', (45, 76), (0, 1)), ('sam2', 'defense_sam_1', 'defense_sam', (157, 76), (0, 1)),   # east of the short pad, clear of its rotor
-    ('at1', 'defense_at_1', 'defense_at', (32, 29), (-1, 0)), ('at2', 'defense_at_1', 'defense_at', (157, 29), (1, 0)),
-    # second stage: the flanks of the camp, watching over the vehicle park and the ground before the east annex
-    ('mg5', 'defense_flank_1', 'defense_mg', (32, 15), (-1, 0)), ('mg6', 'defense_flank_1', 'defense_mg', (32, 67), (-1, 0)),
-    ('mg7', 'defense_flank_1', 'defense_mg', (157, 15), (1, 0)), ('mg8', 'defense_flank_1', 'defense_mg', (157, 67), (1, 0)),
+    # MG-Nester vor der Front, die Plattformen am hinteren Zaun
+    ('mg1', 'defense_mg_1', 'defense_mg', (38, -7), (0, -1), 0, 'nest'),
+    ('mg2', 'defense_mg_1', 'defense_mg', (62, -7), (0, -1), 0, 'nest'),
+    ('mg12', 'defense_mg_1', 'defense_mg', (128, -7), (0, -1), 0, 'nest'),
+    ('mg13', 'defense_mg_1', 'defense_mg', (152, -7), (0, -1), 0, 'nest'),
+    ('mg3', 'defense_mg_1', 'defense_mg', (78, 76), (0, 1), 3, 'platform'),
+    ('mg4', 'defense_mg_1', 'defense_mg', (123, 76), (0, 1), 3, 'platform'),
+    # Torbunker: je ein MG-Schütze drinnen und eine Kornet auf dem Dach
+    ('bmg1', 'defense_at_1', 'defense_mg', GATE_BUNKERS[0], (0, -1), 0, 'bunker_mg'),
+    ('bmg2', 'defense_at_1', 'defense_mg', GATE_BUNKERS[1], (0, -1), 0, 'bunker_mg'),
+    ('at1', 'defense_at_1', 'defense_at', GATE_BUNKERS[0], (0, -1), BUNKER_ROOF + 1, 'bunker_at'),
+    ('at2', 'defense_at_1', 'defense_at', GATE_BUNKERS[1], (0, -1), BUNKER_ROOF + 1, 'bunker_at'),
+    # Flugabwehr und Nahbereichsschutz: je zwei HPJ-11 in einer Stellung rechts hinter dem Haupttor
+    ('cram1', 'defense_cram_1', 'defense_cram', (111, 11), (0, -1), 0, 'aa'),
+    ('cram2', 'defense_cram_1', 'defense_cram', (117, 11), (0, -1), 0, 'aa'),
+    ('sam1', 'defense_sam_1', 'defense_sam', (127, 11), (0, -1), 0, 'aa'),
+    ('sam2', 'defense_sam_1', 'defense_sam', (133, 11), (0, -1), 0, 'aa'),
+    # die Flanken: MG-Nester vor dem Westzaun (Fahrzeugpark) und dem Ostzaun (Ostbereich)
+    ('mg5', 'defense_flank_1', 'defense_mg', (-8, 25), (-1, 0), 0, 'nest'),
+    ('mg6', 'defense_flank_1', 'defense_mg', (-8, 60), (-1, 0), 0, 'nest'),
+    ('mg7', 'defense_flank_1', 'defense_mg', (295, 25), (1, 0), 0, 'nest'),
+    ('mg8', 'defense_flank_1', 'defense_mg', (295, 60), (1, 0), 0, 'nest'),
     # the airfield: either side of the runway, inside its own fence
-    ('mg9', 'defense_airfield_1', 'defense_mg', (5, 128), (-1, 0)), ('mg10', 'defense_airfield_1', 'defense_mg', (184, 128), (1, 0)),
+    ('mg9', 'defense_airfield_1', 'defense_mg', (5, 128), (-1, 0), 3, 'platform'),
+    ('mg10', 'defense_airfield_1', 'defense_mg', (184, 128), (1, 0), 3, 'platform'),
     # the missile silo's own post on the east fence of the annex
-    ('mg11', 'silo_1', 'defense_mg', (280, 34), (1, 0)),
+    ('mg11', 'silo_1', 'defense_mg', (280, 34), (1, 0), 3, 'platform'),
 ]
 
 
-RAISED = {'defense_mg': 3, 'defense_at': 3}
-"""Posts that shoot at the ground stand on a firing platform this high, so they fire over the HESCO and the fence."""
 FACING = {(0, -1): 'north', (0, 1): 'south', (1, 0): 'east', (-1, 0): 'west'}
 
 
 def defense(stage, p=None):
-    """The pads of one kind of defence post: a 3x3 concrete plate, cleared above, and a ring of sandbags one high
-    round it, open on the side towards the camp (the gunner's way in). Posts that shoot at the ground (MG, anti-tank)
-    stand on a firing platform of HESCO baskets three high with a ladder up on the inner side, so they shoot over the
-    wall and the fence. The posts themselves are put up by the game. With p, the pads go into that piece."""
+    """Die Bauten einer Stufe der Verteidigung (die Geschütze und Schützen stellt das Spiel auf). With p, they go into
+    that piece."""
     p = p or Piece(stage, 7)
-    for (_, st, t, (cx, cz), (ox, oz)) in DEFENSES:
+    for (_, st, t, (cx, cz), (ox, oz), h, form) in DEFENSES:
         if st != stage:
             continue
-        defense_pad(p, cx, cz, ox, oz, RAISED.get(t, 0))
+        if form == 'platform':
+            defense_pad(p, cx, cz, ox, oz, h)
+        elif form == 'nest':
+            mg_nest(p, cx, cz, ox, oz)
+        elif form == 'bunker_mg':
+            gate_bunker(p, cx, cz, ox, oz)
+    if stage in AA_SITES:
+        aa_site(p, stage, *AA_SITES[stage])
+    if stage == 'defense_at_1':
+        # die Straße vom Haupttor zwischen den Torbunkern hindurch hinaus aufs Vorfeld
+        for z in range(VORFELD[1], 0):
+            for x in range(GATE_X - 3, GATE_X + 4):
+                p.set(x, -1, z, ASPHALT)
+            for x in (GATE_X - 4, GATE_X + 4):
+                p.set(x, -1, z, PAVE)
     return p
+
+
+def mg_nest(p, cx, cz, ox, oz):
+    """MG-Nest: Betonboden 5 x 5, ein Ring Sandsäcke, nach vorn zwei hoch, zur Basis hin offen; der Schütze steht in
+    der Mitte."""
+    for x in range(cx - 2, cx + 3):
+        for z in range(cz - 2, cz + 3):
+            for y in range(0, 4):
+                p.set(x, y, z, 'air')
+            p.set(x, -1, z, CONC_D)
+            ring = abs(x - cx) == 2 or abs(z - cz) == 2
+            if not ring:
+                continue
+            side = (x - cx) * ox + (z - cz) * oz            # +2 vorn, -2 zur Basis
+            if side == -2 and abs((x - cx) * oz + (z - cz) * ox) <= 1:
+                continue                                    # der Zugang
+            p.set(x, 0, z, SANDBAGS)
+            if side == 2:
+                p.set(x, 1, z, SANDBAGS)
+
+
+def gate_bunker(p, cx, cz, ox, oz):
+    """Torbunker 7 x 7 aus Beton: Schießscharte nach vorn, Tür zur Basis, Leiter außen auf das Dach; auf dem Dach ein
+    Sandsackring um die Kornet."""
+    H = BUNKER_ROOF
+    for x in range(cx - 3, cx + 4):
+        for z in range(cz - 3, cz + 4):
+            for y in range(0, H + 4):
+                p.set(x, y, z, 'air')
+            p.set(x, -1, z, CONC_D)
+            wall = abs(x - cx) == 3 or abs(z - cz) == 3
+            for y in range(0, H):
+                if wall:
+                    p.set(x, y, z, CONC_D if y == 0 else CONC)
+            p.set(x, H, z, CONC_D)
+            if wall:
+                p.set(x, H + 1, z, SANDBAGS)
+    # Schießscharte vorn (in Augenhöhe), zwei schmale an den Seiten
+    for k in range(-2, 3):
+        p.set(cx + k * abs(oz) + 3 * ox, 1, cz + k * abs(ox) + 3 * oz, 'air')
+    for sgn in (-1, 1):
+        p.set(cx + 3 * sgn * abs(oz) + ox, 1, cz + 3 * sgn * abs(ox) + oz, 'air')
+    # Tür zur Basis
+    steel_door(p, cx - 3 * ox, cz - 3 * oz, FACING[(-ox, -oz)])
+    # Leiter an der Rückwand außen, neben der Tür, aufs Dach
+    lx, lz = cx - 4 * ox + 2 * abs(oz), cz - 4 * oz + 2 * abs(ox)
+    for y in range(0, H + 2):
+        p.set(lx, y, lz, 'ladder', {'facing': FACING[(-ox, -oz)]})
+    p.set(lx + ox, H + 1, lz + oz, 'air')                  # Durchstieg im Sandsackring
+    p.set(cx, H - 1, cz, 'lantern', {'hanging': 'true'})
+
+
+def aa_site(p, stage, x0, z0, x1, z1):
+    """Flugabwehrstellung: Betonplatte, Sandsackwall zwei hoch (Zugang zur Basis hin), Radarmast, Munitionskisten;
+    die zwei HPJ-11 stellt das Spiel auf."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            for y in range(0, 8):
+                p.set(x, y, z, 'air')
+            p.set(x, -1, z, CONC_D)
+            edge = x in (x0, x1) or z in (z0, z1)
+            if edge and not (z == z1 and abs(x - (x0 + x1) // 2) <= 1):
+                p.set(x, 0, z, SANDBAGS)
+                p.set(x, 1, z, SANDBAGS)
+    # Radarmast in der hinteren Ecke
+    mx, mz = x1 - 1, z1 - 1
+    for y in range(0, 6):
+        p.set(mx, y, mz, 'iron_bars')
+    p.set(mx, 6, mz, 'lightning_rod', {'facing': 'up'})
+    for dx in (-1, 1):
+        p.set(mx + dx, 5, mz, 'iron_trapdoor', {'facing': 'north', 'half': 'top', 'open': 'true'})
+    p.set(x0 + 1, 0, z1 - 1, 'barrel', {'facing': 'up'})
+    p.set(x0 + 2, 0, z1 - 1, 'barrel', {'facing': 'up'})
+    p.set(x0 + 1, 1, z1 - 1, 'barrel', {'facing': 'up'})
+    sign_wall(p, (x0 + x1) // 2 - 2, 1, z1 + 1, 'south',
+              ['NAHBEREICHS-' if stage == 'defense_cram_1' else 'FLUGABWEHR', 'SCHUTZ' if stage == 'defense_cram_1' else 'HPJ-11'])
 
 
 def defense_pad(p, cx, cz, ox, oz, h):
@@ -3433,13 +3546,13 @@ BUILDINGS = [
      'cost': {'minecraft:cobblestone': 160, 'minecraft:iron_ingot': 24, 'minecraft:copper_ingot': 12,
               'minecraft:bricks': 16, 'minecraft:piston': 2, 'minecraft:redstone': 8, 'minecraft:glass': 8}},
     # fixed defences along the fence: worked by their own fire control while the base is on alarm
-    {'id': 'defense_mg_1', 'name': 'defense_mg', 'requires': ['found'],
+    {'id': 'defense_mg_1', 'name': 'defense_mg', 'requires': ['found'], 'level': 'vorfeld',
      'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 48, 'minecraft:redstone': 8, 'minecraft:sand': 16}},
-    {'id': 'defense_flank_1', 'name': 'defense_flank', 'requires': ['defense_mg_1'],
+    {'id': 'defense_flank_1', 'name': 'defense_flank', 'requires': ['defense_mg_1'], 'level': 'westen,osten',
      'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 48, 'minecraft:redstone': 8, 'minecraft:sand': 16}},
     {'id': 'defense_airfield_1', 'name': 'defense_airfield', 'requires': ['defense_mg_1', 'airfield_1'],
      'cost': {'minecraft:iron_ingot': 16, 'minecraft:cobblestone': 32, 'minecraft:redstone': 4, 'minecraft:sand': 12}},
-    {'id': 'defense_at_1', 'name': 'defense_at', 'requires': ['found'],
+    {'id': 'defense_at_1', 'name': 'defense_at', 'requires': ['found'], 'level': 'vorfeld',
      'cost': {'minecraft:iron_ingot': 24, 'minecraft:cobblestone': 32, 'minecraft:redstone': 8, 'minecraft:tnt': 2}},
     {'id': 'defense_cram_1', 'name': 'defense_cram', 'requires': ['power_1'],
      'cost': {'minecraft:iron_ingot': 32, 'minecraft:cobblestone': 48, 'minecraft:redstone': 16, 'minecraft:quartz': 8,
@@ -3461,11 +3574,13 @@ BUILDINGS[4:4] = [
      'cost': {'minecraft:iron_ingot': 32, 'minecraft:iron_block': 2, 'minecraft:scaffolding': 12, 'minecraft:anvil': 2,
               'minecraft:yellow_dye': 4, 'minecraft:redstone': 8}},
     # the airfield is levelled first (it takes a while), then laid
-    {'id': 'airfield_1', 'name': 'airfield', 'requires': ['found'], 'level': 'airfield',
+    # Zonennamen mit v2: das Flugfeld ist für AshVehicle größer geworden; in bestehenden Welten gilt die neue Fläche
+    # so als noch nicht eingeebnet (Erneuern ebnet sie zuerst ein)
+    {'id': 'airfield_1', 'name': 'airfield', 'requires': ['found'], 'level': 'airfield_v2',
      'cost': {'minecraft:cobblestone': 768, 'minecraft:iron_ingot': 96, 'minecraft:coal': 64, 'minecraft:glass': 48,
               'minecraft:glowstone_dust': 32, 'minecraft:redstone': 16, 'minecraft:white_dye': 16}},
     # level 2: the flight line mirrored beyond the runway (more ground to level)
-    {'id': 'airfield_2', 'name': 'airfield_2', 'requires': ['airfield_1'], 'level': 'airfield2',
+    {'id': 'airfield_2', 'name': 'airfield_2', 'requires': ['airfield_1'], 'level': 'airfield2_v2',
      'cost': {'minecraft:cobblestone': 640, 'minecraft:iron_ingot': 80, 'minecraft:coal': 48, 'minecraft:glass': 16,
               'minecraft:glowstone_dust': 16, 'minecraft:yellow_dye': 16}},
 ]
@@ -3614,7 +3729,8 @@ def plan():
     for zl, dist in RANGE_LANES:
         life['range'].append({'stage': 'range_1', 'pos': [RANGE_LINE, 0, zl], 'look': [RANGE_LINE + dist, 1, zl]})
     out = {'size': [W, D], 'blend': BLEND, 'gate': [GATE_X, 0], 'facilities': facilities,
-           'zones': {'core': list(CORE), 'airfield': list(AIRFIELD), 'airfield2': list(AIRFIELD2),
+           'zones': {'core': list(CORE), 'airfield_v2': list(AIRFIELD), 'airfield2_v2': list(AIRFIELD2),
+                     'vorfeld': list(VORFELD), 'westen': list(WESTEN), 'osten': list(OSTEN),
                      'park': list(PARK), 'east': list(EAST)},
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
            'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots,
@@ -3627,8 +3743,8 @@ def plan():
                                 [FENCE['x0'], 3, PARK_GATE[1] + 1], [FENCE['x1'], 3, EAST_GATE[1] + 1]],
                      'stations': STATIONS},
            'fuel': {'stage': 'refinery_1', 'feeds': [list(f) for f in FEEDS], 'flares': [[FLARE[0], FLARE_H, FLARE[1]]]},
-           'defenses': [{'id': i, 'stage': st, 'type': t, 'pos': [x, RAISED.get(t, 0), z], 'out': [ox, oz]}
-                        for (i, st, t, (x, z), (ox, oz)) in DEFENSES],
+           'defenses': [{'id': i, 'stage': st, 'type': t, 'pos': [x, h, z], 'out': [ox, oz]}
+                        for (i, st, t, (x, z), (ox, oz), h, form) in DEFENSES],
            'factory': {'stage': 'factory_1', 'feeds': [list(f) for f in FACTORY_FEEDS], 'stack': list(FACTORY_STACK)},
            'power': {'stage': 'power_1', 'generators': [list(g) for g in GENERATORS],
                      'masts': [{'id': f'mast{i + 1}', 'stage': st, 'pos': [x, z], 'facing': f}
@@ -3693,7 +3809,7 @@ def outpost():
     sea_hut(p, gx - 10, 3, gx - 6, 7, (gx - 6, 5, 'east'), windows=[(gx - 8, 1, 3), (gx - 6, 1, 4)])
     # the MG post beside the entrance: a raised pad like the base's, looking out over the wire
     gmx, gmz = OUTPOST_GATE_MG
-    defense_pad(p, gmx, gmz, 0, -1, RAISED['defense_mg'])
+    defense_pad(p, gmx, gmz, 0, -1, 3)
     # a watchtower in the back corner, looking over the ring; its top open all round for the MG on it
     tx, tz = OUTPOST_TOWER
     guard_tower(p, tx, tz, 'west')

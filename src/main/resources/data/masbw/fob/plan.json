@@ -3,7 +3,7 @@
   288,
   204
  ],
- "blend": 25,
+ "blend": 15,
  "gate": [
   95,
   0
@@ -62,17 +62,35 @@
    165,
    84
   ],
-  "airfield": [
+  "airfield_v2": [
    0,
    84,
    266,
    186
   ],
-  "airfield2": [
+  "airfield2_v2": [
    0,
    186,
    266,
    204
+  ],
+  "vorfeld": [
+   28,
+   -14,
+   164,
+   0
+  ],
+  "westen": [
+   -14,
+   10,
+   0,
+   76
+  ],
+  "osten": [
+   288,
+   10,
+   302,
+   76
   ],
   "park": [
    0,
@@ -391,7 +409,7 @@
    "requires": [
     "found"
    ],
-   "level": "airfield",
+   "level": "airfield_v2",
    "cost": {
     "minecraft:cobblestone": 768,
     "minecraft:iron_ingot": 96,
@@ -408,7 +426,7 @@
    "requires": [
     "airfield_1"
    ],
-   "level": "airfield2",
+   "level": "airfield2_v2",
    "cost": {
     "minecraft:cobblestone": 640,
     "minecraft:iron_ingot": 80,
@@ -546,6 +564,7 @@
    "requires": [
     "found"
    ],
+   "level": "vorfeld",
    "cost": {
     "minecraft:iron_ingot": 24,
     "minecraft:cobblestone": 48,
@@ -559,6 +578,7 @@
    "requires": [
     "defense_mg_1"
    ],
+   "level": "westen,osten",
    "cost": {
     "minecraft:iron_ingot": 24,
     "minecraft:cobblestone": 48,
@@ -586,6 +606,7 @@
    "requires": [
     "found"
    ],
+   "level": "vorfeld",
    "cost": {
     "minecraft:iron_ingot": 24,
     "minecraft:cobblestone": 32,
@@ -2486,9 +2507,9 @@
    "stage": "defense_mg_1",
    "type": "defense_mg",
    "pos": [
-    55,
-    3,
-    10
+    38,
+    0,
+    -7
    ],
    "out": [
     0,
@@ -2500,9 +2521,37 @@
    "stage": "defense_mg_1",
    "type": "defense_mg",
    "pos": [
-    135,
-    3,
-    10
+    62,
+    0,
+    -7
+   ],
+   "out": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "mg12",
+   "stage": "defense_mg_1",
+   "type": "defense_mg",
+   "pos": [
+    128,
+    0,
+    -7
+   ],
+   "out": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "mg13",
+   "stage": "defense_mg_1",
+   "type": "defense_mg",
+   "pos": [
+    152,
+    0,
+    -7
    ],
    "out": [
     0,
@@ -2538,59 +2587,31 @@
    ]
   },
   {
-   "id": "cram1",
-   "stage": "defense_cram_1",
-   "type": "defense_cram",
+   "id": "bmg1",
+   "stage": "defense_at_1",
+   "type": "defense_mg",
    "pos": [
-    32,
+    81,
     0,
-    52
+    -8
    ],
    "out": [
-    -1,
-    0
+    0,
+    -1
    ]
   },
   {
-   "id": "cram2",
-   "stage": "defense_cram_1",
-   "type": "defense_cram",
+   "id": "bmg2",
+   "stage": "defense_at_1",
+   "type": "defense_mg",
    "pos": [
-    157,
+    109,
     0,
-    52
-   ],
-   "out": [
-    1,
-    0
-   ]
-  },
-  {
-   "id": "sam1",
-   "stage": "defense_sam_1",
-   "type": "defense_sam",
-   "pos": [
-    45,
-    0,
-    76
+    -8
    ],
    "out": [
     0,
-    1
-   ]
-  },
-  {
-   "id": "sam2",
-   "stage": "defense_sam_1",
-   "type": "defense_sam",
-   "pos": [
-    157,
-    0,
-    76
-   ],
-   "out": [
-    0,
-    1
+    -1
    ]
   },
   {
@@ -2598,13 +2619,13 @@
    "stage": "defense_at_1",
    "type": "defense_at",
    "pos": [
-    32,
-    3,
-    29
+    81,
+    4,
+    -8
    ],
    "out": [
-    -1,
-    0
+    0,
+    -1
    ]
   },
   {
@@ -2612,13 +2633,69 @@
    "stage": "defense_at_1",
    "type": "defense_at",
    "pos": [
-    157,
-    3,
-    29
+    109,
+    4,
+    -8
    ],
    "out": [
-    1,
-    0
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "cram1",
+   "stage": "defense_cram_1",
+   "type": "defense_cram",
+   "pos": [
+    111,
+    0,
+    11
+   ],
+   "out": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "cram2",
+   "stage": "defense_cram_1",
+   "type": "defense_cram",
+   "pos": [
+    117,
+    0,
+    11
+   ],
+   "out": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "sam1",
+   "stage": "defense_sam_1",
+   "type": "defense_sam",
+   "pos": [
+    127,
+    0,
+    11
+   ],
+   "out": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "sam2",
+   "stage": "defense_sam_1",
+   "type": "defense_sam",
+   "pos": [
+    133,
+    0,
+    11
+   ],
+   "out": [
+    0,
+    -1
    ]
   },
   {
@@ -2626,9 +2703,9 @@
    "stage": "defense_flank_1",
    "type": "defense_mg",
    "pos": [
-    32,
-    3,
-    15
+    -8,
+    0,
+    25
    ],
    "out": [
     -1,
@@ -2640,9 +2717,9 @@
    "stage": "defense_flank_1",
    "type": "defense_mg",
    "pos": [
-    32,
-    3,
-    67
+    -8,
+    0,
+    60
    ],
    "out": [
     -1,
@@ -2654,9 +2731,9 @@
    "stage": "defense_flank_1",
    "type": "defense_mg",
    "pos": [
-    157,
-    3,
-    15
+    295,
+    0,
+    25
    ],
    "out": [
     1,
@@ -2668,9 +2745,9 @@
    "stage": "defense_flank_1",
    "type": "defense_mg",
    "pos": [
-    157,
-    3,
-    67
+    295,
+    0,
+    60
    ],
    "out": [
     1,

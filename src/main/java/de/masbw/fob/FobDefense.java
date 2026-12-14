@@ -39,11 +39,12 @@ import java.util.UUID;
 /**
  * Die festen Verteidigungsanlagen der Basis, am Lagetisch gebaut. Alles ohne Science-Fiction:
  * <ul>
- *     <li><b>MG-Stellungen</b>: je ein MG-Schütze der Basis auf der Plattform (eigene Wache, zählt nicht zum Limit),
- *     schießt mit seinem SBW-MG auf Söldner und Monster; ein Gefallener wird nach einer ruhigen Weile ersetzt.</li>
+ *     <li><b>MG-Stellungen</b>: je ein MG-Schütze der Basis im MG-Nest vor dem Zaun, im Torbunker oder auf einer
+ *     Plattform (eigene Wache, zählt nicht zum Limit), schießt auf Söldner und Monster; ein Gefallener wird nach einer
+ *     ruhigen Weile ersetzt.</li>
  *     <li><b>Nahbereichsschutz und Flugabwehr</b>: SBW-HPJ-11 (30-mm-Gatling mit Radar), zielt selbst (SBW-Turm-KI),
  *     holt Granaten und Raketen herunter, trifft Hubschrauber und Fahrzeuge.</li>
- *     <li><b>Panzerabwehr</b>: ferngesteuerte Lenkflugkörper-Stellung auf einem SBW-TOW-Gestell. Die Feuerleitung der
+ *     <li><b>Panzerabwehr</b>: Kornet-Gestell (Vintage Vehicle Pack) auf dem Dach der Torbunker. Die Feuerleitung der
  *     Basis sucht Fahrzeuge mit Söldnerbesatzung (und große Monster) in Sichtlinie und schießt einen gelenkten
  *     Javelin-Flugkörper auf sie, alle {@link #AT_RELOAD} Ticks einen. Jeder Schuss kostet Munition und Strom
  *     (Diesel) der Basis. Setzt sich ein Spieler an das Gestell, schießt er selbst.</li>
@@ -57,6 +58,8 @@ public final class FobDefense {
     public static final int CHECK = 100;
     /** Ticks Ruhe, bevor ein zerstörtes Geschütz neu aufgestellt oder ein gefallener MG-Schütze ersetzt wird. */
     public static final int REBUILD = 1200;
+    /** Ticks, die ein Geschütz oder Schütze der Basis mindestens steht, bevor {@link #retire} es abräumen darf. */
+    public static final int RETIRE_AGE = 600;
     /** Wachen der Basis (garrison-Nummer): nicht im Trupp, nicht im Limit, nicht per Funk zu befehligen. */
     public static final int BASE_CREW = -2;
     /** Panzerabwehr: Reichweite, kürzeste Entfernung, Ticks zwischen zwei Schüssen, Kosten je Schuss. */
@@ -84,8 +87,8 @@ public final class FobDefense {
         CRAM("defense_cram", "hpj_11", 256),
         /** Flugabwehr: HPJ-11. */
         SAM("defense_sam", "hpj_11", 256),
-        /** Panzerabwehr: TOW-Gestell mit Feuerleitung der Basis. */
-        AT("defense_at", "tow", (int) AT_RANGE);
+        /** Panzerabwehr: Kornet-Gestell (Vintage Vehicle Pack) mit Feuerleitung der Basis. */
+        AT("defense_at", "vvp:kornet", (int) AT_RANGE);
 
         public final String plan;
         @Nullable public final String sbw;
@@ -171,7 +174,7 @@ public final class FobDefense {
                 long since = MISSING.computeIfAbsent(df.id(), k -> time);
                 if (time - since < REBUILD) continue;
                 tell(level, Component.translatable(role == Role.MG ? "message.masbw.defense.crew_replaced" : "message.masbw.defense.rebuilt",
-                        role == Role.MG ? Component.translatable("entity.masbw.soldier") : Component.translatable("entity.superbwarfare." + role.sbw))
+                        role == Role.MG ? Component.translatable("entity.masbw.soldier") : role.type().getDescription())
                         .withStyle(ChatFormatting.GREEN));
             }
             if (up != null) up.discard();                       // das Wrack räumen
@@ -185,8 +188,48 @@ public final class FobDefense {
         return put;
     }
 
+    /**
+     * Räumt ab, was die Basis aufgestellt hat und zu keiner Stellung des Plans mehr gehört (nach einem Umbau der
+     * Verteidigung: alte Plattformen, das TOW-Gestell): Geschütze ohne Stellung ihrer Art in der Nähe, Schützen ohne ihre
+     * Stellung. Gibt zurück, wie viele. Öffentlich für die Tests.
+     */
+    public static int retire(ServerLevel level) {
+        FobManager.Data d = FobManager.data(level);
+        FobPlan plan = FobPlan.get(level.getServer());
+        Map<String, BlockPos> crewAt = new HashMap<>();
+        List<Object[]> gunsAt = new ArrayList<>();
+        for (FobPlan.Defense df : plan.defenses) {
+            Role role = Role.of(df.type());
+            if (role == null || !d.stages.contains(df.stage())) continue;
+            BlockPos at = FobManager.world(level, df.pos()[0], df.pos()[1], df.pos()[2]);
+            if (role == Role.MG) crewAt.put(crewId(df), at);
+            else gunsAt.add(new Object[]{role.type(), at});
+        }
+        int gone = 0;
+        AABB area = FobManager.area(level).inflate(32, 0, 32);
+        // nur, was schon eine Weile steht: Überbleibsel sind alt, frisch Aufgestelltes nicht
+        for (VehicleEntity t : level.getEntitiesOfClass(VehicleEntity.class, area, x -> x.isAlive() && posted(x) && x.tickCount > RETIRE_AGE)) {
+            boolean kept = false;
+            for (Object[] g : gunsAt)
+                if (g[0] == t.getType() && t.position().distanceToSqr(Vec3.atBottomCenterOf((BlockPos) g[1])) < 4 * 4) kept = true;
+            if (kept || t.isVehicle()) continue;               // ein Spieler sitzt daran: bleibt, bis er absteigt
+            t.discard();
+            gone++;
+        }
+        for (SoldierEntity s : level.getEntitiesOfClass(SoldierEntity.class, area, x -> x.isAlive() && x.garrison() == BASE_CREW
+                && x.tickCount > RETIRE_AGE)) {
+            String post = s.guardPost();
+            BlockPos at = post == null ? null : crewAt.get(post);
+            if (at != null && s.position().distanceToSqr(Vec3.atBottomCenterOf(at)) < 30 * 30) continue;
+            s.discard();
+            gone++;
+        }
+        return gone;
+    }
+
     /** Hält die Geschütze bereit: Besitzer und Bereitschaft, Reparatur und Munition (Strom: FobPower). */
     public static void tend(ServerLevel level) {
+        retire(level);
         UUID owner = FobManager.owner(level);
         for (VehicleEntity t : level.getEntitiesOfClass(VehicleEntity.class, FobManager.area(level), x -> x.isAlive() && !x.isWreck() && posted(x))) {
             GUNS.add(t.getUUID());
