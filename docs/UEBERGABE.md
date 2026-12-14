@@ -248,3 +248,24 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
 * Karte Tideworn (CurseForge, 8 km², Vanilla): Der Besitzer schickt die Datei. Dann Fassung für 1.20 nehmen, Wasser
   und Stadtgrenzen vermessen wie bei Mosslorn, Sperrzone automatisch erkennen; die Welt nie ins Paket.
 * Nicht gewollt: Aufträge in der Stadt, Infektion für Soldaten, Fahrzeugwracks in der Stadt.
+
+## Nachtrag 14.12. (zweiter Account)
+
+* [x] **Flugfeld-Terminals** (Wunsch des Besitzers): je Hangar ein Terminal an der Rückwand (x0+4/z0+1), je großer
+  Abstellfläche eins am Rand zum Vorfeld (mit Laterne). `VehicleWorkshop.homeSpot` ordnet ein Terminal dem Platz zu, in
+  oder bis zwei Blöcke neben dem es steht; `offersAt` filtert die Liste (Hangar: was hineinpasst; große Fläche: nur, was
+  in keinen Hangar passt; Tower: alles); `rollOut` stellt zuerst auf den eigenen Platz. Test `airfieldTerminalsPerSpot`
+  (auch: auf den großen Flächen steht kein Block).
+* Dabei gefunden: Bei Stufe 2 standen die hinteren Wachtürme samt Dach auf den gespiegelten großen Flächen. Der hintere
+  Zaun liegt jetzt 3 Blöcke weiter hinten (`AF2_BACK`); dafür ist der Plan 204 statt 200 tief (`W, D` in gen_fob,
+  `AIRFIELD2` bis 204). **Für Block A:** `FobLayout`/Lageplan bekommt dadurch eine Zellenreihe mehr.
+* Kampftest `soldierBeatsMercenary` läuft in Echtzeit (der Testserver tickt etwa 200 mal je Sekunde, TaCZ rechnet Zieh-
+  und Schusspausen in echten Millisekunden). Merke für alle Kampftests: Wer TaCZ-Waffen gegeneinander testet, muss
+  bremsen, sonst entscheidet der Zufall. `baseSitsWhereYouStand` sucht sich eine Stelle ohne Dorfwasser (die flache
+  Testwelt hat Dörfer; mit Wasser im Kern kommt die Basis zu Recht auf Meereshöhe).
+* **Flugzeug-Addons (Recherche für den Besitzer, nichts eingebaut):** AshVehicle 4.6 für SBW 0.8.9 (Modrinth
+  `ashvehicle`, Version `6aRMLtaH`, GPL-3.0, Mixins) bringt 26 Flugzeuge mit Bauplänen für den Montagetisch, nach den
+  OBB-Daten aber fast alle zu groß für unsere Hangars (Jäger 12–22 breit, 17–28 lang) und die großen für unsere
+  Flächen (C-130/AC-130 41,5 × 31, B-52 63 × 50). Enthält ein Fahrzeug „Zelenskyy“ (reale Person, ausblenden) und eine
+  Atombombe. Probelauf mit `-PmitAsh` hat der Auto-Modus blockiert (fremder Code); der Besitzer schaut es sich selbst an.
+  Frontline Combat Pack: nur Hubschrauber, keine Flugzeuge.
