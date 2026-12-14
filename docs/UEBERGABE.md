@@ -93,7 +93,7 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
     kompakt: Zeilen 30 hoch, Beschreibung als Tooltip am Namen, keine Hinweiszeile (`compact()`).
   * A3: Lageplan zeichnet je Familie die echten Zellen mit Rand, beschriftet dichte Gebäude und große Anlagen (halbe
     Schriftgröße, ohne Überlappung), Geplantes schraffiert, Maßstab 50 m, Haupttor, Hover umrandet das ganze Gebäude.
-* [ ] **A4** Fahrzeughalle (`client/WorkshopScreen.java`): Die Liste links ist lang. Nach dem Ausmisten (B3)
+* [x] **A4** Fahrzeughalle (`client/WorkshopScreen.java`): Die Liste links ist lang. Nach dem Ausmisten (B3)
   prüfen, ob sie passt (Foto: in `Bilder.plan()` einen Workshop-Bildschirm ergänzen, Daten aus
   `VehicleWorkshop`-Menü per Test wie bei `menuSnapshot`).
 
@@ -310,7 +310,12 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
 
 Block B und C sind fertig, Block A laut Besitzer auch. Letzter Testlauf: 69/69 grün. Offen:
 
-* [ ] **A4** (siehe oben): Durch AshVehicle ist die Liste der Fahrzeughalle bzw. der Flugfeld-Terminals deutlich
+* [x] **A4** (erster Account, 14.12. nachmittags): Terminal-Fenster passt sich dem Bildschirm an (bei GUI 3 lagen die
+  Reiter Bauen/Aufrüsten außerhalb, rechts wurde Text abgeschnitten), Bauliste alphabetisch, Gruppen-Reihe nach
+  SBW-Art (Alle, Panzer, Schützenpz., Räder, Flak/Artillerie, Flugzeuge, Drohnen, Hubschrauber, Sonstige; nur wenn
+  mehr als eine vorkommt; Server schickt `vt`). Fotos: `menuSnapshot` schreibt auch `ws_motor` und `ws_hangar`
+  (`VehicleWorkshop.menuTag`), `-Pbilder` fotografiert sie. Fahrzeughalle Stufe 2 hat 50 Fahrzeuge, Hangar 25.
+* (alt) **A4**: Durch AshVehicle ist die Liste der Fahrzeughalle bzw. der Flugfeld-Terminals deutlich
   länger geworden (Hangar-Terminal ~27 Flugzeuge). Mit `-Pbilder` fotografieren, bei Bedarf Kategorien oder Blättern.
 * [ ] **Ungetestet**: `Update.bat` unter Windows (nur die Online-Prüfung des Manifests lief: 45 Dateien, 0 Fehler);
   Kampf gegen echte Söldnerangriffe an Torbunkern und Nestern; AshVehicle mit Shadern und unter Spiel-Last.

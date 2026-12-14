@@ -182,7 +182,7 @@ public class ReportGameTests {
         Object[] old = de.masbw.fob.FobManager.pretendBase(sl, origin, origin.getY() - 1);
         var stages = de.masbw.fob.FobManager.testStages(sl);
         java.util.List<String> added = new java.util.ArrayList<>();
-        for (String s : new String[]{"found", "motor_pool_1", "barracks_1", "depot_1", "defense_mg_1", "power_1"})
+        for (String s : new String[]{"found", "motor_pool_1", "motor_pool_2", "barracks_1", "depot_1", "defense_mg_1", "power_1", "airfield_1"})
             if (!stages.contains(s)) {
                 stages.add(s);
                 added.add(s);
@@ -191,10 +191,25 @@ public class ReportGameTests {
         p.moveTo(origin.getX() + 95, origin.getY(), origin.getZ() + 45);
         try {
             var t = de.masbw.fob.FobManager.menuTag(p);
+            // die Terminals: Fahrzeughalle, ein Hangar, der Tower (zeigt alles)
+            var motor = de.masbw.fob.VehicleWorkshop.facility(sl, "motor");
+            var air = de.masbw.fob.VehicleWorkshop.facility(sl, "air");
+            for (var sp : de.masbw.fob.VehicleWorkshop.spots(sl, motor)) {
+                var tag = de.masbw.fob.VehicleWorkshop.menuTag(p, BlockPos.containing(sp.box().getCenter()));
+                if (tag != null) t.put("ws_motor", tag);
+                break;
+            }
+            for (var sp : de.masbw.fob.VehicleWorkshop.spots(sl, air))
+                if (sp.kind() == 3) {
+                    var tag = de.masbw.fob.VehicleWorkshop.menuTag(p, BlockPos.containing(sp.box().getCenter()));
+                    if (tag != null) t.put("ws_hangar", tag);
+                    break;
+                }
             java.io.File f = new java.io.File(sl.getServer().getServerDirectory(), "menu.dat");
             net.minecraft.nbt.NbtIo.writeCompressed(t, f);
-            de.masbw.MaSbw.LOG.info("Lagetisch-Daten geschrieben: {} ({} Gebäude, {} Aufträge)", f.getAbsolutePath(),
-                    t.getList("b", 10).size(), t.getCompound("missions").getList("offers", 10).size());
+            de.masbw.MaSbw.LOG.info("Lagetisch-Daten geschrieben: {} ({} Gebäude, {} Aufträge, Halle {}, Hangar {} Fahrzeuge)", f.getAbsolutePath(),
+                    t.getList("b", 10).size(), t.getCompound("missions").getList("offers", 10).size(),
+                    t.getCompound("ws_motor").getList("build", 10).size(), t.getCompound("ws_hangar").getList("build", 10).size());
         } catch (java.io.IOException e) {
             throw new RuntimeException(e);
         } finally {

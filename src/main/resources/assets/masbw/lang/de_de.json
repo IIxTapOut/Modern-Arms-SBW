@@ -858,5 +858,14 @@
   "screen.masbw.fob.cat.supply.tip": "Nachschublager, Munitionslager, Munitionsfabrik, Raffinerie",
   "screen.masbw.fob.cat.defense.tip": "MG-, Panzer- und Flugabwehrstellungen, Raketensilo",
   "screen.masbw.fob.legend.locked": "gesperrt",
-  "screen.masbw.fob.map.gate": "Haupttor"
+  "screen.masbw.fob.map.gate": "Haupttor",
+  "screen.masbw.workshop.group.all": "Alle",
+  "screen.masbw.workshop.group.tank": "Panzer",
+  "screen.masbw.workshop.group.apc": "Schützenpz.",
+  "screen.masbw.workshop.group.car": "Räder",
+  "screen.masbw.workshop.group.support": "Flak/Artillerie",
+  "screen.masbw.workshop.group.plane": "Flugzeuge",
+  "screen.masbw.workshop.group.drone": "Drohnen",
+  "screen.masbw.workshop.group.heli": "Hubschrauber",
+  "screen.masbw.workshop.group.other": "Sonstige"
 }

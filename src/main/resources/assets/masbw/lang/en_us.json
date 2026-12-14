@@ -858,5 +858,14 @@
   "screen.masbw.fob.cat.supply.tip": "Supply depot, ammo depot, ammo factory, refinery",
   "screen.masbw.fob.cat.defense.tip": "MG, anti-tank and air defence positions, missile silo",
   "screen.masbw.fob.legend.locked": "locked",
-  "screen.masbw.fob.map.gate": "Main gate"
+  "screen.masbw.fob.map.gate": "Main gate",
+  "screen.masbw.workshop.group.all": "All",
+  "screen.masbw.workshop.group.tank": "Tanks",
+  "screen.masbw.workshop.group.apc": "APCs",
+  "screen.masbw.workshop.group.car": "Wheeled",
+  "screen.masbw.workshop.group.support": "AA/Artillery",
+  "screen.masbw.workshop.group.plane": "Aircraft",
+  "screen.masbw.workshop.group.drone": "Drones",
+  "screen.masbw.workshop.group.heli": "Helicopters",
+  "screen.masbw.workshop.group.other": "Other"
 }

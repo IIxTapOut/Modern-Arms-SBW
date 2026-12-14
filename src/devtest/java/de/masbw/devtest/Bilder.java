@@ -106,6 +106,11 @@ public final class Bilder {
                     return new de.masbw.client.FobScreen(table, data, 0);
                 }));
             }
+            for (String[] ws : new String[][]{{"ws_motor", "all"}, {"ws_motor", "tank"}, {"ws_hangar", "all"}})
+                if (data.contains(ws[0])) out.add(new Shot(ws[0].substring(3) + "-" + ws[1], scale, () -> {
+                    de.masbw.client.WorkshopScreen.lastGroup = ws[1];
+                    return new de.masbw.client.WorkshopScreen(table, data.getCompound(ws[0]), 0, 0, 0);
+                }));
             out.add(new Shot("auftraege", scale, () -> new de.masbw.client.MissionScreen(table, data)));
             out.add(new Shot("kaserne", scale, () -> new de.masbw.client.ClientHooks.BarracksScreen(table)));
         }

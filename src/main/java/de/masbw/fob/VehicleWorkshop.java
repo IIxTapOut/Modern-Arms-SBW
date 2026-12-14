@@ -476,12 +476,19 @@ public final class VehicleWorkshop {
     }
 
     public static void open(ServerPlayer p, BlockPos pos) {
+        CompoundTag t = menuTag(p, pos);
+        if (t != null) de.masbw.net.Net.sendToPlayer(p, new Open(pos, t));
+    }
+
+    /** Was das Terminal bei pos diesem Spieler zeigt (auch für die Bildschirmfotos der Tests); null ohne Anlage. */
+    @Nullable
+    public static CompoundTag menuTag(ServerPlayer p, BlockPos pos) {
         ServerLevel level = p.serverLevel();
         FobPlan.Facility f = facilityAt(level, pos);
         int lv = levelOf(level, f);
         if (f == null || lv == 0) {
             p.displayClientMessage(Component.translatable("message.masbw.workshop.no_hall").withStyle(ChatFormatting.YELLOW), true);
-            return;
+            return null;
         }
         CompoundTag t = new CompoundTag();
         t.putString("fac", f.id());
@@ -496,6 +503,7 @@ public final class VehicleWorkshop {
             SbwVehicles.Size size = SbwVehicles.size(level, type);
             CompoundTag e = new CompoundTag();
             e.putString("type", BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+            e.putString("vt", SbwVehicles.kindOf(type).name());
             e.putInt("need", f.kind().equals("ground") ? levelFor(type) : 1);
             boolean fits = everFits(level, f, type);
             e.putBoolean("fits", fits);
@@ -541,7 +549,7 @@ public final class VehicleWorkshop {
             veh.add(e);
         }
         t.put("veh", veh);
-        de.masbw.net.Net.sendToPlayer(p, new Open(pos, t));
+        return t;
     }
 
     public static void handle(ServerPlayer p, Action a) {

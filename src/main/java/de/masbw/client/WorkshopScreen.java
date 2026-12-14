@@ -29,10 +29,16 @@ import java.util.Locale;
  * Fahrzeuge auf den Plätzen, rechts ihre Werte und die Bausätze, die passen.
  */
 public class WorkshopScreen extends Screen {
-    private static final int W = 420, H = 236, ROW = 21, PER_PAGE = 9;
+    private static final int ROW = 21;
+    /** Gewählte Gruppe der Bauliste („all“ oder eine aus {@link #group}); bleibt beim Auffrischen erhalten. */
+    public static String lastGroup = "all";
     private final BlockPos pos;
     private final CompoundTag data;
     private final List<CompoundTag> build = new ArrayList<>(), veh = new ArrayList<>();
+    /** Die Bauliste der gewählten Gruppe, alphabetisch. */
+    private final List<CompoundTag> shown = new ArrayList<>();
+    /** Gruppen, die in der Bauliste vorkommen (in fester Reihenfolge). */
+    private final List<String> groups = new ArrayList<>();
     private int tab, page, sel;
     private float spinYaw = 210f, spinPitch = 16f;
     private boolean dragging;
@@ -46,6 +52,54 @@ public class WorkshopScreen extends Screen {
         this.tab = tab;
         this.page = page;
         this.sel = sel;
+        for (String g : GROUPS) for (CompoundTag e : build) if (group(e).equals(g) && !groups.contains(g)) groups.add(g);
+        if (!"all".equals(lastGroup) && !groups.contains(lastGroup)) lastGroup = "all";
+        filter();
+    }
+
+    private static final String[] GROUPS = {"tank", "apc", "car", "support", "plane", "drone", "heli", "other"};
+
+    /** Gruppe eines Fahrzeugs nach seiner SBW-Art. */
+    private static String group(CompoundTag e) {
+        return switch (e.getString("vt")) {
+            case "TANK" -> "tank";
+            case "APC" -> "apc";
+            case "CAR" -> "car";
+            case "AA", "ARTILLERY", "DEFENSE" -> "support";
+            case "AIRPLANE" -> "plane";
+            case "DRONE" -> "drone";
+            case "HELICOPTER" -> "heli";
+            default -> "other";
+        };
+    }
+
+    private void filter() {
+        shown.clear();
+        for (CompoundTag e : build) if ("all".equals(lastGroup) || group(e).equals(lastGroup)) shown.add(e);
+        shown.sort(java.util.Comparator.comparing(e -> name(e).getString().toLowerCase(Locale.ROOT)));
+    }
+
+    /** Fenster so breit und hoch, wie der Bildschirm erlaubt (große GUI-Skalierung: etwa 426 × 240). */
+    private int w() {
+        return Math.min(420, width - 8);
+    }
+
+    private int h() {
+        return Math.min(236, height - 26);
+    }
+
+    /** Die Gruppen-Reihe gibt es nur in der Bauliste und nur, wenn mehr als eine Gruppe vorkommt. */
+    private boolean chips() {
+        return tab == 0 && groups.size() > 1;
+    }
+
+    /** Wo die Liste links beginnt. */
+    private int listTop() {
+        return top() + (chips() ? 38 : 22);
+    }
+
+    private int perPage() {
+        return Math.max(3, (top() + h() - 26 - listTop()) / ROW);
     }
 
     /** Vom Server: öffnen oder, wenn es schon offen ist, mit neuen Daten auffrischen (Reiter und Auswahl bleiben). */
@@ -56,15 +110,15 @@ public class WorkshopScreen extends Screen {
     }
 
     private int left() {
-        return (width - W) / 2;
+        return (width - w()) / 2;
     }
 
     private int top() {
-        return (height - H) / 2;
+        return (height - h()) / 2 + 11;
     }
 
     private List<CompoundTag> rows() {
-        return tab == 0 ? build : veh;
+        return tab == 0 ? shown : veh;
     }
 
     private static EntityType<?> type(CompoundTag t) {
@@ -84,12 +138,35 @@ public class WorkshopScreen extends Screen {
                 .bounds(l, tp - 22, 100, 20).build()).active = tab != 0;
         addRenderableWidget(Button.builder(Component.translatable("screen.masbw.workshop.tab_kits"), b -> switchTab(1))
                 .bounds(l + 104, tp - 22, 100, 20).build()).active = tab != 1;
+        int W = w(), H = h();
+        if (chips()) {
+            // Gruppen der Bauliste: Alle, dann was vorkommt
+            List<String> all = new ArrayList<>();
+            all.add("all");
+            all.addAll(groups);
+            int x = l + 4;
+            for (String g : all) {
+                Component label = Component.translatable("screen.masbw.workshop.group." + g);
+                int bw = font.width(label) + 10;
+                Button b = Button.builder(label, btn -> {
+                    lastGroup = g;
+                    page = 0;
+                    sel = 0;
+                    filter();
+                    rebuildWidgets();
+                }).bounds(x, tp + 17, bw, 16).build();
+                b.active = !g.equals(lastGroup);
+                addRenderableWidget(b);
+                x += bw + 2;
+            }
+        }
         List<CompoundTag> rows = rows();
-        int pages = Math.max(1, (rows.size() + PER_PAGE - 1) / PER_PAGE);
+        int per = perPage();
+        int pages = Math.max(1, (rows.size() + per - 1) / per);
         page = Math.min(page, pages - 1);
         sel = rows.isEmpty() ? 0 : Math.min(sel, rows.size() - 1);
-        for (int i = 0; i < PER_PAGE; i++) {
-            int idx = page * PER_PAGE + i;
+        for (int i = 0; i < per; i++) {
+            int idx = page * per + i;
             if (idx >= rows.size()) break;
             CompoundTag r = rows.get(idx);
             Component label = tab == 0 ? name(r) : Component.translatable("screen.masbw.workshop.spot" + r.getInt("kind"), r.getInt("bay"))
@@ -97,7 +174,7 @@ public class WorkshopScreen extends Screen {
             Button b = Button.builder(label, x -> {
                 sel = idx;
                 rebuildWidgets();
-            }).bounds(l + 4, tp + 22 + i * ROW, 150, 20).build();
+            }).bounds(l + 4, listTop() + i * ROW, 150, 20).build();
             b.active = idx != sel;
             addRenderableWidget(b);
         }
@@ -172,9 +249,9 @@ public class WorkshopScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         super.render(g, mx, my, pt);
-        int l = left(), tp = top();
+        int l = left(), tp = top(), W = w(), H = h();
         g.fill(l - 2, tp - 2, l + W + 2, tp + H + 2, 0xC0101010);
-        g.fill(l + 158, tp + 20, l + 159, tp + H - 4, 0x60FFFFFF);
+        g.fill(l + 158, rightTop() - 2, l + 159, tp + H - 4, 0x60FFFFFF);
         Component head = Component.translatable("screen.masbw.workshop.fac_" + data.getString("fac"), data.getInt("level"));
         g.drawString(font, head, l + 4, tp + 6, 0xFFE8C547);
         // die Knöpfe noch einmal obendrauf, sie lagen unter dem Hintergrund
@@ -182,11 +259,11 @@ public class WorkshopScreen extends Screen {
         List<CompoundTag> rows = rows();
         if (rows.isEmpty()) {
             g.drawWordWrap(font, Component.translatable(tab == 0 ? "screen.masbw.workshop.none" : "screen.masbw.workshop.no_vehicles"),
-                    l + 166, tp + 26, W - 172, 0xFFAAAAAA);
+                    l + 166, rightTop() + 4, W - 172, 0xFFAAAAAA);
             return;
         }
         CompoundTag r = rows.get(sel);
-        int px = l + 166, py = tp + 22;
+        int px = l + 166, py = rightTop();
         EntityType<?> et = type(r);
         Entity show = tab == 1 && Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getEntity(r.getInt("eid")) : null;
         if (show == null) show = Preview3D.dummy(et);
@@ -197,22 +274,34 @@ public class WorkshopScreen extends Screen {
         g.enableScissor(px, py, px + 150, py + 96);
         Preview3D.vehicle(g, show, px + 75, py + 52, 120, spinYaw, spinPitch, span, hgt);
         g.disableScissor();
-        g.drawString(font, name(r), px + 156, py, 0xFFFFFFFF);
-        if (tab == 0) renderBuild(g, r, px + 156, py + 12);
+        int ny = wrap(g, name(r), px + 156, py, l + w() - px - 160, 0xFFFFFFFF);
+        if (tab == 0) renderBuild(g, r, px + 156, ny + 2);
         else renderKits(g, r, px, py);
     }
 
+    /** Wo rechts Bild und Werte beginnen (unter der Gruppen-Reihe). */
+    private int rightTop() {
+        return top() + (chips() ? 38 : 22);
+    }
+
+    /** Text auf die Breite umbrechen; gibt die nächste freie Zeile zurück. */
+    private int wrap(GuiGraphics g, Component c, int x, int y, int room, int color) {
+        for (var line : font.split(c, Math.max(40, room))) {
+            g.drawString(font, line, x, y, color);
+            y += 10;
+        }
+        return y;
+    }
+
     private void renderBuild(GuiGraphics g, CompoundTag r, int x, int y) {
+        int W = w(), room = left() + W - x - 4;
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable("screen.masbw.workshop.size", fmt(r.getFloat("len")), fmt(r.getFloat("wid")), fmt(r.getFloat("hgt"))));
         if (r.getFloat("rotor") > 0) lines.add(Component.translatable("screen.masbw.workshop.rotor", fmt(r.getFloat("rotor"))));
         lines.add(Component.translatable("screen.masbw.workshop.hull", Math.round(r.getFloat("hull"))));
         if (r.getInt("energy") > 0) lines.add(Component.translatable("screen.masbw.workshop.energy", r.getInt("energy") / 1000));
         lines.add(Component.translatable("screen.masbw.workshop.crew", r.getInt("seats")));
-        for (Component c : lines) {
-            g.drawString(font, c, x, y, 0xFFCCCCCC);
-            y += 10;
-        }
+        for (Component c : lines) y = wrap(g, c, x, y, room, 0xFFCCCCCC);
         y += 2;
         Component state;
         if (r.getBoolean("crate")) state = Component.translatable(r.getBoolean("fits") ? "screen.masbw.workshop.crated"
@@ -221,7 +310,7 @@ public class WorkshopScreen extends Screen {
         else state = Component.translatable("screen.masbw.workshop.fits").withStyle(ChatFormatting.GREEN);
         g.drawWordWrap(font, state, x, y, W - (x - left()) - 4, 0xFFFFFFFF);
         // die Stückliste unter dem Bild, über die ganze rechte Seite
-        int cx = left() + 166, cy = top() + 124;
+        int cx = left() + 166, cy = Math.max(rightTop() + 102, y + 4);
         g.drawString(font, Component.translatable("screen.masbw.workshop.parts"), cx, cy, 0xFFE8C547);
         cy += 12;
         int col = 0;
@@ -243,6 +332,7 @@ public class WorkshopScreen extends Screen {
     }
 
     private void renderKits(GuiGraphics g, CompoundTag r, int px, int py) {
+        int W = w();
         CompoundTag st = r.getCompound("stats");
         int x = px + 156, y = py + 12;
         g.drawString(font, Component.translatable("screen.masbw.workshop.hull_now", Math.round(r.getFloat("health")), Math.round(st.getFloat("hull"))), x, y, 0xFFCCCCCC);
@@ -281,7 +371,7 @@ public class WorkshopScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        int px = left() + 166, py = top() + 22;
+        int px = left() + 166, py = rightTop();
         if (mx >= px && mx < px + 150 && my >= py && my < py + 96) {
             dragging = true;
             return true;
