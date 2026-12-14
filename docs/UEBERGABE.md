@@ -206,7 +206,7 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
 
 ## Block C: Paket und Veröffentlichung (Dateien: `tools/modpack.py`, `tools/karte/*`, `tools/lostcities/*`, `gradle.properties`, `README.md`)
 
-* [ ] **C1** Lost Cities dünner. Besitzer: „das Gefühl, dass die ganze Welt Stadt ist“. Gemessen
+* [x] **C1** Lost Cities dünner. Besitzer: „das Gefühl, dass die ganze Welt Stadt ist“. Gemessen
   (`-PmitEndzeit -PlcProfil=<Profil> -Pspeicher=3G`, Bericht „LC-DICHTE“ im Log, normale statt flache Welt):
 
   | Profil | Stadtanteil auf 6 × 6 km | Städte |
@@ -221,12 +221,18 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   * README „Endzeit-Städte“: Profil `endzeit` beim Erstellen wählen (Reiter *Mehr* → *Cities*).
   * Dem Besitzer sagen: Seine Welt bekommt das neue Profil, wenn er in `saves/<Welt>/serverconfig/lostcities-server.toml`
     den Namen ändert. Nur neues Gelände ist betroffen.
-* [ ] **C2** Chunky ins Paket (Vorgenerieren, Besitzer will vorab „ganz viele Chunks“ laden).
+  * **Erledigt:** `modpack.py` legt alle `tools/lostcities/*.json` nach `overrides/config/lostcities/profiles` und ins
+    Manifest; `modsOrdner` nach `build/karte/config/...`. `Mosslorn-holen.ps1` nimmt `endzeit`, wenn das Profil im
+    Profilordner liegt, sonst `tallbuildings`. README „Endzeit-Städte“ erklärt neue und bestehende Welten.
+* [x] **C2** Chunky ins Paket (Vorgenerieren, Besitzer will vorab „ganz viele Chunks“ laden).
   * Modrinth-Projekt `chunky`, Fassung für Forge 1.20.1 per API suchen, in `gradle.properties` und
     `tools/modpack.py` (BOTH) eintragen.
   * README: `/chunky radius 3000`, `/chunky start`. 1000 × 1000 Chunks wären 16 × 16 km und viele Stunden; 3000–5000
     Blöcke Radius sind sinnvoll. Distant Horizons zeigt danach alles in der Ferne.
-* [ ] **C3** Veröffentlichung 0.10.x:
+  * **Erledigt:** Chunky 1.3.146 (`chunky_version=4FTDk9wv`, neueste Forge-1.20.1-Fassung), in `modpack.py`, `-PmitAllem`
+    und `modsOrdner`. Start mit allen Paket-Mods bis ins Menü geprüft. Distant Horizons warnt beim Start, Chunky könne
+    Löcher in die LODs reißen (README sagt dazu etwas).
+* [ ] **C3** Veröffentlichung 0.10.x (teilweise, siehe unten):
   1. Tests grün.
   2. `./gradlew modpack` baut `build/Modern-Arms-SBW-<v>.mrpack` und `pack/manifest.json`.
   3. `gh release create v<v> build/libs/masbw-<v>.jar` (Tag auf dem Commit mit den Skripten, das Manifest verweist
@@ -235,7 +241,13 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   5. Prüfen: Alle URLs im Manifest liefern 200 (curl -I), die SHA-1 stimmen.
   6. `./gradlew modsOrdner` und Zip bauen, beides dem Besitzer schicken.
   7. Erklären: einmal neue `.mrpack` importieren, `saves` mitnehmen; danach reicht `Update.bat` im Profilordner.
-* [ ] **C4** README auf Stand 0.10 bringen: Söldnerposten-Tabelle prüfen, Fahrzeughalle ohne die ausgemisteten
+  * **Stand 14.12.:** 1, 2 und 6 erledigt (`.mrpack` und Zip dem Besitzer geschickt). 3 ging nicht: Das Pushen des Tags
+    lehnt die Sitzung ab (HTTP 403 der Git-Weiterleitung), und das Anlegen des Releases über die REST-API hat der
+    Auto-Modus blockiert. Release gehört auf Commit `f7fe4b6` (Stand der Skripte) oder einen späteren mit denselben
+    `tools/karte`/`tools/lostcities`. Darum auch 4 und 5 offen: `pack/manifest.json` erst committen, wenn das Release
+    mit `masbw-0.10.0.jar` steht, sonst zeigt `Update.bat` auf ein fehlendes Jar. Danach `./gradlew modpack` neu
+    (gleiches Jar, gleiche SHA-1 prüfen), Manifest committen, URLs mit `curl -I` prüfen.
+* [x] **C4** README auf Stand 0.10 bringen: Söldnerposten-Tabelle prüfen, Fahrzeughalle ohne die ausgemisteten
   Fahrzeuge, Basisverteidigung (B1), Test-Zeile.
 
 ## Später (vom Besitzer genannt, nicht dran)
