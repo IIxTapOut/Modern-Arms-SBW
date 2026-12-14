@@ -53,6 +53,23 @@ public class FobGameTests {
     }
 
     /**
+     * Die Basis kommt auf die Höhe, auf der man beim Vermessen steht, auch wenn das weit unter dem Meeresspiegel liegt
+     * (flache Welt: Boden bei -61, Meeresspiegel 63). Früher wurde sie auf Meereshöhe gehoben: ein riesiges Plateau.
+     */
+    @GameTest(template = "range", timeoutTicks = 100, batch = "fob_height")
+    public static void baseSitsWhereYouStand(GameTestHelper h) {
+        var sl = h.getLevel();
+        BlockPos stand = h.absolutePos(new BlockPos(4, 1, 6)).offset(-6000, 0, 0);
+        for (int x = -12; x <= 12; x++)
+            for (int z = -12; z <= 12; z++) sl.getChunk((stand.getX() >> 4) + x, (stand.getZ() >> 4) + z);
+        int ground = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, stand.getX(), stand.getZ()) - 1;
+        int y = de.masbw.fob.FobManager.testSurveyHeight(sl, new BlockPos(stand.getX(), ground + 1, stand.getZ()));
+        h.assertTrue(ground < sl.getSeaLevel() - 10, "Testgelände liegt tief: Boden " + ground + ", Meer " + sl.getSeaLevel());
+        h.assertTrue(y == ground, "Basis auf Höhe " + y + ", Boden " + ground);
+        h.succeed();
+    }
+
+    /**
      * Jedes SBW-Fahrzeug aus den Bauplänen: wo es in der voll ausgebauten Basis Platz hat (Halle, Abstellplatz,
      * Fahrzeugpark, Landeplatz, Hangar, große Abstellfläche) – oder dass es verladen kommt. Schreibt die Tabelle ins Log.
      * Alle Kampf- und Schützenpanzer passen in die Halle, alle Hubschrauber auf die Landeplätze, A-10 und Ju 87 in einen Hangar.

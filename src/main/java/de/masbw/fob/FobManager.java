@@ -339,17 +339,26 @@ public final class FobManager {
             p.displayClientMessage(Component.translatable("message.masbw.fob.surveying"), true);
             return;
         }
-        Job j = new Job();
+        Job j = newJob(level, plan, stand, rot);
+        if (j == null) {
+            p.displayClientMessage(Component.translatable("message.masbw.fob.protected").withStyle(ChatFormatting.RED), false);
+            return;
+        }
         j.owner = p.getUUID();
+        PREVIEWS.put(p.getUUID(), j);
+        p.displayClientMessage(Component.translatable("message.masbw.fob.surveying"), true);
+    }
+
+    /** Eine Vermessung für jemanden, der bei stand steht und in Richtung rot schaut; null in einer Sperrzone. */
+    @org.jetbrains.annotations.Nullable
+    private static Job newJob(ServerLevel level, FobPlan plan, BlockPos stand, Rotation rot) {
+        Job j = new Job();
         j.rot = rot;
         int sx = stand.getX(), sz = stand.getZ();
         // the origin is where plan (0, 0) lands; the player stands at (gateX, STAND_Z)
         BlockPos o = new BlockPos(sx, 0, sz);
         j.origin = new BlockPos(sx - (wx(o, rot, plan.gateX, STAND_Z) - sx), 0, sz - (wz(o, rot, plan.gateX, STAND_Z) - sz));
-        if (overlapsSperrzone(level, j.origin, rot, plan)) {
-            p.displayClientMessage(Component.translatable("message.masbw.fob.protected").withStyle(ChatFormatting.RED), false);
-            return;
-        }
+        if (overlapsSperrzone(level, j.origin, rot, plan)) return null;
         j.level.add("core");
         int[] c = plan.zones.get("core");
         j.gx0 = c[0] - plan.blend;
@@ -363,8 +372,15 @@ public final class FobManager {
         j.sub = new int[n];
         j.deep = new int[n];
         j.water = new byte[n];
-        PREVIEWS.put(p.getUUID(), j);
-        p.displayClientMessage(Component.translatable("message.masbw.fob.surveying"), true);
+        return j;
+    }
+
+    /** Für Tests: vermessen wie mit dem Planer (bei stand, Blick nach Süden) und die Höhe der Basis nennen. */
+    public static int testSurveyHeight(ServerLevel level, BlockPos stand) {
+        FobPlan plan = FobPlan.get(level.getServer());
+        Job j = newJob(level, plan, stand, Rotation.NONE);
+        while (j.phase == Phase.SURVEY) survey(level, plan, j);
+        return j.baseY;
     }
 
     /** Ob die Basis samt allen Ausbaustufen in eine Sperrzone ragen würde (dann wird sie hier nicht gebaut). */
@@ -493,7 +509,9 @@ public final class FobManager {
             j.deep[i] = Block.getId(level.getBlockState(m.setY(y - 6)));
         }
         if (j.cursor < n) return;
-        // the level of the base: the median ground of the zones to level, so as little as possible is moved
+        // Die Höhe der Basis: der Boden, auf dem der Spieler beim Vermessen steht (am Haupttor). Das Gelände ringsum wird
+        // daran angeglichen, so sitzt die Basis da, wo man sie haben wollte. Nur wenn Wasser im Kern ist und der Platz
+        // unter dem Meeresspiegel liegt, kommt sie auf Meereshöhe, sonst liefe sie voll.
         List<Integer> hs = new ArrayList<>();
         int wet = 0;
         for (int i = 0; i < n; i++) {
@@ -503,7 +521,11 @@ public final class FobManager {
             if (j.water[i] != 0) wet++;
         }
         Collections.sort(hs);
-        if (!j.extend) j.baseY = hs.isEmpty() ? level.getSeaLevel() : Math.max(level.getSeaLevel(), hs.get(hs.size() / 2));
+        if (!j.extend) {
+            int si = (plan.gateX - j.gx0) + (STAND_Z - j.gz0) * j.gw;
+            int stand = si >= 0 && si < n ? j.ground[si] : hs.isEmpty() ? level.getSeaLevel() : hs.get(hs.size() / 2);
+            j.baseY = wet > 0 && stand < level.getSeaLevel() ? level.getSeaLevel() : stand;
+        }
         j.waterShare = hs.isEmpty() ? 0 : wet / (double) hs.size();
         j.cut = j.fill = 0;
         j.maxDiff = 0;
