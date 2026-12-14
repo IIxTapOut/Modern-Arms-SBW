@@ -113,7 +113,9 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 * **Keine Kugeln in die eigenen Leute** (abschaltbar): Treffer auf dich und deine Soldaten richten nichts an, und wer
   einen Kameraden in der Schusslinie hat, schießt nicht, sondern tritt zur Seite.
 * **Rechtsklick auf einen eigenen Soldaten:** Mit leerer Hand schaltest du zwischen Folgen und Halten um. Mit einer
-  TaCZ-Waffe in der Hand tauschst du sie gegen seine (seine bekommst du ohne die Reserve).
+  TaCZ-Waffe in der Hand tauschst du sie gegen seine (seine bekommst du ohne die Reserve). Wachen auf ihrem Posten
+  (Wachhäuschen, Wachtürme, MG-Stellungen, Außenposten) bleiben dort: Rechtsklick und Funk lassen sie nicht folgen,
+  abziehen kannst du deine Wachen nur am Lagetisch.
 * **Funkgerät:** Schleichen + Rechtsklick wählt den Befehl, Rechtsklick sendet ihn. Befehle: Folgen, Halten,
   Vorrücken (zum Blickpunkt), Angreifen (Ziel im Visier), Aufsitzen (ins anvisierte SBW-Fahrzeug oder in deins),
   Absitzen, **Feuer frei**, **Nur erwidern**. Im Fahrzeug räumen Soldaten den Fahrersitz für dich.
@@ -132,7 +134,9 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 ### Söldner
 
 * Spawnen selten unter freiem Himmel (abschaltbar), tragen TaCZ-Waffen (AK-47, AK-74M, SKS, Typ 81, QBZ-95, Uzi,
-  UMP45, MP5, Glock 17, M1911, M870, SWD, Kar98k, M700, RPK, PKM) mit **45 % Schaden** (einstellbar).
+  UMP45, MP5, Glock 17, M1911, M870, SWD, Kar98k, M700, RPK, PKM) mit **45 % Schaden** (einstellbar). Ihre
+  Schrotflinten treffen davon nur 60 % (also 27 %), damit ein Doppelschuss aus der Nähe keinen Soldaten auf einmal
+  umwirft. Ihre Handgranaten sind genauso abgeschwächt wie ihre Waffen.
 * Rollen: Schütze, Scharfschütze (Zielfernrohr blitzt vor dem Schuss), Schwerer (MG, zäh), Sanitäter, Offizier
   (funkt sein Ziel an alle Söldner in der Nähe).
 * Beute: TaCZ-Patronen passend zur Waffe, mal eine Granate, ein Medkit, Smaragde. Selten die Waffe selbst, dann als
@@ -241,10 +245,12 @@ Minute Ruhe ersetzt.
 | Flugabwehr | SBW-HPJ-11 | 2 | 256 | Hubschrauber und alles aus der Luft, an der Rückseite zum Flugfeld |
 | Panzerabwehr | ferngesteuerte Lenkflugkörper-Stellung auf einem SBW-TOW-Gestell | 2 | 160 | gelenkte Javelin-Flugkörper gegen feindliche Fahrzeuge und große Monster |
 
-* **MG-Schützen:** Sie zählen nicht zum Soldatenlimit und lassen sich nicht per Funk befehligen. Sie bleiben auf ihrer
-  Plattform.
-* **HPJ-11:** Er gehört dem Gründer der Basis und schießt nur, solange dieser online ist. Strom und 30-mm-Granaten
-  kommen aus der Basis.
+* **MG-Schützen:** Sie zählen nicht zum Soldatenlimit und lassen sich weder per Funk noch per Rechtsklick befehligen.
+  Sie bleiben auf ihrer Plattform.
+* **HPJ-11:** Er gehört dem Gründer der Basis und schießt nur, solange dieser online ist. Solange er Strom hat, schießt
+  er **ohne Munitionsgrenze**: Die Basis legt ihm jede Viertelsekunde 64 Schuss 30 mm in den Laderaum, umsonst. Er
+  feuert in Stößen, bis das Rohr heiß ist (gut 100 Schuss in 10 Sekunden). Ohne Strom lädt er nur langsam aus dem
+  Munitionsvorrat nach.
 * **Panzerabwehr:** Die Feuerleitung sucht ein Ziel in Sichtlinie (18 bis 160 Blöcke, darunter kann der Javelin nicht
   mehr einschwenken) und schießt alle 8 Sekunden
   einen Flugkörper. Ab 40 Blöcken greift er von oben an. Jeder Schuss kostet 2 Munitionspunkte und 0,6 MFE. Die
@@ -498,13 +504,15 @@ Alle Mods kommen über das Modrinth-Maven, Accelerated Rendering über CurseForg
 `gradle.properties` (Modrinth-Versions-IDs).
 
 **Automatische Tests** (`src/devtest`): Alle Rollen tragen geladene TaCZ-Waffen mit Reserve. Söldnerwaffen sind
-abgeschwächt und fallen gelassen wieder normal. Ein Schütze trifft einen Zombie. Ein MG-Schütze besiegt einen Söldner.
+abgeschwächt und fallen gelassen wieder normal. Ein Schütze trifft einen Zombie. Ein MG-Schütze besiegt einen Söldner. Wachen und MG-Schützen bleiben bei
+Rechtsklick und Funk auf dem Posten.
 Ein Kamerad in der Schusslinie bleibt heil, das Ziel dahinter wird trotzdem getroffen. Kein Rezept macht etwas
 Ausgeblendetes, die SBW-Beute enthält es nicht, und jedes Fahrzeug (SBW und Vintage Vehicle Pack) hat einen Bauplan. Alle Stücke des Basisplans laden ohne unbekannte Blöcke. Jedes SBW-Fahrzeug
 wird vermessen und bekommt einen Platz (oder den Container); Panzer passen in die Halle, Hubschrauber auf die
 Landeplätze. Bausätze verändern Hülle und Schaden, die Nebelwerfer ab Werk bleiben. Die Versorgung repariert und belädt. Die Karte zeigt eigene Soldaten, nur markierte Söldner, feindliche
 Fahrzeuge und die Basis; das Kartenziel geht nur mit Karte; die Aufklärung erkundet von der Mitte aus. Die Basis lädt SBW-Ladestationen und
-SBW-Akkus aus ihrem Strom. Aufmunitionieren füllt jede Granatsorte. MG-Stellungen werden besetzt. Die Panzerabwehr trifft
+SBW-Akkus aus ihrem Strom. Aufmunitionieren füllt jede Granatsorte. MG-Stellungen werden besetzt. Ein HPJ-11 der Basis schießt mit Strom über 10 Sekunden ohne
+Munitionspause. Die Panzerabwehr trifft
 ein Fahrzeug mit Söldnerbesatzung, aber kein leeres. Günstige Munitionsrezepte laden. Die Schwierigkeit setzt ihre Werte. Silo: Tor, Start, Flug, Langstrecke außer Sicht, Einschlag gegen drei M1A2. Außenposten: Plan,
 Regeln, Versorgung in der Halle, Nachschub, Verlust. Aufträge: Angebote, Lager, Rettung. In einer Sperrzone entsteht
 kein Auftrag; Fässer der Stadt und die Beutetabellen der Karte bekommen Stadtbeute; Zombies und Söldner bekämpfen sich.
