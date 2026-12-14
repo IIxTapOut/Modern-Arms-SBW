@@ -28,6 +28,16 @@ public final class ClientHooks {
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModRegistry.SOLDIER.get(), SoldierRenderer::new);
         e.registerEntityRenderer(ModRegistry.MERCENARY.get(), MercenaryRenderer::new);
+        e.registerEntityRenderer(ModRegistry.QUARTERMASTER.get(), ctx -> new net.minecraft.client.renderer.entity.HumanoidMobRenderer<
+                de.masbw.entity.QuartermasterEntity, net.minecraft.client.model.HumanoidModel<de.masbw.entity.QuartermasterEntity>>(ctx,
+                new net.minecraft.client.model.HumanoidModel<>(ctx.bakeLayer(net.minecraft.client.model.geom.ModelLayers.ZOMBIE)), 0.5f) {
+            private static final net.minecraft.resources.ResourceLocation TEX = de.masbw.MaSbw.id("textures/entity/quartermaster.png");
+
+            @Override
+            public net.minecraft.resources.ResourceLocation getTextureLocation(de.masbw.entity.QuartermasterEntity q) {
+                return TEX;
+            }
+        });
         e.registerEntityRenderer(de.masbw.registry.ModEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.SLIDING_GATE_BE.get(), GateRenderers.SlidingGate::new);
         e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.BOOM_BARRIER_BE.get(), GateRenderers.Barrier::new);

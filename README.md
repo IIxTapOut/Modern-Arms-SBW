@@ -184,6 +184,7 @@ vor dem Tor, Sandsäcken, Wachturm mit Scheinwerfer, Unterständen aus Wellblech
   | 4 Brot, 3 Steak | 1 | | 8 Schwarzpulver | ✔ |
   | ein Aufsatz | 6 | | | |
   | eine Pistole oder Langwaffe | 10 / 18 | | | |
+  | zwei Rohstoffe wie beim Quartiermeister | gleicher Preis | | | |
 
   Jeder Händler hat seine eigene Auswahl und füllt jeden Tag nach.
 * **Wer auf einen von ihnen schießt** (du oder deine Soldaten), macht den ganzen Posten zum Feind.
@@ -222,6 +223,21 @@ SBW-Geschütze.
   Ab Stärke *normal* bringen sie manchmal einen SBW-Mörser mit. Es gibt
   keinen Blockschaden, und Angriffe lassen sich im Lagetisch oder in der Config abschalten.
 * **Werkbänke:** In der Fahrzeughalle steht der SBW-Umschmiedetisch, im Gefechtsstand eine SBW-Ladestation.
+* **Quartiermeister:** Sobald das Nachschublager steht, steht dort ein Quartiermeister neben den Kisten (fehlt er, kommt
+  nach spätestens 10 Sekunden ein neuer). Er ist unverwundbar und verkauft zu festen Preisen, nie ausverkauft, was die
+  Basis nicht selbst herstellt. Munition macht die Fabrik, Strom die Raffinerie; die Smaragde aus der Stadt werden hier
+  zu Baumaterial:
+
+  | Für 1 Smaragd | | Teurer | Smaragde |
+  |---|---|---|---|
+  | 3 Eisenbarren | | 1 Wolframbarren | 2 |
+  | 4 Kupferbarren | | 1 Hartmetallbarren | 3 |
+  | 6 Redstone, 6 Lapislazuli | | 1 Diamant | 6 |
+  | 8 Kohle, 8 Glas, 32 Bruchstein | | 1 Bauplan-Datenchip | 10 |
+  | 2 Stahlbarren | | Medkit 3, Spreng- oder Rauchgranate 2 | |
+
+  Zum Vergleich: Die ganze Basis braucht rund 980 Eisen (gut 300 Smaragde), ein Kampfpanzer etwa 200 Eisen, je 160
+  Kupfer und Redstone, 110 Glas und 45 Hartmetall.
 
 #### Strom und Munition
 
@@ -354,6 +370,11 @@ Der M1A1 Abrams von AshVehicle wollte 50 Stahlblöcke, 8 Ketten und ein Strahltr
 eigenen Bauplan wie den anderen Kampfpanzern (großer Motor, großer Akku, schweres Waffenmodul, 4 Stahlblöcke, 2 Ketten).
 Gibt es für ein Fahrzeug einen Bauplan des Addons, nehmen die Terminals immer diesen.
 
+**Schweres Waffenmodul ohne Netherit:** Alle Kampfpanzer, die A-10, Mi-24/28, AH-64, Pantsir, Centauro und BMP-2M
+brauchen das schwere Waffenmodul. Das SBW-Rezept kostet über das legendäre Materialpaket zusammen 10 Netheritbarren und
+4 Netherit-Schmiedevorlagen (nur in Bastionen). Das Addon fügt ein zweites Rezept hinzu: dieselbe Form, aber 6
+Hartmetallbarren statt der Netheritbarren und das epische statt des legendären Materialpakets. Das SBW-Rezept bleibt.
+
 Das **Flugfeld** baut 29 Flugzeuge: A-10 und Ju 87 von SBW, alle anderen von **AshVehicle**. Was in einen Hangar passt,
 baut das Hangar-Terminal; C-130, AC-130, B-2 und B-52 bauen die Terminals an den großen Flächen. Die Hangars sind
 rechteckige Schutzbauten mit flachem Dach, die Flugzeuge rollen von dort direkt auf den Rollweg. Stufe 2 des Flugfelds
@@ -460,13 +481,24 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
 
   | Kiste | vor allem |
   |---|---|
-  | Wohnung, ohne Art | TaCZ-Munition (8–30 Schuss), Essen, Material |
-  | Büro | Munition, Smaragde, Material |
+  | Wohnung, ohne Art | TaCZ-Munition (8–30 Schuss), Essen, Material, Schrott |
+  | Büro | Munition, Smaragde, Material, Schrott, selten ein Schatz (Tresor) |
   | Küche, Kühlschrank, Fisch | Essen |
   | Bad | Medkits (SBW) |
-  | Auto | Munition, Material, Granaten, mal ein Aufsatz oder eine Waffe |
-  | Bücher | Smaragde, Aufsätze |
-  | Megastruktur | Munition, Aufsätze, Waffen (18 %), Granaten, goldene Äpfel |
+  | Auto | Munition, viel Schrott, Granaten, mal ein Aufsatz oder eine Waffe |
+  | Bücher (Bibliothek) | Smaragde, Aufsätze, Schätze (8 % je Kiste) |
+  | Megastruktur | Munition, Aufsätze, Waffen, Granaten, goldene Äpfel, **Schätze (15 % je Kiste)** |
+
+  * **Schrott:** Stahlbarren, Kupfer, Redstone, Eisen, Lapislazuli oder Kohle, für Basis und Fahrzeuge.
+  * **Schätze:** 1–3 Diamanten, ein Netherit-Bruchstück, Wolfram- oder Hartmetallbarren, ein Bauplan-Datenchip oder
+    eine starke Waffe mit vollem Magazin (HK416D, SCAR-L, G36K, M249, PKM, Mk 14, SCAR Mk 20, AWP). Die ganze Stadt
+    hat knapp 300 davon, die meisten in Bürotürmen, der Megastruktur und den Bibliotheken.
+  * **Pro Viertel** (rund 90 Behälter) findest du etwa 750 Schuss in 14 Kalibern, 35 Smaragde, 20 Eisen, 35 Kupfer,
+    25 Redstone, ein paar Stahlbarren, 2–3 Waffen und 4 Aufsätze. Munition gibt es absichtlich reichlich, damit du
+    draußen nicht ständig zurück musst; die Smaragde tauschst du beim Quartiermeister gegen Baumaterial.
+  * **Außerhalb von Mosslorn:** Kisten der Lost-Cities-Städte und Verliese bekommen dieselben Funde (mit etwas mehr
+    Schrott und Schätzen), U-Bahn-Kisten wie Autos, Antike Städte wie die Megastruktur, Festungsbibliotheken wie
+    Bücherkisten.
 
   Gefundene Waffen sind Pistolen oder einfache Langwaffen mit teilweise gefülltem Magazin. Behälter ohne eigene Beute in einer
   Sperrzone werden beim ersten Öffnen gefüllt, selbst gestellte nie. Abschaltbar und einstellbar auf der Seite

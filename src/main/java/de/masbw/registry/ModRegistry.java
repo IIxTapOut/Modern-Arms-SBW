@@ -36,6 +36,9 @@ public final class ModRegistry {
     public static final RegistryObject<EntityType<MercenaryEntity>> MERCENARY = ENTITIES.register("mercenary",
             () -> EntityType.Builder.<MercenaryEntity>of(MercenaryEntity::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).clientTrackingRange(10).build("mercenary"));
+    public static final RegistryObject<EntityType<de.masbw.entity.QuartermasterEntity>> QUARTERMASTER = ENTITIES.register("quartermaster",
+            () -> EntityType.Builder.<de.masbw.entity.QuartermasterEntity>of(de.masbw.entity.QuartermasterEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10).build("quartermaster"));
 
     public static final RegistryObject<BarracksBlock> BARRACKS = Reg.block(BLOCKS, "barracks", BarracksBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).instrument(NoteBlockInstrument.BASS).strength(2.5f).sound(SoundType.WOOD));

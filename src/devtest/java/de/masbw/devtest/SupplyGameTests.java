@@ -323,6 +323,51 @@ public class SupplyGameTests {
 
     }
 
+    /**
+     * Quartiermeister: Steht das Lager, steht ein Quartiermeister an den Kisten (nur einer). Er verkauft Baumaterial zu
+     * festen Preisen und geht nie leer aus.
+     */
+    @GameTest(template = "range", timeoutTicks = 100, batch = "supply_quartermaster")
+    public static void quartermasterInTheDepot(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0)).offset(-4400, 0, 5600);
+        BlockPos depot = home.offset(76, 0, 55);
+        var forced = SiloGameTests.forceChunks(h, Vec3.atCenterOf(depot), 2);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(sl.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(depot)), "Land geladen"))
+                .thenExecute(() -> {
+                    // die Höhe am Lager (dort ist das Land geladen)
+                    BlockPos at = new BlockPos(home.getX(), sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                            depot.getX(), depot.getZ()), home.getZ());
+                    Object[] old = FobManager.pretendBase(sl, at, at.getY() - 1);
+                    boolean had = FobManager.stages(sl).contains("depot_1");
+                    de.masbw.entity.QuartermasterEntity q = null;
+                    try {
+                        FobManager.buildNowComplete(sl, "depot_1");
+                        q = de.masbw.fob.Quartermaster.ensure(sl);
+                        h.assertTrue(q != null, "Quartiermeister steht im Lager (Lager " + FobManager.stages(sl).contains("depot_1") + ", Kisten "
+                                + de.masbw.fob.FobRepair.depot(sl).size() + ", Platz " + de.masbw.fob.Quartermaster.spot(sl) + ")");
+                        h.assertTrue(de.masbw.fob.Quartermaster.ensure(sl) == q, "kein zweiter");
+                        var offers = q.getOffers();
+                        h.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(net.minecraft.world.item.Items.IRON_INGOT)), "verkauft Eisen");
+                        h.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(de.masbw.fob.SbwSupplies.sbw("steel_ingot"))), "verkauft Stahl");
+                        var iron = offers.stream().filter(o -> o.getResult().is(net.minecraft.world.item.Items.IRON_INGOT)).findFirst().get();
+                        for (int i = 0; i < 100; i++) {
+                            iron.increaseUses();
+                            q.notifyTrade(iron);
+                        }
+                        h.assertFalse(iron.isOutOfStock(), "nie ausverkauft");
+                        h.assertTrue(q.isInvulnerableTo(sl.damageSources().generic()), "unverwundbar");
+                    } finally {
+                        if (q != null) q.discard();
+                        FobManager.pretendStage(sl, "depot_1", had);
+                        FobManager.restoreBase(sl, old);
+                        SiloGameTests.unforce(h, forced);
+                    }
+                })
+                .thenSucceed();
+    }
+
     /** Günstige SBW-Munition: die Rezepte sind geladen (Einstellung an) und machen SBW-Munition. */
     @GameTest(template = "range", timeoutTicks = 20, batch = "supply_recipes")
     public static void cheapAmmoRecipesLoad(GameTestHelper h) {

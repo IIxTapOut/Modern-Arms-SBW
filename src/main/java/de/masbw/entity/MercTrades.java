@@ -17,7 +17,8 @@ import java.util.List;
  * beim Händler selbst für Altmetall und Zombiefleisch). Jeder Händler hat eine eigene Auswahl; jeden Tag füllt er nach.
  * <ul>
  *     <li>Verkauft: TaCZ-Munition (2 Kaliber, 1 Smaragd für 20 Schuss), Medkit (4), Splittergranate (2),
- *     Rauchgranate (2), Brot und Steak (1 für 4 bzw. 3), ein Aufsatz (6), eine Pistole (10) oder Langwaffe (18).</li>
+ *     Rauchgranate (2), Brot und Steak (1 für 4 bzw. 3), ein Aufsatz (6), eine Pistole (10) oder Langwaffe (18), dazu
+ *     zwei Rohstoffe zu den Preisen des Quartiermeisters ({@link QuartermasterTrades}), je acht Mal.</li>
  *     <li>Kauft: 24 verrottetes Fleisch, 6 Eisenbarren, 3 Goldbarren oder 8 Schwarzpulver für je 1 Smaragd.</li>
  * </ul>
  */
@@ -46,6 +47,8 @@ public final class MercTrades {
                 .setId(TaczGuns.id(ATTACHMENTS[r.nextInt(ATTACHMENTS.length)])).build(), 2));
         if (r.nextBoolean()) out.add(sell(10, gun(PISTOLS[r.nextInt(PISTOLS.length)]), 1));
         else out.add(sell(18, gun(LONG_GUNS[r.nextInt(LONG_GUNS.length)]), 1));
+        // zwei Rohstoffe aus der Liste des Quartiermeisters
+        out.addAll(QuartermasterTrades.forTrader(r));
         // Ankauf
         out.add(buy(new ItemStack(Items.ROTTEN_FLESH, 24), 16));
         out.add(buy(new ItemStack(Items.IRON_INGOT, 6), 12));

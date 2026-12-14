@@ -895,5 +895,6 @@
   "masbw.configuration.districtKills": "Zombies per district",
   "masbw.configuration.districtKills.tooltip": "This many zombies have to fall in a district (killed by you, your soldiers or your vehicles) to clear it.",
   "masbw.configuration.districtDays": "Quiet in a district (days)",
-  "masbw.configuration.districtDays.tooltip": "For this many days no new zombies come into a cleared district. Then they seep back."
+  "masbw.configuration.districtDays.tooltip": "For this many days no new zombies come into a cleared district. Then they seep back.",
+  "entity.masbw.quartermaster": "Quartermaster"
 }

@@ -62,6 +62,7 @@ public class MaSbw {
     private static void attributes(EntityAttributeCreationEvent e) {
         e.put(ModRegistry.SOLDIER.get(), SoldierEntity.createAttributes().build());
         e.put(ModRegistry.MERCENARY.get(), MercenaryEntity.createAttributes().build());
+        e.put(ModRegistry.QUARTERMASTER.get(), de.masbw.entity.QuartermasterEntity.createAttributes().build());
     }
 
     private static void spawnPlacements(SpawnPlacementRegisterEvent e) {

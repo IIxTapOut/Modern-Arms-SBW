@@ -895,5 +895,6 @@
   "masbw.configuration.districtKills": "Zombies je Viertel",
   "masbw.configuration.districtKills.tooltip": "So viele Zombies müssen in einem Viertel fallen (durch dich, deine Soldaten oder eure Fahrzeuge), bis es gesäubert ist.",
   "masbw.configuration.districtDays": "Ruhe im Viertel (Tage)",
-  "masbw.configuration.districtDays.tooltip": "So viele Tage kommen in einem gesäuberten Viertel keine neuen Zombies nach. Danach sickern sie zurück."
+  "masbw.configuration.districtDays.tooltip": "So viele Tage kommen in einem gesäuberten Viertel keine neuen Zombies nach. Danach sickern sie zurück.",
+  "entity.masbw.quartermaster": "Quartiermeister"
 }
