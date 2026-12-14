@@ -369,3 +369,9 @@ Neu auf `main`, alles mit Test (zuletzt 82/82 grün):
   Der Quartiermeister ist im Spiel nicht fotografiert (Client startet, Menüfotos laufen).
 * Wackelige Tests am 14.12. abends je einmal rot, im nächsten Lauf grün: `antiTankPostHitsAnEnemyVehicle` (Stein in
   der Sichtlinie bei z=10 der Teststrecke) und `soldierBeatsMercenary` (Soldat schoss nur 7 Mal).
+* [x] **Soldaten vertieft** (14.12. spät, erster Account): Rüstung geben/abnehmen (`SoldierEntity.mobInteract`),
+  Rangvorteile ab Unteroffizier und Feldwebel-Aura (`veteran()`, `led()`), **Personalakte** (`soldier/Personal.java`,
+  SavedData mit Meldung alle 5 s, Reiter 6 am Lagetisch `client/PersonnelScreen`), **Viertel säubern lassen**
+  (`soldier/Einsatz.java`, gerechnet statt gekämpft; Karte: Umschalt + Rechtsklick, Aktion 4 in `MapPayloads`).
+  Neue Fotos: `-Pkartenbilder` (Militärkarte mit Vierteln, flache Welt) und `menu-personal-*` in `-Pbilder`.
+  Hinweis: `SoldierEntity.remove` streicht aus der Akte nur bei endgültigem Entfernen, nicht für Lazarett/Einsatz.
