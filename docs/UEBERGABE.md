@@ -269,3 +269,14 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   Flächen (C-130/AC-130 41,5 × 31, B-52 63 × 50). Enthält ein Fahrzeug „Zelenskyy“ (reale Person, ausblenden) und eine
   Atombombe. Probelauf mit `-PmitAsh` hat der Auto-Modus blockiert (fremder Code); der Besitzer schaut es sich selbst an.
   Frontline Combat Pack: nur Hubschrauber, keine Flugzeuge.
+* [x] **AshVehicle eingebaut** (Wunsch des Besitzers, 14.12.): Pflicht-Mod im Paket (`ashvehicle_version=6aRMLtaH`).
+  Ausgeblendet (`Hidden.BROKEN`/`OTHER_ITEMS`): zelensky, mig_15, zumwalt, m_777, t_90, uh_60 (Datei t-90/uh-60, findet
+  ihre Fahrzeugdaten nicht), Atombombe (wird auch nie aufmunitioniert). Eigene Baupläne für reaper und x-47b
+  (`data/masbw/recipes/ashvehicle`). Die Doppelten (Abrams, Bradley, Pantsir, AH-64) bleiben (Besitzer).
+  Test `ashVehiclesWorkWithTheBase`: jedes Fahrzeug baut ein Terminal, wird repariert, geladen, aufmunitioniert, nimmt
+  Bausätze.
+* [x] **Flugfeld neu** für AshVehicle: Hangars rechteckig 24 × 32 × 9 (`HANGAR_H`), große Flächen 51 × 32 (West
+  gespiegelt mit Stufe 2, Ost nur Stufe 1), B-52-Fläche 66 × 52 östlich der Startbahn (`stands_east`, `taxi_east`). Zone
+  `airfield` jetzt (0,84,266,186), `airfield2` (0,186,266,204), Zaun bis x 264, Stufe 2 `AF2_BACK = 5`. Kein Vorfeld
+  mehr: Hangars öffnen direkt auf den Rollweg (z 119–125). Tower bei x 83–90, Windsack zwischen Rollweg und Startbahn.
+  `docs/img/basis_layout.png` neu gerendert. **Für Block A:** Der Lageplan ist breiter belegt (Flugfeld bis x 264).

@@ -3,7 +3,8 @@
 Addon für **Superb Warfare** (SBW), das **SBW Vintage Vehicle Pack** (VVP) und **Timeless and Classics Zero** (TaCZ):
 Die Strategie-Ebene aus [Modern Arms](https://github.com/IIxTapOut/Minecraft-Guns-) – Soldaten, Söldner, Stützpunkt mit
 Raketensilo, Militärkarte, Außenposten und Aufträge, später die Großmächte. Die Handwaffen kommen von TaCZ, die
-Fahrzeuge von SBW und dem Vintage Vehicle Pack. Die drei Mods bleiben unverändert, das Addon setzt nur auf ihnen auf.
+Fahrzeuge von SBW, dem Vintage Vehicle Pack und **AshVehicle** (vor allem Flugzeuge). Diese Mods bleiben unverändert,
+das Addon setzt nur auf ihnen auf.
 Nur für den eigenen Gebrauch.
 
 ## Voraussetzungen
@@ -14,6 +15,7 @@ Minecraft **1.20.1** mit **Forge 47.4** (getestet mit 47.4.29).
 |---|---|---|
 | Superb Warfare | **0.8.9** (genau diese: das Vintage Vehicle Pack verlangt sie) | Pflicht |
 | SBW Vintage Vehicle Pack | 0.2.1 | Pflicht |
+| AshVehicle | 4.6 (für SBW 0.8.9) | Pflicht (Flugzeuge, weitere Panzer und Hubschrauber) |
 | Timeless and Classics Zero (TaCZ) | 1.2.0 | Pflicht |
 | Kotlin for Forge, Curios, GeckoLib | 4.13 / 5.14 / **4.8.4** (neuere passen nicht zu SBW 0.8.9) | Pflicht (für SBW) |
 | SnAssets Particles, Xaero's World Map | 1.0.1 / 1.47 | Pflicht (für das Vintage Vehicle Pack) |
@@ -38,7 +40,7 @@ wie sie sind. Wer will, trägt es in der Modrinth App beim Profil unter *Einstel
 
 | Im Modrinth-Paket | |
 |---|---|
-| Pflicht | Superb Warfare, Vintage Vehicle Pack, TaCZ, Kotlin for Forge, Curios, GeckoLib, SnAssets Particles, Xaero's World Map |
+| Pflicht | Superb Warfare, Vintage Vehicle Pack, AshVehicle, TaCZ, Kotlin for Forge, Curios, GeckoLib, SnAssets Particles, Xaero's World Map |
 | empfohlen | Patchouli, Cloth Config, Player Animator, Embeddium, Oculus |
 | Zombies | Zombie Awareness (+ CoroUtil), The Hordes (+ Atlas Lib) |
 | Endzeit | The Lost Cities, Keerdm's Zombie Apocalypse Essentials (TaCZ), Immersive Weathering, Moonlight |
@@ -76,7 +78,10 @@ nicht im Terminal der Basis; was du schon hast, behältst du):
 * das **NH90** des Vintage Vehicle Pack 0.2.1: Ihm fehlen die Fahrzeugdaten (Datei `nh90`, Fahrzeug `nh_90`), es wäre
   ein Kasten ohne Sitze und Rotor. Mit einem VVP-Update wieder prüfen;
 * der **M3A3 Bradley** des Vintage Vehicle Pack 0.2.1: Seine Textur sitzt zerstückelt auf dem Modell (mit und ohne
-  Shader). Statt seiner gibt es wieder den heilen **M2 Bradley** von SBW.
+  Shader). Statt seiner gibt es wieder den heilen **M2 Bradley** von SBW;
+* von **AshVehicle 4.6**: „Zelenskyy“ (ein Spaßfahrzeug, das eine reale Person zeigt), die Atombombe, die USS Zumwalt
+  (Kriegsschiff), MiG-15 und M777 (ohne Fahrzeugdaten), T-90 und UH-60 (finden ihre Fahrzeugdaten nicht: keine
+  Energie, keine Bausätze; dafür gibt es T-90M und MH-60M).
 
 **Tastenkonflikte:** Beim ersten Start macht das Addon einmal Tasten frei, die sich im Spiel stören, wenn sie noch auf
 der Werksbelegung stehen: Oculus R (Shader neu laden, R ist Nachladen), K (Shader aus, K ist bei SBW die Wärmebildkamera),
@@ -297,8 +302,9 @@ SBW-Montagetisch lassen sie sich weiter bauen.
 | Langer Abstellplatz | 24 lang | FH-77 (19,4 lang) |
 | Landeplatz kurz | 15 × 16, Rotor darf auf jeder Seite 4 Blöcke überstehen | AH-6, Cobra, AH-64 (17,1 lang, Rotor 18,5), Mi-28 |
 | Landeplatz lang | 15 × 22, ebenso | Mi-8 (21,8 lang, Rotor 25,9), Mi-24 (Rotor 23,5) |
-| Hangar | 16 × 16 × 4 | A-10, Ju 87 |
-| Große Abstellfläche | 36 × 28, unter freiem Himmel | große Flugzeuge (zurzeit keine) |
+| Hangar | 24 × 32 × 9 | alle Jäger und Kampfflugzeuge: F-16, F-15, F-18, F-22 (27,7 lang), F-35, Eurofighter, Gripen, MiG-29, Su-25 (22,3 Spannweite), Su-27/33/34/57, J-20, F-117, V-22, Reaper, A-10, Ju 87 |
+| Große Abstellfläche (West, Ost) | 51 × 32, unter freiem Himmel | C-130, AC-130 (41,5 Spannweite), B-2 (50,5 Spannweite) |
+| B-52-Fläche (östlich der Startbahn) | 66 × 52 | B-52 (63,2 Spannweite, 50,1 lang) |
 | verladen (Container) | – | was sonst nirgends Platz findet (zurzeit nichts) |
 
 Kettenfahrzeuge (SBW-Typ Panzer) brauchen **Fahrzeughalle Stufe 2**.
@@ -313,9 +319,13 @@ Fläche. Das Terminal im Tower baut weiter alles auf den ersten freien Platz. Ha
 Block steht im Weg (geprüft im Test). Beim ausgebauten Flugfeld (Stufe 2) liegt der hintere Zaun drei Blöcke weiter
 hinten, damit die Wachtürme nicht in die großen Flächen ragen.
 
-Das **Flugfeld** baut A-10 und Ju 87, beide rollen in einen Hangar. Mehr Flächenflugzeuge gibt es in SBW 0.8.9 und dem
-Vintage Vehicle Pack 0.2.1 nicht: Das Vintage Vehicle Pack bringt keine mit, die anderen beiden von SBW (Tom-6 und
-KV-16) sind ausgeblendet.
+Das **Flugfeld** baut 29 Flugzeuge: A-10 und Ju 87 von SBW, alle anderen von **AshVehicle**. Was in einen Hangar passt,
+baut das Hangar-Terminal; C-130, AC-130, B-2 und B-52 bauen die Terminals an den großen Flächen. Die Hangars sind
+rechteckige Schutzbauten mit flachem Dach, die Flugzeuge rollen von dort direkt auf den Rollweg. Stufe 2 des Flugfelds
+spiegelt die vier Hangars und die Westfläche auf die andere Seite der Startbahn. Weitere Panzer (M1A2 Abrams, KV-2,
+TOS-1A, Flakpanzer Gepard, M3A3 Bradley, Pantsir, Hrim-2) baut die Fahrzeughalle, die Hubschrauber (AH-64, Ka-52,
+MH-60M, RAH-66 Comanche) die Landeplätze. Alle werden in der Basis repariert, betankt und aufmunitioniert, und alle
+Bausätze passen wie bei den anderen Fahrzeugen (geprüft im Test).
 
 **Aufrüsten** (zweiter Reiter am Terminal) wirkt auf das einzelne Fahrzeug. Die Werte bleiben beim Fahrzeug, auch
 nach dem Neuladen. Die Teile sieht man am Modell nicht. Bausätze ändern nur Grundwerte: Was ein Fahrzeug ab Werk
