@@ -176,6 +176,41 @@ public class FobGameTests {
     }
 
     /**
+     * Der Zaun des Flugfelds bleibt ganz, egal ob Fahrzeugpark und Ostbereich vor oder nach ihm gebaut werden: Kein
+     * anderes Stück legt Stacheldraht oder sonst etwas dorthin, wo das Flugfeld Maschendraht hat (früher lief die
+     * Drahtrolle der Anbauten quer durch die Verbindungszäune und riss unten eine Lücke).
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_plan")
+    public static void airfieldFenceStaysWhole(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        List<String> problems = new ArrayList<>();
+        for (String field : new String[]{"airfield_1", "airfield_2"}) {
+            FobPiece af = FobPiece.get(server, field);
+            java.util.Set<Long> fence = new java.util.HashSet<>();
+            for (int i = 0; i < af.blocks.length; i += 4)
+                if (af.palette[af.blocks[i + 3]].getBlock() instanceof de.masbw.fob.ChainLinkFenceBlock)
+                    fence.add(key(af.blocks[i], af.blocks[i + 1], af.blocks[i + 2]));
+            h.assertTrue(fence.size() > 500, field + ": Zaun gefunden (" + fence.size() + ")");
+            for (String other : new String[]{"vehicle_park_1", "range_1", "refinery_1", "factory_1", "silo_1", "helipads_1", "helipads_2"}) {
+                FobPiece p = FobPiece.get(server, other);
+                for (int i = 0; i < p.blocks.length; i += 4) {
+                    var st = p.palette[p.blocks[i + 3]];
+                    if (st.isAir() || st.getBlock() instanceof de.masbw.fob.ChainLinkFenceBlock) continue;
+                    if (fence.contains(key(p.blocks[i], p.blocks[i + 1], p.blocks[i + 2])))
+                        problems.add(other + " legt " + st.getBlock().getDescriptionId() + " in den Zaun von " + field + " bei "
+                                + p.blocks[i] + "," + p.blocks[i + 1] + "," + p.blocks[i + 2]);
+                }
+            }
+        }
+        h.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        h.succeed();
+    }
+
+    private static long key(int x, int y, int z) {
+        return ((long) x << 40) ^ ((long) (y & 0xff) << 32) ^ (z & 0xffffffffL);
+    }
+
+    /**
      * Die Flugzeuge rollen in einen Hangar, nicht aufs Vorfeld: Auf dem ersten Hangarplatz liegt nichts in ihrem Raum
      * (gerechnet wie beim Bauen am Terminal, mit den Blöcken des Flugfeld-Stücks).
      */

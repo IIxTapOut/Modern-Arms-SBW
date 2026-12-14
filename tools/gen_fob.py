@@ -2439,7 +2439,8 @@ def vehicle_park(level=1):
         p.set(0, 0, z, WIRE)
     for x in range(0, xa - 3):
         for z in (za - 3, za - 2, zb + 2, zb + 3):
-            if x > 2 or z < za:
+            # nicht durch den Verbindungszaun zum Flugfeld (x = xa - 4): der Draht endet an ihm
+            if (x > 2 or z < za) and not (x == xa - 4 and z > zb):
                 p.set(x, 0, z, WIRE)
     return p
 
@@ -2805,7 +2806,9 @@ def east_common(p):
         p.set(EAST_FENCE_X + 3, 0, z, WIRE)
     for x in range(xb + 4, EAST_FENCE_X + 3):
         for z in (za - 3, za - 2, zb + 2, zb + 3):
-            p.set(x, 0, z, WIRE)
+            # nicht durch den Verbindungszaun zum Flugfeld (x = xb + 4): der Draht endet an ihm
+            if not (x == xb + 4 and z > zb):
+                p.set(x, 0, z, WIRE)
 
 
 def range_(level=1):
