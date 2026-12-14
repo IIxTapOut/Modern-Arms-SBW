@@ -172,6 +172,9 @@ dependencies {
     komfortMods "maven.modrinth:sophisticated-backpacks:${backpacks_version}"
     komfortMods "maven.modrinth:sophisticated-core:${sophisticated_core_version}"
     komfortMods "maven.modrinth:flashier-flashlights:${flashlights_version}"
+    komfortMods "maven.modrinth:ambientsounds:${ambientsounds_version}"
+    komfortMods "maven.modrinth:creativecore:${creativecore_version}"
+    komfortMods "maven.modrinth:jade:${jade_version}"
     komfortMods "maven.modrinth:chunky:${chunky_version}"
     zusatzMods "maven.modrinth:mixinbooster:${mixinbooster_version}"
     zusatzMods "curse.maven:accelerated-rendering-1314021:${accelerated_rendering_file}"
@@ -359,7 +362,7 @@ if (project.hasProperty('mitAllem')) {
                    'keerdm', 'embeddium', 'oculus', 'cloth_config', 'playeranimator', 'ferritecore',
                    'modernfix', 'entityculling', 'memoryleakfix', 'badoptimizations', 'jei',
                    'mezzconfig', 'distanthorizons', 'xaero_minimap', 'corpse', 'chunky', 'sound_physics', 'backpacks',
-                   'sophisticated_core', 'flashlights']) {
+                   'sophisticated_core', 'flashlights', 'ambientsounds', 'creativecore', 'jade']) {
             def slug = [zombie_awareness: 'zombie-awareness', coroutil: 'coroutil', hordes: 'the-hordes', atlas_lib: 'atlas-lib',
                         lostcities: 'the-lost-cities', immersive_weathering: 'immersive-weathering', moonlight: 'moonlight',
                         keerdm: 'keerdm-zombie-apocolypse-essentials', etf: 'entitytexturefeatures', emf: 'entity-model-features',
@@ -369,7 +372,8 @@ if (project.hasProperty('mitAllem')) {
                         jei: 'jei', mezzconfig: 'mezzconfig', distanthorizons: 'distanthorizons',
                         xaero_minimap: 'xaeros-minimap', corpse: 'corpse', chunky: 'chunky',
                         sound_physics: 'sound-physics-remastered', backpacks: 'sophisticated-backpacks',
-                        sophisticated_core: 'sophisticated-core', flashlights: 'flashier-flashlights'][k]
+                        sophisticated_core: 'sophisticated-core', flashlights: 'flashier-flashlights',
+                        ambientsounds: 'ambientsounds', creativecore: 'creativecore', jade: 'jade'][k]
             modRuntimeOnly "maven.modrinth:${slug}:${project.property(k + '_version')}"
         }
     }
@@ -382,6 +386,7 @@ if (project.hasProperty('mitKomfort')) {
         modRuntimeOnly "maven.modrinth:corpse:${corpse_version}"
         modRuntimeOnly "maven.modrinth:sophisticated-backpacks:${backpacks_version}"
         modRuntimeOnly "maven.modrinth:sophisticated-core:${sophisticated_core_version}"
+        modRuntimeOnly "maven.modrinth:jade:${jade_version}"
     }
 }
 

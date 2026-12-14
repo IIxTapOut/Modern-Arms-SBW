@@ -85,6 +85,9 @@ ENTRIES = [
     ("backpacks_version", "mods", BOTH, None),
     ("sophisticated_core_version", "mods", BOTH, None),
     ("flashlights_version", "mods", BOTH, None),
+    ("ambientsounds_version", "mods", CLIENT, None),
+    ("creativecore_version", "mods", CLIENT, None),
+    ("jade_version", "mods", BOTH, None),
     ("chunky_version", "mods", BOTH, None),
     # Leistung und Komfort (aus dem Profil "Modded Military")
     ("ferritecore_version", "mods", BOTH, None),
