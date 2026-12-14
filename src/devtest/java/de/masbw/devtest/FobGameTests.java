@@ -175,6 +175,50 @@ public class FobGameTests {
         h.succeed();
     }
 
+    /**
+     * Die Flugzeuge rollen in einen Hangar, nicht aufs Vorfeld: Auf dem ersten Hangarplatz liegt nichts in ihrem Raum
+     * (gerechnet wie beim Bauen am Terminal, mit den Blöcken des Flugfeld-Stücks).
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "fob_plan")
+    public static void aircraftRollIntoTheHangar(GameTestHelper h) {
+        var sl = h.getLevel();
+        FobPlan plan = FobPlan.get(sl.getServer());
+        List<String> problems = new ArrayList<>();
+        for (String stage : new String[]{"airfield_1", "airfield_2"}) {
+            FobPiece piece = FobPiece.get(sl.getServer(), stage);
+            List<net.minecraft.world.phys.AABB> solid = new ArrayList<>();
+            for (int i = 0; i < piece.blocks.length; i += 4) {
+                var shape = piece.palette[piece.blocks[i + 3]].getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+                if (!shape.isEmpty()) solid.add(shape.bounds().move(piece.blocks[i], piece.blocks[i + 1], piece.blocks[i + 2]));
+            }
+            for (var r : SbwVehicles.recipes(sl)) {
+                if (!VehicleWorkshop.builds("fixed", r)) continue;
+                EntityType<?> t = SbwVehicles.resultType(r);
+                var size = SbwVehicles.size(sl, t);
+                String where = null;
+                for (int[] s : plan.spots.getOrDefault(stage, List.of())) {
+                    int kind = s[7];
+                    // der Platz wie in VehicleWorkshop.spots, in Plankoordinaten
+                    var spot = new VehicleWorkshop.Spot(new net.minecraft.world.phys.AABB(s[0], 0, s[1], s[2] + 1, s[6] > 0 ? 7 : 16, s[3] + 1),
+                            0f, new Vec3(s[4], 0, s[5]).normalize(), s[5] != 0 ? s[3] - s[1] + 1 : s[2] - s[0] + 1,
+                            s[5] != 0 ? s[2] - s[0] + 1 : s[3] - s[1] + 1, s[6] > 0 ? s[6] / 10.0 : 0, kind, 0);
+                    if (!spot.fits(size)) continue;
+                    var room = VehicleWorkshop.room(spot, VehicleWorkshop.placeOn(spot, size), size);
+                    var hit = solid.stream().filter(room::intersects).findFirst();
+                    if (hit.isPresent()) {
+                        if (kind == 3) problems.add(stage + ": " + SbwVehicles.id(t) + " stößt im Hangar bei " + s[0] + "," + s[1] + " an " + hit.get());
+                        continue;
+                    }
+                    where = kind == 3 ? "Hangar" : "Art " + kind;
+                    break;
+                }
+                if (!"Hangar".equals(where)) problems.add(stage + ": " + SbwVehicles.id(t) + " kommt auf " + where);
+            }
+        }
+        h.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        h.succeed();
+    }
+
     /** Bausätze: Zusatzpanzerung gibt mehr Hülle, Reaktivpanzerung weniger Schaden je Treffer; was das Fahrzeug selbst kann (Täuschkörper), bleibt. */
     @GameTest(template = "range", timeoutTicks = 40, batch = "fob_kits")
     public static void kitsChangeTheVehicle(GameTestHelper h) {

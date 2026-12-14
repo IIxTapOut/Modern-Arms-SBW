@@ -36,8 +36,8 @@ import java.util.List;
  * Fahrzeughalle und der Fahrbereitschaft Bodenfahrzeuge (Kampfpanzer erst mit der ausgebauten Halle), an den
  * Landeplätzen Hubschrauber, im Tower Flugzeuge. Gebaut wird nach den Bauplänen des SBW-Montagetischs, mit denselben
  * Teilen (aus dem Inventar, was fehlt aus dem Nachschublager). Das Fahrzeug steht sofort auf dem ersten freien Platz,
- * auf den es passt – gerechnet mit den echten SBW-Maßen samt Rohr, Rotor und Spannweite. Was nirgends hinpasst (AC-130,
- * Kirov) gibt das Terminal verladen als SBW-Container heraus: aufstellen, wo Platz ist. Boote und Geschütze baut es nicht.
+ * auf den es passt – gerechnet mit den echten SBW-Maßen samt Rohr, Rotor und Spannweite. Was nirgends hinpasst, gibt
+ * das Terminal verladen als SBW-Container heraus: aufstellen, wo Platz ist. Boote und Geschütze baut es nicht.
  * Im Reiter „Aufrüsten“ kommen Bausätze ({@link SbwKits}) in die Fahrzeuge auf den Plätzen.
  */
 public final class VehicleWorkshop {
@@ -289,8 +289,8 @@ public final class VehicleWorkshop {
         return c.add(s.nose().scale((size.back() - size.front()) / 2));
     }
 
-    /** Was das Fahrzeug auf diesem Platz an Raum braucht (für die Prüfung auf Blöcke im Weg). */
-    static AABB room(Spot s, Vec3 at, SbwVehicles.Size size) {
+    /** Was das Fahrzeug auf diesem Platz an Raum braucht (für die Prüfung auf Blöcke im Weg). Öffentlich für die Tests. */
+    public static AABB room(Spot s, Vec3 at, SbwVehicles.Size size) {
         boolean alongX = Math.abs(s.nose().x) > 0.5;
         double hl = size.length() / 2, hw = size.width() / 2;
         double dx = alongX ? hl : hw, dz = alongX ? hw : hl;

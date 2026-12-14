@@ -2167,7 +2167,8 @@ def hangar(p, x0, z0, x1, z1, number):
     p.set(x0 + 3, 0, z0 + 1, 'chest', {'facing': 'south'})
     p.set(x1 - 2, 0, z0 + 1, 'barrel', {'facing': 'up'})
     p.set(x1 - 2, 0, z0 + 2, 'barrel', {'facing': 'up'})
-    p.set(x0 + 2, 0, z0 + 3, 'red_concrete')
+    # dicht an der Wand: weiter innen stößt die A-10 (13,2 Spannweite) mit der Flügelspitze daran
+    p.set(x0 + 1, 0, z0 + 2, 'red_concrete')
     sign_wall(p, mid, int(Ri) + 1, z1 + 1, 'south', ['HANGAR %d' % number])   # on the arch over the opening
 
 
