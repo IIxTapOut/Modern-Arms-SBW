@@ -120,6 +120,14 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   ungenauer.
 * **Verwundet statt tot:** Unter 30 % Leben gehen Soldaten zu Boden. Ein Kamerad zieht sie aus der Schusslinie und
   flickt sie zusammen. Nach 20 Sekunden ohne Hilfe verbinden sie sich selbst.
+* **Lazarett statt Tod** (`soldiersSurvive`, an): Fällt einer deiner Soldaten, stirbt er nicht, sondern kommt verwundet
+  ins Lazarett, mit Namen, Rang und Waffe. Steht die Sanitätsstation, ist er nach **3 Minuten** wieder fit und wartet
+  dort, sonst nach **10 Minuten** am Gefechtsstand (ohne Basis: bei dir). Solange er im Lazarett liegt, zählt er zu
+  deinen 8 Soldaten. Wachen der Außenposten fallen wie bisher.
+* **Ränge:** Jeder Soldat hat einen Nachnamen und steigt durch Abschüsse auf (Zombie und andere Gegner 1 Punkt,
+  Söldner 3): Rekrut, Gefreiter (10), Obergefreiter (30), Unteroffizier (75), Feldwebel (150). Jeder Rang gibt
+  **4 Leben mehr** und streut **8 % weniger**; eine Meldung sagt dir, wer befördert wurde. Über dem Kopf steht Rang und
+  Name, solange du ihn nicht selbst umbenannt hast.
 * **Keine Kugeln in die eigenen Leute** (abschaltbar): Treffer auf dich und deine Soldaten richten nichts an, und wer
   einen Kameraden in der Schusslinie hat, schießt nicht, sondern tritt zur Seite.
 * **Rechtsklick auf einen eigenen Soldaten:** Mit leerer Hand schaltest du zwischen Folgen und Halten um. Mit einer
