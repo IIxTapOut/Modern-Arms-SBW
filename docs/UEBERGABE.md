@@ -288,3 +288,20 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   `airfield` jetzt (0,84,266,186), `airfield2` (0,186,266,204), Zaun bis x 264, Stufe 2 `AF2_BACK = 5`. Kein Vorfeld
   mehr: Hangars öffnen direkt auf den Rollweg (z 119–125). Tower bei x 83–90, Windsack zwischen Rollweg und Startbahn.
   `docs/img/basis_layout.png` neu gerendert. **Für Block A:** Der Lageplan ist breiter belegt (Flugfeld bis x 264).
+* [x] **Verteidigung umgebaut** (Wunsch des Besitzers, 14.12.): MG-Nester vor dem Hauptzaun (mg1, mg2, mg12, mg13), an
+  den Flanken vor West- und Ostzaun (mg5–mg8), Torbunker vor dem Haupttor (bmg1/2 MG drinnen, at1/2 Kornet auf dem Dach;
+  `Role.AT` ist jetzt `vvp:kornet`), Nahbereichsschutz und Flugabwehr als Stellungen rechts hinter dem Tor
+  (`AA_SITES`). Plattformen bleiben hinten (mg3/4), am Flugfeld und am Silo. `DEFENSES` hat jetzt Höhe und Bauform.
+  * Stellungen vor dem Plan haben **negative Planfelder** (`MARGIN` in gen_fob). Neue Zonen `vorfeld`, `westen`,
+    `osten`; ein Gebäude kann mehrere Zonen einebnen (`level: 'westen,osten'`, `FobManager.zonesOf`).
+  * Der Lageplan (Block A) wird um `FobLayout.SHIFT = 16` verschoben; das Menü bekommt die Torlage als `gx/gz`.
+  * „Erneuern“ ebnet jetzt fehlende Zonen zuerst ein. Die Flugfeld-Zonen heißen `airfield_v2`/`airfield2_v2`, damit das
+    größere Flugfeld in bestehenden Welten eingeebnet wird.
+  * `FobDefense.retire`: räumt Schützen und Geschütze der Basis ab, die zu keiner Stellung mehr gehören (nur, was älter
+    als 30 s ist).
+  * Geländeübergang 15 statt 25 Blöcke (`BLEND`); das Wackeln im Übergang nur, wo das Gelände von der Basishöhe abweicht
+    (auf ebenem Land entstanden sonst Erdstufen).
+  * Tests `defencesStandRight`, `gateBunkersAreManned` (mit `FobManager.buildNowComplete`: Einebnen und Bauen in einem
+    Tick; Basis nie über Ticks vortäuschen, das stört Nachbartests).
+  * Fotos im Spiel: `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pbasisbilder -Pspeicher=3G`
+    (`devtest/BasisBilder.java`, vorher `./gradlew --stop`), Bilder in `run/screenshots/basis-*.png`.

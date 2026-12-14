@@ -82,7 +82,9 @@ SKIP = re.compile(r'^(air|light|barrier|structure_void|cave_air|short_grass|tall
                   r'lightning_rod|flower_pot|.*_banner|.*_wall_banner|candle.*)$')
 
 plan = json.load(open(os.path.join(FOB, 'plan.json')))
-W, D = plan['size']
+W0, D0 = plan['size']
+OFF = 16                                # Rand vor dem Plan: Vorfeld und Flanken (negative Planfelder)
+W, D = W0 + 2 * OFF, D0 + OFF
 
 
 def load(piece):
@@ -136,11 +138,11 @@ except OSError:
 
 
 def px(x, z):
-    return MX + x * S, MZ + z * S
+    return MX + (x + OFF) * S, MZ + (z + OFF) * S
 
 
 for (x, z), (y, ns, n) in top.items():
-    if not (0 <= x < W and 0 <= z < D):
+    if not (-OFF <= x < W - OFF and -OFF <= z < D - OFF):
         continue
     c = tex_colour(ns, n)
     if c is None:
@@ -195,8 +197,8 @@ for piece, name in NAMES.items():
         label(name, (x0 + x1) / 2, (z0 + z1) / 2, FB)
 
 # defences
-ROLE = {'defense_mg': ((255, 70, 70), 'MG-Stellung', 60), 'defense_cram': ((255, 230, 40), 'HPJ-11', 256),
-        'defense_sam': ((255, 230, 40), 'HPJ-11', 256), 'defense_at': ((180, 90, 255), 'Panzerabwehr', 160)}
+ROLE = {'defense_mg': ((255, 70, 70), 'MG-Nest / Stellung', 60), 'defense_cram': ((255, 230, 40), 'HPJ-11', 256),
+        'defense_sam': ((255, 230, 40), 'HPJ-11', 256), 'defense_at': ((180, 90, 255), 'Kornet (Torbunker)', 160)}
 for df in plan['defenses']:
     col, name, rng = ROLE[df['type']]
     x, _, z = df['pos']
@@ -247,7 +249,7 @@ od = ImageDraw.Draw(over)
 for df in plan['defenses']:
     col, name, rng = ROLE[df['type']]
     x, _, z = df['pos']
-    cx, cz = (x + R) * S2, 60 + (z + R) * S2
+    cx, cz = (x + OFF + R) * S2, 60 + (z + OFF + R) * S2
     r = rng * S2
     big = rng > 200
     od.ellipse([cx - r, cz - r, cx + r, cz + r], fill=col + ((6,) if big else (22,)), outline=col + ((110,) if big else (170,)),

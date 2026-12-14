@@ -190,7 +190,8 @@ SBW-Geschütze.
 * **Stützpunkt-Planer:** Stell dich dorthin, wo das Haupttor stehen soll, und schau in Richtung Basis. Ein Rechtsklick
   vermisst das Gelände und zeigt die Umrisse, ein zweiter Rechtsklick an derselben Stelle gründet die Basis.
   Schleichen + Rechtsklick bricht ab. Du hast eine Basis pro Welt. Gelände mit über 15 % Wasser wird abgelehnt.
-  Der Kern (140 × 84) wird eingeebnet und läuft über 25 Blöcke ins Gelände aus.
+  Der Kern (140 × 84) wird eingeebnet und läuft über 15 Blöcke ins Gelände aus. Auf ebenem Land bleibt der Übergang
+  glatt; nur wo Hügel oder Senken angeglichen werden, ist die Böschung etwas unruhig, damit sie natürlich aussieht.
 * **Gründung:** Zaun mit Stacheldraht und HESCO-Wand, Wachtürme, Torwache mit Schranke, Straßen und Gefechtsstand mit
   Lagetisch.
 * **Lagetisch:** Hat die Reiter Bauen, Lage, Wache und Lager. Bezahlt wird zuerst aus dem Inventar, der Rest aus dem
@@ -247,22 +248,30 @@ Minute Ruhe ersetzt.
 
 | Anlage | Was dort steht | Zahl | Reichweite | Wofür |
 |---|---|---|---|---|
-| MG-Stellungen (vorn, hinten, Flanken, Flugfeld, Silo) | ein MG-Schütze der Basis auf der Plattform, mit SBW-MG | 4 + 4 + 2 + 1 | ca. 60 | Söldner und Monster |
-| Nahbereichsschutz | SBW-HPJ-11 (30-mm-Gatling mit Radar), zielt selbst | 2 | 256 | holt Mörsergranaten und Raketen herunter, trifft Hubschrauber und Fahrzeuge |
-| Flugabwehr | SBW-HPJ-11 | 2 | 256 | Hubschrauber und alles aus der Luft, an der Rückseite zum Flugfeld |
-| Panzerabwehr | ferngesteuerte Lenkflugkörper-Stellung auf einem SBW-TOW-Gestell | 2 | 160 | gelenkte Javelin-Flugkörper gegen feindliche Fahrzeuge und große Monster |
+| MG-Nester | Sandsack-Nester vor dem Hauptzaun, je ein MG-Schütze; dazu 2 Feuerplattformen am hinteren Zaun | 4 + 2 | ca. 60 | Zombies, Söldner und Monster vor dem Zaun |
+| MG-Nester an den Flanken | Sandsack-Nester vor dem West- und dem Ostzaun | 4 | ca. 60 | vor Fahrzeugpark und Ostbereich |
+| Torbunker | zwei Betonbunker vor dem Haupttor, links und rechts der Straße: drinnen ein MG-Schütze hinter der Schießscharte, auf dem Dach eine **Kornet** (Vintage Vehicle Pack) | 2 + 2 | 60 / 160 | MG gegen alles vor dem Tor, Kornet: gelenkte Flugkörper gegen feindliche Fahrzeuge und große Monster |
+| Nahbereichsschutz | Stellung mit 2 SBW-HPJ-11 (30-mm-Gatling mit Radar) rechts hinter dem Haupttor | 2 | 256 | holt Mörsergranaten und Raketen herunter, trifft Hubschrauber und Fahrzeuge |
+| Flugabwehr | Stellung mit 2 HPJ-11 und Radarmast daneben | 2 | 256 | Hubschrauber und alles aus der Luft |
+| MG-Stellungen am Flugfeld, am Silo | Feuerplattformen | 2 + 1 | ca. 60 | Startbahn, Silo |
+
+Nester und Torbunker stehen vor dem Zaun: Das Vorfeld (und für die Flanken die Streifen davor) wird beim Bau zuerst
+eingeebnet. Die Basis räumt eigene Schützen und Geschütze ab, die zu keiner Stellung mehr gehören (nach einem Umbau der
+Verteidigung: die alten Plattformen bleiben stehen, ihre Besatzung und das alte TOW-Gestell gehen). **In einer
+bestehenden Welt** die Verteidigungsgebäude am Lagetisch „Erneuern“: Dann wird das Vorfeld eingeebnet und die neuen
+Stellungen entstehen.
 
 * **MG-Schützen:** Sie zählen nicht zum Soldatenlimit und lassen sich weder per Funk noch per Rechtsklick befehligen.
-  Sie bleiben auf ihrer Plattform.
+  Sie bleiben in ihrem Nest, Bunker oder auf ihrer Plattform.
 * **HPJ-11:** Er gehört dem Gründer der Basis und schießt nur, solange dieser online ist. Solange er Strom hat, schießt
   er **ohne Munitionsgrenze**: Die Basis legt ihm jede Viertelsekunde 64 Schuss 30 mm in den Laderaum, umsonst. Er
   feuert in Stößen, bis das Rohr heiß ist (gut 100 Schuss in 10 Sekunden). Ohne Strom lädt er nur langsam aus dem
   Munitionsvorrat nach.
-* **Panzerabwehr:** Die Feuerleitung sucht ein Ziel in Sichtlinie (18 bis 160 Blöcke, darunter kann der Javelin nicht
+* **Kornet (Torbunker):** Die Feuerleitung sucht ein Ziel in Sichtlinie (18 bis 160 Blöcke, darunter kann der Javelin nicht
   mehr einschwenken) und schießt alle 8 Sekunden
   einen Flugkörper. Ab 40 Blöcken greift er von oben an. Jeder Schuss kostet 2 Munitionspunkte und 0,6 MFE. Die
   Tandem-Hohlladung nimmt zusätzlich 30 % der Hülle: Ein Pickup ist nach zwei Treffern hin, ein Kampfpanzer nach vier.
-  Setzt sich ein Spieler an das Gestell, schießt er selbst.
+  Setzt sich ein Spieler an die Kornet (Leiter außen am Bunker aufs Dach), schießt er selbst.
 
 ![Reichweite der Geschütze](docs/img/basis_reichweiten.png)
 
