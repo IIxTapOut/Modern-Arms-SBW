@@ -1,0 +1,191 @@
+# Übergabe: Stand und offene Aufgaben
+
+Stand: 14.12.2026, Commit nach `a077c80` auf `main`. Diese Datei ist die Arbeitsliste für die nächsten Claude-Instanzen.
+Erst `CLAUDE.md` lesen (Regeln), dann diese Datei. Erledigtes hier abhaken (Häkchen + Commit), Neues unten anfügen.
+
+## Wie gearbeitet wird
+
+* Repo: `https://github.com/IIxTapOut/Modern-Arms-SBW` (öffentlich), Klon nach `/home/claude/modern-arms-sbw`.
+  Forge 1.20.1, ModDevGradle legacyforge, Java 17 (Gradle lädt das JDK selbst).
+* Bauen und testen: `./gradlew compileJava` und `./gradlew runGameTestServer` (etwa 2 Minuten, 58 Tests).
+  * **Nie zwei Testläufe gleichzeitig**: Sie teilen sich `run-gametest/` (die Welt wird jeweils neu angelegt) und die
+    8 GB Arbeitsspeicher. Ein zweiter Lauf daneben lässt Tests zufällig scheitern oder wird vom Kernel beendet.
+  * Große Läufe (Lost Cities, `-PmitEndzeit`): mit `-Pspeicher=3G`, mehr wird abgeschossen.
+  * `soldierbeatsmercenary` scheitert gelegentlich: Der Söldner zieht zufällig eine Schrotflinte und gewinnt auf kurze
+    Distanz. Siehe Aufgabe B9.
+* **Bildschirmfotos der Lagetisch-Menüs** (neu): erst `./gradlew runGameTestServer` (der Test `menuSnapshot` schreibt die
+  echten Menüdaten nach `run-gametest/menu.dat`), dann
+  `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pbilder -Pspeicher=3G`. Der Client öffnet
+  nacheinander Bauen, Lage, Wache, Aufträge und Kaserne in GUI-Größe 3 und 2, speichert `run/screenshots/menu-*.png`
+  und beendet sich (`src/devtest/java/de/masbw/devtest/Bilder.java`; neue Menüs dort in `plan()` ergänzen). Die
+  Fotos ansehen (Read-Tool), bevor du dem Besitzer eine Menüänderung meldest.
+* Der Besitzer spielt mit der Modrinth App (Profil aus unserer `.mrpack`), mit großer GUI-Skalierung: Menüs müssen bei
+  GUI 3 auf 1280 × 720 passen (etwa 426 × 240 Pixel).
+
+### Zwei Accounts gleichzeitig
+
+Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen. Jede Instanz nimmt **einen** Block.
+
+* Arbeiten auf einem eigenen Zweig (`menues`, `basis`), kleine Commits.
+* Vor jedem Push: `git fetch && git rebase origin/main`, Tests laufen lassen, dann `git push origin HEAD:main`.
+* Gemeinsame Dateien sind die Sprachdateien (`de_de.json`, `en_us.json`) und `README.md`.
+  * Sprachdateien nur per kleinem Skript ergänzen (laden, Schlüssel setzen, mit `indent=2, ensure_ascii=False`
+    schreiben), nie von Hand umsortieren. Konflikte darin von Hand zusammenführen.
+  * README: nur den eigenen Abschnitt ändern.
+* Block C (Paket und Release) erst, wenn A und B auf `main` sind.
+
+## Erledigt in dieser Sitzung (0.10.0, noch nicht veröffentlicht)
+
+* Söldnerposten: Handelsposten mit Händler (Smaragde) und Banditenlager, auf der Karte (`fob/MercPosts.java`,
+  `entity/MercTrades.java`).
+* Start: Stützpunkt-Planer beim ersten Betreten. Mosslorn: Start draußen und Befehle an (`world/Start.java`).
+* Xaero's Minimap und Corpse im Paket, Shader Complementary Unbound voreingestellt, Bray's als bestätigt eingetragen.
+* Ein-Klick-Update: `tools/karte/Update.bat` lädt `tools/update/Update.ps1` von `main`, das liest
+  `pack/manifest.json`. **Das Manifest gibt es noch nicht**: Es entsteht mit `./gradlew modpack` (Aufgabe C2).
+  Das PowerShell-Skript ist nur gelesen, nicht unter Windows ausprobiert.
+* Basis-Höhe: Die Basis kommt auf den Boden, auf dem man beim Vermessen steht (vorher mindestens Meereshöhe, deshalb
+  das Plateau in flachen Welten).
+* Schikane am Haupttor entfernt. Splitterschutz vor dem Gefechtsstand versperrt den Eingang nicht mehr.
+* Stacheldraht: Die Schadensart fehlte, der Server stürzte ab, sobald jemand hindurchlief.
+* Aufträge-Liste und Kaserne: Text gekürzt statt unter den Knöpfen, Mausrad blättert, Richtungstexte da.
+  **Nur kompiliert, noch nicht angesehen**: Aufgabe A0.
+
+## Block A: Menüs (Dateien: `client/FobScreen.java`, `client/MissionScreen.java`, `client/ClientHooks.java`, `devtest/Bilder.java`)
+
+* [ ] **A0** Bildschirmfotos machen (siehe oben) und Aufträge und Kaserne prüfen: nichts überlappt, nichts unter der
+  Hotbar, bei GUI 3 und 2.
+* [ ] **A1** Baumenü nach Kategorien. Besitzer: „Baumenü bitte übersichtlicher machen nach Kategorien oder so“.
+  * Jetzt: 23 Zeilen auf bis zu 8 Seiten (`FobScreen.initBuild/renderBuild`, Zeilen kommen vom Server in
+    `FobManager.menuTag` als Liste `b` mit id, name, state 0 gebaut / 1 baubar / 2 gesperrt / 3 geplant, renew, cost).
+  * Vorschlag: eine Knopfreihe unter den Reitern.
+    * Unterkunft & Versorgung: barracks, medical, depot, power, refinery
+    * Fahrzeuge & Luft: motor_pool, vehicle_park, helipads, airfield
+    * Munition & Ausbildung: ammo, factory, range
+    * Verteidigung: defense_*, silo
+  * Zuordnung über das Präfix der id im Client. Gewählte Kategorie in einem statischen Feld merken wie `lastTab`.
+* [ ] **A2** Stufen zusammenlegen. Besitzer: „Unterkunft Stufe zwei nicht als extra Gebäude zeigen, sondern das kommt
+  dann, nachdem Stufe 1 gebaut wurde“.
+  * Je Familie (id ohne `_1`/`_2`: motor_pool, barracks, helipads, airfield) nur **eine** Zeile zeigen.
+  * Ist Stufe 1 nicht gebaut: Stufe 1. Steht Stufe 1: Stufe 2. Stehen beide: Stufe 2 als „gebaut“.
+  * Geht im Client, die Stufen stehen in `plan.json` (`requires`).
+* [ ] **A3** Lageplan (Reiter Lage) schöner. Besitzer: „Die Karte ist mir zu einfach, bitte mal schöner gestalten“.
+  * Jetzt: farbige Zellen je Gebäude (`FobScreen.renderSituation`, Daten aus `FobLayout.layout`: Zellen 4 × 4 Blöcke,
+    id → x*1000+z).
+  * Ideen:
+    * Gebäude mit dunklem Rand (Nachbarzelle anderer id) und Kurznamen klein darauf (Pose skaliert auf 0,5), wenn Platz.
+    * Straßen und Zaun aus `found` grau.
+    * Gelände-Hintergrund mit feinem Raster, Tor beschriftet, Nordpfeil, Maßstab.
+    * Hover hebt das Gebäude hervor.
+    * Karte breiter, wenn Platz ist.
+* [ ] **A4** Fahrzeughalle (`client/WorkshopScreen.java`): Die Liste links ist lang. Nach dem Ausmisten (B3)
+  prüfen, ob sie passt (Foto: in `Bilder.plan()` einen Workshop-Bildschirm ergänzen, Daten aus
+  `VehicleWorkshop`-Menü per Test wie bei `menuSnapshot`).
+
+## Block B: Basis und Fahrzeuge (Dateien: `fob/*` außer FobLayout-Darstellung, `tools/gen_fob.py`, `compat/Hidden.java`, `entity/SoldierEntity.java`)
+
+* [ ] **B1** Basisverteidigung lädt zu langsam nach. Besitzer saß im 30-mm-Flak (SBW HPJ-11, Station „Flugabwehr“ /
+  „Nahbereichsschutz“): „lädt unglaublich langsam nach, einmal alle 2–3 Sekunden, und die Schüsse sind in einer halben
+  Sekunde weg … ob die Basisverteidigung grundsätzlich deutlich schneller nachlädt oder vielleicht unendlich Munition hat“.
+  * Ansehen: `fob/FobDefense.java` (wie Geschütze bestückt und nachgeladen werden), `FobAmmo` (Basisvorrat),
+    `FobServices` (arm).
+  * Vorschlag (casual, eigene Seite stärker): Geschütze der Basis bekommen unbegrenzt Munition, solange Strom da ist;
+    höchstens Strom kostet etwas.
+  * Wenn das SBW-Magazin selbst die Pause macht (Nachladezeit des Geschützes): per `propertyOverrideString` an diesem
+    einen Fahrzeug verkürzen, nichts an SBW ändern.
+  * Test: Station bauen, Ziel (Husk oder Fahrzeug-Attrappe), Schüsse über 10 Sekunden zählen.
+* [ ] **B2** MG-Schützen der Basisverteidigung folgen bei Rechtsklick. Besitzer: „die sollen immer fest auf ihrem Platz
+  bleiben und den verteidigen“.
+  * Ansehen: wie die Besatzung der MG-Stellungen erzeugt wird (`FobDefense`/`FobGuards`, Stellungen in `plan.json`
+    `defenses`) und `SoldierEntity.mobInteract` (Rechtsklick schaltet Folgen/Halten um).
+  * Stellungsbesatzung (und Wachen auf Posten) dürfen per Rechtsklick nicht in Folgen wechseln, auch nicht per Funk.
+  * Test: Besatzung anklicken, sie bleibt auf ihrem Platz.
+* [ ] **B3** Fahrzeughalle ausmisten. Raus aus der Bauliste der Halle:
+  * 5"/54 Mk42, 138,6 mm Mle1934, 130 mm/58 BL-132 (Schiffsgeschütze)
+  * Tiny Speedboat
+  * Pautina
+  * LAV-150 Commando („Modell sieht zu windschief aus“)
+  * H/PJ-11 CIWS (bleibt als Geschütz der Basisverteidigung)
+
+  Umsetzung:
+  * `fob/VehicleWorkshop.builds()`: „ground“ nimmt heute LAND, CIVILIAN, WATER, DEFENSE.
+  * WATER und DEFENSE raus. Pautina und LAV-150 per id ausschließen (ids im `run-gametest/inventar.txt` nachsehen).
+  * LAV-150 wird auch bei Söldnerangriffen eingesetzt (`fob/FobAttacks.java`, Stufe 2 nach dem Pickup): durch ein
+    anderes Radfahrzeug ersetzen (zum Beispiel BTR aus dem Vintage Vehicle Pack, wenn vorhanden, sonst BMP-2).
+  * Überall im Hidden-Test (`HiddenGameTests`), in `serviceArmsEveryGun` (nutzt lav_150!) und im README anpassen.
+* [ ] **B4** M3A3 Bradley sieht kaputt aus (Bild: Texturen völlig zerstückelt, in der Fahrzeughalle).
+  * Prüfen, ob das ein Modellfehler des Vintage Vehicle Packs ist (andere Bradley-Fassung vorhanden? `vvp:bradley`
+    ist der, den wir nutzen).
+  * Wenn ja: diese Fassung ausblenden (`compat/Hidden.java`) und überall auf eine heile umstellen.
+  * Mit Shadern (Oculus) und ohne ansehen: `runClient -PmitAllem`, Fahrzeug spawnen, Foto.
+* [ ] **B5** Flugfeld baut nur A-10 und Ju-87. Besitzer fragt, woran das liegt.
+  * Wahrscheinlich gibt es bei SBW 0.8.9 + Vintage Vehicle Pack 0.2.1 nur diese zwei Flächenflugzeuge
+    (`VehicleWorkshop.builds("fixed")` = `SbwVehicles.fixedWing`).
+  * Im `inventar.txt` nachzählen und dem Besitzer sagen. Ausgeblendete Flugzeuge (Tom-6) bleiben draußen.
+* [ ] **B6** A-10 erscheint auf dem Vorfeld statt im Hangar, obwohl sie hineinpasst.
+  * Plätze in `tools/gen_fob.py` `vehicle_spots()`: airfield_1 = Hangars (Art 3, Höhe 4,0) zuerst, dann Abstellplätze
+    (Art 4).
+  * Die Wahl des Platzes in `VehicleWorkshop` (Spot, maxHeight, along/across) prüfen. Vermutlich ist die A-10 mit
+    Flügeln breiter als der Hangar innen (x0+1..x1-1) oder höher als 4,0.
+  * Test `VehicleSizeGameTests` (passt die A-10 in den Hangar?) und `FobGameTests` „fob_fit“ schreibt eine Tabelle,
+    wo jedes Fahrzeug Platz hat: dort nachsehen und die Hangarmaße in gen_fob anpassen oder die Prüfung korrigieren.
+* [ ] **B7** Zaun zwischen Flugfeld und Hauptbasis hat Lücken und geht durch den Stacheldraht (Bild: Maschendraht mit
+  Lücke, Stacheldrahtrolle quer durch).
+  * In `tools/gen_fob.py`: die Zäune von `core_perimeter` (Süd-Zaun bei z1 = 79) und vom Flugfeld (`airfield_1`)
+    treffen sich.
+  * Wahrscheinlich bauen beide eine Zaunlinie, und die Lücken stammen aus dem Abriss beim Flugfeld-Bau.
+  * Lösung: Wenn das Flugfeld gebaut wird, den alten Süd-Zaun zwischen Kern und Flugfeld sauber schließen oder bewusst
+    mit Tor öffnen. Stacheldraht nicht in die Zaunlinie legen.
+  * Nach `python3 tools/gen_fob.py` mit `git status` prüfen, dass nur die gewollten Stücke sich ändern.
+  * Test wie `roadAndHqDoorAreOpen`.
+* [ ] **B8** Fahrzeuge, die vor Gebäuden gebaut wurden, stehen nach dem Bau im Gebäude (Bild: T-90M steckt in der
+  Wand der Halle). Besitzer: „wollen wir das so machen, dass die, wenn Platz ist, automatisch wieder in die Hallen
+  etc. zurückgehen“.
+  * Gemeint: Ein Gebäude wird gebaut, während ein Fahrzeug auf dessen Fläche steht.
+  * Lösung: Vor dem Bau einer Stufe alle Fahrzeuge auf der Fläche finden und auf einen freien Platz ihrer Anlage
+    versetzen (dieselbe Platzwahl wie beim Bauen im Terminal), sonst auf den Abstellplatz davor.
+  * Ansehen: `FobManager` (Job TERRAFORM/BUILD) und `VehicleWorkshop.vehiclesAt`/Spot-Wahl.
+  * Test: Fahrzeug auf die Fläche stellen, Stufe bauen, Fahrzeug steht danach frei.
+* [ ] **B9** Kampftest `soldierbeatsmercenary` gelegentlich rot (Söldner mit Schrotflinte gewinnt). Entweder den Söldner
+  im Test eine feste Waffe tragen lassen, oder Söldner-Schrotflinten im Nahkampf schwächer (Söldnerschaden gilt
+  schon); casual: Der Soldat soll gewinnen.
+
+## Block C: Paket und Veröffentlichung (Dateien: `tools/modpack.py`, `tools/karte/*`, `tools/lostcities/*`, `gradle.properties`, `README.md`)
+
+* [ ] **C1** Lost Cities dünner. Besitzer: „das Gefühl, dass die ganze Welt Stadt ist“. Gemessen
+  (`-PmitEndzeit -PlcProfil=<Profil> -Pspeicher=3G`, Bericht „LC-DICHTE“ im Log, normale statt flache Welt):
+
+  | Profil | Stadtanteil auf 6 × 6 km | Städte |
+  |---|---|---|
+  | `tallbuildings` (= default) | 34,8 % | 356 |
+  | `endzeit` mit 0,002 / 80–200 | 17,9 % | 231 |
+  | `endzeit` mit **0,0008 / 100–220** (jetzt in `tools/lostcities/endzeit.json`) | **11,5 %** | 141 |
+
+  Noch zu tun:
+  * `endzeit.json` ins Paket legen: mrpack-Overrides `config/lostcities/profiles/endzeit.json` und ins Manifest.
+  * `Mosslorn-holen.ps1` auf `selectedProfile = "endzeit"` stellen.
+  * README „Endzeit-Städte“: Profil `endzeit` beim Erstellen wählen (Reiter *Mehr* → *Cities*).
+  * Dem Besitzer sagen: Seine Welt bekommt das neue Profil, wenn er in `saves/<Welt>/serverconfig/lostcities-server.toml`
+    den Namen ändert. Nur neues Gelände ist betroffen.
+* [ ] **C2** Chunky ins Paket (Vorgenerieren, Besitzer will vorab „ganz viele Chunks“ laden).
+  * Modrinth-Projekt `chunky`, Fassung für Forge 1.20.1 per API suchen, in `gradle.properties` und
+    `tools/modpack.py` (BOTH) eintragen.
+  * README: `/chunky radius 3000`, `/chunky start`. 1000 × 1000 Chunks wären 16 × 16 km und viele Stunden; 3000–5000
+    Blöcke Radius sind sinnvoll. Distant Horizons zeigt danach alles in der Ferne.
+* [ ] **C3** Veröffentlichung 0.10.x:
+  1. Tests grün.
+  2. `./gradlew modpack` baut `build/Modern-Arms-SBW-<v>.mrpack` und `pack/manifest.json`.
+  3. `gh release create v<v> build/libs/masbw-<v>.jar` (Tag auf dem Commit mit den Skripten, das Manifest verweist
+     auf `raw.githubusercontent.com/.../v<v>/tools/karte/...` und auf das Release-Jar).
+  4. `pack/manifest.json` committen und pushen.
+  5. Prüfen: Alle URLs im Manifest liefern 200 (curl -I), die SHA-1 stimmen.
+  6. `./gradlew modsOrdner` und Zip bauen, beides dem Besitzer schicken.
+  7. Erklären: einmal neue `.mrpack` importieren, `saves` mitnehmen; danach reicht `Update.bat` im Profilordner.
+* [ ] **C4** README auf Stand 0.10 bringen: Söldnerposten-Tabelle prüfen, Fahrzeughalle ohne die ausgemisteten
+  Fahrzeuge, Basisverteidigung (B1), Test-Zeile.
+
+## Später (vom Besitzer genannt, nicht dran)
+
+* Großmächte / Nationen (Fahrplan Punkt 5).
+* Karte Tideworn (CurseForge, 8 km², Vanilla): Der Besitzer schickt die Datei. Dann Fassung für 1.20 nehmen, Wasser
+  und Stadtgrenzen vermessen wie bei Mosslorn, Sperrzone automatisch erkennen; die Welt nie ins Paket.
+* Nicht gewollt: Aufträge in der Stadt, Infektion für Soldaten, Fahrzeugwracks in der Stadt.

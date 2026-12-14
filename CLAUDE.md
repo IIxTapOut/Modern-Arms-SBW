@@ -32,3 +32,8 @@ Dieses Repo wird von wechselnden Claude-Instanzen weitergeführt. Jede hält sic
   (Husk) als Ziel nehmen: normale Zombies verbrennen in der Sonne und verfälschen das Ergebnis.
 * README aktuell halten: Was ein Feature macht, steht dort für den Spieler, Zahlen inklusive.
 * Commits auf Deutsch, klein und thematisch.
+
+## Übergabe
+
+* Offene Aufgaben, Stand und wie zwei Instanzen parallel arbeiten: `docs/UEBERGABE.md`. Erledigtes dort abhaken.
+* Nie zwei `runGameTestServer` gleichzeitig (gemeinsames `run-gametest/`, 8 GB Speicher).
