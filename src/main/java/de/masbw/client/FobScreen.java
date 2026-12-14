@@ -563,11 +563,12 @@ public class FobScreen extends Screen {
                 if (!set.contains(c + 1000)) g.fill(r[2] - 1, r[1], r[2], r[3], 0xFFFFFFFF);
             }
         }
-        // das Haupttor
-        int gx0 = ox + Math.round(93 * sc), gx1 = ox + Math.round(98 * sc);
-        g.fill(gx0, oy - 3, gx1, oy + 1, 0xFFE8C547);
+        // das Haupttor (der Server schickt seine Lage; der Plan ist um das Vorfeld verschoben)
+        int gx = lay.contains("gx") ? lay.getInt("gx") : 95, gz = lay.contains("gz") ? lay.getInt("gz") : 0;
+        int gx0 = ox + Math.round((gx - 2) * sc), gx1 = ox + Math.round((gx + 3) * sc), gy = oy + Math.round(gz * sc);
+        g.fill(gx0, gy - 3, gx1, gy + 1, 0xFFE8C547);
         g.pose().pushPose();
-        g.pose().translate((gx0 + gx1) / 2f, oy - 8, 0);
+        g.pose().translate((gx0 + gx1) / 2f, gy - 8, 0);
         g.pose().scale(0.5f, 0.5f, 1f);
         Component gate = Component.translatable("screen.masbw.fob.map.gate");
         g.drawString(font, gate, -font.width(gate) / 2, 0, 0xFFE8C547, true);

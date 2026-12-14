@@ -28,6 +28,8 @@ public final class FobLayout {
 
     /** Blocks per cell of the plan. */
     public static final int CELL = 4;
+    /** So weit wird der Plan für das Menü verschoben: Vorfeld und Flanken liegen vor ihm (negative Planfelder). */
+    public static final int SHIFT = 16;
     /** building id -> its cells (x * 1000 + z), from its pieces; worked out once per server. */
     private static final Map<String, int[]> CELLS = new HashMap<>();
     private static MinecraftServer cached;
@@ -51,7 +53,8 @@ public final class FobLayout {
                 for (int i = 0; i < p.size(); i++) {
                     int y = p.blocks[i * 4 + 1];
                     if (y < 0 || p.palette.length == 0 || p.palette[p.blocks[i * 4 + 3]].isAir()) continue;
-                    set.add(Math.floorDiv(p.blocks[i * 4], CELL) * 1000 + Math.floorDiv(p.blocks[i * 4 + 2], CELL));
+                    // um den Rand verschoben: Stellungen vor dem Zaun haben negative Planfelder
+                    set.add(Math.floorDiv(p.blocks[i * 4] + SHIFT, CELL) * 1000 + Math.floorDiv(p.blocks[i * 4 + 2] + SHIFT, CELL));
                 }
             }
             CELLS.put(e.getKey(), set.stream().mapToInt(Integer::intValue).toArray());
@@ -82,8 +85,11 @@ public final class FobLayout {
             w = Math.max(w, z[2]);
             dep = Math.max(dep, z[3]);
         }
-        t.putInt("w", w);
-        t.putInt("d", dep);
+        // alles um SHIFT verschoben (Vorfeld und Flanken liegen vor dem Plan): das Menü zeichnet ab 0
+        t.putInt("w", w + SHIFT);
+        t.putInt("d", dep + SHIFT);
+        t.putInt("gx", plan.gateX + SHIFT);
+        t.putInt("gz", SHIFT);
         t.putInt("cell", CELL);
         CompoundTag cells = new CompoundTag();
         cells(level.getServer()).forEach((id, c) -> cells.putIntArray(id, c));
@@ -96,8 +102,8 @@ public final class FobLayout {
         for (FobPlan.Defense df : plan.defenses) {
             if (!d.stages.contains(df.stage())) continue;
             CompoundTag c = new CompoundTag();
-            c.putInt("x", df.pos()[0]);
-            c.putInt("z", df.pos()[2]);
+            c.putInt("x", df.pos()[0] + SHIFT);
+            c.putInt("z", df.pos()[2] + SHIFT);
             BlockPos at = FobManager.world(level, df.pos()[0], df.pos()[1], df.pos()[2]);
             c.putBoolean("up", true);
             posts.add(c);
@@ -110,8 +116,8 @@ public final class FobLayout {
     private static CompoundTag point(FobManager.Data d, Vec3 at) {
         double[] q = plan(d, at);
         CompoundTag c = new CompoundTag();
-        c.putFloat("x", (float) q[0]);
-        c.putFloat("z", (float) q[1]);
+        c.putFloat("x", (float) q[0] + SHIFT);
+        c.putFloat("z", (float) q[1] + SHIFT);
         return c;
     }
 
