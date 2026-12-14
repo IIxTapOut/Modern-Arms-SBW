@@ -82,9 +82,20 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   einen Kameraden in der Schusslinie hat, schießt nicht, sondern tritt zur Seite.
 * **Rechtsklick auf einen eigenen Soldaten:** Mit leerer Hand schaltest du zwischen Folgen und Halten um. Mit einer
   TaCZ-Waffe in der Hand tauschst du sie gegen seine (seine bekommst du ohne die Reserve).
-* **Funkgerät:** Schleichen + Rechtsklick wählt den Befehl, Rechtsklick sendet ihn an alle Soldaten in 128 Blöcken.
-  Befehle: Folgen, Halten, Vorrücken (zum Blickpunkt), Angreifen (Ziel im Visier), Aufsitzen (ins anvisierte
-  SBW-Fahrzeug oder in deins), Absitzen. Im Fahrzeug räumen Soldaten den Fahrersitz für dich.
+* **Funkgerät:** Schleichen + Rechtsklick wählt den Befehl, Rechtsklick sendet ihn. Befehle: Folgen, Halten,
+  Vorrücken (zum Blickpunkt), Angreifen (Ziel im Visier), Aufsitzen (ins anvisierte SBW-Fahrzeug oder in deins),
+  Absitzen, **Feuer frei**, **Nur erwidern**. Im Fahrzeug räumen Soldaten den Fahrersitz für dich.
+* **Trupp:** Rechtsklick mit dem Funkgerät auf einen eigenen Soldaten nimmt ihn in deinen Trupp auf (er folgt dir) oder
+  entlässt ihn (er bleibt, wo er ist). Gibt es einen Trupp, gehen Funkbefehle nur an ihn, egal wie weit weg; sonst an
+  alle eigenen Soldaten in 128 Blöcken. So nimmst du drei mit auf Erkundung, und der Rest bleibt in der Basis.
+* **Formation:** Wer folgt, läuft an einem festen Platz: zwei schräg hinter dir links und rechts (2,5 Blöcke), einer
+  5 Blöcke dahinter als Rückendeckung, weitere in einer zweiten Reihe. Die Formation dreht sich mit deiner Laufrichtung,
+  nicht mit deinem Blick. Bleibst du stehen, sichern alle nach außen (vorne links, vorne rechts, hinten); im Laufen
+  schaut die Rückendeckung immer wieder zurück. Drinnen und wo ein Platz nicht begehbar ist, gehen sie in Reihe, jeder
+  2 Blöcke hinter seinem Vordermann, statt sich im Flur zu stauen. Über 40 Blöcke zurück holen sie per Teleport auf.
+* **Feuerdisziplin:** Bei *Nur erwidern* suchen sich Soldaten selbst keine Ziele weiter als 8 Blöcke, schießen aber auf
+  alles, was sie, dich oder ihre Kameraden angreift, und auf das, was du triffst. Die Panzerabwehr schießt dann nur
+  auf befohlene Ziele. Gut zum Schleichen, denn Schüsse locken Zombies an.
 
 ### Söldner
 
@@ -393,6 +404,8 @@ kein Auftrag; Fässer der Stadt und die Beutetabellen der Karte bekommen Stadtbe
 In der Stadt kommen bis zu 24 Zombies, draußen ein Rudel, das gemeinsam weiterzieht; Skelette werden in der Stadt meist
 zu Zombies; ein Zombie, der in der Basis zur Welt käme, steht hinter dem Rand; ein Schuss lockt nahe Zombies an, ferne
 nicht.
+Trupp: Funkgerät nimmt auf und entlässt, Befehle nur an den Trupp; drei Soldaten folgen in Formation (nicht auf einem
+Haufen, Rückendeckung hinten); *Nur erwidern* lässt einen Zombie in 11 Blöcken in Ruhe, *Feuer frei* nicht.
 Aufmunitionieren füllt auch die MGs mit Gewehr- und schwerer Munition (ZTZ-99A, LAV-150, Bradley). Das Zubehör der
 ausgeblendeten Waffen ist weg, Fahrzeugmunition bleibt. `inventar.txt` im Testordner listet jeden Gegenstand von SBW,
 Vintage Vehicle Pack und TaCZ mit ausgeblendet, Kreativinventar und Rezepten, dazu Fahrzeug-Zutaten ohne Rezept.

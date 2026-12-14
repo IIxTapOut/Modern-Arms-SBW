@@ -10,6 +10,7 @@ import de.masbw.combat.GunFightGoal;
 import de.masbw.combat.SbwGuns;
 import de.masbw.registry.ModRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -93,6 +94,17 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     @Nullable
     private UUID ownerId;
+    /** Im Trupp des Kommandeurs: Funkbefehle gehen dann nur an den Trupp (in der ganzen Welt, nicht nur in Funkreichweite). */
+    private boolean inTrupp;
+    /** Feuerdisziplin "nur erwidern": sucht sich selbst keine Ziele über 8 Blöcke, schießt aber zurück. */
+    private boolean holdFire;
+    /** Wohin er in der Formation zuletzt wollte (für Tests und Fehlersuche). */
+    @Nullable Vec3 formationSpot;
+
+    @Nullable
+    public Vec3 formationSpot() {
+        return order() == Order.FOLLOW ? formationSpot : null;
+    }
     @Nullable
     private Vec3 post;
     /** Wachposten der Basis (FobGuards), auf dem er steht; null: kein Wachdienst. */
@@ -158,6 +170,36 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         sl.addFreshEntity(s);
         return s;
     }
+
+    /** Der Trupp dieses Spielers: Soldaten, die er mit dem Funkgerät aufgenommen hat. */
+    public static List<SoldierEntity> trupp(ServerPlayer owner) {
+        return squad(owner).stream().filter(s -> s.inTrupp).toList();
+    }
+
+    public boolean inTrupp() {
+        return inTrupp;
+    }
+
+    /** In den Trupp (folgt dann) oder hinaus (bleibt, wo er ist). */
+    public void setInTrupp(boolean in) {
+        inTrupp = in;
+        if (in) orderFollow();
+        else orderHold(position());
+    }
+
+    public boolean holdFire() {
+        return holdFire;
+    }
+
+    public void setHoldFire(boolean hold) {
+        holdFire = hold;
+        // wer gerade auf etwas Fernes zielt, das ihn nicht angegriffen hat, lässt ab
+        LivingEntity t = getTarget();
+        if (hold && t != null && t != getLastHurtByMob() && distanceToSqr(t) > HOLD_FIRE_RANGE * HOLD_FIRE_RANGE) setTarget(null);
+    }
+
+    /** Unter "nur erwidern" nimmt er selbst nur Ziele so nah ins Visier. */
+    public static final double HOLD_FIRE_RANGE = 8;
 
     /** Soldaten, die dieser Spieler führt (in geladenen Chunks dieser Dimension). */
     public static List<SoldierEntity> squad(ServerPlayer owner) {
@@ -354,7 +396,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         targetSelector.addGoal(1, new DefendOwnerGoal(this));
         targetSelector.addGoal(2, new HurtByTargetGoal(this, SoldierEntity.class));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
-                e -> e instanceof Enemy && !(e instanceof SoldierEntity)) {
+                e -> e instanceof Enemy && !(e instanceof SoldierEntity)
+                        && (!holdFire || e.distanceToSqr(this) < HOLD_FIRE_RANGE * HOLD_FIRE_RANGE)) {
             @Override
             public AABB getTargetSearchArea(double r) {
                 return mob.getBoundingBox().inflate(r, SEARCH_HEIGHT, r);
@@ -452,6 +495,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         LivingEntity t = getTarget();
         if (t != null && t.getVehicle() instanceof VehicleEntity v && rocketWorthy(v)) return v;
         if (t != null && t instanceof Enemy && t.getMaxHealth() >= 60 && inRocketRange(t) && clearShot(t)) return t;
+        if (holdFire) return null;
         Entity best = null;
         double bd = Double.MAX_VALUE;
         for (VehicleEntity v : level().getEntitiesOfClass(VehicleEntity.class, getBoundingBox().inflate(ROCKET_RANGE), this::rocketWorthy)) {
@@ -667,6 +711,15 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             }
             return InteractionResult.sidedSuccess(client);
         }
+        if (held.getItem() instanceof de.masbw.soldier.RadioItem && garrison == 0) {
+            if (!client && player instanceof ServerPlayer sp) {
+                setInTrupp(!inTrupp);
+                player.displayClientMessage(Component.translatable(inTrupp ? "message.masbw.trupp.joined" : "message.masbw.trupp.left",
+                        getDisplayName(), trupp(sp).size()), true);
+                playSound(SoundEvents.VILLAGER_YES, 0.6f, inTrupp ? 0.8f : 0.6f);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
         if (held.isEmpty()) {
             if (!client) {
                 if (order() == Order.FOLLOW) orderHold(position());
@@ -720,6 +773,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         tag.putInt("Grenades", grenades);
         tag.putInt("Rockets", rockets);
         tag.putInt("RadioCooldown", radioCooldown);
+        if (inTrupp) tag.putBoolean("Trupp", true);
+        if (holdFire) tag.putBoolean("HoldFire", true);
     }
 
     @Override
@@ -735,16 +790,32 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         grenades = tag.getInt("Grenades");
         rockets = tag.getInt("Rockets");
         radioCooldown = tag.getInt("RadioCooldown");
+        inTrupp = tag.getBoolean("Trupp");
+        holdFire = tag.getBoolean("HoldFire");
         if (tag.getBoolean("Wounded")) setWounded(true);
     }
 
     // ------------------------------------------------------------------ Ziele
 
-    /** Folgt dem Kommandeur; wer weit zurückbleibt, holt per Teleport auf. */
+    /**
+     * Folgt dem Kommandeur in Formation: zwei schräg hinter ihm links und rechts, einer dahinter als Rückendeckung, weitere
+     * in einer zweiten Reihe. Die Formation richtet sich nach seiner Laufrichtung, nicht nach dem Blick. Bleibt er stehen,
+     * sichern alle nach außen (die Rückendeckung nach hinten); im Laufen schaut die Rückendeckung immer wieder zurück.
+     * Drinnen oder wo der Platz nicht passt, gehen sie in Reihe hintereinander, jeder hinter seinem Vordermann, statt
+     * sich im Flur zu stauen. Wer über 40 Blöcke zurückbleibt, holt per Teleport auf.
+     */
     static class FollowGoal extends Goal {
+        /** Plätze rechts (+) und hinten (+) vom Kommandeur aus, in Blöcken. */
+        static final double[][] SLOTS = {{-2.5, 2.5}, {2.5, 2.5}, {0, 5}, {-4.5, 5}, {4.5, 5}, {-2.5, 7.5}, {2.5, 7.5}, {0, 9}};
+        /** Wohin jeder Platz beim Sichern schaut (Grad, 0 = Laufrichtung, positiv = rechts). */
+        static final double[] SECTOR = {-45, 45, 180, -100, 100, -150, 150, 0};
+
         private final SoldierEntity s;
         private LivingEntity owner;
-        private int repath;
+        private int repath, slot, still;
+        private double heading;
+        private Vec3 lastOwner;
+        @Nullable private Entity leader;
 
         FollowGoal(SoldierEntity s) {
             this.s = s;
@@ -755,18 +826,20 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         public boolean canUse() {
             if (s.order() != Order.FOLLOW || s.isPassenger() || s.boardTarget != null) return false;
             owner = s.owner();
-            return owner != null && !owner.isSpectator() && s.distanceToSqr(owner) > 5 * 5;
+            return owner != null && !owner.isSpectator() && !(s.getTarget() != null && s.distanceToSqr(owner) < 14 * 14);
         }
 
         @Override
         public boolean canContinueToUse() {
             return s.order() == Order.FOLLOW && owner != null && owner.isAlive() && !s.isPassenger() && s.boardTarget == null
-                    && s.distanceToSqr(owner) > 3 * 3 && !(s.getTarget() != null && s.distanceToSqr(owner) < 14 * 14);
+                    && !owner.isSpectator() && !(s.getTarget() != null && s.distanceToSqr(owner) < 14 * 14);
         }
 
         @Override
         public void start() {
             repath = 0;
+            lastOwner = owner.position();
+            heading = owner.getYRot();
         }
 
         @Override
@@ -776,14 +849,87 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
         @Override
         public void tick() {
-            s.getLookControl().setLookAt(owner, 10f, s.getMaxHeadXRot());
-            if (--repath > 0) return;
+            // Laufrichtung des Kommandeurs (nur wenn er sich wirklich bewegt)
+            Vec3 now = owner.position(), moved = now.subtract(lastOwner);
+            if (moved.horizontalDistanceSqr() > 0.04) {
+                heading = Mth.wrapDegrees((float) (Mth.atan2(moved.z, moved.x) * Mth.RAD_TO_DEG) - 90f);
+                lastOwner = now;
+                still = 0;
+            } else still++;
+            if (--repath > 0) {
+                look();
+                return;
+            }
             repath = 10;
             if (s.distanceToSqr(owner) > 40 * 40 && !owner.isPassenger()) {
                 teleportNear(owner);
                 return;
             }
-            s.getNavigation().moveTo(owner, s.distanceToSqr(owner) > 12 * 12 ? 1.3 : 1.05);
+            placeInFormation();
+            Vec3 to = target();
+            s.formationSpot = to;
+            double d = s.position().distanceToSqr(to);
+            if (d > 1.5 * 1.5) s.getNavigation().moveTo(to.x, to.y, to.z, d > 10 * 10 ? 1.3 : d > 4 * 4 ? 1.1 : 0.9);
+            else s.getNavigation().stop();
+            look();
+        }
+
+        /** Welcher Platz: nach der Reihenfolge unter den folgenden Soldaten des Kommandeurs in der Nähe. */
+        private void placeInFormation() {
+            List<SoldierEntity> mates = s.level().getEntitiesOfClass(SoldierEntity.class, owner.getBoundingBox().inflate(48),
+                    o -> o.isAlive() && o.garrison == 0 && o.order() == Order.FOLLOW && !o.isPassenger()
+                            && java.util.Objects.equals(o.ownerId, s.ownerId));
+            mates.sort(java.util.Comparator.comparing(o -> o.getUUID()));
+            slot = Math.max(0, mates.indexOf(s));
+            leader = slot == 0 ? owner : mates.get(slot - 1);
+        }
+
+        /** Der Platz in der Formation; drinnen oder wenn er nicht begehbar ist: hinter dem Vordermann. */
+        private Vec3 target() {
+            double[] off = SLOTS[Math.min(slot, SLOTS.length - 1)];
+            double r = Math.toRadians(heading);
+            // rechts = (-cos, -sin), hinten = (sin, -cos) bei Minecraft-Gierwinkel
+            double x = owner.getX() - Math.cos(r) * off[0] + Math.sin(r) * off[1];
+            double z = owner.getZ() - Math.sin(r) * off[0] - Math.cos(r) * off[1];
+            BlockPos p = BlockPos.containing(x, owner.getY(), z);
+            boolean indoors = !s.level().canSeeSky(owner.blockPosition().above());
+            BlockPos ok = indoors ? null : standable(p);
+            if (ok != null) return Vec3.atBottomCenterOf(ok);
+            // in Reihe: 2 Blöcke hinter dem Vordermann
+            Entity l = leader == null ? owner : leader;
+            Vec3 back = s.position().subtract(l.position());
+            back = back.horizontalDistanceSqr() < 1e-4 ? Vec3.ZERO : back.normalize().scale(2.0);
+            return l.position().add(back);
+        }
+
+        @Nullable
+        private BlockPos standable(BlockPos p) {
+            for (int dy : new int[]{0, 1, -1}) {
+                BlockPos q = p.above(dy);
+                if (s.level().getBlockState(q.below()).isSolid() && s.level().getBlockState(q).getCollisionShape(s.level(), q).isEmpty()
+                        && s.level().getBlockState(q.above()).getCollisionShape(s.level(), q.above()).isEmpty()
+                        && s.level().getFluidState(q).isEmpty()) return q;
+            }
+            return null;
+        }
+
+        /** Sichern: steht der Kommandeur, schaut jeder in seinen Bereich; die Rückendeckung schaut auch im Laufen zurück. */
+        private void look() {
+            boolean rear = slot == 2;
+            double sector;
+            if (still > 30 && s.getNavigation().isDone()) sector = SECTOR[Math.min(slot, SECTOR.length - 1)];
+            else if (rear && (s.tickCount / 40) % 2 == 1) sector = 180;
+            else {
+                s.getLookControl().setLookAt(owner, 10f, s.getMaxHeadXRot());
+                return;
+            }
+            double r = Math.toRadians(heading + sector);
+            s.getLookControl().setLookAt(s.getX() - Math.sin(r) * 10, s.getEyeY(), s.getZ() + Math.cos(r) * 10, 20f, s.getMaxHeadXRot());
+        }
+
+        /** Für Tests: der Platz in der Formation. */
+        int slot() {
+            return slot;
         }
 
         private void teleportNear(LivingEntity o) {

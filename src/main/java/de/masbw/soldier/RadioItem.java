@@ -32,12 +32,14 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Funkgerät: Befehle an alle eigenen Soldaten in Reichweite. Schleichen + Benutzen wählt den Befehl, Benutzen gibt ihn.
- * Folgen, Halten, Vorrücken (zum anvisierten Punkt), Angreifen (was man anvisiert), Aufsitzen (ins anvisierte oder
- * eigene SBW-Fahrzeug), Absitzen.
+ * Funkgerät: Befehle an den eigenen Trupp. Schleichen + Benutzen wählt den Befehl, Benutzen gibt ihn. Folgen, Halten,
+ * Vorrücken (zum anvisierten Punkt), Angreifen (was man anvisiert), Aufsitzen (ins anvisierte oder eigene SBW-Fahrzeug),
+ * Absitzen, Feuer frei, Nur erwidern. Rechtsklick mit dem Funkgerät auf einen eigenen Soldaten nimmt ihn in den Trupp
+ * auf oder entlässt ihn. Gibt es einen Trupp, gehen Befehle nur an ihn (wo auch immer er ist); sonst an alle eigenen
+ * Soldaten in 128 Blöcken.
  */
 public class RadioItem extends Item {
-    public enum Command { FOLLOW, HOLD, ADVANCE, ATTACK, MOUNT, DISMOUNT;
+    public enum Command { FOLLOW, HOLD, ADVANCE, ATTACK, MOUNT, DISMOUNT, FIRE_FREE, HOLD_FIRE;
         public String key() {
             return "radio.masbw.order." + name().toLowerCase(Locale.ROOT);
         }
@@ -80,8 +82,9 @@ public class RadioItem extends Item {
     }
 
     public static int give(ServerPlayer sp, Command c) {
-        List<SoldierEntity> squad = SoldierEntity.squad(sp).stream().filter(s -> s.distanceToSqr(sp) < RANGE * RANGE)
-                .sorted(Comparator.comparingDouble(s -> s.distanceToSqr(sp))).toList();
+        List<SoldierEntity> trupp = SoldierEntity.trupp(sp);
+        List<SoldierEntity> squad = (trupp.isEmpty() ? SoldierEntity.squad(sp).stream().filter(s -> s.distanceToSqr(sp) < RANGE * RANGE)
+                : trupp.stream()).sorted(Comparator.comparingDouble(s -> s.distanceToSqr(sp))).toList();
         if (squad.isEmpty()) {
             sp.displayClientMessage(Component.translatable("message.masbw.radio.nobody"), true);
             return 0;
@@ -130,6 +133,8 @@ public class RadioItem extends Item {
                 extra = Component.literal(" · ").append(v.getName());
             }
             case DISMOUNT -> squad.forEach(SoldierEntity::orderDismount);
+            case FIRE_FREE -> squad.forEach(s -> s.setHoldFire(false));
+            case HOLD_FIRE -> squad.forEach(s -> s.setHoldFire(true));
         }
         sp.displayClientMessage(Component.translatable("message.masbw.radio.sent", Component.translatable(c.key()), squad.size()).append(extra), true);
         sp.level().playSound(null, sp.getX(), sp.getEyeY(), sp.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.5f, 0.6f);
@@ -172,5 +177,6 @@ public class RadioItem extends Item {
     public void appendHoverText(ItemStack st, @javax.annotation.Nullable net.minecraft.world.level.Level ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tooltip.masbw.radio.order", Component.translatable(command(st).key())).withStyle(ChatFormatting.GOLD));
         tip.add(Component.translatable("tooltip.masbw.radio.help").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.translatable("tooltip.masbw.radio.trupp").withStyle(ChatFormatting.GRAY));
     }
 }

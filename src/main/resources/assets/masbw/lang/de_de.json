@@ -806,5 +806,10 @@
   "masbw.configuration.cityOnlyZombies": "Stadt nur mit Zombies",
   "masbw.configuration.cityOnlyZombies.tooltip": "In der Stadt werden Skelette, Creeper, Spinnen, Endermen und Hexen meist durch Zombies ersetzt.",
   "masbw.configuration.shotAlert": "Schüsse locken Zombies",
-  "masbw.configuration.shotAlert.tooltip": "Ein Schuss lockt Zombies bis zu so vielen Blöcken an, mit Schalldämpfer ein Viertel. 0 = aus."
+  "masbw.configuration.shotAlert.tooltip": "Ein Schuss lockt Zombies bis zu so vielen Blöcken an, mit Schalldämpfer ein Viertel. 0 = aus.",
+  "radio.masbw.order.fire_free": "Feuer frei",
+  "radio.masbw.order.hold_fire": "Nur erwidern",
+  "message.masbw.trupp.joined": "%s ist jetzt im Trupp (%s im Trupp)",
+  "message.masbw.trupp.left": "%s hat den Trupp verlassen und bleibt hier (%s im Trupp)",
+  "tooltip.masbw.radio.trupp": "Rechtsklick auf einen eigenen Soldaten: in den Trupp aufnehmen oder entlassen. Befehle gehen dann nur an den Trupp."
 }

@@ -784,5 +784,10 @@
   "masbw.configuration.cityOnlyZombies": "City of zombies",
   "masbw.configuration.cityOnlyZombies.tooltip": "In the city, skeletons, creepers, spiders, endermen and witches are mostly replaced by zombies.",
   "masbw.configuration.shotAlert": "Shots attract zombies",
-  "masbw.configuration.shotAlert.tooltip": "A shot draws zombies from up to this many blocks, a quarter with a suppressor. 0 = off."
+  "masbw.configuration.shotAlert.tooltip": "A shot draws zombies from up to this many blocks, a quarter with a suppressor. 0 = off.",
+  "radio.masbw.order.fire_free": "Fire at will",
+  "radio.masbw.order.hold_fire": "Return fire only",
+  "message.masbw.trupp.joined": "%s joined your squad (%s in squad)",
+  "message.masbw.trupp.left": "%s left your squad and stays here (%s in squad)",
+  "tooltip.masbw.radio.trupp": "Right-click one of your soldiers: add to or remove from your squad. Orders then go to the squad only."
 }
