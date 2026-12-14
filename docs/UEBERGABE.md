@@ -168,7 +168,7 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
     (der Zaun dahinter ist zu). Test `airfieldFenceStaysWhole`. Prüfskript `tools/zaunkreuz.py` für alle Stücke: Maschendraht, den ein
     anderes Stück überschreibt (Tore der Anbauten im Kernzaun sind gewollt). In bestehenden Welten: Flugfeld am
     Lagetisch „Erneuern“.
-* [ ] **B8** Fahrzeuge, die vor Gebäuden gebaut wurden, stehen nach dem Bau im Gebäude (Bild: T-90M steckt in der
+* [x] **B8** Fahrzeuge, die vor Gebäuden gebaut wurden, stehen nach dem Bau im Gebäude (Bild: T-90M steckt in der
   Wand der Halle). Besitzer: „wollen wir das so machen, dass die, wenn Platz ist, automatisch wieder in die Hallen
   etc. zurückgehen“.
   * Gemeint: Ein Gebäude wird gebaut, während ein Fahrzeug auf dessen Fläche steht.
@@ -176,6 +176,11 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
     versetzen (dieselbe Platzwahl wie beim Bauen im Terminal), sonst auf den Abstellplatz davor.
   * Ansehen: `FobManager` (Job TERRAFORM/BUILD) und `VehicleWorkshop.vehiclesAt`/Spot-Wahl.
   * Test: Fahrzeug auf die Fläche stellen, Stufe bauen, Fahrzeug steht danach frei.
+  * **Erledigt:** `FobManager.complete` ruft nach jedem Bau (nicht bei der Gründung) `VehicleWorkshop.rehouse` für die
+    Fläche der Stufe (`FobManager.footprint`): Wer in Blöcken steckt, kommt auf den ersten freien Platz einer gebauten
+    Anlage seiner Art (gleiche Prüfung wie `rollOut`), sonst in Ringen bis 64 Blöcke auf festen, freien Boden außerhalb
+    der Fläche. Meldung an den Bauenden. Test `vehiclesLeaveNewBuildings` (scheitert ohne die Änderung).
+    Nicht gemacht: Fahrzeuge, die nur frei vor einer Halle stehen, fahren nicht von selbst hinein.
 * [x] **B9** Kampftest `soldierbeatsmercenary` gelegentlich rot (Söldner mit Schrotflinte gewinnt). Entweder den Söldner
   im Test eine feste Waffe tragen lassen, oder Söldner-Schrotflinten im Nahkampf schwächer (Söldnerschaden gilt
   schon); casual: Der Soldat soll gewinnen.
