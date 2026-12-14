@@ -43,6 +43,8 @@ public final class Sperrzonen extends SavedData {
     public final List<Zone> zones = new ArrayList<>();
     /** Ob beim ersten Start schon nach einer bekannten Map geschaut wurde. */
     public boolean mapChecked;
+    /** Ob in Mosslorn die Befehle schon einmal eingeschaltet wurden (danach entscheidet der Spieler). */
+    public boolean commandsOn;
 
     /**
      * Die Stadt der Map Mosslorn (Fassung 4.0 für 1.20): alle Kisten der Stadt liegen darin, mit etwa 60 Blöcken Rand.
@@ -69,6 +71,7 @@ public final class Sperrzonen extends SavedData {
     static Sperrzonen load(CompoundTag t) {
         Sperrzonen s = new Sperrzonen();
         s.mapChecked = t.getBoolean("mapChecked");
+        s.commandsOn = t.getBoolean("commandsOn");
         for (Tag e : t.getList("zones", Tag.TAG_INT_ARRAY)) {
             int[] a = ((net.minecraft.nbt.IntArrayTag) e).getAsIntArray();
             if (a.length == 4) s.zones.add(new Zone(a[0], a[1], a[2], a[3]));
@@ -82,6 +85,7 @@ public final class Sperrzonen extends SavedData {
         for (Zone z : zones) l.add(new net.minecraft.nbt.IntArrayTag(new int[]{z.x1, z.z1, z.x2, z.z2}));
         t.put("zones", l);
         t.putBoolean("mapChecked", mapChecked);
+        t.putBoolean("commandsOn", commandsOn);
         return t;
     }
 

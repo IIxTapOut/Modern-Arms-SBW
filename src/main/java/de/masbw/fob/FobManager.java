@@ -61,7 +61,7 @@ public final class FobManager {
     // ------------------------------------------------------------------ saved state
 
     public static final class Data extends SavedData {
-        boolean founded;
+        public boolean founded;
         BlockPos origin = BlockPos.ZERO;
 
         public boolean founded() {

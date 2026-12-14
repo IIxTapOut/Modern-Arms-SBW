@@ -803,5 +803,15 @@
   "masbw.configuration.mercPosts": "Mercenary posts",
   "masbw.configuration.mercPosts.tooltip": "Mercenary posts out in the land: trading posts (peaceful, with a trader) and bandit camps.",
   "death.attack.masbw.barbed_wire": "%1$s got caught in barbed wire",
-  "death.attack.masbw.barbed_wire.player": "%1$s got caught in barbed wire fleeing %2$s"
+  "death.attack.masbw.barbed_wire.player": "%1$s got caught in barbed wire fleeing %2$s",
+  "message.masbw.start.planner": "You got a base planner: stand where the main gate of your base should be, face the base and right-click.",
+  "message.masbw.start.outside": "You start outside Mosslorn, with room for your base. The city lies to the %s. Commands are enabled (/tp, /gamemode).",
+  "direction.masbw.north": "north",
+  "direction.masbw.northeast": "northeast",
+  "direction.masbw.east": "east",
+  "direction.masbw.southeast": "southeast",
+  "direction.masbw.south": "south",
+  "direction.masbw.southwest": "southwest",
+  "direction.masbw.west": "west",
+  "direction.masbw.northwest": "northwest"
 }

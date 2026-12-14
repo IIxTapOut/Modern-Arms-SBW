@@ -825,5 +825,15 @@
   "masbw.configuration.mercPosts": "Söldnerposten",
   "masbw.configuration.mercPosts.tooltip": "Söldnerposten draußen im Land: Handelsposten (friedlich, mit Händler) und Banditenlager.",
   "death.attack.masbw.barbed_wire": "%1$s hat sich im Stacheldraht verfangen",
-  "death.attack.masbw.barbed_wire.player": "%1$s hat sich auf der Flucht vor %2$s im Stacheldraht verfangen"
+  "death.attack.masbw.barbed_wire.player": "%1$s hat sich auf der Flucht vor %2$s im Stacheldraht verfangen",
+  "message.masbw.start.planner": "Du hast einen Stützpunkt-Planer bekommen: Stell dich dorthin, wo das Haupttor deiner Basis hin soll, schau in Richtung Basis und mach einen Rechtsklick.",
+  "message.masbw.start.outside": "Du startest außerhalb von Mosslorn, mit Platz für deine Basis. Die Stadt liegt im %s. Befehle sind eingeschaltet (/tp, /gamemode).",
+  "direction.masbw.north": "Norden",
+  "direction.masbw.northeast": "Nordosten",
+  "direction.masbw.east": "Osten",
+  "direction.masbw.southeast": "Südosten",
+  "direction.masbw.south": "Süden",
+  "direction.masbw.southwest": "Südwesten",
+  "direction.masbw.west": "Westen",
+  "direction.masbw.northwest": "Nordwesten"
 }
