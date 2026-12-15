@@ -118,7 +118,7 @@ public final class ZombieSpawns {
     }
 
     /** Eine Stelle zum Stehen in der Spalte: in der Stadt eher unten (Straße, Erdgeschoss), sonst die Oberfläche. */
-    static BlockPos spot(ServerLevel sl, BlockPos col, boolean city, RandomSource r) {
+    public static BlockPos spot(ServerLevel sl, BlockPos col, boolean city, RandomSource r) {
         if (!sl.hasChunkAt(col)) return null;
         int top = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col.getX(), col.getZ());
         if (!city) return stand(sl, new BlockPos(col.getX(), top, col.getZ())) ? new BlockPos(col.getX(), top, col.getZ()) : null;
@@ -144,7 +144,7 @@ public final class ZombieSpawns {
     }
 
     /** Nicht in der Basis, nicht zu nah am Spieler, nicht vor seinen Augen. */
-    static boolean fits(ServerLevel sl, BlockPos p, ServerPlayer who, BlockPos at) {
+    public static boolean fits(ServerLevel sl, BlockPos p, ServerPlayer who, BlockPos at) {
         if (FobPeace.inBase(sl, p)) return false;
         for (ServerPlayer o : sl.players()) if (o.blockPosition().distSqr(p) < 24 * 24) return false;
         if (who != null && who.blockPosition().distSqr(p) < 40 * 40) {

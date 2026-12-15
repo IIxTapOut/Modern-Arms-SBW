@@ -119,6 +119,12 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue MERC_POSTS = B
             .comment("Söldnerposten draußen im Land: Handelsposten (friedlich, mit Händler) und Banditenlager.")
             .define("mercPosts", true);
+    public static final ForgeConfigSpec.BooleanValue NATIONS = B
+            .comment("Großmächte draußen im Land (Westallianz, Ostblock, Volksrepublik): Gebiete, Stützpunkte mit Handel, Ruf.")
+            .define("nations", true);
+    public static final ForgeConfigSpec.BooleanValue NATION_PATROLS = B
+            .comment("Patrouillen der Großmächte: selten 4–6 Mann zu Fuß, nur außerhalb der Städte; manchmal ein Grenzgefecht.")
+            .define("nationPatrols", true);
     public static final ForgeConfigSpec.BooleanValue BABY_ZOMBIES = B
             .comment("Baby-Zombies (auch Baby-Wüstenzombies und -Ertrunkene). Aus: jeder Zombie ist erwachsen, auch die schon da sind.")
             .define("babyZombies", false);

@@ -106,7 +106,8 @@ public final class CombatEvents {
     public static boolean friends(Entity a, Entity b) {
         if (a == b) return false;
         if (SoldierEntity.allied(a, b)) return true;
-        return a instanceof de.masbw.entity.MercenaryEntity && b instanceof de.masbw.entity.MercenaryEntity;
+        return a instanceof de.masbw.entity.MercenaryEntity ma && b instanceof de.masbw.entity.MercenaryEntity mb
+                && de.masbw.entity.MercenaryEntity.sameSide(ma, mb);
     }
 
     private static void nearMiss(Entity owner, Vec3 at, Entity hit) {

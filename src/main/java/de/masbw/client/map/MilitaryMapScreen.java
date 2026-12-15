@@ -216,6 +216,7 @@ public class MilitaryMapScreen extends Screen {
                 pose.popPose();
             }
         }
+        MapMarker territory = drawTerritories(g, mx, my);
         MapMarker district = drawDistricts(g, mx, my);
         // grid: about 60 px between lines
         int grid = GRIDS[GRIDS.length - 1];
@@ -237,7 +238,7 @@ public class MilitaryMapScreen extends Screen {
         MapMarker hover = null;
         double best = 7 * 7;
         for (MapMarker m : MapClient.markers()) {
-            if (m.kind() == MapMarker.Kind.DISTRICT) continue;
+            if (m.kind() == MapMarker.Kind.DISTRICT || m.kind() == MapMarker.Kind.TERRITORY) continue;
             int x = (int) Math.round(sx(m.x() + 0.5)), y = (int) Math.round(sy(m.z() + 0.5));
             drawMarker(g, m, x, y);
             double d = (x - mx) * (x - mx) + (y - my) * (y - my);
@@ -293,6 +294,8 @@ public class MilitaryMapScreen extends Screen {
             g.renderComponentTooltip(font, tip, mx, my);
         } else if (district != null && inside && placeAt(mx, my) < 0) {
             g.renderComponentTooltip(font, districtTip(district), mx, my);
+        } else if (territory != null && inside && placeAt(mx, my) < 0) {
+            g.renderComponentTooltip(font, territoryTip(territory), mx, my);
         }
     }
 
@@ -329,6 +332,56 @@ public class MilitaryMapScreen extends Screen {
             if (mx >= ax && mx < bx && my >= ay && my < by) under = m;
         }
         return under;
+    }
+
+    /**
+     * Die Gebiete der Großmächte: leicht getönt in ihrer Farbe, mit Rand; groß genug gezeigt steht der Name mit dem Ruf
+     * in der Ecke. Gibt das Gebiet unter der Maus zurück.
+     */
+    private MapMarker drawTerritories(GuiGraphics g, int mx, int my) {
+        MapMarker under = null;
+        int size = de.masbw.nation.Nations.REGION;
+        for (MapMarker m : MapClient.markers()) {
+            if (m.kind() != MapMarker.Kind.TERRITORY) continue;
+            int ax = (int) Math.round(sx(m.x())), ay = (int) Math.round(sy(m.z()));
+            int bx = (int) Math.round(sx(m.x() + size)), by = (int) Math.round(sy(m.z() + size));
+            if (bx < x0 || ax > x1 || by < y0 || ay > y1) continue;
+            var n = de.masbw.nation.Nation.byOrdinal(Math.round(m.yaw()));
+            if (n == null) continue;
+            int rgb = n.color & 0xFFFFFF;
+            g.fill(ax, ay, bx, by, 0x1C000000 | rgb);
+            int edge = 0x90000000 | rgb;
+            g.fill(ax, ay, bx, ay + 1, edge);
+            g.fill(ax, ay, ax + 1, by, edge);
+            if (bx - ax >= 90) {
+                String[] p = m.label().split(";");
+                String text = Component.translatable(n.key()).getString();
+                int tx = Math.max(ax, x0) + 4, ty = Math.max(ay, y0) + 14;
+                for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.drawString(font, text, tx + o[0], ty + o[1], 0xA0101010, false);
+                g.drawString(font, text, tx, ty, 0xF0000000 | rgb, false);
+            }
+            if (mx >= ax && mx < bx && my >= ay && my < by) under = m;
+        }
+        return under;
+    }
+
+    /** Gebiet unter der Maus: wem es gehört und wie du bei ihnen angesehen bist. */
+    static List<Component> territoryTip(MapMarker m) {
+        String[] p = m.label().split(";");
+        var n = de.masbw.nation.Nation.byOrdinal(Math.round(m.yaw()));
+        int rep = 0;
+        try {
+            rep = p.length > 1 ? Integer.parseInt(p[1]) : 0;
+        } catch (NumberFormatException ignored) {
+        }
+        var st = de.masbw.nation.NationData.standing(rep);
+        List<Component> tip = new ArrayList<>();
+        tip.add(Component.translatable("map.masbw.territory", Component.translatable(n == null ? "nation.masbw.west" : n.key())));
+        tip.add(Component.translatable("map.masbw.territory.rep", Component.translatable("nation.masbw.standing." + st.name().toLowerCase(java.util.Locale.ROOT)), rep)
+                .withStyle(st == de.masbw.nation.NationData.Standing.HOSTILE ? net.minecraft.ChatFormatting.RED
+                        : st == de.masbw.nation.NationData.Standing.ALLIED ? net.minecraft.ChatFormatting.GREEN
+                        : st == de.masbw.nation.NationData.Standing.RESPECTED ? net.minecraft.ChatFormatting.AQUA : net.minecraft.ChatFormatting.GRAY));
+        return tip;
     }
 
     /** Bildschirmlage eines Weltpunkts (für Fotos). */
@@ -448,8 +501,9 @@ public class MilitaryMapScreen extends Screen {
                 if (m.kind() == MapMarker.Kind.CAMP_CLEARED) cross(g, x, y);
             }
             case TRADE_POST -> {
-                // ein Handelsposten: ein Zelt in Bernstein mit einem Smaragd davor
-                int c = 0xFFE0A030;
+                // ein Handelsposten: ein Zelt in Bernstein mit einem Smaragd davor; ein Stützpunkt einer Nation in ihrer Farbe
+                var nat = de.masbw.nation.Nation.byOrdinal(Math.round(m.yaw()) - 1);
+                int c = nat == null ? 0xFFE0A030 : 0xFF000000 | nat.color;
                 for (int i = 0; i <= 6; i++) {
                     g.fill(x - i - 1, y - 6 + i, x + i + 2, y - 5 + i, INK);
                     if (i > 0) g.fill(x - i, y - 6 + i, x + i + 1, y - 5 + i, c);

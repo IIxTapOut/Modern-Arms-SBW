@@ -66,6 +66,13 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(MercenaryEntity.class, EntityDataSerializers.INT);
     /** Plünderer: einfache Waffen, wenig Leben, eigenes Aussehen (siehe {@link #makeLooter}). */
     private static final EntityDataAccessor<Boolean> LOOTER = SynchedEntityData.defineId(MercenaryEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Die Nation (Ordinalzahl), -1: ein Bandit ohne Nation. */
+    private static final EntityDataAccessor<Integer> NATION = SynchedEntityData.defineId(MercenaryEntity.class, EntityDataSerializers.INT);
+    /** Von dir oder deinen Soldaten angegriffen: wehrt sich, auch wenn seine Nation neutral ist. */
+    private boolean provoked;
+    private int lastRepHit = -1000;
+    /** Für welche Rufstufe die Angebote des Quartiermeisters einer Nation gemacht sind (-1: noch keine). */
+    private int offersTier = -1;
     /** Waffen der Plünderer: Pistolen, billige MPs, alte Gewehre, keine Schrotflinten. */
     public static final List<String> LOOTER_GUNS = List.of("glock_17", "m1911", "cz75", "uzi", "tec_9", "sks_tactical", "kar98");
     /** Schaden der Plünderer gegenüber Söldnern, und ihr Leben. */
@@ -98,9 +105,72 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         setPersistenceRequired();
     }
 
-    /** Gehört zu einem Posten, der (noch) friedlich ist: greift weder dich noch deine Soldaten an. */
+    /**
+     * Friedlich: greift weder dich noch deine Soldaten an. Ein Bandit nur, wenn er zu einem friedlichen Posten gehört
+     * (alte Welten); ein Soldat einer Nation, solange ihr Ruf nicht feindlich ist, er nicht angegriffen wurde und sein
+     * Stützpunkt (wenn er einen hat) friedlich ist.
+     */
     public boolean neutral() {
-        return post != 0 && level() instanceof ServerLevel sl && de.masbw.fob.MercPosts.neutral(sl, post);
+        if (!(level() instanceof ServerLevel sl)) return nation() != null && !provoked;
+        de.masbw.nation.Nation n = nation();
+        if (n != null) return !provoked && (post == 0 || de.masbw.fob.MercPosts.neutral(sl, post))
+                && de.masbw.nation.NationData.get(sl).standing(n) != de.masbw.nation.NationData.Standing.HOSTILE;
+        return post != 0 && de.masbw.fob.MercPosts.neutral(sl, post);
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public de.masbw.nation.Nation nation() {
+        return de.masbw.nation.Nation.byOrdinal(entityData.get(NATION));
+    }
+
+    public boolean provoked() {
+        return provoked;
+    }
+
+    public void provoke() {
+        provoked = true;
+        stopTrading();
+    }
+
+    /** Sein Stützpunkt hat sich beruhigt: wieder friedlich. */
+    public void calmDown() {
+        provoked = false;
+        setTarget(null);
+        setLastHurtByMob(null);
+    }
+
+    public int lastRepHit() {
+        return lastRepHit;
+    }
+
+    public void markRepHit() {
+        lastRepHit = tickCount;
+    }
+
+    /**
+     * Macht ihn zum Soldaten einer Nation (nach finalizeSpawn): ihre Waffe für seine Rolle, Helm und Uniform zeigt das
+     * Aussehen (kein Eisenhelm), Name „Soldat der Westallianz“.
+     */
+    public void makeNation(de.masbw.nation.Nation n, RandomSource rnd) {
+        entityData.set(NATION, n.ordinal());
+        setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.pick(n.guns(role()), rnd, Config.MERCENARY_DAMAGE.get().floatValue()));
+        setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        // kein Kettenhemd über der Uniform: der Schutz steckt in der Ausrüstung (MG-Schützen etwas mehr)
+        setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        getAttribute(Attributes.ARMOR).setBaseValue(role() == MercenaryRole.HEAVY ? 7.0 : 4.0);
+    }
+
+    /** Auf derselben Seite: Banditen unter sich, Soldaten derselben Nation oder befreundeter Nationen. */
+    public static boolean sameSide(MercenaryEntity a, MercenaryEntity b) {
+        de.masbw.nation.Nation na = a.nation(), nb = b.nation();
+        if (na == null || nb == null) return na == nb;
+        return !na.enemyOf(nb);
+    }
+
+    @Override
+    protected net.minecraft.network.chat.Component getTypeName() {
+        de.masbw.nation.Nation n = nation();
+        return n == null ? super.getTypeName() : net.minecraft.network.chat.Component.translatable("entity.masbw.nation_soldier." + n.id());
     }
 
     public boolean trader() {
@@ -111,7 +181,9 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         trader = true;
         offers = MercTrades.offers(rnd);
         restocked = level().getGameTime();
-        setCustomName(net.minecraft.network.chat.Component.translatable("entity.masbw.trader"));
+        de.masbw.nation.Nation n = nation();
+        setCustomName(n == null ? net.minecraft.network.chat.Component.translatable("entity.masbw.trader")
+                : net.minecraft.network.chat.Component.translatable("entity.masbw.nation_trader." + n.id()));
         setCustomNameVisible(true);
         setPersistenceRequired();
     }
@@ -149,6 +221,7 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
 
     @Override
     public void notifyTrade(net.minecraft.world.item.trading.MerchantOffer offer) {
+        if (nation() != null && level() instanceof ServerLevel sl) de.masbw.nation.Nations.traded(sl, nation());
         offer.increaseUses();
         playSound(SoundEvents.VILLAGER_YES, 0.6f, 0.7f);
     }
@@ -198,6 +271,15 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         if (level().getGameTime() - restocked > 24000) {
             for (var o : getOffers()) o.resetUses();
             restocked = level().getGameTime();
+        }
+        // Quartiermeister einer Nation: das Angebot richtet sich nach dem Ruf (neu, sobald er eine Stufe wechselt)
+        de.masbw.nation.Nation n = nation();
+        if (n != null && level() instanceof ServerLevel sl) {
+            var st = de.masbw.nation.NationData.get(sl).standing(n);
+            if (offersTier != st.ordinal()) {
+                offers = NationTrades.offers(n, st, getRandom());
+                offersTier = st.ordinal();
+            }
         }
         setTradingPlayer(player);
         getLookControl().setLookAt(player);
@@ -259,6 +341,7 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         super.defineSynchedData();
         this.entityData.define(ROLE, 0);
         this.entityData.define(LOOTER, false);
+        this.entityData.define(NATION, -1);
     }
 
     public MercenaryRole role() {
@@ -270,6 +353,11 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
     public void customServerAiStep() {
         super.customServerAiStep();
         if (tickCount % 20 == 3) {
+            // ein friedlicher Soldat einer Nation gehört nicht ins Team der Gegner (sonst schießen die Geschütze der Basis)
+            if (nation() != null && neutral()) {
+                MercTeam.leave(this);
+                return;
+            }
             MercTeam.join(this);
             if (getVehicle() instanceof com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity v) MercTeam.join(v);
         }
@@ -311,7 +399,8 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
 
     @Override
     public boolean isAlliedTo(Entity other) {
-        return other instanceof MercenaryEntity || super.isAlliedTo(other);
+        if (other instanceof MercenaryEntity m) return sameSide(this, m);
+        return super.isAlliedTo(other);
     }
 
     @Override
@@ -329,7 +418,13 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this, MercenaryEntity.class).setAlertOthers());
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, MercenaryEntity.class) {
+            // nur die eigene Seite kommt zu Hilfe, nicht jeder Söldner in der Nähe
+            @Override
+            protected void alertOther(net.minecraft.world.entity.Mob other, LivingEntity target) {
+                if (other instanceof MercenaryEntity m && sameSide(MercenaryEntity.this, m)) super.alertOther(other, target);
+            }
+        }.setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, e -> !neutral()) {
             @Override
             public AABB getTargetSearchArea(double r) {
@@ -345,6 +440,9 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
             }
         });
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+        // Nationen gegen ihre Feinde und gegen Banditen, Banditen gegen Nationen (Plünderer bleiben in der Stadt)
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, MercenaryEntity.class, 10, true, false,
+                e -> e instanceof MercenaryEntity m && !sameSide(this, m) && (nation() != null || m.nation() != null) && !looter() && !m.looter()));
         // Zombies: ein Söldner wehrt sich und hält sein Lager frei (wenn eingeschaltet)
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.monster.Zombie.class, 10, true, false,
                 z -> de.masbw.Config.ZOMBIES_VS_ALL.get()));
@@ -496,6 +594,9 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         if (raidCenter != null) tag.putLong("RaidCenter", raidCenter.asLong());
         if (post != 0) tag.putInt("Post", post);
         if (looter()) tag.putBoolean("Looter", true);
+        if (nation() != null) tag.putString("Nation", nation().id());
+        if (provoked) tag.putBoolean("Provoked", true);
+        if (offersTier >= 0) tag.putInt("OffersTier", offersTier);
         if (trader) {
             tag.putBoolean("Trader", true);
             tag.put("Offers", getOffers().createTag());
@@ -517,6 +618,10 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
         raidCenter = tag.contains("RaidCenter") ? net.minecraft.core.BlockPos.of(tag.getLong("RaidCenter")) : null;
         post = tag.getInt("Post");
         entityData.set(LOOTER, tag.getBoolean("Looter"));
+        de.masbw.nation.Nation n = de.masbw.nation.Nation.byId(tag.getString("Nation"));
+        entityData.set(NATION, n == null ? -1 : n.ordinal());
+        provoked = tag.getBoolean("Provoked");
+        offersTier = tag.contains("OffersTier") ? tag.getInt("OffersTier") : -1;
         trader = tag.getBoolean("Trader");
         if (trader) {
             offers = new net.minecraft.world.item.trading.MerchantOffers(tag.getCompound("Offers"));

@@ -52,11 +52,13 @@ public record MapMarker(Kind kind, int x, int z, float yaw, String label) {
         /** Ein Handelsposten der Söldner, friedlich (feindliche Posten sind Lager: CAMP). */
         TRADE_POST,
         /** Ein Stadtviertel (Ecke in x/z, Zustand 0 rot, 1 gelb, 2 grün im Winkel, im Namen "Name;Abschüsse;nötig;Stunden"). */
-        DISTRICT;
+        DISTRICT,
+        /** Das Gebiet einer Großmacht (Ecke in x/z, Nation im Winkel, im Namen "id;Ruf"). */
+        TERRITORY;
 
         /** A place one can go to (the map snaps its target onto it). */
         public boolean site() {
-            return ordinal() >= FLAG_NEUTRAL.ordinal() && this != TARGET && this != MISSION && this != DISTRICT;
+            return ordinal() >= FLAG_NEUTRAL.ordinal() && this != TARGET && this != MISSION && this != DISTRICT && this != TERRITORY;
         }
 
         /** Found by coming near: a structure, no block that reports in. */

@@ -34,9 +34,22 @@ public class MercenaryRenderer extends HumanoidMobRenderer<MercenaryEntity, Merc
 
     private static final ResourceLocation LOOTER = MaSbw.id("textures/entity/looter.png");
 
+    /** Uniformen der Großmächte: je Nation eine für die Truppe und eine für Offiziere (Barett statt Helm). */
+    private static final ResourceLocation[][] NATION_TEX = new ResourceLocation[de.masbw.nation.Nation.values().length][2];
+
+    static {
+        for (var n : de.masbw.nation.Nation.values()) {
+            NATION_TEX[n.ordinal()][0] = MaSbw.id("textures/entity/nation_" + n.id() + ".png");
+            NATION_TEX[n.ordinal()][1] = MaSbw.id("textures/entity/nation_" + n.id() + "_officer.png");
+        }
+    }
+
     @Override
     public ResourceLocation getTextureLocation(MercenaryEntity e) {
-        return e.looter() ? LOOTER : TEX[e.role().ordinal()];
+        if (e.looter()) return LOOTER;
+        var n = e.nation();
+        if (n != null) return NATION_TEX[n.ordinal()][e.role() == de.masbw.entity.MercenaryRole.OFFICER ? 1 : 0];
+        return TEX[e.role().ordinal()];
     }
 
     /** Holds the gun with both hands, shouldered while in a fight. */

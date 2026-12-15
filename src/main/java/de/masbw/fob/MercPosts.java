@@ -72,6 +72,15 @@ public final class MercPosts extends SavedData {
         public int rot;
         public boolean hostile, built, discovered, cleared;
         public String name = "";
+        /** Stützpunkt einer Nation (ihre id); leer: ein Banditenlager (oder ein Handelsposten aus einer alten Welt). */
+        public String nation = "";
+        /** Seit wann (Spielzeit) ein Stützpunkt feindlich ist: nach einem Tag beruhigt er sich, wenn der Ruf es zulässt. */
+        public long hostileSince;
+
+        @Nullable
+        public de.masbw.nation.Nation nation() {
+            return de.masbw.nation.Nation.byId(nation);
+        }
 
         public boolean trade() {
             return !hostile && !cleared;
@@ -87,6 +96,8 @@ public final class MercPosts extends SavedData {
             t.putBoolean("Discovered", discovered);
             t.putBoolean("Cleared", cleared);
             t.putString("Name", name);
+            t.putString("Nation", nation);
+            t.putLong("HostileSince", hostileSince);
             return t;
         }
 
@@ -100,6 +111,8 @@ public final class MercPosts extends SavedData {
             p.discovered = t.getBoolean("Discovered");
             p.cleared = t.getBoolean("Cleared");
             p.name = t.getString("Name");
+            p.nation = t.getString("Nation");
+            p.hostileSince = t.getLong("HostileSince");
             return p;
         }
     }
@@ -152,6 +165,7 @@ public final class MercPosts extends SavedData {
             if (sl.getGameTime() % 600 == 7) plan(sl, m, p.blockPosition());
             for (Post post : m.posts) {
                 double d = Math.hypot(post.center.getX() - p.getX(), post.center.getZ() - p.getZ());
+                if (d < BUILD) nationUpkeep(sl, m, post);
                 if (!post.built && d < BUILD && sl.isLoaded(post.center)) build(sl, m, post);
                 if (post.built && !post.discovered && d < DISCOVER) {
                     post.discovered = true;
@@ -181,6 +195,8 @@ public final class MercPosts extends SavedData {
         p.center = s;
         p.rot = rnd.nextInt(4);
         p.hostile = rnd.nextInt(3) == 0;
+        // ein friedlicher Posten ist ein Stützpunkt der Nation, der das Gebiet gehört; feindliche sind Banditenlager
+        if (!p.hostile && Config.NATIONS.get()) p.nation = de.masbw.nation.Nations.territory(sl, s.getX(), s.getZ()).id();
         p.name = NAMES[(p.id - 1) % NAMES.length] + (p.id > NAMES.length ? " " + (1 + (p.id - 1) / NAMES.length) : "");
         m.posts.add(p);
         m.setDirty();
@@ -200,6 +216,7 @@ public final class MercPosts extends SavedData {
     }
 
     static Component label(Post p) {
+        if (p.nation() != null) return Component.translatable("map.masbw.nation_post_" + p.nation + "", p.name);
         return Component.translatable(p.hostile ? "map.masbw.bandit_camp_named" : "map.masbw.trade_post_named", p.name);
     }
 
@@ -216,6 +233,7 @@ public final class MercPosts extends SavedData {
         p.center = center;
         p.hostile = hostile;
         p.name = "Test " + p.id;
+        if (!hostile && Config.NATIONS.get()) p.nation = de.masbw.nation.Nations.territory(sl, center.getX(), center.getZ()).id();
         m.posts.add(p);
         build(sl, m, p);
         return p;
@@ -330,6 +348,32 @@ public final class MercPosts extends SavedData {
         set(sl, p, x1 + 1, 0, z1 + 1, Blocks.RED_BED.defaultBlockState());
     }
 
+    /**
+     * Stützpunkte einer Nation: Ein Handelsposten aus einer alten Welt wird einer (die Nation des Gebiets, seine Leute
+     * bekommen ihre Uniform und Waffen); ein feindlicher beruhigt sich nach einem Tag, wenn der Ruf nicht feindlich ist.
+     */
+    static void nationUpkeep(ServerLevel sl, MercPosts m, Post p) {
+        if (!Config.NATIONS.get() || p.cleared) return;
+        if (!p.hostile && p.nation.isEmpty()) {
+            p.nation = de.masbw.nation.Nations.territory(sl, p.center.getX(), p.center.getZ()).id();
+            m.setDirty();
+        }
+        de.masbw.nation.Nation n = p.nation();
+        if (n == null || !p.built || !sl.isLoaded(p.center)) return;
+        for (MercenaryEntity merc : sl.getEntitiesOfClass(MercenaryEntity.class, new AABB(p.center).inflate(64, 32, 64),
+                x -> x.postId() == p.id && x.nation() == null)) {
+            merc.makeNation(n, sl.random);
+            if (merc.trader()) merc.makeTrader(sl.random);
+        }
+        if (p.hostile && sl.getGameTime() - p.hostileSince > 24000
+                && de.masbw.nation.NationData.get(sl).standing(n) != de.masbw.nation.NationData.Standing.HOSTILE) {
+            p.hostile = false;
+            m.setDirty();
+            for (MercenaryEntity merc : sl.getEntitiesOfClass(MercenaryEntity.class, new AABB(p.center).inflate(64, 32, 64),
+                    x -> x.postId() == p.id)) merc.calmDown();
+        }
+    }
+
     static void spawnCrew(ServerLevel sl, Post p) {
         List<Object[]> crew = new ArrayList<>();
         if (p.hostile) {
@@ -356,6 +400,7 @@ public final class MercPosts extends SavedData {
             m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null, null);
             m.setPost(p.id);
             m.setPatrol(Vec3.atBottomCenterOf(at), (int) c[3]);
+            if (p.nation() != null) m.makeNation(p.nation(), sl.random);
             if (c.length > 4) m.makeTrader(sl.random);
             sl.addFreshEntity(m);
         }
@@ -377,6 +422,7 @@ public final class MercPosts extends SavedData {
         Post p = m.byId(id);
         if (p == null || p.hostile) return;
         p.hostile = true;
+        p.hostileSince = sl.getGameTime();
         m.setDirty();
         for (MercenaryEntity merc : sl.getEntitiesOfClass(MercenaryEntity.class, new AABB(p.center).inflate(64, 32, 64), x -> x.postId() == id)) {
             merc.stopTrading();
@@ -402,6 +448,13 @@ public final class MercPosts extends SavedData {
         List<MapMarker> out = new ArrayList<>();
         for (Post p : get(sl).posts) {
             if (!p.discovered) continue;
+            de.masbw.nation.Nation n = p.nation();
+            if (n != null && !p.cleared) {
+                // Stützpunkt einer Nation, in ihrer Farbe (Nation im Winkel, +1), auch wenn er gerade feindlich ist
+                out.add(new MapMarker(MapMarker.Kind.TRADE_POST, p.center.getX(), p.center.getZ(), n.ordinal() + 1,
+                        "map.masbw.nation_post_" + n.id() + "|" + p.name));
+                continue;
+            }
             MapMarker.Kind k = p.cleared ? MapMarker.Kind.CAMP_CLEARED : p.hostile ? MapMarker.Kind.CAMP : MapMarker.Kind.TRADE_POST;
             out.add(new MapMarker(k, p.center.getX(), p.center.getZ(), 0f, p.name));
         }
