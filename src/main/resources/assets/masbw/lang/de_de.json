@@ -951,5 +951,7 @@
   "message.masbw.einsatz.back_recalled": "§b%s Soldaten zurück aus Viertel %s§r (zurückgerufen): %s Zombies erledigt, %s verwundet.",
   "map.masbw.district.einsatz_back": "Dein Trupp ist auf dem Rückweg: noch etwa %s Minuten",
   "map.masbw.district.recall": "Umschalt + Rechtsklick: Trupp zurückrufen",
-  "message.masbw.quartermaster.salvaged": "%s verwertet: %s × %s"
+  "message.masbw.quartermaster.salvaged": "%s verwertet: %s × %s",
+  "masbw.configuration.cityMap": "Stadtkarte",
+  "masbw.configuration.cityMap.tooltip": "Die Stadt wird einmal aus der gespeicherten Welt vermessen (ein paar Minuten im Hintergrund) und liegt dann als Karte unter den Vierteln der Militärkarte, auch wo du noch nicht warst."
 }

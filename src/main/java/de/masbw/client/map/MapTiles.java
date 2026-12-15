@@ -233,6 +233,25 @@ public final class MapTiles {
         }
     }
 
+    /** Eine Kachel der Stadtkarte vom Server (64 × 64 Blöcke, wie selbst gesehen): ersetzt, was dort bisher stand. */
+    public static void city(int tx, int tz, byte[] packed) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
+        int[] px = de.masbw.map.CityMap.unpack(packed);
+        if (px == null) return;
+        int n = de.masbw.map.CityMap.TILE, bx = tx * n, bz = tz * n;
+        Region r = region(Math.floorDiv(bx, REGION), Math.floorDiv(bz, REGION), true);
+        if (r == null) return;
+        int ox = Math.floorMod(bx, REGION), oz = Math.floorMod(bz, REGION);
+        for (int z = 0; z < n; z++)
+            for (int x = 0; x < n; x++) {
+                int c = px[z * n + x];
+                if (c != 0) r.img.setPixelRGBA(ox + x, oz + z, c);
+            }
+        r.upload = true;
+        r.unsaved = true;
+    }
+
     private static int reconColour(byte kind, int h, int north, int west, int sea) {
         MapColor mc = switch (kind) {
             case de.masbw.map.Recon.FOREST -> MapColor.PLANT;

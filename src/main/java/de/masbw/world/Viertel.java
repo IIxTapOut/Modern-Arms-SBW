@@ -39,7 +39,7 @@ public final class Viertel extends SavedData {
     private static final String NAME = "masbw_viertel";
     public static final int SIZE = 64;
     /** So weit um den Spieler zeigt die Karte Viertel (in Vierteln). */
-    static final int MAP_CELLS = 24;
+    static final int MAP_CELLS = 40;
     /** Im gesäuberten Viertel: dieser Anteil der Stadt-Zombies um den Spieler. */
     public static final float CLEARED_SHARE = 0.25f;
 

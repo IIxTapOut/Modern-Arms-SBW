@@ -55,6 +55,8 @@ legacyForge {
             if (project.hasProperty('basisbilder')) systemProperty 'masbw.basisbilder', 'ja'
             // -Pkartenbilder (runClient): die Militärkarte mit Stadtvierteln und Trupp im Einsatz (run/screenshots/karte-*.png)
             if (project.hasProperty('kartenbilder')) systemProperty 'masbw.kartenbilder', 'ja'
+            // -Pstadtkarte=<Welt in run/saves> (runClient): die Stadtkarte einer echten Stadt fotografieren (nur lokal, z. B. Mosslorn)
+            if (project.hasProperty('stadtkarte')) systemProperty 'masbw.stadtkarte', project.stadtkarte
         }
     }
 

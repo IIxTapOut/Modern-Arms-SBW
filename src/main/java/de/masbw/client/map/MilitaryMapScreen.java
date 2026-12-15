@@ -307,17 +307,24 @@ public class MilitaryMapScreen extends Screen {
             if (bx < x0 || ax > x1 || by < y0 || ay > y1) continue;
             int st = Math.round(m.yaw());
             int rgb = st == 3 ? 0x3498DB : st == 2 ? 0x2ECC71 : st == 1 ? 0xF1C40F : 0xC0392B;
-            g.fill(ax, ay, bx, by, (st == 3 ? 0x60000000 : 0x38000000) | rgb);
-            if (bx - ax >= 6) {
-                int edge = 0x90000000 | rgb;
+            int cell = bx - ax;
+            // unberührte Viertel nur als feines Raster, damit die Stadt darunter zu sehen bleibt; die anderen getönt
+            if (st != 0) g.fill(ax, ay, bx, by, (st == 3 ? 0x58000000 : 0x40000000) | rgb);
+            if (cell >= 6) {
+                int edge = (st == 0 ? (cell >= 24 ? 0x60000000 : 0x38000000) : 0xB0000000) | rgb;
                 g.fill(ax, ay, bx, ay + 1, edge);
-                g.fill(ax, by - 1, bx, by, edge);
                 g.fill(ax, ay, ax + 1, by, edge);
-                g.fill(bx - 1, ay, bx, by, edge);
+                if (st != 0) {
+                    g.fill(ax, by - 1, bx, by, edge);
+                    g.fill(bx - 1, ay, bx, by, edge);
+                }
             }
-            if (bx - ax >= 30) {
+            if (cell >= 30) {
                 String n = m.label().split(";")[0];
-                g.drawString(font, n, ax + 3, ay + 3, 0x90000000 | rgb, false);
+                // Name mit dunklem Rand, damit er auf Dächern und Wasser lesbar bleibt
+                int tx = ax + 3, ty = ay + 3, col = 0xE0000000 | (st == 0 ? 0xF0C8C0 : rgb);
+                for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.drawString(font, n, tx + o[0], ty + o[1], 0xA0101010, false);
+                g.drawString(font, n, tx, ty, col, false);
             }
             if (mx >= ax && mx < bx && my >= ay && my < by) under = m;
         }

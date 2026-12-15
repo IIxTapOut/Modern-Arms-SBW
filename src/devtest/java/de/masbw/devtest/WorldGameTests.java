@@ -538,4 +538,26 @@ public class WorldGameTests {
         }
         h.succeed();
     }
+
+    /**
+     * Stadtkarte: Chunks, die es schon gibt, werden Block für Block vermessen (jeder Block hat eine Farbe); Land, das
+     * noch nie erzeugt wurde, bleibt unbekannt und wird dabei auch nicht erzeugt.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "world_stadtkarte")
+    public static void cityMapSurveysTheCity(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos at = h.absolutePos(new BlockPos(4, 1, 4));
+        var zone = Sperrzonen.Zone.of(at.getX() - 20, at.getZ() - 20, at.getX() + 20, at.getZ() + 20);
+        var plan = de.masbw.map.CityMap.plan(java.util.List.of(zone));
+        h.assertTrue(plan.size() >= 9, "Chunks der Zone: " + plan.size());
+        for (var cp : plan) h.assertTrue(de.masbw.map.CityMap.survey(sl, cp), "vermessen: " + cp);
+        int known = 0;
+        for (int x = -16; x <= 16; x++) for (int z = -16; z <= 16; z++) if (de.masbw.map.CityMap.at(sl, at.getX() + x, at.getZ() + z) != 0) known++;
+        h.assertTrue(known == 33 * 33, "jeder Block hat eine Farbe: " + known);
+        // weit draußen, nie erzeugt: bleibt unbekannt, wird nicht erzeugt
+        var far = new net.minecraft.world.level.ChunkPos((at.getX() >> 4) + 4000, (at.getZ() >> 4) - 4000);
+        h.assertFalse(de.masbw.map.CityMap.survey(sl, far), "nie erzeugtes Land bleibt unbekannt");
+        h.assertFalse(sl.getChunkSource().hasChunk(far.x, far.z), "und wird nicht erzeugt");
+        h.succeed();
+    }
 }

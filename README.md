@@ -570,6 +570,13 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
     Zombies um dich (Nachzügler aus den Nachbarvierteln). Horden kommen trotzdem. Wer einen Tag lang im Viertel nichts
     erledigt, fängt dort wieder bei null an. Die Militärkarte zeigt die Viertel rot (unberührt), gelb (angefangen, mit
     Stand) und grün (gesäubert, mit den Stunden, die die Ruhe noch hält).
+  * **Stadtkarte** (`cityMap`): Unter den Vierteln liegt auf der Militärkarte die echte Stadt, Block für Block (Dächer,
+    Straßen, Wasser, Höhenlinien), auch wo du noch nie warst. Dafür vermisst das Addon die Stadt einmal aus der
+    gespeicherten Welt: beim ersten Start mit Mosslorn etwa vier Minuten im Hintergrund (Mosslorn hat knapp 12.000
+    Chunks), dann liegt sie gespeichert in der Welt (`data/masbw_stadtkarte`). Erzeugt wird dabei nichts; Land, das es
+    noch nicht gibt (Lost-Cities-Städte, bevor du dort warst), kommt wie bisher auf die Karte, sobald du es siehst.
+    Unberührte Viertel sind nur ein feines Raster, damit die Stadt darunter zu sehen bleibt; ab mittlerem Zoom stehen
+    die Namen darin.
   * **Trupp hinschicken:** Auf der Militärkarte Umschalt + Rechtsklick auf ein rotes oder gelbes Viertel schickt deinen
     Trupp ohne dich hin (die Soldaten, die du mit dem Funkgerät oder in der Personalakte in den Trupp genommen hast und
     die in deiner Nähe sind). Er zieht ab, ist in der Personalakte „im Einsatz“ und auf der Karte färbt sich das Viertel

@@ -951,5 +951,7 @@
   "message.masbw.einsatz.back_recalled": "§b%s soldiers back from district %s§r (recalled): %s zombies killed, %s wounded.",
   "map.masbw.district.einsatz_back": "Your squad is on its way back: about %s minutes left",
   "map.masbw.district.recall": "Shift + right-click: recall your squad",
-  "message.masbw.quartermaster.salvaged": "Salvaged %s: %s × %s"
+  "message.masbw.quartermaster.salvaged": "Salvaged %s: %s × %s",
+  "masbw.configuration.cityMap": "City map",
+  "masbw.configuration.cityMap.tooltip": "The city is surveyed once from the saved world (a few minutes in the background) and then lies under the districts of the military map, even where you have not been yet."
 }

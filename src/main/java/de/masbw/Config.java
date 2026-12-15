@@ -110,6 +110,9 @@ public final class Config {
     public static final ForgeConfigSpec.IntValue DISTRICT_DAYS = B
             .comment("So viele Tage bleibt ein gesäubertes Viertel ruhig, dann sickern die Zombies zurück.")
             .defineInRange("districtDays", 3, 1, 30);
+    public static final ForgeConfigSpec.BooleanValue CITY_MAP = B
+            .comment("Stadtkarte: die Stadt einmal aus der gespeicherten Welt vermessen und unter die Viertel der Militärkarte legen.")
+            .define("cityMap", true);
     public static final ForgeConfigSpec.BooleanValue LOOTERS = B
             .comment("Plünderer in der Stadt: selten kleine Gruppen mit einfachen Waffen, schwächer als deine Soldaten.")
             .define("looters", true);

@@ -124,6 +124,8 @@ public class MaSbw {
         });
         de.masbw.net.Net.playToClient(de.masbw.map.MapPayloads.Intel.TYPE, de.masbw.map.MapPayloads.Intel.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.map.MapClient.intel(p.markers())));
+        de.masbw.net.Net.playToClient(de.masbw.map.CityMap.TilePayload.TYPE, de.masbw.map.CityMap.TilePayload.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.map.MapTiles.city(p.tx(), p.tz(), p.data())));
         de.masbw.net.Net.playToClient(de.masbw.map.Recon.TilePayload.TYPE, de.masbw.map.Recon.TilePayload.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.map.MapTiles.recon(p.tx(), p.tz(), p.data())));
     }

@@ -380,3 +380,13 @@ Neu auf `main`, alles mit Test (zuletzt 82/82 grün):
   (`Einsatz.recall`), Verwerten beim Quartiermeister (`QuartermasterTrades.salvage`, Schleichen + Rechtsklick).
   Menüs: Werkstatt-Terminal setzt die Teileliste unter den umbrochenen Hinweis (überlappte bei langen Namen), Hilfezeile
   der Militärkarte gekürzt. Alle Menüs bei GUI 3 durchgesehen (`-Pbilder`, `-Pkartenbilder`).
+* [x] **Stadtkarte** (15.12., erster Account, Wunsch des Besitzers): `map/CityMap.java` vermisst alle Chunks der
+  Sperrzonen aus der gespeicherten Welt (`getChunk(..., ChunkStatus.EMPTY, true)`, nur was schon FULL auf der Platte
+  liegt; erzeugt nichts, lädt keine Lebewesen), 8 ms je Tick, PNG je 512er-Region in `data/masbw_stadtkarte`, Kacheln
+  64 × 64 an jeden Spieler einmal (`Sent`). Client: `MapTiles.city`. Mosslorn: 11.832 Chunks, am Stück 27–34 s.
+  Fotos mit echter Stadt: Welt nach `run/saves/<Name>` kopieren (nie committen), dann
+  `./gradlew --stop; xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pstadtkarte=<Name> -Pspeicher=3G`
+  (`devtest/StadtkartenBilder.java`; mit 4G wurde der Prozess hier wegen Speicher abgeschossen).
+  Viertel-Darstellung: unberührte nur als feines Raster, Namen mit dunklem Rand; Viertel bis 40 Zellen um den Spieler.
+* `soldierBeatsMercenary` fällt auf der 2-Kern-Maschine ab und zu aus (Soldat schießt nur ~5 Mal in 70 s); nicht durch
+  die heutigen Änderungen, im nächsten Lauf grün. Wäre einen eigenen Blick wert (Deckung/Niederhalten?).
