@@ -223,6 +223,18 @@ public class NationGameTests {
         return -1;
     }
 
+    /**
+     * Wegpunkt-Link für Xaero's Minimap: das Format, das Xaero beim Klick abfängt und in sein Fenster „Neuer Wegpunkt“
+     * übernimmt (im echten Spiel geprüft mit -Pxaeroprobe -PmitKomfort); Doppelpunkte im Namen würden es zerreißen.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "nation_xaero")
+    public static void xaeroWaypointLink(GameTestHelper h) {
+        String c = de.masbw.compat.XaeroWaypoints.command("Stützpunkt Adler: Ost", "SPX", 100, 64, -200, 11);
+        h.assertTrue(c.equals("/xaero_waypoint_add:Stützpunkt Adler  Ost:SP:100:64:-200:11:false:0:Internal-overworld-waypoints"), c);
+        h.assertTrue(c.split(":").length == 10, "zehn Felder");
+        h.succeed();
+    }
+
     /** Ein friedlicher Posten ist ein Stützpunkt: alle in der Uniform der Nation des Gebiets, der Quartiermeister handelt. */
     @GameTest(template = RANGE, timeoutTicks = 60, batch = "nation_post")
     public static void strongholdsBelongToANation(GameTestHelper h) {

@@ -59,6 +59,8 @@ legacyForge {
             if (project.hasProperty('kartenbilder')) systemProperty 'masbw.kartenbilder', 'ja'
             // -Pnationbilder (runClient): die drei Großmächte, der Handel beim Quartiermeister, die Gebiete auf der Karte
             if (project.hasProperty('nationbilder')) systemProperty 'masbw.nationbilder', 'ja'
+            // -Pxaeroprobe -PmitKomfort (runClient): öffnet ein Wegpunkt-Link Xaeros Fenster? (devtest/XaeroProbe.java)
+            if (project.hasProperty('xaeroprobe')) systemProperty 'masbw.xaeroprobe', 'ja'
             // -Pstadtkarte=<Welt in run/saves> (runClient): die Stadtkarte einer echten Stadt fotografieren (nur lokal, z. B. Mosslorn)
             if (project.hasProperty('stadtkarte')) systemProperty 'masbw.stadtkarte', project.stadtkarte
         }
