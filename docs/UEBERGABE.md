@@ -441,5 +441,27 @@ Offen:
   mehr davor steht. Test `soldiersOpenSlidingGates`.
 * [x] Fotos (`-Pbasisbilder=mg-nest-nah,gefechtsstand-tuer,kaserne-tuer,tower-tuer`): Schilder über den Türen,
   T-Wände weg, Towertür im Osten, Nest mit Tarndach – sieht alles richtig aus. 95/95 Tests grün.
-* [ ] **Nationen:** Konzept dem Besitzer vorgelegt (Infanterie ohne Fahrzeuge, nur außerhalb der Sperrzonen), wartet
-  auf seine Antworten.
+* [x] **Nationen:** siehe unten.
+
+## 15.12. abends (zweiter Account): Großmächte (Fahrplan 5)
+
+Wünsche des Besitzers: nur zu Fuß (keine Fahrzeuge, auch künftig nicht), nur außerhalb der Städte (Sperrzonen und
+Lost Cities; *in* den Städten dürfen Zombies und Plünderer – das tun sie schon), am Anfang neutral, Söldner heißen
+jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene Alternative, Menüs geprüft.
+
+* [x] `nation/Nation` (Waffen je Rolle, Feindschaften: West gegen beide), `nation/NationData` (Ruf -100..100, Stufen
+  feindlich ≤-30 / neutral / geschätzt ≥15 / verbündet ≥40, +3 je Tag Erholung, Handel +1 bis 6 je Tag),
+  `nation/Nations` (Gebiete 1024er-Quadrate aus dem Seed, Patrouillen 1/120 alle 5 s, Grenzgefechte 25 %, Ruf bei
+  Treffer/Abschuss, Kartenmarker `TERRITORY`). Patrouillen nie bei FakePlayern (sonst schießen sie in Tests).
+* [x] Kein eigener Wesenstyp: `MercenaryEntity` hat `NATION` (synchronisiert), `makeNation`, `sameSide`, `provoke`;
+  `neutral()` hängt für Nationen am Ruf. Friedliche verlassen `MercTeam` (sonst schießen die HPJ-11 der Basis).
+  Alarm durch `HurtByTargetGoal` nur für die eigene Seite.
+* [x] `MercPosts`: friedliche Posten sind Stützpunkte (`Post.nation`), alte Handelsposten werden beim Näherkommen
+  umgestellt, ein feindlicher Stützpunkt beruhigt sich nach einem Tag. Handel: `entity/NationTrades` (Stufe neu beim
+  Öffnen, wenn sich der Ruf geändert hat).
+* [x] Uniformen aus `tools/gen_nations.py` (Vorlage `soldier_rifleman.png`), Karte: `MilitaryMapScreen.drawTerritories`.
+* [x] Texte: „Söldner“ in den Spieltexten → „Banditen“ (de und en). In der README steht noch oft „Söldner“.
+* [x] Tests `NationGameTests` (7), Fotos `-Pnationbilder`. Dabei behoben: `squadClearsDistrict` lud das Nachbarviertel
+  nicht (scheiterte je nach Last). 102/102 grün.
+* [ ] Später (Besitzer fragen): Aufträge der Mächte am Lagetisch, seltene Angriffe einer feindlichen Macht auf die
+  Basis (klein, zu Fuß, abschaltbar), Ruf irgendwo im Lagetisch anzeigen (bisher nur Karte und Chat).

@@ -180,7 +180,7 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   alles, was sie, dich oder ihre Kameraden angreift, und auf das, was du triffst. Die Panzerabwehr schießt dann nur
   auf befohlene Ziele. Gut zum Schleichen, denn Schüsse locken Zombies an.
 
-### Söldner
+### Banditen (früher Söldner)
 
 * Spawnen selten unter freiem Himmel (abschaltbar), tragen TaCZ-Waffen (AK-47, AK-74M, SKS, Typ 81, QBZ-95, Uzi,
   UMP45, MP5, Glock 17, M1911, M870, SWD, Kar98k, M700, RPK, PKM) mit **45 % Schaden** (einstellbar). Ihre
@@ -206,34 +206,76 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 * Beute: TaCZ-Patronen passend zur Waffe, mal eine Granate, ein Medkit, Smaragde. Selten die Waffe selbst, dann als
   ganz normale TaCZ-Waffe ohne Abschwächung und ohne Reserve.
 
-### Söldnerposten
+### Großmächte
 
-Andere Überlebende draußen im Land: Lager aus HESCO-Wällen mit Stacheldraht davor, Drachenzähnen (SBW-Panzersperren)
-vor dem Tor, Sandsäcken, Wachturm mit Scheinwerfer, Unterständen aus Wellblech, Generator und Fässern mit Beute.
+Drei Armeen draußen im Land: **Westallianz**, **Ostblock** und **Volksrepublik**. Sie kämpfen zu Fuß, ohne Fahrzeuge,
+mit derselben Kampf-KI wie die Banditen (Deckung, Flankieren, Sanitäter, Granaten) und mit demselben abgeschwächten
+Schaden (`mercenaryDamage`, 45 %). Westallianz gegen Ostblock und Volksrepublik; Ostblock und Volksrepublik verstehen
+sich. Banditen sind Gegner aller.
 
-* **Handelsposten** (zwei von drei): ein Händler und vier Wachen. Sie lassen dich und deine Soldaten in Ruhe und
-  halten sich die Zombies vom Leib; ihre Querschläger treffen dich nicht, deine Soldaten schießen nicht auf sie.
-  Rechtsklick auf den Händler öffnet den Handel:
+| | Westallianz | Ostblock | Volksrepublik |
+|---|---|---|---|
+| Uniform | Coyote-Tarn, sandfarbener Helm, blaues Abzeichen | grünes Flecktarn, dunkelgrüner Helm, rotes Abzeichen | blaugrünes Digitaltarn, graugrüner Helm, gelbes Abzeichen |
+| Offiziere | blaues Barett | rotes Barett | rotes Barett |
+| Schützen | M4A1, HK416, SCAR-L, M16A4 | AK-74M, AK-12, AK-47 | QBZ-95, QBZ-191, Typ 81 |
+| MG | M249 | PKM, RPK | RPK |
+| Präzision | Mk 14, M700 | SWD | SWD, SKS |
 
-  | Er verkauft | für Smaragde | | Er kauft | gibt 1 Smaragd |
-  |---|---|---|---|---|
-  | 20 Schuss TaCZ-Munition (2 Kaliber) | 1 | | 24 verrottetes Fleisch | ✔ |
-  | Medkit | 4 | | 6 Eisenbarren | ✔ |
-  | Splittergranate, Rauchgranate | 2 | | 3 Goldbarren | ✔ |
-  | 4 Brot, 3 Steak | 1 | | 8 Schwarzpulver | ✔ |
-  | ein Aufsatz | 6 | | | |
-  | eine Pistole oder Langwaffe | 10 / 18 | | | |
-  | zwei Rohstoffe wie beim Quartiermeister | gleicher Preis | | | |
+* **Gebiete:** Das Land ist in Quadrate von 1024 × 1024 Blöcken geteilt, jedes gehört einer Macht (fest aus dem
+  Weltseed). Die Militärkarte zeigt sie leicht getönt in ihrer Farbe mit Namen; mit der Maus darüber steht dein Ruf.
+* **Nur außerhalb der Städte:** Nichts von ihnen entsteht in einer Sperrzone oder einer Stadt von Lost Cities, und
+  Patrouillen halten 64 Blöcke Abstand zum Stadtrand, 220 zur Basis, 150 zu Außenposten, 120 zu Posten. Die Stadt
+  gehört den Zombies und Plünderern.
+* **Patrouillen** (abschaltbar, `nationPatrols`): im Schnitt alle zehn Minuten, die du draußen bist, eine Gruppe von 4–6
+  (Offizier, MG-Schütze, Sanitäter, Schützen, manchmal ein Scharfschütze), 56–88 Blöcke von dir und außer Sicht, nie
+  zwei dicht beieinander. Jede vierte trifft auf eine feindliche Patrouille: ein **Grenzgefecht**, in das du eingreifen
+  kannst.
+* **Ruf** je Macht, von −100 bis 100, am Anfang 0:
 
-  Jeder Händler hat seine eigene Auswahl und füllt jeden Tag nach.
-* **Wer auf einen von ihnen schießt** (du oder deine Soldaten), macht den ganzen Posten zum Feind.
-* **Banditenlager** (einer von drei): sechs bis sieben Söldner (Offizier, MG-Schütze, Scharfschütze auf dem Turm,
-  Sanitäter, Schützen), feindlich, mit drei Mal so viel Beute in den vier Fässern.
+  | Ruf | Stufe | Was das heißt |
+  |---|---|---|
+  | bis −30 | feindlich | Patrouillen und Stützpunkte greifen dich und deine Soldaten an, die Basisgeschütze schießen auf sie |
+  | −29 bis 14 | neutral | sie lassen dich in Ruhe; der Quartiermeister verkauft Munition und Versorgung |
+  | 15 bis 39 | geschätzt | dazu ihre Waffen und Aufsätze |
+  | ab 40 | verbündet | dazu MG und Präzisionsgewehr, bessere Preise |
+
+  Ein Abschuss eines ihrer Leute: −12 (ein Treffer −1); seine Feinde freuen sich: +3. Ein Bandit in ihrem Gebiet: +1.
+  Ein Handel: +1, höchstens 6 je Tag und Macht. Schlechter Ruf erholt sich um 3 je Tag Richtung 0. Wer angegriffen
+  wird, wehrt sich mit seinem Trupp, auch bei neutralem Ruf. Kippt der Ruf in eine andere Stufe, steht es im Chat.
+* **Stützpunkte** (zwei von drei Posten draußen im Land): HESCO-Wall, Stacheldraht, Drachenzähne vor dem Tor,
+  Wachturm, fünf Mann der Macht, der das Gebiet gehört, darunter ein **Quartiermeister** (Rechtsklick: Handel gegen
+  Smaragde). Wer auf sie schießt, macht den Stützpunkt feindlich; nach einem Tag beruhigt er sich wieder, wenn dein
+  Ruf nicht feindlich ist. Ein Handelsposten aus einer älteren Welt wird zum Stützpunkt, sobald du in die Nähe kommst.
+
+  | Der Quartiermeister verkauft | Smaragde | ab |
+  |---|---|---|
+  | 20 Schuss für ihr Gewehr (verbündet 25) | 1 | neutral |
+  | Medkit (verbündet 3) | 4 | neutral |
+  | Splittergranate, Rauchgranate | 2 | neutral |
+  | 4 Brot, 3 Steak | 1 | neutral |
+  | 20 Schuss für ihr MG (verbündet 25) | 1 | geschätzt |
+  | ein Aufsatz | 6 | geschätzt |
+  | Seitenwaffe (M9A4, CZ75) | 10 | geschätzt |
+  | ein Gewehr ihrer Armee | 18 | geschätzt |
+  | zwei Rohstoffe wie beim Quartiermeister der Basis | gleicher Preis | geschätzt |
+  | ihr MG (M249, PKM, RPK) | 26 | verbündet |
+  | ihr Präzisionsgewehr (Mk 14, SWD) | 24 | verbündet |
+
+  Er kauft 24 verrottetes Fleisch, 6 Eisenbarren (verbündet 5), 3 Goldbarren oder 8 Schwarzpulver für je 1 Smaragd.
+  Die Grundpreise sind die der früheren Handelsposten: Neutral bekommst du weniger als dort, mit gutem Ruf dieselben
+  Waffen zu denselben Preisen, nur aus ihrer Armee, und verbündet mehr. Waffen, die du Gegnern abnimmst, bleiben
+  billiger (aber selten).
+* Abschaltbar auf der Seite *Gegner* (`nations`).
+
+### Posten und Banditenlager
+
+* **Banditenlager** (einer von drei Posten): sechs bis sieben Banditen (Offizier, MG-Schütze, Scharfschütze auf dem
+  Turm, Sanitäter, Schützen), feindlich, mit drei Mal so viel Beute in den vier Fässern.
 * **Wo:** 250 bis 600 Blöcke von dir, mindestens 500 Blöcke auseinander, höchstens zwei im Umkreis von 1200 Blöcken;
   nie in einer Sperrzone oder Stadt, nicht näher als 350 Blöcke an der Basis und 250 an einem Außenposten. Gebaut wird
   ein Posten erst, wenn du auf 112 Blöcke herankommst.
-* **Karte:** Auf 80 Blöcke hast du ihn entdeckt; dann steht er auf der Militärkarte (Handelsposten als bernsteinfarbenes
-  Zelt, Banditen als Söldnerlager). Sind alle tot, ist er geräumt.
+* **Karte:** Auf 80 Blöcke hast du ihn entdeckt; dann steht er auf der Militärkarte (Stützpunkte als Zelt in der Farbe
+  ihrer Macht, Banditen als Lager). Sind alle tot, ist er geräumt.
 * Abschaltbar auf der Seite *Gegner* (`mercPosts`).
 
 ### Stützpunkt (Basis)
@@ -707,7 +749,7 @@ Alles steht auch in `config/masbw-common.toml`.
 
 `-PmitZombies` lädt bei `runClient` und `runGameTestServer` Zombie Awareness und The Hordes mit, `-PmitEndzeit`
 Lost Cities und Keerdm, `-PmitAllem` (bei `runClient`) fast alles aus dem Modrinth-Paket; `-Pspeicher=3G` gibt dem Spiel
-mehr Arbeitsspeicher. `-Pbasisbilder=mg-nest-nah,tower-tuer` fotografiert nur diese Blickpunkte (`devtest/BasisBilder.java`). `-Pnur=supply_nest,trupp` lässt bei `runGameTestServer` nur die Testgruppen laufen,
+mehr Arbeitsspeicher. `-Pbasisbilder=mg-nest-nah,tower-tuer` fotografiert nur diese Blickpunkte (`devtest/BasisBilder.java`). `-Pnationbilder` fotografiert die drei Großmächte, den Handel beim Quartiermeister (neutral und verbündet) und die Gebiete auf der Militärkarte (`devtest/NationBilder.java`). `-Pnur=supply_nest,trupp` lässt bei `runGameTestServer` nur die Testgruppen laufen,
 deren Name so beginnt (eine Gruppe in gut 20 Sekunden statt alle in vier Minuten).
 
 Alle Mods kommen über das Modrinth-Maven, Accelerated Rendering über CurseForge (Curse Maven). Die Versionen stehen in
@@ -733,8 +775,9 @@ zu Zombies; ein Zombie, der in der Basis zur Welt käme, steht hinter dem Rand; 
 nicht.
 Trupp: Funkgerät nimmt auf und entlässt, Befehle nur an den Trupp; drei Soldaten folgen in Formation (nicht auf einem
 Haufen, Rückendeckung hinten); *Nur erwidern* lässt einen Zombie in 11 Blöcken in Ruhe, *Feuer frei* nicht.
-Söldnerposten: Handelsposten mit HESCO-Wall, Drachenzähnen und fünf Mann, der Händler handelt gegen Smaragde; friedlich
-gegenüber Soldaten, nach einem Schuss feindlich; Banditen greifen an; Posten entstehen 250 bis 600 Blöcke entfernt, nicht
+Posten: Stützpunkt mit HESCO-Wall, Drachenzähnen und fünf Mann einer Macht, der Quartiermeister handelt gegen Smaragde; friedlich
+gegenüber Soldaten, nach einem Schuss feindlich; Großmächte: Gebiete fest aus dem Seed, nur außerhalb der Städte,
+Ruf entscheidet über Freund und Feind, verfeindete Mächte bekämpfen sich, Handel wächst mit dem Ruf; Banditen greifen an; Posten entstehen 250 bis 600 Blöcke entfernt, nicht
 zu dicht. Stacheldraht sticht. Start: Planer einmal, Mosslorn draußen mit Befehlen.
 Aufmunitionieren füllt auch die MGs mit Gewehr- und schwerer Munition (ZTZ-99A, BTR-4, Bradley). Das Zubehör der
 ausgeblendeten Waffen ist weg, Fahrzeugmunition bleibt. `inventar.txt` im Testordner listet jeden Gegenstand von SBW,
@@ -750,8 +793,8 @@ Die Bilder der Basis erzeugt `python3 tools/render_layout.py <minecraft-resource
    SBW-Geschützen und Raketensilo
 3. ✔ Militärkarte, Aufklärung
 4. ✔ Außenposten und Aufträge (Geleitzug und Abwurf fehlen noch)
-5. Großmächte: Westallianz (M1A2, Bradley, AH-64, A-10), Ostblock (T-90M, BMP-3, Mi-28, Mi-24),
-   Volksrepublik (ZTZ-99A, PLZ-05, Type 63)
+5. ✔ Großmächte zu Fuß (Gebiete, Patrouillen, Ruf, Stützpunkte mit Handel); ohne Fahrzeuge (so gewollt). Später
+   vielleicht: Aufträge der Mächte, seltene Angriffe einer feindlichen Macht auf die Basis
 6. Infanterie-Mechaniken (Hinlegen, Lehnen) und Ausrüstung
 
 ## Herkunft
