@@ -432,3 +432,14 @@ Offen:
 * [ ] `soldierBeatsMercenary`: Wenn er wieder scheitert, steht in der Meldung jetzt, woran es lag.
 * [ ] Im Spiel ansehen: Schilder über den Türen, Tarndach, Soldaten durch die Kasernentür (ohne Teleport?), die
   Nachbesserung in der bestehenden Welt des Besitzers.
+
+## 15.12. spät (zweiter Account)
+
+* [x] **Schiebetore für Soldaten:** `DoorWalker.getBlockPathType` macht aus einem Torflügel (`GateLeafBlock`) eine
+  geschlossene Holztür (Achtung: `evaluateBlockPathType` bekommt die Position des Mobs, nicht die des Blocks).
+  `gateAhead` fährt das Tor 5 Blöcke davor auf (nicht bei Alarm), `closeGates` schließt es nach 3 s, wenn niemand
+  mehr davor steht. Test `soldiersOpenSlidingGates`.
+* [x] Fotos (`-Pbasisbilder=mg-nest-nah,gefechtsstand-tuer,kaserne-tuer,tower-tuer`): Schilder über den Türen,
+  T-Wände weg, Towertür im Osten, Nest mit Tarndach – sieht alles richtig aus. 95/95 Tests grün.
+* [ ] **Nationen:** Konzept dem Besitzer vorgelegt (Infanterie ohne Fahrzeuge, nur außerhalb der Sperrzonen), wartet
+  auf seine Antworten.

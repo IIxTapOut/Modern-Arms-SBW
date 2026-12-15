@@ -171,8 +171,9 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   schaut die Rückendeckung immer wieder zurück. Drinnen und wo ein Platz nicht begehbar ist, gehen sie in Reihe, jeder
   2 Blöcke hinter seinem Vordermann, statt sich im Flur zu stauen. Über 40 Blöcke zurück holen sie per Teleport auf;
   ebenso, wer über 12 Blöcke weg ist und 3 Sekunden festhängt (hinter einer Wand, einem Zaun).
-* **Türen:** Soldaten planen ihren Weg auch durch Stahltüren, machen sie selbst auf und hinter sich wieder zu (gut
-  2 Blöcke vor der Tür auf, eine Sekunde nach dem Durchgehen zu).
+* **Türen und Tore:** Soldaten planen ihren Weg auch durch Stahltüren und die Schiebetore der Basis. Türen machen sie
+  2 Blöcke davor auf und eine Sekunde nach dem Durchgehen wieder zu; ein Schiebetor fahren sie schon 5 Blöcke davor
+  auf und schließen es, sobald niemand mehr davor steht. Bei Alarm bleiben die Tore zu.
 * **Abschussliste** (oben rechts, von SBW): Es erscheinen nur deine eigenen Abschüsse und die deiner Soldaten, wenn du
   höchstens 64 Blöcke von ihnen weg bist. Basisschützen, Wachen und Söldner tauchen dort nicht auf.
 * **Feuerdisziplin:** Bei *Nur erwidern* suchen sich Soldaten selbst keine Ziele weiter als 8 Blöcke, schießen aber auf
@@ -706,7 +707,7 @@ Alles steht auch in `config/masbw-common.toml`.
 
 `-PmitZombies` lädt bei `runClient` und `runGameTestServer` Zombie Awareness und The Hordes mit, `-PmitEndzeit`
 Lost Cities und Keerdm, `-PmitAllem` (bei `runClient`) fast alles aus dem Modrinth-Paket; `-Pspeicher=3G` gibt dem Spiel
-mehr Arbeitsspeicher. `-Pnur=supply_nest,trupp` lässt bei `runGameTestServer` nur die Testgruppen laufen,
+mehr Arbeitsspeicher. `-Pbasisbilder=mg-nest-nah,tower-tuer` fotografiert nur diese Blickpunkte (`devtest/BasisBilder.java`). `-Pnur=supply_nest,trupp` lässt bei `runGameTestServer` nur die Testgruppen laufen,
 deren Name so beginnt (eine Gruppe in gut 20 Sekunden statt alle in vier Minuten).
 
 Alle Mods kommen über das Modrinth-Maven, Accelerated Rendering über CurseForge (Curse Maven). Die Versionen stehen in
