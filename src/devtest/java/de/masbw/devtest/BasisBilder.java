@@ -96,7 +96,7 @@ public final class BasisBilder {
                 }
                 MaSbw.LOG.info("Basisbilder: Basis gebaut in {} ms, Stufen {}", System.currentTimeMillis() - t0, FobManager.stages(sl));
                 var air = VehicleWorkshop.facility(sl, "air");
-                for (String id : new String[]{"ashvehicle:f_16", "ashvehicle:su-57", "ashvehicle:c130", "ashvehicle:b52", "ashvehicle:f-22"}) {
+                for (String id : new String[]{"ashvehicle:f_16", "ashvehicle:su-57", "ashvehicle:c130", "ashvehicle:b-2", "ashvehicle:f-22"}) {
                     var type = SbwVehicles.type(id);
                     if (type != null) VehicleWorkshop.rollOut(sl, air, type);
                 }

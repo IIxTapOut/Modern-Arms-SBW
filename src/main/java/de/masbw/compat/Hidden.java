@@ -76,7 +76,9 @@ public final class Hidden {
      */
     public static final Set<String> BROKEN = Set.of("vvp:nh_90", "vvp:bradley",
             "ashvehicle:zelensky", "ashvehicle:mig_15", "ashvehicle:zumwalt", "ashvehicle:m_777",
-            "ashvehicle:t_90", "ashvehicle:uh_60");
+            "ashvehicle:t_90", "ashvehicle:uh_60",
+            // vom Besitzer aussortiert (15.12.)
+            "ashvehicle:b52", "ashvehicle:kv-2", "ashvehicle:gepard-1a2", "ashvehicle:sapsan-grim2");
 
     /** Gegenstände anderer Mods, die es nicht gibt: die Atombombe von AshVehicle (wird auch nicht aufmunitioniert). */
     public static final Set<String> OTHER_ITEMS = Set.of("ashvehicle:nuclearbombitem");
