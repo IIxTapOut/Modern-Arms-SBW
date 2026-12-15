@@ -276,7 +276,9 @@ public class MilitaryMapScreen extends Screen {
             info = Component.translatable("screen.masbw.military_map.you", Mth.floor(mc.player.getX()), Mth.floor(mc.player.getZ())).getString();
         }
         g.drawString(font, info, x0, y1 + 5, 0xFFE8E2C8, false);
-        g.drawString(font, Component.translatable("screen.masbw.military_map.help"), x0, y1 + 16, 0xFF9C9880, false);
+        String help = Component.translatable("screen.masbw.military_map.help").getString();
+        if (font.width(help) > x1 - x0) help = font.plainSubstrByWidth(help, x1 - x0 - font.width("…")) + "…";
+        g.drawString(font, help, x0, y1 + 16, 0xFF9C9880, false);
         if (hover != null && inside && placeAt(mx, my) < 0) {
             List<Component> tip = new ArrayList<>();
             tip.add(MapClient.name(hover));

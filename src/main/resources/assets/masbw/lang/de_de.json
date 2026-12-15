@@ -427,7 +427,7 @@
   "screen.masbw.military_map": "Militärkarte",
   "screen.masbw.military_map.cursor": "X %s  Z %s   ·   %s m   ·   Peilung %s°",
   "screen.masbw.military_map.you": "Deine Position: X %s  Z %s",
-  "screen.masbw.military_map.help": "Ziehen: verschieben · Mausrad: Zoom · Rechtsklick: Ziel setzen/löschen (auf einem Ort: dorthin) · Leertaste: zu dir",
+  "screen.masbw.military_map.help": "Ziehen: schieben · Rad: Zoom · Rechtsklick: Ziel · Leertaste: zu dir",
   "screen.masbw.military_map.at": "X %s  Z %s · %s m",
   "map.masbw.soldier": "Eigener Soldat",
   "map.masbw.vehicle": "Eigenes Fahrzeug",

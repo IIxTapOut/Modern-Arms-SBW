@@ -427,7 +427,7 @@
   "screen.masbw.military_map": "Military Map",
   "screen.masbw.military_map.cursor": "X %s  Z %s   ·   %s m   ·   bearing %s°",
   "screen.masbw.military_map.you": "Your position: X %s  Z %s",
-  "screen.masbw.military_map.help": "Drag: pan · wheel: zoom · right-click: set/clear target (on a place: go there) · space: back to you",
+  "screen.masbw.military_map.help": "Drag: pan · wheel: zoom · right-click: target · space: back to you",
   "screen.masbw.military_map.at": "X %s  Z %s · %s m",
   "map.masbw.soldier": "Your soldier",
   "map.masbw.vehicle": "Your vehicle",

@@ -375,3 +375,8 @@ Neu auf `main`, alles mit Test (zuletzt 82/82 grün):
   (`soldier/Einsatz.java`, gerechnet statt gekämpft; Karte: Umschalt + Rechtsklick, Aktion 4 in `MapPayloads`).
   Neue Fotos: `-Pkartenbilder` (Militärkarte mit Vierteln, flache Welt) und `menu-personal-*` in `-Pbilder`.
   Hinweis: `SoldierEntity.remove` streicht aus der Akte nur bei endgültigem Entfernen, nicht für Lazarett/Einsatz.
+* [x] **15.12. (erster Account):** Soldatenlimit über die Personalakte (`Personal.count`), Viertelnamen ab der
+  Stadtecke (`Viertel.name(sl, cx, cz)`), Umbenennen aus der Ferne (Feld `Rename` in der Akte), Einsatz zurückrufen
+  (`Einsatz.recall`), Verwerten beim Quartiermeister (`QuartermasterTrades.salvage`, Schleichen + Rechtsklick).
+  Menüs: Werkstatt-Terminal setzt die Teileliste unter den umbrochenen Hinweis (überlappte bei langen Namen), Hilfezeile
+  der Militärkarte gekürzt. Alle Menüs bei GUI 3 durchgesehen (`-Pbilder`, `-Pkartenbilder`).

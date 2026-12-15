@@ -309,6 +309,7 @@ public class WorkshopScreen extends Screen {
         else if (data.getInt("level") < r.getInt("need")) state = Component.translatable("screen.masbw.workshop.needs_level").withStyle(ChatFormatting.RED);
         else state = Component.translatable("screen.masbw.workshop.fits").withStyle(ChatFormatting.GREEN);
         g.drawWordWrap(font, state, x, y, W - (x - left()) - 4, 0xFFFFFFFF);
+        y += font.split(state, W - (x - left()) - 4).size() * 9;      // die Stückliste erst unter dem umbrochenen Hinweis
         // die Stückliste unter dem Bild, über die ganze rechte Seite
         int cx = left() + 166, cy = Math.max(rightTop() + 102, y + 4);
         g.drawString(font, Component.translatable("screen.masbw.workshop.parts"), cx, cy, 0xFFE8C547);
