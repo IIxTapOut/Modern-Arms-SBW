@@ -476,6 +476,8 @@ public final class FobManager {
                     : Component.translatable("message.masbw.fob.built", Component.translatable("fob.masbw.building." + b.name())))
                     .withStyle(ChatFormatting.GREEN), false);
             level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.9f);
+            if (j.found) de.masbw.compat.XaeroWaypoints.offer(p, Component.translatable("message.masbw.xaero.base"),
+                    world(level, plan.gateX, 0, STAND_Z), "B", de.masbw.compat.XaeroWaypoints.BLUE);
         }
         d.setDirty();
     }

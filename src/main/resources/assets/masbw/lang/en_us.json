@@ -982,5 +982,12 @@
   "masbw.configuration.nationPatrols.tooltip": "Rarely 4–6 on foot, only outside the cities; sometimes a border clash between hostile powers.",
   "nation.masbw.west.the": "The Western Alliance",
   "nation.masbw.east.the": "The Eastern Bloc",
-  "nation.masbw.peoples.the": "The People's Republic"
+  "nation.masbw.peoples.the": "The People's Republic",
+  "message.masbw.xaero.link": "[Waypoint in Xaero]",
+  "message.masbw.xaero.hover": "Opens the \"New waypoint\" window of Xaero's Minimap, already filled in. Confirm there.",
+  "message.masbw.xaero.offer": "%s %s",
+  "message.masbw.xaero.base": "Base",
+  "message.masbw.xaero.outpost": "Outpost %s",
+  "masbw.configuration.xaeroWaypoints": "Waypoints for Xaero",
+  "masbw.configuration.xaeroWaypoints.tooltip": "With Xaero's Minimap: offer the base, outposts, found posts and mission targets as waypoints in chat (one click opens Xaero's window)."
 }

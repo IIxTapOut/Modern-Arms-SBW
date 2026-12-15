@@ -125,6 +125,9 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue NATION_PATROLS = B
             .comment("Patrouillen der Großmächte: selten 4–6 Mann zu Fuß, nur außerhalb der Städte; manchmal ein Grenzgefecht.")
             .define("nationPatrols", true);
+    public static final ForgeConfigSpec.BooleanValue XAERO_WAYPOINTS = B
+            .comment("Mit Xaero's Minimap: Basis, Außenposten, entdeckte Posten und Auftragsziele im Chat als Wegpunkt anbieten (ein Klick öffnet Xaeros Fenster).")
+            .define("xaeroWaypoints", true);
     public static final ForgeConfigSpec.BooleanValue BABY_ZOMBIES = B
             .comment("Baby-Zombies (auch Baby-Wüstenzombies und -Ertrunkene). Aus: jeder Zombie ist erwachsen, auch die schon da sind.")
             .define("babyZombies", false);

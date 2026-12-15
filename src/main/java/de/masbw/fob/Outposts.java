@@ -582,6 +582,8 @@ public final class Outposts {
             if (p != null) {
                 p.displayClientMessage(Component.translatable("message.masbw.outpost.built", o.name()).withStyle(ChatFormatting.GREEN), false);
                 level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.9f);
+                de.masbw.compat.XaeroWaypoints.offer(p, Component.translatable("message.masbw.xaero.outpost", o.name()), o.centre(), "AP",
+                        de.masbw.compat.XaeroWaypoints.GREEN);
             }
             Data d = data(level);
             if (d.nextRun <= level.getGameTime()) d.nextRun = level.getGameTime() + SUPPLY_TICKS;

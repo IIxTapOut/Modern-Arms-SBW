@@ -172,6 +172,8 @@ public final class MercPosts extends SavedData {
                     m.setDirty();
                     p.displayClientMessage(Component.translatable(post.hostile ? "message.masbw.post.found_hostile" : "message.masbw.post.found_trade",
                             label(post)), true);
+                    de.masbw.compat.XaeroWaypoints.offer(p, label(post), post.center, post.nation() != null ? "SP" : "BL",
+                            post.nation() != null ? de.masbw.compat.XaeroWaypoints.AQUA : de.masbw.compat.XaeroWaypoints.RED);
                 }
                 if (post.built && !post.cleared && d < 96) checkCleared(sl, m, post);
             }

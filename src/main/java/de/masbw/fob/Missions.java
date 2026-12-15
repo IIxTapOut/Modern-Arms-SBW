@@ -410,6 +410,8 @@ public final class Missions {
         p.displayClientMessage(Component.translatable("message.masbw.mission.accepted",
                 Component.translatable("mission.masbw." + m.type.key()), m.target.getX(), m.target.getZ()).withStyle(ChatFormatting.GOLD), false);
         level.playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1f);
+        de.masbw.compat.XaeroWaypoints.offer(p, Component.translatable("mission.masbw." + m.type.key()), m.target, "A",
+                de.masbw.compat.XaeroWaypoints.GOLD);
         return true;
     }
 

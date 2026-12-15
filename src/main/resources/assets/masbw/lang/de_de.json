@@ -982,5 +982,12 @@
   "masbw.configuration.nationPatrols.tooltip": "Selten 4–6 Mann zu Fuß, nur außerhalb der Städte; manchmal ein Grenzgefecht zwischen verfeindeten Mächten.",
   "nation.masbw.west.the": "Die Westallianz",
   "nation.masbw.east.the": "Der Ostblock",
-  "nation.masbw.peoples.the": "Die Volksrepublik"
+  "nation.masbw.peoples.the": "Die Volksrepublik",
+  "message.masbw.xaero.link": "[Wegpunkt in Xaero]",
+  "message.masbw.xaero.hover": "Öffnet das Fenster „Neuer Wegpunkt“ von Xaero's Minimap, schon ausgefüllt. Dort bestätigen.",
+  "message.masbw.xaero.offer": "%s %s",
+  "message.masbw.xaero.base": "Basis",
+  "message.masbw.xaero.outpost": "Außenposten %s",
+  "masbw.configuration.xaeroWaypoints": "Wegpunkte für Xaero",
+  "masbw.configuration.xaeroWaypoints.tooltip": "Mit Xaero's Minimap: Basis, Außenposten, entdeckte Posten und Auftragsziele im Chat als Wegpunkt anbieten (ein Klick öffnet Xaeros Fenster)."
 }
