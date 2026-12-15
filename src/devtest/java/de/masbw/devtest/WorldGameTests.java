@@ -475,7 +475,9 @@ public class WorldGameTests {
         BlockPos c = new BlockPos(cx * size + size / 2, 0, cz * size + size / 2);
         var zone = Sperrzonen.Zone.of(c.getX() - 200, c.getZ() - 200, c.getX() + 200, c.getZ() + 200);
         Sperrzonen.get(sl).zones.add(zone);
-        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) sl.setChunkForced((c.getX() >> 4) + x, (c.getZ() >> 4) + z, true);
+        // bis ins Nachbarviertel östlich laden: Dorthin geht der zweite Einsatz, und ohne Gefechtsstand und Kommandeur in
+        // der Welt kommt der Trupp in der Mitte des Viertels zurück (nur, wenn das Land dort geladen ist)
+        for (int x = -3; x <= 7; x++) for (int z = -3; z <= 3; z++) sl.setChunkForced((c.getX() >> 4) + x, (c.getZ() >> 4) + z, true);
         var p = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Kommandeur"));
         p.moveTo(h.absolutePos(new BlockPos(1, 1, 1)).getCenter());
         var a = de.masbw.entity.SoldierEntity.recruit(p, de.masbw.entity.SoldierRole.RIFLEMAN, net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 1, 3))));
@@ -515,16 +517,23 @@ public class WorldGameTests {
             // zurückrufen: noch einmal in ein Nachbarviertel, dann gleich umkehren lassen
             BlockPos n = c.offset(size, 0, 0);
             de.masbw.world.Viertel.forget(sl, n);
+            // nur wer nicht im Lazarett liegt, geht noch einmal mit (ob einer verwundet wurde, ist Zufall)
+            java.util.List<java.util.UUID> sent = new java.util.ArrayList<>();
             for (var id : java.util.List.of(ia, ib))
-                if (sl.getEntity(id) instanceof de.masbw.entity.SoldierEntity s) s.setInTrupp(true);
+                if (sl.getEntity(id) instanceof de.masbw.entity.SoldierEntity s) {
+                    s.setInTrupp(true);
+                    sent.add(id);
+                }
             if (!de.masbw.entity.SoldierEntity.trupp(p).isEmpty()) {
                 h.assertTrue(de.masbw.soldier.Einsatz.start(p, n.getX(), n.getZ()) == null, "zweiter Einsatz");
                 h.assertTrue("message.masbw.einsatz.recall_ok".equals(de.masbw.soldier.Einsatz.start(p, n.getX(), n.getZ())), "zurückgerufen");
                 h.assertTrue("message.masbw.einsatz.on_way_back".equals(de.masbw.soldier.Einsatz.start(p, n.getX(), n.getZ())), "schon auf dem Rückweg");
+                sl.getChunk(n.getX() >> 4, n.getZ() >> 4);   // gleich laden, nicht erst in ein paar Ticks
                 de.masbw.soldier.Einsatz.finishNow(sl, p.getUUID());
                 de.masbw.soldier.Einsatz.update(sl);
                 h.assertFalse(de.masbw.world.Viertel.cleared(sl, n), "zurückgerufen: nicht gesäubert");
-                h.assertTrue(de.masbw.soldier.Einsatz.secondsLeft(sl, ia) < 0, "zurück nach dem Rückruf");
+                for (var id : sent)
+                    h.assertTrue(de.masbw.soldier.Einsatz.secondsLeft(sl, id) < 0, "zurück nach dem Rückruf");
             }
         } finally {
             for (var id : java.util.List.of(ia, ib)) {
@@ -534,7 +543,7 @@ public class WorldGameTests {
             de.masbw.soldier.Lazarett.get(sl).patients.removeIf(pt -> pt.owner.equals(p.getUUID()));
             de.masbw.world.Viertel.forget(sl, c);
             Sperrzonen.get(sl).zones.remove(zone);
-            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) sl.setChunkForced((c.getX() >> 4) + x, (c.getZ() >> 4) + z, false);
+            for (int x = -3; x <= 7; x++) for (int z = -3; z <= 3; z++) sl.setChunkForced((c.getX() >> 4) + x, (c.getZ() >> 4) + z, false);
         }
         h.succeed();
     }
