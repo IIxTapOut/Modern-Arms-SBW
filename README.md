@@ -230,7 +230,7 @@ sich. Banditen sind Gegner aller.
   (Offizier, MG-Schütze, Sanitäter, Schützen, manchmal ein Scharfschütze), 56–88 Blöcke von dir und außer Sicht, nie
   zwei dicht beieinander. Jede vierte trifft auf eine feindliche Patrouille: ein **Grenzgefecht**, in das du eingreifen
   kannst.
-* **Ruf** je Macht, von −100 bis 100, am Anfang 0:
+* **Ruf** je Macht, von −50 bis 100, am Anfang 0:
 
   | Ruf | Stufe | Was das heißt |
   |---|---|---|
@@ -239,8 +239,11 @@ sich. Banditen sind Gegner aller.
   | 15 bis 39 | geschätzt | dazu ihre Waffen und Aufsätze |
   | ab 40 | verbündet | dazu MG und Präzisionsgewehr, bessere Preise |
 
-  Ein Abschuss eines ihrer Leute: −12 (ein Treffer −1); seine Feinde freuen sich: +3. Ein Bandit in ihrem Gebiet: +1.
-  Ein Handel: +1, höchstens 6 je Tag und Macht. Schlechter Ruf erholt sich um 3 je Tag Richtung 0. Wer angegriffen
+  Eine friedliche Gruppe angreifen kostet einmal 5, jeder Abschuss danach 2: Eine ganze Patrouille von 7 Mann kostet
+  19, die Macht bleibt neutral; erst wer zwei Gruppen aufreibt, macht sie zum Feind. **Ist sie schon feindlich, kostet
+  der Kampf gegen sie nichts mehr** (Notwehr), und tiefer als −50 sinkt der Ruf nicht. Schlechter Ruf erholt sich um 5
+  je Tag Richtung 0: Nach spätestens fünf Tagen ist eine Macht wieder neutral. Ruf bringen: Abschüsse ihrer Feinde (+3),
+  Banditen in ihrem Gebiet (+1), Handel (+1, höchstens 6 je Tag und Macht) und ihre Aufträge (+10). Wer angegriffen
   wird, wehrt sich mit seinem Trupp, auch bei neutralem Ruf. Kippt der Ruf in eine andere Stufe, steht es im Chat.
 * **Stützpunkte** (zwei von drei Posten draußen im Land): HESCO-Wall, Stacheldraht, Drachenzähne vor dem Tor,
   Wachturm, fünf Mann der Macht, der das Gebiet gehört, darunter ein **Quartiermeister** (Rechtsklick: Handel gegen

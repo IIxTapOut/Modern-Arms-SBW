@@ -116,7 +116,8 @@ public class NationGameTests {
             MercenaryEntity victim = Nations.spawn(sl, c.offset(2, 0, 0), Nation.EAST, MercenaryRole.RIFLEMAN);
             made.add(victim);
             victim.hurt(sl.damageSources().playerAttack(fp), 1000f);
-            h.assertTrue(NationData.get(sl).rep(Nation.EAST) <= -12, "Abschuss kostet Ruf: " + NationData.get(sl).rep(Nation.EAST));
+            h.assertTrue(NationData.get(sl).rep(Nation.EAST) == Nations.PROVOKE + Nations.KILL,
+                    "Angriff auf eine friedliche Gruppe und Abschuss: " + NationData.get(sl).rep(Nation.EAST));
             h.assertTrue(NationData.get(sl).rep(Nation.WEST) == 3, "beim Feind Ruf gewonnen: " + NationData.get(sl).rep(Nation.WEST));
             h.assertTrue(NationData.get(sl).rep(Nation.PEOPLES) == 0, "die Verbündeten des Ostblocks: unverändert");
             h.assertTrue(east.provoked() && !east.neutral(), "sein Trupp wehrt sich");
@@ -126,6 +127,14 @@ public class NationGameTests {
             h.assertTrue(!fresh.neutral(), "feindlicher Ruf: greifen an");
             NationData.get(sl).set(Nation.EAST, 0);
             h.assertTrue(fresh.neutral(), "wieder neutral");
+            NationData.get(sl).set(Nation.EAST, -40);
+            // Notwehr: gegen eine feindliche Macht kostet der Kampf nichts mehr, und tiefer als -50 geht es nicht
+            MercenaryEntity foe = Nations.spawn(sl, c.offset(-2, 0, 0), Nation.EAST, MercenaryRole.RIFLEMAN);
+            made.add(foe);
+            foe.hurt(sl.damageSources().playerAttack(fp), 1000f);
+            h.assertTrue(NationData.get(sl).rep(Nation.EAST) == -40, "Notwehr kostet nichts: " + NationData.get(sl).rep(Nation.EAST));
+            NationData.get(sl).set(Nation.EAST, -500);
+            h.assertTrue(NationData.get(sl).rep(Nation.EAST) == NationData.MIN, "Untergrenze -50");
         } finally {
             made.forEach(MercenaryEntity::discard);
             restoreRep(sl, rep);

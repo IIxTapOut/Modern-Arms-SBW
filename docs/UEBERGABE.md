@@ -483,3 +483,9 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   `Nations.LEAVE`, nach 5 min ohne Ziel ziehen sie ab (`Nations.tick`).
 * [x] Tests `powersGiveMissions`, `hostilePowersAttackAlliesHelp`. 105/105 grün. Der Besitzer testet jetzt länger im
   Spiel: danach Zahlen nachjustieren (Patrouillen 1/120, Ruf -12/+3, Preise, Angriffsgröße).
+
+## 15.12. spät (zweiter Account): Ruf entschärft (Wunsch des Besitzers)
+
+* [x] Vorher kostete ein Abschuss 12, sieben Abschüsse machten eine Macht für Wochen feindlich, und der Kampf gegen sie
+  zog weiter nach unten. Jetzt: Angriff auf eine friedliche Gruppe einmal −5, je Abschuss −2, gegen eine schon
+  feindliche Macht nichts (Notwehr); Untergrenze −50; Erholung +5 je Tag. Test `reputationDecidesWhoFights` prüft das.

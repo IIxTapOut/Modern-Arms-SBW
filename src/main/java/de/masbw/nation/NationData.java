@@ -9,13 +9,15 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Der Ruf bei den Großmächten, für die ganze Welt (das Spiel ist für einen Spieler gedacht): -100 bis 100, am Anfang 0
+ * Der Ruf bei den Großmächten, für die ganze Welt (das Spiel ist für einen Spieler gedacht): -50 bis 100, am Anfang 0
  * (neutral). Ab {@link #HOSTILE} abwärts feindlich, ab {@link #ALLIED} verbündet. Ein schlechter Ruf erholt sich langsam
  * ({@link #DRIFT} je Tag Richtung 0), ein guter bleibt.
  */
 public final class NationData extends SavedData {
     private static final String NAME = "masbw_nations";
-    public static final int HOSTILE = -30, RESPECTED = 15, ALLIED = 40, DRIFT = 3;
+    public static final int HOSTILE = -30, RESPECTED = 15, ALLIED = 40, DRIFT = 5;
+    /** Tiefer sinkt der Ruf nicht: Nach spätestens fünf Tagen ist eine Macht wieder neutral. */
+    public static final int MIN = -50;
     /** So viel Ruf bringt Handel höchstens je Nation und Tag. */
     public static final int TRADE_PER_DAY = 6;
 
@@ -54,7 +56,7 @@ public final class NationData extends SavedData {
     }
 
     public void set(Nation n, int v) {
-        rep.put(n, Mth.clamp(v, -100, 100));
+        rep.put(n, Mth.clamp(v, MIN, 100));
         setDirty();
     }
 

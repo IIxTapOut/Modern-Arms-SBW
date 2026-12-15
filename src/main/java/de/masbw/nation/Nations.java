@@ -61,8 +61,12 @@ public final class Nations {
     public static final int INTERVAL = 100, ODDS = 120;
     /** Abstand zu Städten, Basis, Außenposten und Posten. */
     public static final int CITY_MARGIN = 64, FROM_BASE = 220, FROM_OUTPOST = 150, FROM_POST = 120, NEAR = 160;
-    /** Ruf: Abschuss eines ihrer Leute, Treffer, Abschuss eines ihrer Feinde, eines Banditen in ihrem Gebiet. */
-    public static final int KILL = -12, HIT = -1, ENEMY_KILL = 3, BANDIT_KILL = 1;
+    /**
+     * Ruf: eine friedliche Gruppe angreifen (einmal je Gruppe), danach je Abschuss; Abschuss eines ihrer Feinde, eines
+     * Banditen in ihrem Gebiet. Ist die Macht schon feindlich, kostet der Kampf gegen sie nichts mehr (Notwehr): So
+     * schaukelt sich der Ruf nicht hoch.
+     */
+    public static final int PROVOKE = -5, KILL = -2, ENEMY_KILL = 3, BANDIT_KILL = 1;
 
     // ------------------------------------------------------------------ Gebiete
 
@@ -199,15 +203,14 @@ public final class Nations {
         if (!(e.getEntity() instanceof MercenaryEntity m) || m.nation() == null || !(m.level() instanceof ServerLevel sl)) return;
         Player who = culprit(e.getSource().getEntity());
         if (who == null) return;
-        // wer angegriffen wird, wehrt sich, und sein Trupp mit ihm (auch bei neutralem Ruf)
+        // wer angegriffen wird, wehrt sich, und sein Trupp mit ihm (auch bei neutralem Ruf); der Angriff auf eine
+        // friedliche Gruppe kostet einmal Ruf
         if (!m.provoked()) {
+            boolean peaceful = m.neutral();
             for (MercenaryEntity o : sl.getEntitiesOfClass(MercenaryEntity.class, m.getBoundingBox().inflate(32),
                     x -> x.nation() == m.nation() && x.postId() == m.postId())) o.provoke();
             if (m.postId() != 0) MercPosts.provoke(sl, m.postId(), e.getSource().getEntity());
-        }
-        if (m.tickCount - m.lastRepHit() >= 40) {
-            m.markRepHit();
-            change(sl, m.nation(), HIT);
+            if (peaceful) change(sl, m.nation(), PROVOKE);
         }
     }
 
@@ -217,7 +220,7 @@ public final class Nations {
         if (culprit(e.getSource().getEntity()) == null) return;
         Nation n = m.nation();
         if (n != null) {
-            change(sl, n, KILL);
+            if (NationData.get(sl).standing(n) != NationData.Standing.HOSTILE) change(sl, n, KILL);
             for (Nation o : Nation.values()) if (n.enemyOf(o)) change(sl, o, ENEMY_KILL);
         } else if (!m.looter() && !Sperrzonen.blocked(sl, m.getBlockX(), m.getBlockZ(), 0)) {
             change(sl, territory(sl, m.getBlockX(), m.getBlockZ()), BANDIT_KILL);
