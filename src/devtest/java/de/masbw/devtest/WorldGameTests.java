@@ -428,6 +428,19 @@ public class WorldGameTests {
             for (int i = 1; i < need; i++) done = de.masbw.world.Viertel.kill(sl, c);
             h.assertTrue(done, "nach " + need + " Abschüssen gesäubert");
             h.assertTrue(de.masbw.world.Viertel.cleared(sl, c), "gesäubert");
+            // Namen: ab der Nordwestecke der Sperrzonen, ohne Minus
+            int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+            for (var zn : Sperrzonen.get(sl).zones) {
+                minX = Math.min(minX, zn.x1());
+                minZ = Math.min(minZ, zn.z1());
+            }
+            String here = de.masbw.world.Viertel.name(sl, cx, cz);
+            h.assertTrue(here.matches("[A-Z]+[0-9]+"), "Name ohne Minus: " + here);
+            if (minX == zone.x1() && minZ == zone.z1()) {
+                int ax = Math.floorDiv(minX, size), az = Math.floorDiv(minZ, size);
+                // die Ecke selbst liegt nicht unbedingt mit ihrer Mitte in der Zone; das Viertel daneben schon
+                h.assertTrue(de.masbw.world.Viertel.name(sl, ax + 1, az + 1).equals("B2"), "Ecke: " + de.masbw.world.Viertel.name(sl, ax + 1, az + 1));
+            }
             // ein Viertel draußen gibt es nicht
             h.assertFalse(de.masbw.world.Viertel.kill(sl, c.offset(1000, 0, 0)), "außerhalb der Stadt zählt nichts");
             // Karte: das Viertel grün, nur Viertel der Stadt
@@ -499,6 +512,20 @@ public class WorldGameTests {
             }
             h.assertTrue(back == 2, "beide zurück oder im Lazarett: " + back);
             h.assertTrue(xp >= 10, "Erfahrung für die Abschüsse: " + xp);
+            // zurückrufen: noch einmal in ein Nachbarviertel, dann gleich umkehren lassen
+            BlockPos n = c.offset(size, 0, 0);
+            de.masbw.world.Viertel.forget(sl, n);
+            for (var id : java.util.List.of(ia, ib))
+                if (sl.getEntity(id) instanceof de.masbw.entity.SoldierEntity s) s.setInTrupp(true);
+            if (!de.masbw.entity.SoldierEntity.trupp(p).isEmpty()) {
+                h.assertTrue(de.masbw.soldier.Einsatz.start(p, n.getX(), n.getZ()) == null, "zweiter Einsatz");
+                h.assertTrue("message.masbw.einsatz.recall_ok".equals(de.masbw.soldier.Einsatz.start(p, n.getX(), n.getZ())), "zurückgerufen");
+                h.assertTrue("message.masbw.einsatz.on_way_back".equals(de.masbw.soldier.Einsatz.start(p, n.getX(), n.getZ())), "schon auf dem Rückweg");
+                de.masbw.soldier.Einsatz.finishNow(sl, p.getUUID());
+                de.masbw.soldier.Einsatz.update(sl);
+                h.assertFalse(de.masbw.world.Viertel.cleared(sl, n), "zurückgerufen: nicht gesäubert");
+                h.assertTrue(de.masbw.soldier.Einsatz.secondsLeft(sl, ia) < 0, "zurück nach dem Rückruf");
+            }
         } finally {
             for (var id : java.util.List.of(ia, ib)) {
                 if (sl.getEntity(id) != null) sl.getEntity(id).discard();

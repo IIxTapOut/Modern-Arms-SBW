@@ -918,7 +918,7 @@
   "screen.masbw.personal.leave": "Aus dem Trupp",
   "screen.masbw.personal.none": "Noch keine Soldaten. Anwerben kannst du an der Kaserne.",
   "screen.masbw.personal.pick": "Klick auf einen Soldaten: umbenennen, Trupp.",
-  "screen.masbw.personal.away": "Gerade außer Reichweite: Name und Trupp gehen, wenn er da ist.",
+  "screen.masbw.personal.away": "Gerade weg: Umbenennen gilt, wenn er zurück ist; Trupp nur, wenn er da ist.",
   "screen.masbw.personal.rank_next": "%s · %s/%s",
   "screen.masbw.personal.stats": "%s Abschüsse · ❤ %s/%s · Rüstung %s",
   "screen.masbw.personal.order.trupp": "im Trupp",
@@ -943,5 +943,12 @@
   "map.masbw.district.einsatz": "Dein Trupp ist dort im Einsatz: noch etwa %s Minuten bis zurück",
   "map.masbw.district.send": "Umschalt + Rechtsklick: Trupp hinschicken",
   "screen.masbw.personal.order.einsatz": "im Einsatz",
-  "screen.masbw.personal.returning": "kommt, sobald die Basis geladen ist"
+  "screen.masbw.personal.returning": "kommt, sobald die Basis geladen ist",
+  "message.masbw.personal.rename_later": "Er ist gerade weg: Der neue Name gilt, sobald er wieder da ist.",
+  "message.masbw.einsatz.recalled": "§bTrupp aus Viertel %s zurückgerufen.§r Zurück in etwa %s Minuten.",
+  "message.masbw.einsatz.recall_ok": "Trupp kehrt um",
+  "message.masbw.einsatz.on_way_back": "Der Trupp ist schon auf dem Rückweg.",
+  "message.masbw.einsatz.back_recalled": "§b%s Soldaten zurück aus Viertel %s§r (zurückgerufen): %s Zombies erledigt, %s verwundet.",
+  "map.masbw.district.einsatz_back": "Dein Trupp ist auf dem Rückweg: noch etwa %s Minuten",
+  "map.masbw.district.recall": "Umschalt + Rechtsklick: Trupp zurückrufen"
 }

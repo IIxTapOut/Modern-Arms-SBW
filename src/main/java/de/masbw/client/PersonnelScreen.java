@@ -81,8 +81,8 @@ public class PersonnelScreen extends Screen {
         trupp = addRenderableWidget(Button.builder(Component.translatable(inTrupp ? "screen.masbw.personal.leave" : "screen.masbw.personal.join"),
                 b -> send(1, "")).bounds(left + W - 92, y, 92, 18).build());
         boolean here = sel != null && sel.getBoolean("Here");
-        rename.active = here;
-        name.setEditable(here);
+        rename.active = sel != null;
+        name.setEditable(sel != null);
         trupp.active = here && sel.getInt("Order") != Personal.POST && sel.getInt("Order") != Personal.LAZARETT;
     }
 

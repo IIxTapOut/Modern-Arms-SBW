@@ -139,7 +139,7 @@ public final class Viertel extends SavedData {
         if (e.kills < Config.DISTRICT_KILLS.get()) return false;
         e.kills = 0;
         e.clearedUntil = now + Config.DISTRICT_DAYS.get() * 24000L;
-        Component msg = Component.translatable("message.masbw.district.cleared", name(cx, cz), Config.DISTRICT_DAYS.get());
+        Component msg = Component.translatable("message.masbw.district.cleared", name(sl, cx, cz), Config.DISTRICT_DAYS.get());
         double mx = cx * SIZE + SIZE / 2.0, mz = cz * SIZE + SIZE / 2.0;
         for (ServerPlayer p : sl.players())
             if (Math.hypot(p.getX() - mx, p.getZ() - mz) < 160) p.displayClientMessage(msg, false);
@@ -156,9 +156,40 @@ public final class Viertel extends SavedData {
         v.setDirty();
     }
 
-    /** Der Name eines Viertels wie ein Planquadrat: Buchstabe für die Spalte (wiederholt sich alle 26), Zahl für die Zeile. */
-    public static String name(int cx, int cz) {
-        return (char) ('A' + Math.floorMod(cx, 26)) + Integer.toString(cz);
+    /**
+     * Der Name eines Viertels wie ein Planquadrat, gezählt ab der Nordwestecke der Sperrzonen: Buchstaben für die Spalte
+     * (A–Z, dann AA, AB …), Zahl für die Zeile ab 1, also etwa „C7“. Viertel außerhalb der Sperrzonen (Lost-Cities-Städte)
+     * zählen ab einem festen Raster der Welt, ebenfalls ohne Minus.
+     */
+    public static String name(ServerLevel sl, int cx, int cz) {
+        List<Sperrzonen.Zone> zones = Sperrzonen.get(sl).zones;
+        int col, row;
+        int x = cx * SIZE + SIZE / 2, z = cz * SIZE + SIZE / 2;
+        if (zones.stream().anyMatch(zn -> zn.contains(x, z, 0))) {
+            int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+            for (Sperrzonen.Zone zn : zones) {
+                minX = Math.min(minX, zn.x1());
+                minZ = Math.min(minZ, zn.z1());
+            }
+            col = cx - Math.floorDiv(minX, SIZE);
+            row = cz - Math.floorDiv(minZ, SIZE) + 1;
+        } else {
+            col = Math.floorMod(cx, 26 * 27);
+            row = Math.floorMod(cz, 99) + 1;
+        }
+        return letters(col) + row;
+    }
+
+    /** 0 → A, 25 → Z, 26 → AA … */
+    static String letters(int n) {
+        String s = "";
+        n++;
+        while (n > 0) {
+            n--;
+            s = (char) ('A' + n % 26) + s;
+            n /= 26;
+        }
+        return s;
     }
 
     /** Wer hat den Zombie erledigt: du, deine Soldaten oder ein Fahrzeug mit einem von euch drin? */
@@ -208,7 +239,8 @@ public final class Viertel extends SavedData {
                 long hours = st == State.CLEARED ? (e.clearedUntil - now + 999) / 1000 : 0;
                 int away = de.masbw.soldier.Einsatz.secondsLeft(sl, p.getUUID(), cx, cz);
                 out.add(new MapMarker(MapMarker.Kind.DISTRICT, cx * SIZE, cz * SIZE, away >= 0 && st != State.CLEARED ? 3 : st.ordinal(),
-                        name(cx, cz) + ";" + kills + ";" + Config.DISTRICT_KILLS.get() + ";" + hours + ";" + away));
+                        name(sl, cx, cz) + ";" + kills + ";" + Config.DISTRICT_KILLS.get() + ";" + hours + ";" + away + ";"
+                                + (away >= 0 && de.masbw.soldier.Einsatz.returning(sl, p.getUUID(), cx, cz) ? 1 : 0)));
             }
         return out;
     }

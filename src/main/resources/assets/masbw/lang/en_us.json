@@ -918,7 +918,7 @@
   "screen.masbw.personal.leave": "Out of squad",
   "screen.masbw.personal.none": "No soldiers yet. Recruit them at the barracks.",
   "screen.masbw.personal.pick": "Click a soldier: rename, squad.",
-  "screen.masbw.personal.away": "Out of reach right now: name and squad work once he is around.",
+  "screen.masbw.personal.away": "Away right now: renaming applies when he is back; squad only when he is here.",
   "screen.masbw.personal.rank_next": "%s · %s/%s",
   "screen.masbw.personal.stats": "%s kills · ❤ %s/%s · armor %s",
   "screen.masbw.personal.order.trupp": "in squad",
@@ -943,5 +943,12 @@
   "map.masbw.district.einsatz": "Your squad is on a mission there: about %s minutes until it is back",
   "map.masbw.district.send": "Shift + right-click: send your squad",
   "screen.masbw.personal.order.einsatz": "on a mission",
-  "screen.masbw.personal.returning": "arrives once the base is loaded"
+  "screen.masbw.personal.returning": "arrives once the base is loaded",
+  "message.masbw.personal.rename_later": "He is away right now: the new name applies once he is back.",
+  "message.masbw.einsatz.recalled": "§bSquad recalled from district %s.§r Back in about %s minutes.",
+  "message.masbw.einsatz.recall_ok": "Squad turning back",
+  "message.masbw.einsatz.on_way_back": "The squad is already on its way back.",
+  "message.masbw.einsatz.back_recalled": "§b%s soldiers back from district %s§r (recalled): %s zombies killed, %s wounded.",
+  "map.masbw.district.einsatz_back": "Your squad is on its way back: about %s minutes left",
+  "map.masbw.district.recall": "Shift + right-click: recall your squad"
 }

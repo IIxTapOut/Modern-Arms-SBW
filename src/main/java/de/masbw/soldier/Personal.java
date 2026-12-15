@@ -61,6 +61,9 @@ public final class Personal extends SavedData {
     /** Ein Soldat meldet sich (beim Anwerben, alle fünf Sekunden und beim Gang ins Lazarett). */
     public static void report(SoldierEntity s, int order) {
         if (!(s.level() instanceof ServerLevel sl) || s.getOwnerUUID() == null || !s.regular()) return;
+        // ein Name, der vergeben wurde, während er weg war
+        CompoundTag before = get(sl).entries.get(s.getUUID());
+        if (before != null && before.contains("Rename")) s.rename(before.getString("Rename"));
         CompoundTag c = new CompoundTag();
         c.putUUID("Id", s.getUUID());
         c.putUUID("Owner", s.getOwnerUUID());
@@ -159,9 +162,22 @@ public final class Personal extends SavedData {
     public static void act(ServerPlayer p, Action a) {
         ServerLevel sl = p.serverLevel();
         if (!(sl.getEntity(a.id()) instanceof SoldierEntity s) || !p.getUUID().equals(s.getOwnerUUID())) {
+            CompoundTag c = get(sl).entries.get(a.id());
+            if (a.action() == 0 && c != null && c.getUUID("Owner").equals(p.getUUID())) {
+                // nicht da: den Namen merken, er gilt bei seiner nächsten Meldung
+                String name = a.text().strip();
+                if (name.length() > 32) name = name.substring(0, 32);
+                c.putString("Rename", name);
+                if (!name.isEmpty()) c.putString("Name", Component.Serializer.toJson(Component.literal(name)));
+                get(sl).setDirty();
+                p.displayClientMessage(Component.translatable("message.masbw.personal.rename_later"), true);
+                return;
+            }
             p.displayClientMessage(Component.translatable("message.masbw.personal.away"), true);
             return;
         }
+        CompoundTag pending = get(sl).entries.get(s.getUUID());
+        if (pending != null) pending.remove("Rename");                  // was jetzt kommt, gilt
         if (a.action() == 0) {
             String name = a.text().strip();
             if (name.length() > 32) name = name.substring(0, 32);

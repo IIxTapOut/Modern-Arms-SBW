@@ -208,6 +208,10 @@ public class LazarettGameTests {
                     .filter(t -> t.getUUID("Id").equals(s.getUUID())).findFirst().orElse(null);
             h.assertTrue(row != null && row.getInt("Order") == de.masbw.soldier.Personal.LAZARETT && row.getInt("Left") > 0, "im Lazarett mit Restzeit: " + row);
             h.assertTrue(de.masbw.soldier.Personal.count(p) == 2, "fürs Limit zählen beide, einer im Lazarett: " + de.masbw.soldier.Personal.count(p));
+            // umbenennen, während er weg ist: gilt bei seiner nächsten Meldung
+            de.masbw.soldier.Personal.act(p, new de.masbw.soldier.Personal.Action(BlockPos.ZERO, s.getUUID(), 0, "Sanni"));
+            de.masbw.soldier.Personal.report(s, de.masbw.soldier.Personal.HOLD);
+            h.assertTrue(s.getCustomName() != null && "Sanni".equals(s.getCustomName().getString()), "Name übernommen, als er zurück war");
             // endgültig gefallen (z. B. entfernt): gestrichen
             b.discard();
             h.assertTrue(de.masbw.soldier.Personal.menu(p).size() == 1, "der andere gestrichen");

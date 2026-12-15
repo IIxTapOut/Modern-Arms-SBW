@@ -349,7 +349,10 @@ public class MilitaryMapScreen extends Screen {
         int st = Math.round(m.yaw());
         if (st == 3) {
             int s = p.length > 4 ? Integer.parseInt(p[4]) : 0;
-            tip.add(Component.translatable("map.masbw.district.einsatz", (s + 59) / 60).withStyle(net.minecraft.ChatFormatting.AQUA));
+            boolean back = p.length > 5 && "1".equals(p[5]);
+            tip.add(Component.translatable(back ? "map.masbw.district.einsatz_back" : "map.masbw.district.einsatz", (s + 59) / 60)
+                    .withStyle(net.minecraft.ChatFormatting.AQUA));
+            if (!back) tip.add(Component.translatable("map.masbw.district.recall").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             return tip;
         }
         if (st == 2) tip.add(Component.translatable("map.masbw.district.cleared", p.length > 3 ? p[3] : "?").withStyle(net.minecraft.ChatFormatting.GREEN));

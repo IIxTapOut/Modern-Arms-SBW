@@ -49,8 +49,11 @@ public final class Einsatz extends SavedData {
     static final class Mission {
         UUID owner;
         int cx, cz;
-        long cleared, back;
-        boolean done;
+        long start, march, cleared, back;
+        double rate;
+        /** Zurückgerufen: kein Viertel gesäubert, nur die Abschüsse bis dahin ({@link #kills}). */
+        boolean done, recalled;
+        int kills = -1;
         final List<CompoundTag> soldiers = new ArrayList<>();
 
         CompoundTag save() {
@@ -61,6 +64,11 @@ public final class Einsatz extends SavedData {
             t.putLong("Cleared", cleared);
             t.putLong("Back", back);
             t.putBoolean("Done", done);
+            t.putLong("Start", start);
+            t.putLong("March", march);
+            t.putDouble("Rate", rate);
+            t.putBoolean("Recalled", recalled);
+            t.putInt("Kills", kills);
             ListTag l = new ListTag();
             l.addAll(soldiers);
             t.put("Soldiers", l);
@@ -75,6 +83,11 @@ public final class Einsatz extends SavedData {
             m.cleared = t.getLong("Cleared");
             m.back = t.getLong("Back");
             m.done = t.getBoolean("Done");
+            m.start = t.getLong("Start");
+            m.march = t.getLong("March");
+            m.rate = t.getDouble("Rate");
+            m.recalled = t.getBoolean("Recalled");
+            m.kills = t.contains("Kills") ? t.getInt("Kills") : -1;
             for (Tag x : t.getList("Soldiers", Tag.TAG_COMPOUND)) m.soldiers.add((CompoundTag) x);
             return m;
         }
@@ -134,8 +147,8 @@ public final class Einsatz extends SavedData {
         if (!Config.DISTRICTS.get() || sl.dimension() != Level.OVERWORLD) return "message.masbw.einsatz.off";
         int cx = Viertel.cellX(x), cz = Viertel.cellZ(z);
         if (!Viertel.city(sl, cx, cz)) return "message.masbw.einsatz.no_city";
+        if (secondsLeft(sl, p.getUUID(), cx, cz) >= 0) return recall(p, cx, cz);
         if (Viertel.state(sl, x, z) == Viertel.State.CLEARED) return "message.masbw.einsatz.cleared";
-        if (secondsLeft(sl, p.getUUID(), cx, cz) >= 0) return "message.masbw.einsatz.already";
         List<SoldierEntity> trupp = SoldierEntity.trupp(p).stream().filter(s -> !s.onPost() && s.regular()).toList();
         if (trupp.isEmpty()) return "message.masbw.einsatz.no_trupp";
         Vec3 target = new Vec3(cx * Viertel.SIZE + Viertel.SIZE / 2.0, 0, cz * Viertel.SIZE + Viertel.SIZE / 2.0);
@@ -149,6 +162,9 @@ public final class Einsatz extends SavedData {
         m.cx = cx;
         m.cz = cz;
         long now = sl.getGameTime();
+        m.start = now;
+        m.march = Math.round(march * 20);
+        m.rate = rate;
         m.cleared = now + Math.round((march + fight) * 20);
         m.back = m.cleared + Math.round(march * 20);
         Einsatz e = get(sl);
@@ -164,9 +180,38 @@ public final class Einsatz extends SavedData {
             s.discard();
         }
         e.setDirty();
-        p.sendSystemMessage(Component.translatable("message.masbw.einsatz.start", m.soldiers.size(), Viertel.name(cx, cz),
+        p.sendSystemMessage(Component.translatable("message.masbw.einsatz.start", m.soldiers.size(), Viertel.name(sl, cx, cz),
                 (m.back - now + 1199) / 1200));
         return null;
+    }
+
+    /**
+     * Zurückrufen: Der Trupp kehrt um (so lange zurück, wie er schon unterwegs ist, höchstens den ganzen Marsch). Das
+     * Viertel bleibt, wie es ist; die Abschüsse bis dahin zählen als Erfahrung. Gibt den Grund zurück, warum nicht, oder
+     * eine Bestätigung (beides als Übersetzungsschlüssel für die Meldung über der Leiste).
+     */
+    public static String recall(ServerPlayer p, int cx, int cz) {
+        ServerLevel sl = p.serverLevel();
+        long now = sl.getGameTime();
+        for (Mission m : get(sl).missions) {
+            if (!m.owner.equals(p.getUUID()) || m.cx != cx || m.cz != cz) continue;
+            if (m.done || m.recalled) return "message.masbw.einsatz.on_way_back";
+            long elapsed = now - m.start;
+            m.recalled = true;
+            m.kills = (int) Math.min(Config.DISTRICT_KILLS.get() - 1, Math.max(0, (elapsed - m.march) / 20.0 * m.rate));
+            m.cleared = Long.MAX_VALUE;
+            m.back = now + Math.min(elapsed, m.march);
+            get(sl).setDirty();
+            p.sendSystemMessage(Component.translatable("message.masbw.einsatz.recalled", Viertel.name(sl, cx, cz), (m.back - now + 1199) / 1200));
+            return "message.masbw.einsatz.recall_ok";
+        }
+        return "message.masbw.einsatz.already";
+    }
+
+    /** Wird der Trupp in diesem Viertel gerade zurückgerufen (oder ist schon auf dem Rückweg)? */
+    public static boolean returning(ServerLevel sl, UUID owner, int cx, int cz) {
+        for (Mission m : get(sl).missions) if (m.owner.equals(owner) && m.cx == cx && m.cz == cz) return m.done || m.recalled;
+        return false;
     }
 
     @SubscribeEvent
@@ -184,12 +229,12 @@ public final class Einsatz extends SavedData {
         for (var it = e.missions.iterator(); it.hasNext(); ) {
             Mission m = it.next();
             ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(m.owner);
-            if (!m.done && now >= m.cleared) {
+            if (!m.done && !m.recalled && now >= m.cleared) {
                 m.done = true;
                 Viertel.clear(sl, m.cx, m.cz);
                 e.setDirty();
                 if (owner != null) owner.sendSystemMessage(Component.translatable("message.masbw.einsatz.cleared_done",
-                        Viertel.name(m.cx, m.cz), Config.DISTRICT_DAYS.get()));
+                        Viertel.name(sl, m.cx, m.cz), Config.DISTRICT_DAYS.get()));
             }
             if (now < m.back) continue;
             Vec3 at = home(sl, m, owner);
@@ -214,7 +259,9 @@ public final class Einsatz extends SavedData {
 
     /** Alle zurück in die Welt: Erfahrung verteilen, wer Pech hat, ins Lazarett. */
     static boolean comeBack(ServerLevel sl, Mission m, Vec3 at, @Nullable ServerPlayer owner) {
-        int n = m.soldiers.size(), kills = Config.DISTRICT_KILLS.get(), wounded = 0;
+        int n = m.soldiers.size(), kills = m.recalled ? Math.max(0, m.kills) : Config.DISTRICT_KILLS.get(), wounded = 0;
+        // wer kaum gekämpft hat, wird kaum verwundet
+        double fought = (double) kills / Config.DISTRICT_KILLS.get();
         RandomSource r = sl.getRandom();
         for (int i = 0; i < n; i++) {
             CompoundTag nbt = m.soldiers.get(i);
@@ -230,12 +277,12 @@ public final class Einsatz extends SavedData {
             int share = kills / n + (i < kills % n ? 1 : 0);
             for (int k = 0; k < share; k++) s.addKill();
             s.gainXp(share);
-            double chance = Math.max(0.03, WOUND_CHANCE - 0.03 * s.rank() - 0.01 * armor(s));
+            double chance = Math.max(0.03, WOUND_CHANCE - 0.03 * s.rank() - 0.01 * armor(s)) * fought;
             if (r.nextDouble() < chance && Lazarett.admit(s)) wounded++;
             else s.report();
         }
-        if (owner != null) owner.sendSystemMessage(Component.translatable(wounded > 0 ? "message.masbw.einsatz.back_wounded"
-                : "message.masbw.einsatz.back", n, Viertel.name(m.cx, m.cz), kills, wounded));
+        if (owner != null) owner.sendSystemMessage(Component.translatable(m.recalled ? "message.masbw.einsatz.back_recalled"
+                : wounded > 0 ? "message.masbw.einsatz.back_wounded" : "message.masbw.einsatz.back", n, Viertel.name(sl, m.cx, m.cz), kills, wounded));
         return true;
     }
 
