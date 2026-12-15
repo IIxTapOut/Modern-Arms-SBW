@@ -127,6 +127,9 @@ public class CombatGameTests {
         float[] hp = {m.getHealth()};
         String[] who = {"-"};
         long[] lastTick = {System.nanoTime()};
+        // Auswertung für die Fehlermeldung: Ticks ohne Sicht, beim Nachladen, nicht schussbereit, geduckt; Abstand
+        int[] diag = new int[5];
+        double[] dist = {0, 0};
         h.onEachTick(() -> {
             // in Echtzeit: Der Testserver tickt viel schneller als 20 je Sekunde, TaCZ rechnet Zieh- und Schusspausen
             // aber in echten Millisekunden; sonst schießen die Waffen je Tick zehnmal seltener als im Spiel
@@ -146,6 +149,13 @@ public class CombatGameTests {
                 m.setTarget(s);
                 last[0] = ammo(s);
             }
+            diag[0]++;
+            if (!s.getSensing().hasLineOfSight(m)) diag[1]++;
+            if (de.masbw.combat.TaczGuns.reloading(s)) diag[2]++;
+            if (!de.masbw.combat.TaczGuns.ready(s)) diag[3]++;
+            if (s.getPose() == net.minecraft.world.entity.Pose.CROUCHING) diag[4]++;
+            dist[0] += s.distanceTo(m);
+            dist[1] = s.distanceTo(m);
             int a = ammo(s);
             if (a < last[0]) shots[0] += last[0] - a;
             last[0] = a;
@@ -155,7 +165,11 @@ public class CombatGameTests {
         });
         h.succeedWhen(() -> h.assertTrue(!m.isAlive(), "der Söldner fällt (Soldat " + s.getHealth() + " / Söldner " + m.getHealth()
                 + ", Söldner " + m.role() + " mit " + de.masbw.combat.TaczGuns.type(m.getMainHandItem()) + ", Soldat " + shots[0]
-                + " Schuss, " + hits[0] + " Treffer, zuletzt getroffen: " + who[0] + ")"));
+                + " Schuss, " + hits[0] + " Treffer, zuletzt getroffen: " + who[0] + "; von " + diag[0] + " Ticks ohne Sicht "
+                + diag[1] + ", Nachladen " + diag[2] + ", nicht bereit " + diag[3] + ", geduckt " + diag[4] + ", Abstand Mittel "
+                + String.format(java.util.Locale.ROOT, "%.1f", dist[0] / Math.max(1, diag[0])) + " zuletzt "
+                + String.format(java.util.Locale.ROOT, "%.1f", dist[1]) + ", Soldat bei " + h.relativePos(s.blockPosition())
+                + ", Söldner bei " + h.relativePos(m.blockPosition()) + ")"));
     }
 
     /** Kein Beschuss der eigenen Leute: steht ein Kamerad in der Schusslinie, tritt der Schütze zur Seite und trifft dann. */

@@ -149,7 +149,8 @@ public class TruppGameTests {
                 double maxBack = 0;
                 for (SoldierEntity s : all) {
                     double back = p.getZ() - s.getZ();
-                    h.assertTrue(back > 1, "hinter dem Kommandeur: " + back);
+                    // die Plätze liegen 2,5 Blöcke hinter ihm, am Platz heißt bis 2,5 daneben: also nur „nicht neben ihm“
+                    h.assertTrue(back > 0.5, "hinter dem Kommandeur: " + back);
                     maxBack = Math.max(maxBack, back);
                 }
                 h.assertTrue(maxBack > 4, "Rückendeckung weiter hinten: " + maxBack);
@@ -160,6 +161,107 @@ public class TruppGameTests {
             }
             h.succeed();
         });
+    }
+
+    /**
+     * Stahltüren und Festhängen: Ein Soldat in einer Hütte mit Stahltür findet den Weg zu seinem Kommandeur draußen (acht
+     * Blöcke weg, also ohne Teleport), macht die Tür selbst auf und hinter sich wieder zu. Ein zweiter, ganz
+     * eingemauert und 20 Blöcke weg, holt nach drei Sekunden per Teleport auf.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 400, batch = "trupp_doors")
+    public static void soldiersUseSteelDoors(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        Vec3 c = CombatGameTests.at(h, 4, 2).add(-2400, 0, 3000);
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sl.getChunk(((int) c.x >> 4) + x, ((int) c.z >> 4) + z);
+        int gy = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(c.x), (int) Math.floor(c.z));
+        BlockPos o = new BlockPos((int) Math.floor(c.x), gy, (int) Math.floor(c.z));
+        int cx = o.getX() >> 4, cz = o.getZ() >> 4;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sl.setChunkForced(cx + x, cz + z, true);
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        // freie Fläche, ein fester Boden
+        for (int x = -6; x <= 6; x++)
+            for (int z = -8; z <= 14; z++) {
+                sl.setBlock(o.offset(x, -1, z), stone, 2);
+                for (int y = 0; y <= 4; y++) sl.setBlock(o.offset(x, y, z), air, 2);
+            }
+        // Hütte: innen 3 x 3, Wände und Dach aus Stein, Stahltür in der Südwand (z = +2)
+        for (int x = -2; x <= 2; x++)
+            for (int z = -2; z <= 2; z++)
+                for (int y = 0; y <= 3; y++)
+                    if (Math.abs(x) == 2 || Math.abs(z) == 2 || y == 3) sl.setBlock(o.offset(x, y, z), stone, 2);
+        var door = net.minecraft.world.level.block.Blocks.IRON_DOOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.NORTH);
+        BlockPos dp = o.offset(0, 0, 2);
+        sl.setBlock(dp, door.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), 2);
+        sl.setBlock(dp.above(), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+        // die Zelle des zweiten: rundum zu, 20 Blöcke vom Kommandeur
+        BlockPos cell = o.offset(0, 0, -6);
+        for (int x = -1; x <= 1; x++)
+            for (int z = -1; z <= 1; z++)
+                for (int y = 0; y <= 2; y++)
+                    if (x != 0 || z != 0 || y == 2) sl.setBlock(cell.offset(x, y, z), stone, 2);
+        ServerPlayer p = player(h, Vec3.atBottomCenterOf(o.offset(0, 0, 10)));
+        SoldierEntity in = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, Vec3.atBottomCenterOf(o), p.getUUID());
+        SoldierEntity walled = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, Vec3.atBottomCenterOf(cell), p.getUUID());
+        boolean[] opened = {false};
+        h.onEachTick(() -> {
+            noExtraZombies(sl, p.position());
+            var st = sl.getBlockState(dp);
+            if (st.getBlock() instanceof net.minecraft.world.level.block.DoorBlock && st.getValue(net.minecraft.world.level.block.DoorBlock.OPEN))
+                opened[0] = true;
+        });
+        h.runAtTickTime(380, () -> {
+            try {
+                h.assertTrue(opened[0], "die Stahltür ging auf");
+                h.assertTrue(in.getZ() > dp.getZ() + 1, "aus der Hütte heraus: bei " + in.position() + ", Tür bei " + dp);
+                h.assertTrue(in.position().distanceTo(p.position()) < 8, "beim Kommandeur: " + in.position().distanceTo(p.position()));
+                h.assertTrue(!sl.getBlockState(dp).getValue(net.minecraft.world.level.block.DoorBlock.OPEN), "die Tür ist wieder zu");
+                h.assertTrue(walled.position().distanceTo(p.position()) < 6, "der Eingemauerte holt auf: " + walled.position().distanceTo(p.position()));
+            } finally {
+                in.discard();
+                walled.discard();
+                gone(p);
+                for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sl.setChunkForced(cx + x, cz + z, false);
+            }
+            h.succeed();
+        });
+    }
+
+    /**
+     * Abschussliste: Abschüsse von Söldnern und von Soldaten auf Posten erscheinen nicht; die eines eigenen Soldaten
+     * ohne Posten sieht, wer höchstens 64 Blöcke weg ist.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 20, batch = "trupp_killfeed")
+    public static void killFeedShowsOnlyOwnSoldiers(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        Vec3 c = CombatGameTests.at(h, 4, 2);
+        ServerPlayer p = player(h, c);
+        SoldierEntity near = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, c.add(0, 0, 3), p.getUUID());
+        SoldierEntity far = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, c.add(0, 0, 3), p.getUUID());
+        SoldierEntity guard = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, c.add(2, 0, 3), p.getUUID());
+        var merc = ModRegistry.MERCENARY.get().create(sl);
+        merc.moveTo(c.x, c.y, c.z + 5);
+        sl.addFreshEntity(merc);
+        Zombie victim = standingHusk(h);
+        try {
+            far.moveTo(c.x + 100, c.y, c.z);
+            guard.orderGuard("test", guard.position());
+            var src = sl.damageSources().generic();
+            h.assertTrue(de.masbw.combat.KillFeed.recipients(near).contains(p), "eigener Soldat in der Nähe: erscheint");
+            h.assertTrue(de.masbw.combat.KillFeed.recipients(far).isEmpty(), "100 Blöcke weg: nicht");
+            h.assertTrue(de.masbw.combat.KillFeed.recipients(guard).isEmpty(), "auf Posten: nicht");
+            h.assertTrue(net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
+                    new com.atsuishio.superbwarfare.api.event.PreKillEvent.SendKillMessage(merc, src, victim)), "Söldner: unterdrückt");
+        } finally {
+            near.discard();
+            far.discard();
+            guard.discard();
+            merc.discard();
+            victim.discard();
+            gone(p);
+        }
+        h.succeed();
     }
 
     private static Zombie standingHusk(GameTestHelper h) {

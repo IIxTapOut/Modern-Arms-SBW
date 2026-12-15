@@ -47,6 +47,8 @@ legacyForge {
             logLevel = org.slf4j.event.Level.INFO
             // -Pspeicher=4G: mehr Arbeitsspeicher für das Spiel (große Karten, Lost Cities)
             if (project.hasProperty('speicher')) jvmArgument "-Xmx${project.speicher}"
+            // -Pnur=supply_nest,trupp (runGameTestServer): nur Testgruppen, deren Name so beginnt (devtest/Nur.java)
+            if (project.hasProperty('nur')) systemProperty 'masbw.nur', project.nur
             // -Pbilder (runClient): Bildschirmfotos der Lagetisch-Menüs aus run-gametest/menu.dat (Test menuSnapshot)
             if (project.hasProperty('bilder')) systemProperty 'masbw.bilder', project.file('run-gametest/menu.dat').absolutePath
             // -Pfahrzeugbilder=vvp:bradley,vvp:t72b3m (runClient): Fotos von Fahrzeugen in einer flachen Welt

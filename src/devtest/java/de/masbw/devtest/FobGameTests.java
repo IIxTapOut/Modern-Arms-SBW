@@ -2,6 +2,7 @@ package de.masbw.devtest;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import de.masbw.MaSbw;
+import de.masbw.fob.FobManager;
 import de.masbw.fob.FobPiece;
 import de.masbw.fob.FobPlan;
 import de.masbw.fob.FobServices;
@@ -359,13 +360,67 @@ public class FobGameTests {
         h.succeed();
     }
 
+    /**
+     * Zaun flicken und Nachbesserung, an einer Basis weit abseits (alles in einem Tick, danach wieder ausgetragen):
+     * Fehlen nach dem Gründen zwölf Stücke Maschendraht, setzt der nächste fertige Bau sie wieder. Eine alte Basis
+     * (ohne Nachbesserung 1) bekommt das Schild des Gefechtsstands über die Tür, die T-Wände davor verschwinden.
+     */
+    @GameTest(template = "range", timeoutTicks = 200, batch = "fob_fix")
+    public static void fenceAndSignsAreMended(GameTestHelper h) {
+        var sl = h.getLevel();
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0)).offset(-5200, 0, 4400);
+        var forced = SiloGameTests.forceChunks(h, Vec3.atCenterOf(home.offset(95, 0, 40)), 7);
+        h.startSequence().thenIdle(5).thenExecute(() -> {
+            BlockPos at = new BlockPos(home.getX(), sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    home.getX(), home.getZ()), home.getZ());
+            Object[] old = FobManager.pretendBase(sl, at, at.getY() - 1);
+            var stagesBefore = new ArrayList<>(FobManager.testStages(sl));
+            for (String st : stagesBefore) FobManager.pretendStage(sl, st, false);
+            try {
+                FobManager.buildNowComplete(sl, "found");
+                FobManager.pretendStage(sl, "found", true);
+                h.assertTrue(FobManager.fenceGaps(sl) == 0, "nach dem Gründen ganz: " + FobManager.fenceGaps(sl));
+                // zwölf Stücke Maschendraht weg
+                FobPiece per = FobPiece.get(sl.getServer(), "core_perimeter");
+                int cut = 0;
+                for (int i = 0; i < per.blocks.length && cut < 12; i += 4)
+                    if (per.palette[per.blocks[i + 3]].getBlock() instanceof de.masbw.fob.ChainLinkFenceBlock && per.blocks[i + 1] == 0) {
+                        sl.setBlock(FobManager.world(sl, per.blocks[i], per.blocks[i + 1], per.blocks[i + 2]),
+                                net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                        cut++;
+                    }
+                h.assertTrue(FobManager.fenceGaps(sl) == 12, "Lücken: " + FobManager.fenceGaps(sl));
+                FobManager.buildNowComplete(sl, "defense_cram_1");
+                h.assertTrue(FobManager.fenceGaps(sl) == 0, "nach dem nächsten Bau geflickt: " + FobManager.fenceGaps(sl));
+                // alte Basis: T-Wand vor der Tür, ohne Nachbesserung
+                BlockPos tw = FobManager.world(sl, 104, 1, 50), sign = FobManager.world(sl, 105, 2, 50);
+                FobManager.pretendStage(sl, "fix_1", false);
+                sl.setBlock(tw, de.masbw.registry.ModBlocks.T_WALL.get().defaultBlockState(), 2);
+                sl.setBlock(sign, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                FobManager.testApplyFixes(sl);
+                h.assertTrue(FobManager.testStages(sl).contains("fix_1"), "Nachbesserung eingetragen");
+                h.assertTrue(sl.getBlockState(tw).isAir(), "T-Wand weg: " + sl.getBlockState(tw));
+                h.assertTrue(sl.getBlockState(sign).getBlock() instanceof net.minecraft.world.level.block.WallSignBlock,
+                        "Schild über der Tür: " + sl.getBlockState(sign));
+                h.assertTrue(sl.getBlockState(sign.below(2)).getBlock() instanceof net.minecraft.world.level.block.DoorBlock
+                        || sl.getBlockState(sign.offset(1, -2, 0)).getBlock() instanceof net.minecraft.world.level.block.DoorBlock,
+                        "darunter die Tür");
+            } finally {
+                for (String st : new ArrayList<>(FobManager.testStages(sl))) FobManager.pretendStage(sl, st, false);
+                for (String st : stagesBefore) FobManager.pretendStage(sl, st, true);
+                FobManager.restoreBase(sl, old);
+                SiloGameTests.unforce(h, forced);
+            }
+        }).thenSucceed();
+    }
+
     private static long key(int x, int y, int z) {
         return ((long) x << 40) ^ ((long) (y & 0xff) << 32) ^ (z & 0xffffffffL);
     }
 
     /**
      * Jedes Flugzeug hat seinen Platz: Was in einen Hangar passt, rollt in einen Hangar (ohne an etwas darin zu stoßen),
-     * die großen (C-130, AC-130, B-2, B-52) auf eine große Abstellfläche; keins kommt nur verladen (gerechnet wie beim
+     * die großen (C-130, AC-130, B-2) auf eine große Abstellfläche; keins kommt nur verladen (gerechnet wie beim
      * Bauen am Terminal, mit den Blöcken des Flugfeld-Stücks).
      */
     @GameTest(template = "range", timeoutTicks = 20, batch = "fob_plan")

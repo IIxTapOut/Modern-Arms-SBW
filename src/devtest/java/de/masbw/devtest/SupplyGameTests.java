@@ -96,6 +96,14 @@ public class SupplyGameTests {
     public static void antiTankPostHitsAnEnemyVehicle(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
         de.masbw.fob.FobDefense.reset();
+        // die Schusslinie freiräumen: Die Teststrecke ist auf Schusshöhe leer (Vorlage), dahinter liegt flaches Land.
+        // Ein Block, den ein anderer Test liegen ließ (einmal Stein bei z=10), verdeckte sonst ab und zu das Ziel.
+        for (int x = 1; x <= 7; x++)
+            for (int z = 1; z <= 36; z++)
+                for (int y = z <= 12 ? 1 : -1; y <= 6; y++) {
+                    BlockPos b = h.absolutePos(new BlockPos(x, y, z));
+                    if (!sl.getBlockState(b).isAir()) sl.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
         VehicleEntity tow = (VehicleEntity) de.masbw.fob.FobDefense.Role.AT.type().create(sl);   // die Kornet der Torbunker
         Vec3 ta = CombatGameTests.at(h, 4, 0);
         tow.moveTo(ta.x, ta.y, ta.z, 0f, 0f);
@@ -246,6 +254,99 @@ public class SupplyGameTests {
                         de.masbw.fob.FobDefense.reset();
                         FobManager.pretendStage(sl, "defense_mg_1", false);
                         FobManager.restoreBase(sl, old);
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Der Schütze im MG-Nest trifft: Über die halbhohe Brüstung hinweg nimmt er einen Wüstenzombie 14 Blöcke vor dem
+     * Nest unter Feuer (in Echtzeit, TaCZ rechnet Schusspausen in Millisekunden). Früher war die Brüstung vorn zwei
+     * Sandsäcke hoch und verdeckte ihm die Sicht: kein Schaden.
+     */
+    @GameTest(template = "range", timeoutTicks = 400, batch = "supply_nest")
+    public static void mgNestGunnerHits(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0)).offset(-3000, 0, -5600);
+        var plan = de.masbw.fob.FobPlan.get(sl.getServer());
+        var df = plan.defenses.stream().filter(x -> x.id().equals("mg1")).findFirst().orElseThrow();
+        BlockPos nest = home.offset(df.pos()[0], 0, df.pos()[2]);
+        var forced = SiloGameTests.forceChunks(h, Vec3.atCenterOf(nest), 2);
+        forced.addAll(SiloGameTests.forceChunks(h, Vec3.atCenterOf(home.offset(95, 0, 0)), 1));
+        Object[][] old = {null};
+        de.masbw.entity.SoldierEntity[] crew = {null};
+        Husk[] husk = {null};
+        long[] lastTick = {0};
+        String[] start = {""};
+        Runnable cleanup = () -> {
+            if (husk[0] != null) husk[0].discard();
+            for (var d2 : plan.defenses) {
+                if (!d2.stage().equals("defense_mg_1")) continue;
+                BlockPos p2 = FobManager.world(sl, d2.pos()[0], d2.pos()[1], d2.pos()[2]);
+                sl.getEntitiesOfClass(de.masbw.entity.SoldierEntity.class, new net.minecraft.world.phys.AABB(p2).inflate(24),
+                        x -> ("base:" + d2.id()).equals(x.guardPost())).forEach(de.masbw.entity.SoldierEntity::discard);
+            }
+            de.masbw.fob.FobDefense.reset();
+            FobManager.pretendStage(sl, "defense_mg_1", false);
+            if (old[0] != null) FobManager.restoreBase(sl, old[0]);
+            SiloGameTests.unforce(h, forced);
+        };
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(sl.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(nest)), "Land geladen"))
+                .thenExecute(() -> {
+                    try {
+                        BlockPos at = new BlockPos(home.getX(), sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                home.getX(), home.getZ()), home.getZ());
+                        old[0] = FobManager.pretendBase(sl, at, at.getY() - 1);
+                        FobManager.pretendStage(sl, "defense_mg_1", false);
+                        de.masbw.fob.FobDefense.reset();
+                        FobManager.buildNowComplete(sl, "defense_mg_1");
+                        h.assertTrue(de.masbw.fob.FobDefense.place(sl, true) >= 1, "aufgestellt");
+                        BlockPos post = FobManager.world(sl, df.pos()[0], df.pos()[1], df.pos()[2]);
+                        crew[0] = de.masbw.fob.FobDefense.crew(sl, post, "base:" + df.id());
+                        h.assertTrue(crew[0] != null, "das Nest ist besetzt");
+                        start[0] = "Post " + post + ", Schütze anfangs " + crew[0].position() + ", Halteplatz " + crew[0].holdPosition()
+                                + ", Stufen " + FobManager.testStages(sl);
+                        // der Zombie vor dem Nest (nach außen ist -z), zäh und ohne KI
+                        Husk z = EntityType.HUSK.create(sl);
+                        BlockPos zp = post.offset(0, 0, -14);
+                        zp = new BlockPos(zp.getX(), sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                zp.getX(), zp.getZ()), zp.getZ());
+                        z.moveTo(zp.getX() + 0.5, zp.getY(), zp.getZ() + 0.5, 0f, 0f);
+                        z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                        z.setHealth(1000);
+                        z.setNoAi(true);
+                        z.setPersistenceRequired();
+                        sl.addFreshEntity(z);
+                        // erst jetzt hinstellen: wer in der Basis (das Vorfeld zählt dazu) erscheint, wird nach draußen
+                        // gesetzt (ZombieSpawns.joined); im Spiel laufen sie von dort heran
+                        z.moveTo(zp.getX() + 0.5, zp.getY(), zp.getZ() + 0.5, 0f, 0f);
+                        husk[0] = z;
+                        crew[0].setTarget(z);
+                    } catch (RuntimeException e) {
+                        cleanup.run();
+                        throw e;
+                    }
+                    lastTick[0] = System.nanoTime();
+                })
+                .thenExecuteFor(240, () -> {
+                    long wait = 50_000_000L - (System.nanoTime() - lastTick[0]);
+                    if (wait > 0) try {
+                        Thread.sleep(wait / 1_000_000L, (int) (wait % 1_000_000L));
+                    } catch (InterruptedException ignored) {
+                        Thread.currentThread().interrupt();
+                    }
+                    lastTick[0] = System.nanoTime();
+                    if (crew[0] != null && crew[0].getTarget() == null && husk[0] != null) crew[0].setTarget(husk[0]);
+                })
+                .thenExecute(() -> {
+                    try {
+                        float hp = husk[0].getHealth();
+                        h.assertTrue(hp < 1000, "der Schütze trifft: Zombie hat " + hp + "/1000, Schütze bei "
+                                + crew[0].position() + ", Zombie bei " + husk[0].position() + ", sieht ihn: "
+                                + crew[0].getSensing().hasLineOfSight(husk[0]) + "; " + start[0]);
+                    } finally {
+                        cleanup.run();
                     }
                 })
                 .thenSucceed();
