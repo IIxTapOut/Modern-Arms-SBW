@@ -51,7 +51,7 @@ public record RecruitPayload(BlockPos pos, int role) implements CustomPacketPayl
         if (!state.is(ModRegistry.BARRACKS.get()) || sp.position().distanceToSqr(Vec3.atCenterOf(pos)) > BarracksBlock.REACH * BarracksBlock.REACH)
             return null;
         int limit = Config.SOLDIER_LIMIT.get();
-        if (SoldierEntity.squad(sp).size() + Lazarett.count(sp.serverLevel(), sp.getUUID()) >= limit) {
+        if (Personal.count(sp) >= limit) {
             sp.displayClientMessage(Component.translatable("message.masbw.soldier.limit", limit), true);
             return null;
         }

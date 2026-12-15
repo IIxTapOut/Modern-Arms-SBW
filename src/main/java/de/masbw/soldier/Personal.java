@@ -81,6 +81,21 @@ public final class Personal extends SavedData {
         p.setDirty();
     }
 
+    /**
+     * Wie viele feste Soldaten dieser Kommandeur hat: die geladenen, die im Lazarett und im Einsatz, und die aus der Akte,
+     * die gerade in nicht geladenem Land stehen (die zählen sonst nicht und man könnte über das Limit anwerben).
+     */
+    public static int count(ServerPlayer owner) {
+        ServerLevel sl = owner.serverLevel();
+        java.util.Set<UUID> ids = new java.util.HashSet<>();
+        for (SoldierEntity s : SoldierEntity.squad(owner)) ids.add(s.getUUID());
+        for (CompoundTag c : get(sl).entries.values()) if (c.getUUID("Owner").equals(owner.getUUID())) ids.add(c.getUUID("Id"));
+        int extra = 0;
+        for (Lazarett.Patient pt : Lazarett.get(sl).patients)
+            if (pt.owner.equals(owner.getUUID()) && !(pt.entity.hasUUID("UUID") && ids.contains(pt.entity.getUUID("UUID")))) extra++;
+        return ids.size() + extra;
+    }
+
     /** Endgültig gefallen oder entlassen: aus der Akte. */
     public static void strike(ServerLevel sl, UUID id) {
         Personal p = get(sl);

@@ -207,6 +207,7 @@ public class LazarettGameTests {
             var row = de.masbw.soldier.Personal.menu(p).stream().map(t -> (net.minecraft.nbt.CompoundTag) t)
                     .filter(t -> t.getUUID("Id").equals(s.getUUID())).findFirst().orElse(null);
             h.assertTrue(row != null && row.getInt("Order") == de.masbw.soldier.Personal.LAZARETT && row.getInt("Left") > 0, "im Lazarett mit Restzeit: " + row);
+            h.assertTrue(de.masbw.soldier.Personal.count(p) == 2, "fürs Limit zählen beide, einer im Lazarett: " + de.masbw.soldier.Personal.count(p));
             // endgültig gefallen (z. B. entfernt): gestrichen
             b.discard();
             h.assertTrue(de.masbw.soldier.Personal.menu(p).size() == 1, "der andere gestrichen");
