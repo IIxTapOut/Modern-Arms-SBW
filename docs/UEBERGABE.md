@@ -12,8 +12,8 @@ Erst `CLAUDE.md` lesen (Regeln), dann diese Datei. Erledigtes hier abhaken (Häk
     8 GB Arbeitsspeicher. Ein zweiter Lauf daneben lässt Tests zufällig scheitern oder wird vom Kernel beendet.
   * Große Läufe (Lost Cities, `-PmitEndzeit`): mit `-Pspeicher=3G`, mehr wird abgeschossen.
   * `soldierbeatsmercenary` ist seit B9 stabil. `baseSitsWhereYouStand` war am 14.12. zweimal rot („Basis auf Höhe 63,
-    Boden -61“), sonst grün: noch nicht untersucht (vielleicht derselbe Mechanismus wie bei `mgPostsAreManned`: ein
-    Test, der eine Basis vortäuscht und vor dem Aufräumen abbricht).
+    Boden -61“), sonst grün. Geklärt (15.12.): Das war vor fddfc69, als der Test noch auf Dorfwasser stieß; seitdem
+    sucht er eine trockene Stelle.
 * **Bildschirmfotos der Lagetisch-Menüs** (neu): erst `./gradlew runGameTestServer` (der Test `menuSnapshot` schreibt die
   echten Menüdaten nach `run-gametest/menu.dat`), dann
   `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pbilder -Pspeicher=3G`. Der Client öffnet
@@ -317,7 +317,7 @@ Block B und C sind fertig, Block A laut Besitzer auch. Letzter Testlauf: 69/69 g
   (`VehicleWorkshop.menuTag`), `-Pbilder` fotografiert sie. Fahrzeughalle Stufe 2 hat 50 Fahrzeuge, Hangar 25.
 * (alt) **A4**: Durch AshVehicle ist die Liste der Fahrzeughalle bzw. der Flugfeld-Terminals deutlich
   länger geworden (Hangar-Terminal ~27 Flugzeuge). Mit `-Pbilder` fotografieren, bei Bedarf Kategorien oder Blättern.
-* [ ] **Ungetestet**: `Update.bat` unter Windows (nur die Online-Prüfung des Manifests lief: 45 Dateien, 0 Fehler);
+* [ ] **Ungetestet** (braucht den Besitzer): `Update.bat` unter Windows (nur die Online-Prüfung des Manifests lief: 45 Dateien, 0 Fehler);
   Kampf gegen echte Söldnerangriffe an Torbunkern und Nestern; AshVehicle mit Shadern und unter Spiel-Last.
 * Für die Welt des Besitzers (ihm schon gesagt): am Lagetisch Verteidigung und Flugfeld „Erneuern“ (ebnet Vorfeld bzw.
   Osten ein), alte MG-Plattformen abreißen, Lost-Cities-Profil `endzeit` per `serverconfig/lostcities-server.toml`.
@@ -390,3 +390,45 @@ Neu auf `main`, alles mit Test (zuletzt 82/82 grün):
   Viertel-Darstellung: unberührte nur als feines Raster, Namen mit dunklem Rand; Viertel bis 40 Zellen um den Spieler.
 * `soldierBeatsMercenary` fällt auf der 2-Kern-Maschine ab und zu aus (Soldat schießt nur ~5 Mal in 70 s); nicht durch
   die heutigen Änderungen, im nächsten Lauf grün. Wäre einen eigenen Blick wert (Deckung/Niederhalten?).
+
+## 15.12. abends (zweiter Account): Arbeit des ersten Accounts nachgebaut
+
+Die Änderungen, die der erste Account am 15.12. beschrieben hat, sind **nie auf GitHub angekommen** (seine Sitzung
+endete vor dem Push). Nach seiner Beschreibung neu gebaut, jeweils mit Test:
+
+* [x] **Ausgeblendet:** B-52, KV-2, Gepard 1A2, Hrim-2 (Sapsan) von AshVehicle (`compat/Hidden.BROKEN`). Die
+  B-52-Fläche bleibt als große Ostfläche.
+* [x] **Abschussliste** (`combat/KillFeed.java`): SBW schickt jeden Abschuss mit Waffe an alle (`PreKillEvent.SendKillMessage`,
+  abbrechbar). Abgebrochen wird alles außer Spielern; Abschüsse eigener Soldaten ohne Posten gehen neu an Spieler in
+  64 Blöcken. Test `killFeedShowsOnlyOwnSoldiers`.
+* [x] **Schilder über den Türen, T-Wände vor dem Gefechtsstand weg** (`gen_fob.py`: `door_sign`, `OLD_SIGNS`). Der
+  **Tower** hatte seine Tür im Westen, wo seit den großen Hangars die Wand von Hangar 1 steht: Tür jetzt im Osten.
+* [x] **Nachbesserung** (neu, allgemein): `plan.json` → `fixes` (Stufen `fix_1`, `fix_2`) mit Stücken
+  `fix_N_<stufe>@<stufe>`. `gen_fob.py` rechnet `fix_1` als Unterschied alte/neue Fassung (`OLD_SIGNS`), `fix_2` setzt
+  die Nester neu. `FobManager.applyFixes` legt eine fehlende Nachbesserung, sobald ein Spieler höchstens 160 Blöcke vom
+  Lager weg ist (alle 5 s geprüft, eine je Aufruf); neue Basen haben sie über `with_found`. Für spätere Änderungen an
+  stehenden Gebäuden: einfach `fix_3` nach demselben Muster.
+* [x] **Zaun flicken** (`FobManager.mendFence`, nach jedem `complete`): Maschendraht, Tore, Stacheldraht, die nach dem
+  zuletzt gebauten Stück an einer Stelle stehen sollen und fehlen, kommen wieder (nur auf Luft/Gras). Test
+  `fenceAndSignsAreMended` (zwölf Stücke herausgerissen, nach dem nächsten Bau ganz; dazu die Nachbesserung).
+  Der Test „alle Anbauten in ungünstiger Reihenfolge“ des ersten Accounts ist nicht nachgebaut.
+* [x] **Soldaten und Stahltüren** (`SoldierEntity.SoldierNavigation`/`DoorWalker`/`tickDoors`): geschlossene
+  Stahltüren gelten beim Wegeplanen als begehbar, der Soldat öffnet sie 2 Blöcke davor und schließt sie hinter sich.
+  **Aufholen:** über 12 Blöcke vom Kommandeur und 3 s kaum bewegt → Teleport (`FollowGoal.stuck`). Test
+  `soldiersUseSteelDoors` (Hütte mit Stahltür; eingemauerter Soldat holt auf).
+* [x] **MG-Nester neu:** Brüstung rundum ein Block hoch, Tarndach aus Laub auf vier Pfosten. Test `mgNestGunnerHits`
+  (Echtzeit, Wüstenzombie 14 Blöcke vor dem Nest). **Wichtig:** Der Test ist auch mit dem *alten* Nest grün. Die
+  0,0 Schaden des ersten Accounts kamen sehr wahrscheinlich daher, dass `ZombieSpawns.joined` jeden Zombie, der im
+  Bereich der Basis (Vorfeld inklusive) erscheint, nach draußen setzt: Der Testzombie stand 160 Blöcke weiter. Im Test
+  wird er deshalb erst nach dem Erscheinen hingestellt. Ob im Spiel ein Nest-Schütze wirklich nicht schießt, ist damit
+  nicht belegt; der Besitzer soll es beobachten.
+* [x] **Wackelige Tests:** `antiTankPostHitsAnEnemyVehicle` räumt die Schusslinie vorher frei; `followInFormation`
+  verlangt „hinter dem Kommandeur“ ab 0,5 statt 1 Block (die Plätze liegen 2,5 dahinter bei 2,5 Toleranz);
+  `soldierBeatsMercenary` nennt beim Scheitern Sicht, Nachladen, Bereitschaft, Ducken und Abstand (Ursache noch offen).
+* [x] **Nur einzelne Testgruppen:** `./gradlew runGameTestServer -Pnur=supply_nest,trupp` (`devtest/Nur.java`).
+
+Offen:
+
+* [ ] `soldierBeatsMercenary`: Wenn er wieder scheitert, steht in der Meldung jetzt, woran es lag.
+* [ ] Im Spiel ansehen: Schilder über den Türen, Tarndach, Soldaten durch die Kasernentür (ohne Teleport?), die
+  Nachbesserung in der bestehenden Welt des Besitzers.

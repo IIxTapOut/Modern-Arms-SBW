@@ -81,7 +81,8 @@ nicht im Terminal der Basis; was du schon hast, behältst du):
   Shader). Statt seiner gibt es wieder den heilen **M2 Bradley** von SBW;
 * von **AshVehicle 4.6**: „Zelenskyy“ (ein Spaßfahrzeug, das eine reale Person zeigt), die Atombombe, die USS Zumwalt
   (Kriegsschiff), MiG-15 und M777 (ohne Fahrzeugdaten), T-90 und UH-60 (finden ihre Fahrzeugdaten nicht: keine
-  Energie, keine Bausätze; dafür gibt es T-90M und MH-60M).
+  Energie, keine Bausätze; dafür gibt es T-90M und MH-60M);
+* auf Wunsch aussortiert: **B-52**, **KV-2**, **Flakpanzer Gepard 1A2** und **Hrim-2 (Sapsan)** von AshVehicle.
 
 **Tastenkonflikte:** Beim ersten Start macht das Addon einmal Tasten frei, die sich im Spiel stören, wenn sie noch auf
 der Werksbelegung stehen: Oculus R (Shader neu laden, R ist Nachladen), K (Shader aus, K ist bei SBW die Wärmebildkamera),
@@ -168,7 +169,12 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   5 Blöcke dahinter als Rückendeckung, weitere in einer zweiten Reihe. Die Formation dreht sich mit deiner Laufrichtung,
   nicht mit deinem Blick. Bleibst du stehen, sichern alle nach außen (vorne links, vorne rechts, hinten); im Laufen
   schaut die Rückendeckung immer wieder zurück. Drinnen und wo ein Platz nicht begehbar ist, gehen sie in Reihe, jeder
-  2 Blöcke hinter seinem Vordermann, statt sich im Flur zu stauen. Über 40 Blöcke zurück holen sie per Teleport auf.
+  2 Blöcke hinter seinem Vordermann, statt sich im Flur zu stauen. Über 40 Blöcke zurück holen sie per Teleport auf;
+  ebenso, wer über 12 Blöcke weg ist und 3 Sekunden festhängt (hinter einer Wand, einem Zaun).
+* **Türen:** Soldaten planen ihren Weg auch durch Stahltüren, machen sie selbst auf und hinter sich wieder zu (gut
+  2 Blöcke vor der Tür auf, eine Sekunde nach dem Durchgehen zu).
+* **Abschussliste** (oben rechts, von SBW): Es erscheinen nur deine eigenen Abschüsse und die deiner Soldaten, wenn du
+  höchstens 64 Blöcke von ihnen weg bist. Basisschützen, Wachen und Söldner tauchen dort nicht auf.
 * **Feuerdisziplin:** Bei *Nur erwidern* suchen sich Soldaten selbst keine Ziele weiter als 8 Blöcke, schießen aber auf
   alles, was sie, dich oder ihre Kameraden angreift, und auf das, was du triffst. Die Panzerabwehr schießt dann nur
   auf befohlene Ziele. Gut zum Schleichen, denn Schüsse locken Zombies an.
@@ -244,7 +250,13 @@ SBW-Geschütze.
   Der Kern (140 × 84) wird eingeebnet und läuft über 15 Blöcke ins Gelände aus. Auf ebenem Land bleibt der Übergang
   glatt; nur wo Hügel oder Senken angeglichen werden, ist die Böschung etwas unruhig, damit sie natürlich aussieht.
 * **Gründung:** Zaun mit Stacheldraht und HESCO-Wand, Wachtürme, Torwache mit Schranke, Straßen und Gefechtsstand mit
-  Lagetisch.
+  Lagetisch. Die Gebäudeschilder hängen über der Eingangstür.
+* **Zaun:** Nach jedem fertigen Bau setzt die Basis fehlende Stücke Maschendraht, Tore und Stacheldraht wieder, wo der
+  Plan sie vorsieht (das Einebnen eines Anbaus kann sonst eine Lücke in einen schon stehenden Zaun reißen). Was ein
+  Anbau bewusst offen lässt (seine Zufahrt), bleibt offen.
+* **Nachbesserung:** Eine Basis aus einer älteren Fassung bekommt Änderungen an stehenden Gebäuden einmal von selbst,
+  sobald du höchstens 160 Blöcke vom Lager weg bist: die Schilder über den Türen, die T-Wände vor dem Gefechtsstand
+  weg, die Tür des Towers auf der Ostseite (im Westen steht die Wand von Hangar 1 davor) und die neuen MG-Nester.
 * **Lagetisch:** Hat die Reiter Bauen, Lage, Wache und Lager. Bezahlt wird zuerst aus dem Inventar, der Rest aus dem
   Nachschublager. „Ansehen“ zeigt ein Gebäude vorher als Hologramm. „Erneuern“ baut ein stehendes Gebäude für die
   halben Kosten neu.
@@ -326,8 +338,8 @@ Minute Ruhe ersetzt.
 
 | Anlage | Was dort steht | Zahl | Reichweite | Wofür |
 |---|---|---|---|---|
-| MG-Nester | Sandsack-Nester vor dem Hauptzaun, je ein MG-Schütze; dazu 2 Feuerplattformen am hinteren Zaun | 4 + 2 | ca. 60 | Zombies, Söldner und Monster vor dem Zaun |
-| MG-Nester an den Flanken | Sandsack-Nester vor dem West- und dem Ostzaun | 4 | ca. 60 | vor Fahrzeugpark und Ostbereich |
+| MG-Nester | Nester vor dem Hauptzaun (5 × 5, halbhohe Sandsack-Brüstung, Tarndach aus Laub), je ein MG-Schütze; dazu 2 Feuerplattformen am hinteren Zaun | 4 + 2 | ca. 60 | Zombies, Söldner und Monster vor dem Zaun |
+| MG-Nester an den Flanken | dieselben Nester vor dem West- und dem Ostzaun | 4 | ca. 60 | vor Fahrzeugpark und Ostbereich |
 | Torbunker | zwei Betonbunker vor dem Haupttor, links und rechts der Straße: drinnen ein MG-Schütze hinter der Schießscharte, auf dem Dach eine **Kornet** (Vintage Vehicle Pack) | 2 + 2 | 60 / 160 | MG gegen alles vor dem Tor, Kornet: gelenkte Flugkörper gegen feindliche Fahrzeuge und große Monster |
 | Nahbereichsschutz | Stellung mit 2 SBW-HPJ-11 (30-mm-Gatling mit Radar) rechts hinter dem Haupttor | 2 | 256 | holt Mörsergranaten und Raketen herunter, trifft Hubschrauber und Fahrzeuge |
 | Flugabwehr | Stellung mit 2 HPJ-11 und Radarmast daneben | 2 | 256 | Hubschrauber und alles aus der Luft |
@@ -391,7 +403,7 @@ SBW-Montagetisch lassen sie sich weiter bauen.
 | Landeplatz lang | 15 × 22, ebenso | Mi-8 (21,8 lang, Rotor 25,9), Mi-24 (Rotor 23,5) |
 | Hangar | 24 × 32 × 9 | alle Jäger und Kampfflugzeuge: F-16, F-15, F-18, F-22 (27,7 lang), F-35, Eurofighter, Gripen, MiG-29, Su-25 (22,3 Spannweite), Su-27/33/34/57, J-20, F-117, V-22, Reaper, A-10, Ju 87 |
 | Große Abstellfläche (West, Ost) | 51 × 32, unter freiem Himmel | C-130, AC-130 (41,5 Spannweite), B-2 (50,5 Spannweite) |
-| B-52-Fläche (östlich der Startbahn) | 66 × 52 | B-52 (63,2 Spannweite, 50,1 lang) |
+| Große Ostfläche (östlich der Startbahn) | 66 × 52 | wie die große Abstellfläche (gebaut für die B-52, die inzwischen ausgeblendet ist) |
 | verladen (Container) | – | was sonst nirgends Platz findet (zurzeit nichts) |
 
 Kettenfahrzeuge (SBW-Typ Panzer) brauchen **Fahrzeughalle Stufe 2**.
@@ -419,11 +431,11 @@ brauchen das schwere Waffenmodul. Das SBW-Rezept kostet über das legendäre Mat
 4 Netherit-Schmiedevorlagen (nur in Bastionen). Das Addon fügt ein zweites Rezept hinzu: dieselbe Form, aber 6
 Hartmetallbarren statt der Netheritbarren und das epische statt des legendären Materialpakets. Das SBW-Rezept bleibt.
 
-Das **Flugfeld** baut 29 Flugzeuge: A-10 und Ju 87 von SBW, alle anderen von **AshVehicle**. Was in einen Hangar passt,
-baut das Hangar-Terminal; C-130, AC-130, B-2 und B-52 bauen die Terminals an den großen Flächen. Die Hangars sind
+Das **Flugfeld** baut 28 Flugzeuge: A-10 und Ju 87 von SBW, alle anderen von **AshVehicle**. Was in einen Hangar passt,
+baut das Hangar-Terminal; C-130, AC-130 und B-2 bauen die Terminals an den großen Flächen. Die Hangars sind
 rechteckige Schutzbauten mit flachem Dach, die Flugzeuge rollen von dort direkt auf den Rollweg. Stufe 2 des Flugfelds
-spiegelt die vier Hangars und die Westfläche auf die andere Seite der Startbahn. Weitere Panzer (M1A2 Abrams, KV-2,
-TOS-1A, Flakpanzer Gepard, M3A3 Bradley, Pantsir, Hrim-2) baut die Fahrzeughalle, die Hubschrauber (AH-64, Ka-52,
+spiegelt die vier Hangars und die Westfläche auf die andere Seite der Startbahn. Weitere Panzer (M1A2 Abrams,
+TOS-1A, M3A3 Bradley, Pantsir) baut die Fahrzeughalle, die Hubschrauber (AH-64, Ka-52,
 MH-60M, RAH-66 Comanche) die Landeplätze. Alle werden in der Basis repariert, betankt und aufmunitioniert, und alle
 Bausätze passen wie bei den anderen Fahrzeugen (geprüft im Test).
 
@@ -694,7 +706,8 @@ Alles steht auch in `config/masbw-common.toml`.
 
 `-PmitZombies` lädt bei `runClient` und `runGameTestServer` Zombie Awareness und The Hordes mit, `-PmitEndzeit`
 Lost Cities und Keerdm, `-PmitAllem` (bei `runClient`) fast alles aus dem Modrinth-Paket; `-Pspeicher=3G` gibt dem Spiel
-mehr Arbeitsspeicher.
+mehr Arbeitsspeicher. `-Pnur=supply_nest,trupp` lässt bei `runGameTestServer` nur die Testgruppen laufen,
+deren Name so beginnt (eine Gruppe in gut 20 Sekunden statt alle in vier Minuten).
 
 Alle Mods kommen über das Modrinth-Maven, Accelerated Rendering über CurseForge (Curse Maven). Die Versionen stehen in
 `gradle.properties` (Modrinth-Versions-IDs).
