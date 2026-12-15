@@ -712,7 +712,12 @@ Düsterer als Vanilla, aber nachts und im Nebel bleibt die Sicht gut, und es lä
 Ändern unter *Optionen → Grafik → Shader-Pakete → Einstellungen*.
 
 **Minikarte:** Xaero's Minimap oben in der Ecke, passend zur Weltkarte von Xaero (die das Vintage Vehicle Pack ohnehin
-braucht). **Corpse:** Beim Tod bleibt eine Leiche mit all deinen Sachen liegen, statt dass alles verstreut wird.
+braucht). Das Addon greift nicht in Xaero ein, bietet aber Wegpunkte an: Bei der Gründung der Basis, wenn ein
+Außenposten fertig ist, wenn du einen Stützpunkt oder ein Banditenlager entdeckst und wenn du einen Auftrag annimmst,
+steht im Chat **[Wegpunkt in Xaero]**. Ein Klick öffnet Xaeros eigenes Fenster „Neuer Wegpunkt“, schon ausgefüllt
+(Name, Kürzel, Farbe: Basis blau, Außenposten grün, Stützpunkt türkis, Lager rot, Auftrag gold); dort bestätigen.
+Abschaltbar auf der Seite *Basis* (`xaeroWaypoints`). Gebiete, Stadtviertel, Trupp-Einsätze und Aufklärung bleiben auf
+der Militärkarte. **Corpse:** Beim Tod bleibt eine Leiche mit all deinen Sachen liegen, statt dass alles verstreut wird.
 
 **Keine Baby-Zombies:** Das Addon macht jeden Zombie erwachsen (auch Wüstenzombies und Ertrunkene, auch die schon da
 sind); einstellbar auf der Seite *Gegner* (`babyZombies`).

@@ -465,3 +465,11 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   nicht (scheiterte je nach Last). 102/102 grün.
 * [ ] Später (Besitzer fragen): Aufträge der Mächte am Lagetisch, seltene Angriffe einer feindlichen Macht auf die
   Basis (klein, zu Fuß, abschaltbar), Ruf irgendwo im Lagetisch anzeigen (bisher nur Karte und Chat).
+
+## 15.12. spät (zweiter Account): Wegpunkte für Xaero's Minimap
+
+* [x] `compat/XaeroWaypoints`: kein Eingriff in Xaero (All Rights Reserved, keine API). Stattdessen ein Chat-Link mit
+  `/xaero_waypoint_add:Name:Kürzel:x:y:z:Farbe:false:0:Internal-overworld-waypoints` – Xaero fängt den Befehl ab und
+  öffnet sein Fenster „Neuer Wegpunkt“ (geprüft mit `-Pxaeroprobe -PmitKomfort`; ohne „/“ lehnt Minecraft den Klick ab).
+  Angeboten bei Gründung, fertigem Außenposten, entdecktem Posten, angenommenem Auftrag. Schalter `xaeroWaypoints`.
+  Bei einem Xaero-Update die Probe wiederholen.
