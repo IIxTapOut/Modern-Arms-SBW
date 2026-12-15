@@ -149,7 +149,10 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         }
     }
 
-    /** Eine geschlossene Stahltür gilt wie eine Holztür: begehbar für den, der Türen öffnen kann. */
+    /**
+     * Eine geschlossene Stahltür gilt wie eine Holztür: begehbar für den, der Türen öffnen kann. Ebenso ein geschlossenes
+     * Schiebetor der Basis (er fährt es auf, {@link #tickDoors}).
+     */
     static class DoorWalker extends net.minecraft.world.level.pathfinder.WalkNodeEvaluator {
         @Override
         protected net.minecraft.world.level.pathfinder.BlockPathTypes evaluateBlockPathType(net.minecraft.world.level.BlockGetter level,
@@ -158,6 +161,14 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                 return net.minecraft.world.level.pathfinder.BlockPathTypes.WALKABLE_DOOR;
             return super.evaluateBlockPathType(level, pos, type);
         }
+
+        /** Ein Flügel eines geschlossenen Schiebetors zählt wie eine geschlossene Holztür (hier, wo der Block bekannt ist). */
+        @Override
+        public net.minecraft.world.level.pathfinder.BlockPathTypes getBlockPathType(net.minecraft.world.level.BlockGetter level, int x, int y, int z) {
+            if (level.getBlockState(new BlockPos(x, y, z)).getBlock() instanceof de.masbw.fob.GateLeafBlock)
+                return net.minecraft.world.level.pathfinder.BlockPathTypes.DOOR_WOOD_CLOSED;
+            return super.getBlockPathType(level, x, y, z);
+        }
     }
 
     /** Türen, die er auf seinem Weg geöffnet hat (untere Hälfte, Tick des Öffnens): zu, sobald er durch ist. */
@@ -165,14 +176,47 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
 
     /** Abstand (Blöcke), ab dem er eine Tür auf seinem Weg aufmacht. */
     public static final double DOOR_REACH = 2.0;
+    /** Ein Schiebetor braucht einen Moment: Er fährt es schon aus diesem Abstand (Blöcke) auf. */
+    public static final double GATE_REACH = 5.0;
+
+    /** Schiebetore, die er aufgefahren hat: Antrieb -> {Torflügel, an dem er durchging (als long), Tick}. */
+    private final Map<BlockPos, long[]> openedGates = new HashMap<>();
+
+    /** Ein geschlossenes Schiebetor auf dem Weg: auffahren (nicht bei Alarm, dann bleibt es zu). */
+    private void gateAhead(BlockPos leaf) {
+        if (!(level() instanceof ServerLevel sl) || de.masbw.fob.FobAlarm.on(sl)) return;
+        if (position().distanceToSqr(Vec3.atBottomCenterOf(leaf)) > GATE_REACH * GATE_REACH) return;
+        BlockPos drive = de.masbw.fob.SlidingGateBlock.driveOf(sl, leaf);
+        if (drive == null || de.masbw.fob.SlidingGateBlock.isOpen(sl, drive)) return;
+        de.masbw.fob.SlidingGateBlock.setOpen(sl, drive, true);
+        openedGates.put(drive.immutable(), new long[]{leaf.asLong(), tickCount});
+    }
+
+    /** Aufgefahrene Tore wieder zu, sobald er durch ist und niemand mehr davor steht. */
+    private void closeGates() {
+        if (openedGates.isEmpty()) return;
+        openedGates.entrySet().removeIf(e -> {
+            Vec3 at = Vec3.atBottomCenterOf(BlockPos.of(e.getValue()[0]));
+            if (tickCount - e.getValue()[1] < 60) return false;
+            if (position().distanceToSqr(at) < 4 * 4) return false;
+            if (!level().getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(at)).inflate(4, 2, 4),
+                    l -> l.isAlive() && (l instanceof SoldierEntity || l instanceof Player)).isEmpty()) {
+                return position().distanceToSqr(at) > 48 * 48;   // weit weg: dann eben offen lassen
+            }
+            if (level() instanceof ServerLevel sl && !de.masbw.fob.FobAlarm.on(sl))
+                de.masbw.fob.SlidingGateBlock.setOpen(sl, e.getKey(), false);
+            return true;
+        });
+    }
 
     private void tickDoors() {
         var path = getNavigation().getPath();
         if (path != null && !path.isDone()) {
-            for (int i = path.getNextNodeIndex(); i < Math.min(path.getNodeCount(), path.getNextNodeIndex() + 2); i++) {
+            for (int i = path.getNextNodeIndex(); i < Math.min(path.getNodeCount(), path.getNextNodeIndex() + 4); i++) {
                 BlockPos n = path.getNodePos(i);
                 for (BlockPos q : new BlockPos[]{n, n.above()}) {
                     net.minecraft.world.level.block.state.BlockState st = level().getBlockState(q);
+                    if (st.getBlock() instanceof de.masbw.fob.GateLeafBlock) gateAhead(q);
                     if (!(st.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door)) continue;
                     BlockPos low = st.getValue(net.minecraft.world.level.block.DoorBlock.HALF)
                             == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER ? q.below() : q;
@@ -184,6 +228,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                 }
             }
         }
+        closeGates();
         if (openedDoors.isEmpty()) return;
         openedDoors.entrySet().removeIf(e -> {
             if (tickCount - e.getValue() < 20) return false;
@@ -193,6 +238,17 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                 door.setOpen(this, level(), st, e.getKey(), false);
             return true;
         });
+    }
+
+    /** Für die Tests: wie die Wegfindung eines Soldaten diese Stelle sieht. */
+    public static String pathTypeAt(SoldierEntity s, BlockPos pos) {
+        var nav = (SoldierNavigation) s.getNavigation();
+        var ev = (DoorWalker) nav.getNodeEvaluator();
+        var region = new net.minecraft.world.level.PathNavigationRegion(s.level(), pos.offset(-2, -2, -2), pos.offset(2, 2, 2));
+        ev.prepare(region, s);
+        String out = ev.getBlockPathType(region, pos.getX(), pos.getY(), pos.getZ(), s) + "/" + ev.getBlockPathType(region, pos.getX(), pos.getY(), pos.getZ());
+        ev.done();
+        return out;
     }
 
     /** Für die Tests: wie viele Türen er gerade offen hält. */

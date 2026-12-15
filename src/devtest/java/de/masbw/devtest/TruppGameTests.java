@@ -229,6 +229,76 @@ public class TruppGameTests {
     }
 
     /**
+     * Schiebetor: Ein Soldat in einem Pferch, dessen einziger Ausgang ein geschlossenes Schiebetor der Basis ist, fährt
+     * es auf, geht hindurch zu seinem Kommandeur (zehn Blöcke weg, also ohne Teleport) und schließt es hinter sich.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 700, batch = "trupp_gate")
+    public static void soldiersOpenSlidingGates(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        Vec3 c = CombatGameTests.at(h, 4, 2).add(-2400, 0, 3200);
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sl.getChunk(((int) c.x >> 4) + x, ((int) c.z >> 4) + z);
+        int gy = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(c.x), (int) Math.floor(c.z));
+        BlockPos o = new BlockPos((int) Math.floor(c.x), gy, (int) Math.floor(c.z));
+        int cx = o.getX() >> 4, cz = o.getZ() >> 4;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sl.setChunkForced(cx + x, cz + z, true);
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (int x = -9; x <= 9; x++)
+            for (int z = -9; z <= 14; z++) {
+                sl.setBlock(o.offset(x, -1, z), stone, 2);
+                for (int y = 0; y <= 4; y++) sl.setBlock(o.offset(x, y, z), air, 2);
+            }
+        // Pferch: x -6..6, z -6..2, drei hoch; in der Südwand (z = 2) das Tor von x = 3 (Antrieb) bis -3 (Pfosten)
+        for (int x = -6; x <= 6; x++)
+            for (int z = -6; z <= 2; z++)
+                for (int y = 0; y <= 2; y++) {
+                    boolean wall = Math.abs(x) == 6 || z == -6 || z == 2;
+                    if (wall && !(z == 2 && x > -3 && x < 3)) sl.setBlock(o.offset(x, y, z), stone, 2);
+                }
+        BlockPos drive = o.offset(3, 0, 2);
+        sl.setBlock(drive, de.masbw.registry.ModBlocks.SLIDING_GATE.get().defaultBlockState()
+                .setValue(de.masbw.fob.SlidingGateBlock.FACING, net.minecraft.core.Direction.WEST)
+                .setValue(de.masbw.fob.SlidingGateBlock.OPEN, true), 3);
+        sl.setBlock(drive.above(), de.masbw.registry.ModBlocks.GATE_HOUSING.get().defaultBlockState()
+                .setValue(de.masbw.fob.GateHousingBlock.FACING, net.minecraft.core.Direction.WEST), 3);
+        ServerPlayer[] p = {null};
+        SoldierEntity[] s = {null};
+        boolean[] opened = {false};
+        Runnable cleanup = () -> {
+            if (s[0] != null) s[0].discard();
+            if (p[0] != null) gone(p[0]);
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sl.setChunkForced(cx + x, cz + z, false);
+        };
+        h.startSequence()
+                .thenExecuteAfter(2, () -> de.masbw.fob.SlidingGateBlock.setOpen(sl, drive, false))
+                .thenWaitUntil(() -> h.assertTrue(de.masbw.fob.SlidingGateBlock.isShut(sl, drive), "das Tor ist zu"))
+                .thenExecute(() -> {
+                    p[0] = player(h, Vec3.atBottomCenterOf(o.offset(0, 0, 10)));
+                    s[0] = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, Vec3.atBottomCenterOf(o.offset(0, 0, -3)), p[0].getUUID());
+                })
+                .thenWaitUntil(() -> {
+                    noExtraZombies(sl, p[0].position());
+                    if (de.masbw.fob.SlidingGateBlock.isOpen(sl, drive)) opened[0] = true;
+                    var path = s[0].getNavigation().getPath();
+                    h.assertTrue(s[0].getZ() > drive.getZ() + 2, "durch das Tor: Soldat bei " + s[0].position() + " (Tor bei " + drive
+                            + ", offen " + de.masbw.fob.SlidingGateBlock.isOpen(sl, drive) + ", war offen " + opened[0] + ", Weg "
+                            + (path == null ? "keiner" : path.getNodeCount() + " Punkte bis " + path.getTarget() + " erreicht " + path.canReach()
+                            + ", nächster " + (path.isDone() ? "-" : path.getNextNodePos())) + "; Tor für die Wegfindung: "
+                            + SoldierEntity.pathTypeAt(s[0], o.offset(0, 0, 2)) + ", Block " + sl.getBlockState(o.offset(0, 0, 2)) + ")");
+                })
+                .thenWaitUntil(() -> h.assertTrue(!de.masbw.fob.SlidingGateBlock.isOpen(sl, drive), "das Tor geht wieder zu"))
+                .thenExecute(() -> {
+                    try {
+                        h.assertTrue(opened[0], "er hat es aufgefahren");
+                        h.assertTrue(s[0].position().distanceTo(p[0].position()) < 8, "beim Kommandeur");
+                    } finally {
+                        cleanup.run();
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /**
      * Abschussliste: Abschüsse von Söldnern und von Soldaten auf Posten erscheinen nicht; die eines eigenen Soldaten
      * ohne Posten sieht, wer höchstens 64 Blöcke weg ist.
      */
