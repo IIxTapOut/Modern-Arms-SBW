@@ -359,6 +359,24 @@ public class SupplyGameTests {
                         }
                         h.assertFalse(iron.isOutOfStock(), "nie ausverkauft");
                         h.assertTrue(q.isInvulnerableTo(sl.damageSources().generic()), "unverwundbar");
+                        // Verwerten: Schleichen + Rechtsklick mit Waffe bzw. Aufsatz
+                        var p = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Verwerter"));
+                        p.getInventory().clearContent();
+                        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+                        p.setItemInHand(hand, de.masbw.combat.TaczGuns.create("glock_17", 1f));
+                        p.setShiftKeyDown(true);
+                        q.mobInteract(p, hand);
+                        var steel = de.masbw.fob.SbwSupplies.sbw("steel_ingot");
+                        h.assertTrue(p.getInventory().countItem(steel) == de.masbw.entity.QuartermasterTrades.STEEL_PER_GUN, "Waffe gibt Stahl: " + p.getInventory().countItem(steel));
+                        h.assertTrue(com.tacz.guns.api.item.IGun.getIGunOrNull(p.getItemInHand(hand)) == null, "Waffe ist weg");
+                        p.setItemInHand(hand, com.tacz.guns.api.item.builder.AttachmentItemBuilder.create()
+                                .setId(new net.minecraft.resources.ResourceLocation("tacz", "sight_t1")).build());
+                        q.mobInteract(p, hand);
+                        h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT) == de.masbw.entity.QuartermasterTrades.IRON_PER_ATTACHMENT, "Aufsatz gibt Eisen");
+                        p.setItemInHand(hand, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT));
+                        h.assertTrue(q.mobInteract(p, hand) == net.minecraft.world.InteractionResult.PASS, "Erde verwertet er nicht");
+                        p.setShiftKeyDown(false);
+                        p.getInventory().clearContent();
                     } finally {
                         if (q != null) q.discard();
                         FobManager.pretendStage(sl, "depot_1", had);

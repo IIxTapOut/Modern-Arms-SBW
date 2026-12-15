@@ -950,5 +950,6 @@
   "message.masbw.einsatz.on_way_back": "The squad is already on its way back.",
   "message.masbw.einsatz.back_recalled": "§b%s soldiers back from district %s§r (recalled): %s zombies killed, %s wounded.",
   "map.masbw.district.einsatz_back": "Your squad is on its way back: about %s minutes left",
-  "map.masbw.district.recall": "Shift + right-click: recall your squad"
+  "map.masbw.district.recall": "Shift + right-click: recall your squad",
+  "message.masbw.quartermaster.salvaged": "Salvaged %s: %s × %s"
 }

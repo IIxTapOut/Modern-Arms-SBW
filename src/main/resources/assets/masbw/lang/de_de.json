@@ -950,5 +950,6 @@
   "message.masbw.einsatz.on_way_back": "Der Trupp ist schon auf dem Rückweg.",
   "message.masbw.einsatz.back_recalled": "§b%s Soldaten zurück aus Viertel %s§r (zurückgerufen): %s Zombies erledigt, %s verwundet.",
   "map.masbw.district.einsatz_back": "Dein Trupp ist auf dem Rückweg: noch etwa %s Minuten",
-  "map.masbw.district.recall": "Umschalt + Rechtsklick: Trupp zurückrufen"
+  "map.masbw.district.recall": "Umschalt + Rechtsklick: Trupp zurückrufen",
+  "message.masbw.quartermaster.salvaged": "%s verwertet: %s × %s"
 }

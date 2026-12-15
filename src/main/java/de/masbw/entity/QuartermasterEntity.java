@@ -127,6 +127,20 @@ public class QuartermasterEntity extends PathfinderMob implements Merchant {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!isAlive() || tradingPlayer != null) return InteractionResult.PASS;
+        // Schleichen + Rechtsklick mit einer Waffe oder einem Aufsatz: verwerten
+        ItemStack held = player.getItemInHand(hand);
+        if (player.isShiftKeyDown() && !held.isEmpty()) {
+            ItemStack got = QuartermasterTrades.salvage(held);
+            if (got.isEmpty()) return InteractionResult.PASS;
+            if (level().isClientSide) return InteractionResult.SUCCESS;
+            net.minecraft.network.chat.Component what = held.getHoverName();
+            held.shrink(1);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.masbw.quartermaster.salvaged",
+                    what, got.getCount(), got.getHoverName()), true);
+            if (!player.getInventory().add(got)) player.drop(got, false);
+            playSound(SoundEvents.ANVIL_USE, 0.6f, 1.2f);
+            return InteractionResult.CONSUME;
+        }
         if (level().isClientSide) return InteractionResult.SUCCESS;
         // das Angebot steht fest: bei jedem Gespräch frisch (so wirken auch Preisänderungen nach einem Update)
         offers = QuartermasterTrades.quartermaster();

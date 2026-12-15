@@ -145,8 +145,8 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   Beförderung (★ ab Unteroffizier), Rolle, Abschüssen, Leben, Rüstung, Auftrag (folgt dir, hält Stellung, im Trupp, auf
   Wache, im Lazarett mit Restzeit) und Ort (in der Basis oder wie weit weg). Auch wer weit draußen in nicht geladenem
   Land steht, ist drin, mit dem Stand von seiner letzten Meldung (alle 5 Sekunden). Ein Klick wählt einen aus: unten
-  umbenennen (leer lassen gibt ihm wieder „Rang Nachname“) und in den Trupp holen oder entlassen, solange er in
-  geladenem Land steht. Wer endgültig fällt, verschwindet aus der Akte.
+  umbenennen (leer lassen gibt ihm wieder „Rang Nachname“; ist er gerade weg, gilt der Name, sobald er zurück ist) und
+  in den Trupp holen oder entlassen, solange er in geladenem Land steht. Wer endgültig fällt, verschwindet aus der Akte.
 * **Rüstung geben:** Rechtsklick mit einem Helm, Brustpanzer, einer Hose oder Stiefeln auf einen deiner Soldaten zieht
   sie ihm an; was er vorher trug, bekommst du zurück. Schleichen + Rechtsklick mit leerer Hand: Er gibt dir seine ganze
   Rüstung. Neue Soldaten tragen Eisenhelm (außer Scharfschützen) und Schützen, MG-Schützen und Panzerabwehr ein
@@ -275,6 +275,10 @@ SBW-Geschütze.
   | Splitter- oder Rauchgranate | 2 |
 
   Netherit gibt es hier, damit niemand in den Nether muss.
+
+  **Verwerten:** Schleichen + Rechtsklick auf ihn mit einer Waffe oder einem Aufsatz in der Hand zerlegt das Stück:
+  Jede TaCZ-Waffe gibt **4 Stahlbarren** (je Aufsatz darauf einen mehr), jeder lose Aufsatz **3 Eisenbarren**. So wird
+  aus überzähligen Funden Baumaterial.
 
   Zum Vergleich: Die ganze Basis braucht rund 980 Eisen (gut 300 Smaragde), ein Kampfpanzer etwa 200 Eisen, je 160
   Kupfer und Redstone, 110 Glas und 45 Hartmetall.
@@ -559,7 +563,7 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
     nächsten Spieler aus gesehen, und greifen von dort an.
   * Ohne The Hordes verbrennen Zombies in der Sonne; tagsüber unter freiem Himmel kommen dann Wüstenzombies.
   * **Viertel säubern** (`districts`): Die Stadt ist in Viertel von 64 × 64 Blöcken geteilt, benannt wie Planquadrate
-    (Buchstabe für die Spalte, Zahl für die Zeile, etwa „C7“). Jeder Zombie, den du, deine Soldaten oder ein Fahrzeug mit
+    ab der Nordwestecke der Stadt (Buchstaben für die Spalte, A–Z, dann AA …, Zahl für die Zeile ab 1, etwa „C7“). Jeder Zombie, den du, deine Soldaten oder ein Fahrzeug mit
     einem von euch darin in einem Viertel erledigt, zählt für dieses Viertel. Nach **20** (`districtKills`) ist es
     gesäubert: Eine Meldung sagt es, und **3 Tage** (`districtDays`) lang kommen dort keine neuen Zombies nach, auch die
     Ersatz-Zombies für Skelette und Creeper nicht. Stehst du selbst in einem gesäuberten Viertel, sind statt 24 nur 6
@@ -579,6 +583,9 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
       Wer verwundet ist, kommt ins Lazarett.
     * Zurück kommen sie am Gefechtsstand (ohne Basis bei dir) und halten dort Stellung, nicht mehr im Trupp. Ist die
       Basis gerade nicht geladen, tauchen sie auf, sobald du in ihre Nähe kommst.
+    * **Zurückrufen:** Umschalt + Rechtsklick auf das blaue Viertel. Der Trupp kehrt um (zurück braucht er so lange,
+      wie er schon unterwegs war), das Viertel bleibt, wie es war; die Abschüsse bis dahin zählen als Erfahrung, und
+      verwundet wird nur, wer schon gekämpft hat.
 
   Im Mod-Paket liegen dazu optional **Zombie Awareness** (Zombies riechen Blut, sehen Licht und hören Explosionen,
   Pfeile sowie aufgehende Kisten und Fässer; TaCZ-Schüsse übernimmt das Addon, siehe oben) und **The Hordes**, mit

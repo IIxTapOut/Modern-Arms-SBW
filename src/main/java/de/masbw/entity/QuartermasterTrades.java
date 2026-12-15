@@ -49,6 +49,23 @@ public final class QuartermasterTrades {
             new Offer(2, () -> sbw("hand_grenade", 1)),
             new Offer(2, () -> sbw("m18_smoke_grenade", 1)));
 
+    /** Verwerten (Schleichen + Rechtsklick mit dem Gegenstand in der Hand): Waffe gibt Stahl, Aufsatz gibt Eisen. */
+    public static final int STEEL_PER_GUN = 4, IRON_PER_ATTACHMENT = 3;
+
+    /** Was das Verwerten dieses Gegenstands bringt (leer: nichts zu holen). Aufsätze auf einer Waffe zählen mit. */
+    public static ItemStack salvage(ItemStack st) {
+        com.tacz.guns.api.item.IGun g = com.tacz.guns.api.item.IGun.getIGunOrNull(st);
+        if (g != null) {
+            int extra = 0;
+            for (var type : com.tacz.guns.api.item.attachment.AttachmentType.values())
+                if (type != com.tacz.guns.api.item.attachment.AttachmentType.NONE && !g.getAttachment(st, type).isEmpty()) extra++;
+            // je Aufsatz auf der Waffe ein Stahlbarren mehr (statt Eisen: alles in einem Stapel)
+            return sbw("steel_ingot", STEEL_PER_GUN + extra);
+        }
+        if (com.tacz.guns.api.item.IAttachment.getIAttachmentOrNull(st) != null) return new ItemStack(Items.IRON_INGOT, IRON_PER_ATTACHMENT);
+        return ItemStack.EMPTY;
+    }
+
     /** Das ganze Angebot des Quartiermeisters, unbegrenzt. */
     public static MerchantOffers quartermaster() {
         MerchantOffers out = new MerchantOffers();
