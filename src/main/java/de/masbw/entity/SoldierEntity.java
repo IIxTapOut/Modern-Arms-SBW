@@ -60,6 +60,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -125,6 +127,77 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         super(type, level);
         setCanPickUpLoot(false);
         setPersistenceRequired();
+        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation g) g.setCanOpenDoors(true);
+    }
+
+    /** Wege auch durch Stahltüren: Soldaten machen sie selbst auf (ein Schalter neben jeder Tür der Basis). */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new SoldierNavigation(this, level);
+    }
+
+    static class SoldierNavigation extends net.minecraft.world.entity.ai.navigation.GroundPathNavigation {
+        SoldierNavigation(Mob mob, Level level) {
+            super(mob, level);
+        }
+
+        @Override
+        protected net.minecraft.world.level.pathfinder.PathFinder createPathFinder(int maxNodes) {
+            nodeEvaluator = new DoorWalker();
+            nodeEvaluator.setCanPassDoors(true);
+            return new net.minecraft.world.level.pathfinder.PathFinder(nodeEvaluator, maxNodes);
+        }
+    }
+
+    /** Eine geschlossene Stahltür gilt wie eine Holztür: begehbar für den, der Türen öffnen kann. */
+    static class DoorWalker extends net.minecraft.world.level.pathfinder.WalkNodeEvaluator {
+        @Override
+        protected net.minecraft.world.level.pathfinder.BlockPathTypes evaluateBlockPathType(net.minecraft.world.level.BlockGetter level,
+                BlockPos pos, net.minecraft.world.level.pathfinder.BlockPathTypes type) {
+            if (type == net.minecraft.world.level.pathfinder.BlockPathTypes.DOOR_IRON_CLOSED && canOpenDoors() && canPassDoors())
+                return net.minecraft.world.level.pathfinder.BlockPathTypes.WALKABLE_DOOR;
+            return super.evaluateBlockPathType(level, pos, type);
+        }
+    }
+
+    /** Türen, die er auf seinem Weg geöffnet hat (untere Hälfte, Tick des Öffnens): zu, sobald er durch ist. */
+    private final Map<BlockPos, Integer> openedDoors = new HashMap<>();
+
+    /** Abstand (Blöcke), ab dem er eine Tür auf seinem Weg aufmacht. */
+    public static final double DOOR_REACH = 2.0;
+
+    private void tickDoors() {
+        var path = getNavigation().getPath();
+        if (path != null && !path.isDone()) {
+            for (int i = path.getNextNodeIndex(); i < Math.min(path.getNodeCount(), path.getNextNodeIndex() + 2); i++) {
+                BlockPos n = path.getNodePos(i);
+                for (BlockPos q : new BlockPos[]{n, n.above()}) {
+                    net.minecraft.world.level.block.state.BlockState st = level().getBlockState(q);
+                    if (!(st.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door)) continue;
+                    BlockPos low = st.getValue(net.minecraft.world.level.block.DoorBlock.HALF)
+                            == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER ? q.below() : q;
+                    if (position().distanceToSqr(Vec3.atBottomCenterOf(low)) > DOOR_REACH * DOOR_REACH) continue;
+                    if (!st.getValue(net.minecraft.world.level.block.DoorBlock.OPEN)) {
+                        door.setOpen(this, level(), level().getBlockState(low), low, true);
+                        openedDoors.put(low, tickCount);
+                    } else openedDoors.computeIfPresent(low, (k, v) -> tickCount);
+                }
+            }
+        }
+        if (openedDoors.isEmpty()) return;
+        openedDoors.entrySet().removeIf(e -> {
+            if (tickCount - e.getValue() < 20) return false;
+            if (position().distanceToSqr(Vec3.atBottomCenterOf(e.getKey())) < 1.5 * 1.5) return false;
+            net.minecraft.world.level.block.state.BlockState st = level().getBlockState(e.getKey());
+            if (st.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door && st.getValue(net.minecraft.world.level.block.DoorBlock.OPEN))
+                door.setOpen(this, level(), st, e.getKey(), false);
+            return true;
+        });
+    }
+
+    /** Für die Tests: wie viele Türen er gerade offen hält. */
+    public int doorsHeld() {
+        return openedDoors.size();
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -420,6 +493,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         super.aiStep();
         if (level().isClientSide) return;
         if (medicCooldown > 0) medicCooldown--;
+        tickDoors();
         if (wounded) tickWounded();
         if (getTarget() == null && tickCount % 50 == 0 && getHealth() < getMaxHealth()) heal(1f);
         if (getTarget() != null && (!getTarget().isAlive() || allied(this, getTarget()))) setTarget(null);
@@ -1020,12 +1094,19 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         static final double[][] SLOTS = {{-2.5, 2.5}, {2.5, 2.5}, {0, 5}, {-4.5, 5}, {4.5, 5}, {-2.5, 7.5}, {2.5, 7.5}, {0, 9}};
         /** Wohin jeder Platz beim Sichern schaut (Grad, 0 = Laufrichtung, positiv = rechts). */
         static final double[] SECTOR = {-45, 45, 180, -100, 100, -150, 150, 0};
+        /** Ab dieser Entfernung zum Kommandeur (Blöcke) holt ein festhängender Soldat per Teleport auf. */
+        public static final double CATCH_UP_RANGE = 12;
+        /** So lange (Ticks) muss er dafür festhängen: drei Sekunden. */
+        public static final int CATCH_UP_TICKS = 60;
 
         private final SoldierEntity s;
         private LivingEntity owner;
         private int repath, slot, still;
         private double heading;
         private Vec3 lastOwner;
+        /** Seit wann (Spielzeit) er weit weg ist und nicht vorankommt; seine Stelle dabei. */
+        private long stuckSince = -1;
+        @Nullable private Vec3 stuckAt;
         @Nullable private Entity leader;
 
         FollowGoal(SoldierEntity s) {
@@ -1076,6 +1157,11 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
                 teleportNear(owner);
                 return;
             }
+            if (stuck()) {
+                teleportNear(owner);
+                stuckSince = -1;
+                return;
+            }
             placeInFormation();
             Vec3 to = target();
             s.formationSpot = to;
@@ -1083,6 +1169,24 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
             if (d > 1.5 * 1.5) s.getNavigation().moveTo(to.x, to.y, to.z, d > 10 * 10 ? 1.3 : d > 4 * 4 ? 1.1 : 0.9);
             else s.getNavigation().stop();
             look();
+        }
+
+        /**
+         * Hängt er fest? Mehr als {@link #CATCH_UP_RANGE} Blöcke vom Kommandeur weg und seit {@link #CATCH_UP_TICKS}
+         * Ticks kaum einen Block vorangekommen (eine Wand, ein Zaun, eine Tür, die er nicht aufbekommt): dann holt er auf.
+         */
+        private boolean stuck() {
+            long now = s.level().getGameTime();
+            if (s.distanceToSqr(owner) <= CATCH_UP_RANGE * CATCH_UP_RANGE || owner.isPassenger() || s.getTarget() != null) {
+                stuckSince = -1;
+                return false;
+            }
+            if (stuckSince < 0 || stuckAt == null || s.position().distanceToSqr(stuckAt) > 1.0) {
+                stuckSince = now;
+                stuckAt = s.position();
+                return false;
+            }
+            return now - stuckSince >= CATCH_UP_TICKS;
         }
 
         /** Welcher Platz: nach der Reihenfolge unter den folgenden Soldaten des Kommandeurs in der Nähe. */
