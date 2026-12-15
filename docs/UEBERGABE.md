@@ -463,8 +463,7 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] Texte: „Söldner“ in den Spieltexten → „Banditen“ (de und en). In der README steht noch oft „Söldner“.
 * [x] Tests `NationGameTests` (7), Fotos `-Pnationbilder`. Dabei behoben: `squadClearsDistrict` lud das Nachbarviertel
   nicht (scheiterte je nach Last). 102/102 grün.
-* [ ] Später (Besitzer fragen): Aufträge der Mächte am Lagetisch, seltene Angriffe einer feindlichen Macht auf die
-  Basis (klein, zu Fuß, abschaltbar), Ruf irgendwo im Lagetisch anzeigen (bisher nur Karte und Chat).
+* [x] Aufträge der Mächte, Angriffe feindlicher Mächte, Hilfe verbündeter, Ruf am Lagetisch: siehe unten.
 
 ## 15.12. spät (zweiter Account): Wegpunkte für Xaero's Minimap
 
@@ -473,3 +472,14 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   öffnet sein Fenster „Neuer Wegpunkt“ (geprüft mit `-Pxaeroprobe -PmitKomfort`; ohne „/“ lehnt Minecraft den Klick ab).
   Angeboten bei Gründung, fertigem Außenposten, entdecktem Posten, angenommenem Auftrag. Schalter `xaeroWaypoints`.
   Bei einem Xaero-Update die Probe wiederholen.
+
+## 15.12. spät (zweiter Account): Großmächte verzahnt
+
+* [x] **Lagetisch, Reiter Lage:** Ruf je Macht (`menuTag` → `nations`, `FobScreen.renderSituation`). Foto `menu-tab1-gui3`.
+* [x] **Aufträge:** `Missions.refresh` gibt mit 35 % einer Macht den Auftrag (`Mission.patron`, das Feld gab es schon),
+  nie einer feindlichen; `end` +10 / -3 Ruf und Chatzeile. `MissionScreen.title/pay` zeigen Macht und „+ 10 Ruf“.
+* [x] **Angriffe:** `FobAttacks.tick`: bei feindlicher Macht jeder zweite Angriff `nationAttack` (zu Fuß, 4–7).
+  `allies`: verbündete, mit den Angreifern verfeindete Mächte schicken mit 60 % eine Patrouille an die Flanke; Merker
+  `Nations.LEAVE`, nach 5 min ohne Ziel ziehen sie ab (`Nations.tick`).
+* [x] Tests `powersGiveMissions`, `hostilePowersAttackAlliesHelp`. 105/105 grün. Der Besitzer testet jetzt länger im
+  Spiel: danach Zahlen nachjustieren (Patrouillen 1/120, Ruf -12/+3, Preise, Angriffsgröße).

@@ -265,6 +265,16 @@ sich. Banditen sind Gegner aller.
   Die Grundpreise sind die der früheren Handelsposten: Neutral bekommst du weniger als dort, mit gutem Ruf dieselben
   Waffen zu denselben Preisen, nur aus ihrer Armee, und verbündet mehr. Waffen, die du Gegnern abnimmst, bleiben
   billiger (aber selten).
+* **Lagetisch:** Im Reiter *Lage* steht dein Ruf bei allen drei Mächten (Name in ihrer Farbe, Stufe, Wert).
+* **Aufträge der Mächte:** Gut jeder dritte Auftrag am Lagetisch kommt von der Macht, der das Zielgebiet gehört (nie von
+  einer feindlichen); er steht mit ihrem Namen davor da. Geschafft bringt er zum Lohn **+10 Ruf**, gescheitert kostet er
+  3. Die Gegner sind wie sonst Banditen; alles bleibt draußen, keine Aufträge in der Stadt.
+* **Angriffe auf die Basis:** Ist eine Macht feindlich, kommt jeder zweite Angriff von ihr statt von Banditen: ein
+  Trupp zu Fuß in ihren Uniformen, so groß wie der Fußtrupp eines Banditenangriffs, höchstens 7 Mann, ohne Fahrzeuge,
+  Mörser und Scharfschützen draußen. Abschaltbar wie alle Angriffe (`baseAttacks`).
+* **Verbündete helfen:** Bei einem Angriff schickt jede verbündete Macht, die mit den Angreifern verfeindet ist
+  (Banditen: alle), in 60 % der Fälle eine Patrouille von 4–6 Mann. Sie bezieht seitlich vor dem Tor Stellung, und
+  wenn nach fünf Minuten kein Gegner mehr da ist, zieht sie weiter.
 * Abschaltbar auf der Seite *Gegner* (`nations`).
 
 ### Posten und Banditenlager
@@ -798,8 +808,8 @@ Die Bilder der Basis erzeugt `python3 tools/render_layout.py <minecraft-resource
    SBW-Geschützen und Raketensilo
 3. ✔ Militärkarte, Aufklärung
 4. ✔ Außenposten und Aufträge (Geleitzug und Abwurf fehlen noch)
-5. ✔ Großmächte zu Fuß (Gebiete, Patrouillen, Ruf, Stützpunkte mit Handel); ohne Fahrzeuge (so gewollt). Später
-   vielleicht: Aufträge der Mächte, seltene Angriffe einer feindlichen Macht auf die Basis
+5. ✔ Großmächte zu Fuß (Gebiete, Patrouillen, Ruf, Stützpunkte mit Handel, Aufträge, Angriffe und Hilfe an der
+   Basis); ohne Fahrzeuge (so gewollt)
 6. Infanterie-Mechaniken (Hinlegen, Lehnen) und Ausrüstung
 
 ## Herkunft
