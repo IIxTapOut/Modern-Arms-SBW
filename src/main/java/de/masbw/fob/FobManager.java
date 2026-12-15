@@ -434,7 +434,10 @@ public final class FobManager {
         }
         Data d = data(level);
         Job j = d.job;
-        if (j == null) return;
+        if (j == null) {
+            if (level.getGameTime() % 100 == 0) applyFixes(level, plan, d);
+            return;
+        }
         if (j.phase == Phase.SURVEY) survey(level, plan, j);
         else if (j.phase == Phase.TERRAFORM) terraform(level, plan, j);
         else if (j.phase == Phase.BUILD) build(level, plan, j);
@@ -461,8 +464,9 @@ public final class FobManager {
         d.stages.add(j.stage);
         if (j.found) d.stages.addAll(plan.withFound);
         restoreSalvage(level, j);
+        mendFence(level, plan, d);
         // Fahrzeuge, die auf der Fläche standen und jetzt in einer Wand stecken: in ihre Halle, sonst daneben
-        int moved = j.found ? 0 : VehicleWorkshop.rehouse(level, footprint(level, plan, j.stage));
+        int moved = j.found || plan.fixes.contains(j.stage) ? 0 : VehicleWorkshop.rehouse(level, footprint(level, plan, j.stage));
         ServerPlayer p = j.owner == null ? null : level.getServer().getPlayerList().getPlayer(j.owner);
         if (p != null && moved > 0)
             p.displayClientMessage(Component.translatable("message.masbw.fob.vehicles_moved", moved).withStyle(ChatFormatting.GRAY), false);
@@ -474,6 +478,90 @@ public final class FobManager {
             level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.9f);
         }
         d.setDirty();
+    }
+
+    /**
+     * Zaun flicken: Wo nach dem Plan aller gebauten Stufen Maschendraht, ein Tor oder Stacheldraht stehen soll, in der
+     * Welt aber Luft (oder Gras und Ähnliches) ist, kommt er wieder hin. Gilt für eine Stelle das zuletzt gebaute Stück,
+     * das dort etwas setzt: Ein Anbau, der eine Lücke für seine Zufahrt vorsieht, behält sie. Lücken entstehen beim
+     * Einebnen späterer Anbauten, deren Übergang über einen schon stehenden Zaun reicht. Gibt die Zahl der Blöcke zurück.
+     */
+    public static int mendFence(ServerLevel level, FobPlan plan, Data d) {
+        return fence(level, plan, d, true);
+    }
+
+    /** Für die Tests: wie viele Zaunblöcke nach dem Plan fehlen (nur in geladenem Land). */
+    public static int fenceGaps(ServerLevel level) {
+        return fence(level, FobPlan.get(level.getServer()), data(level), false);
+    }
+
+    private static int fence(ServerLevel level, FobPlan plan, Data d, boolean mend) {
+        if (d.origin == null) return 0;
+        Map<Long, BlockState> want = new HashMap<>();
+        Map<Long, int[]> where = new HashMap<>();
+        for (String stage : d.stages)
+            for (String raw : plan.stages.getOrDefault(stage, List.of())) {
+                String name = pieceFor(level, raw);
+                if (name == null) continue;
+                FobPiece piece = FobPiece.get(level.getServer(), name);
+                for (int b = 0; b < piece.blocks.length; b += 4) {
+                    int px = piece.blocks[b], py = piece.blocks[b + 1], pz = piece.blocks[b + 2];
+                    long k = BlockPos.asLong(px, py, pz);
+                    want.put(k, piece.palette[piece.blocks[b + 3]]);
+                    where.putIfAbsent(k, new int[]{px, py, pz});
+                }
+            }
+        int n = 0;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (var e : want.entrySet()) {
+            BlockState s = e.getValue();
+            if (!fenceLike(s)) continue;
+            int[] p = where.get(e.getKey());
+            m.set(wx(d.origin, d.rot, p[0], p[2]), d.baseY + 1 + p[1], wz(d.origin, d.rot, p[0], p[2]));
+            if (!level.isLoaded(m)) continue;
+            BlockState now = level.getBlockState(m);
+            if (!mend) {
+                if (!fenceLike(now)) n++;
+                continue;
+            }
+            if (!now.isAir() && !(now.canBeReplaced() && now.getFluidState().isEmpty())) continue;
+            level.setBlock(m, s.rotate(d.rot), 2);
+            n++;
+        }
+        return n;
+    }
+
+    /** Teil des Zauns: Maschendraht, Tore, Stacheldraht. */
+    public static boolean fenceLike(BlockState s) {
+        var b = s.getBlock();
+        return b instanceof ChainLinkFenceBlock || b instanceof ChainLinkGateBlock || b instanceof BarbedWireBlock
+                || b instanceof SlidingGateBlock;
+    }
+
+    /** Wie weit ein Spieler höchstens von der Basis weg sein darf, damit sie nachgebessert wird (Blöcke). */
+    public static final double FIX_RANGE = 160;
+
+    /** Eine fehlende Nachbesserung legen, wenn ein Spieler in der Nähe ist (eine je Aufruf). Gibt zurück, ob gebaut wurde. */
+    public static boolean applyFixes(ServerLevel level, FobPlan plan, Data d) {
+        if (!d.founded || d.origin == null || d.job != null) return false;
+        for (String fix : plan.fixes) {
+            if (d.stages.contains(fix)) continue;
+            BlockPos c = world(level, plan.gateX, 0, 40);
+            boolean near = false;
+            for (ServerPlayer p : level.players())
+                if (p.distanceToSqr(c.getX(), p.getY(), c.getZ()) < FIX_RANGE * FIX_RANGE) near = true;
+            if (!near) return false;
+            startBuilding(level, null, fix);
+            return true;
+        }
+        return false;
+    }
+
+    /** Für die Tests: eine Stufe als nicht gebaut austragen und alle fehlenden Nachbesserungen ohne Spieler legen. */
+    public static void testApplyFixes(ServerLevel level) {
+        FobPlan plan = FobPlan.get(level.getServer());
+        Data d = data(level);
+        for (String fix : plan.fixes) if (!d.stages.contains(fix) && d.job == null) startBuilding(level, null, fix);
     }
 
     /** Die Fläche, die die Stücke einer Stufe in der Welt einnehmen (vom Boden bis 32 Blöcke hoch). Öffentlich für die Tests. */

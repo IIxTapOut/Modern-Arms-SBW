@@ -224,6 +224,24 @@
   ],
   "defense_airfield_1": [
    "defense_airfield_1"
+  ],
+  "fix_1": [
+   "fix_1_found@found",
+   "fix_1_motor_pool_1@motor_pool_1",
+   "fix_1_barracks_1@barracks_1",
+   "fix_1_barracks_2@barracks_2",
+   "fix_1_helipads_1@helipads_1",
+   "fix_1_helipads_2@helipads_2",
+   "fix_1_airfield_1@airfield_1",
+   "fix_1_airfield_2@airfield_2",
+   "fix_1_vehicle_park_1@vehicle_park_1",
+   "fix_1_ammo_1@ammo_1",
+   "fix_1_medical_1@medical_1",
+   "fix_1_refinery_1@refinery_1"
+  ],
+  "fix_2": [
+   "fix_2_defense_mg_1@defense_mg_1",
+   "fix_2_defense_flank_1@defense_flank_1"
   ]
  },
  "airfield_plan": {
@@ -1088,7 +1106,13 @@
  "with_found": [
   "retrofit_1",
   "retrofit_2",
-  "retrofit_3"
+  "retrofit_3",
+  "fix_1",
+  "fix_2"
+ ],
+ "fixes": [
+  "fix_1",
+  "fix_2"
  ],
  "services": [
   {

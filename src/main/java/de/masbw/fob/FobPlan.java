@@ -98,6 +98,12 @@ public final class FobPlan {
     /** Stages a base founded now has from the start (retrofits that bring older bases up to date). */
     public final List<String> withFound = new ArrayList<>();
 
+    /**
+     * Nachbesserungen: kleine Stufen, die eine schon stehende Basis einmal von selbst bekommt, sobald ein Spieler in der
+     * Nähe ist (Schilder über den Türen, T-Wände weg). Eine neue Basis hat sie von Anfang an (stehen auch in withFound).
+     */
+    public final List<String> fixes = new ArrayList<>();
+
     public Building building(String id) {
         for (Building b : buildings) if (b.id().equals(id)) return b;
         return null;
@@ -188,6 +194,7 @@ public final class FobPlan {
                 }
                 if (o.has("back_gate")) p.backGate = ints(o.getAsJsonArray("back_gate"));
                 if (o.has("with_found")) o.getAsJsonArray("with_found").forEach(j -> p.withFound.add(j.getAsString()));
+                if (o.has("fixes")) o.getAsJsonArray("fixes").forEach(j -> p.fixes.add(j.getAsString()));
                 if (o.has("buildings")) for (var el : o.getAsJsonArray("buildings")) {
                     JsonObject b = el.getAsJsonObject();
                     List<String> req = new ArrayList<>();
