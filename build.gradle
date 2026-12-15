@@ -53,8 +53,8 @@ legacyForge {
             if (project.hasProperty('bilder')) systemProperty 'masbw.bilder', project.file('run-gametest/menu.dat').absolutePath
             // -Pfahrzeugbilder=vvp:bradley,vvp:t72b3m (runClient): Fotos von Fahrzeugen in einer flachen Welt
             if (project.hasProperty('fahrzeugbilder')) systemProperty 'masbw.fahrzeugbilder', project.fahrzeugbilder
-            // -Pbasisbilder (runClient): Fotos der voll ausgebauten Basis in einer flachen Welt (run/screenshots/basis-*.png)
-            if (project.hasProperty('basisbilder')) systemProperty 'masbw.basisbilder', 'ja'
+            // -Pbasisbilder[=name,name] (runClient): Fotos der voll ausgebauten Basis in einer flachen Welt (run/screenshots/basis-*.png)
+            if (project.hasProperty('basisbilder')) systemProperty 'masbw.basisbilder', (project.basisbilder ?: 'ja').toString()
             // -Pkartenbilder (runClient): die Militärkarte mit Stadtvierteln und Trupp im Einsatz (run/screenshots/karte-*.png)
             if (project.hasProperty('kartenbilder')) systemProperty 'masbw.kartenbilder', 'ja'
             // -Pstadtkarte=<Welt in run/saves> (runClient): die Stadtkarte einer echten Stadt fotografieren (nur lokal, z. B. Mosslorn)

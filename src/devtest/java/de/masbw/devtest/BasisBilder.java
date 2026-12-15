@@ -47,7 +47,19 @@ public final class BasisBilder {
             new View("flugabwehr", 122, 16, -22, 122, 0, 11),
             new View("flanke-west", -24, 8, 36, -8, 0, 25),
             new View("ueberblick", 95, 120, -70, 120, 0, 70),
-            new View("flugfeld", 120, 45, 220, 120, 0, 110));
+            new View("flugfeld", 120, 45, 220, 120, 0, 110),
+            new View("mg-nest-nah", 41, 3, -15, 38, 1, -7),
+            new View("gefechtsstand-tuer", 97, 3, 53, 105, 1.5, 50),
+            new View("kaserne-tuer", 120, 3, 36, 123, 1.5, 28),
+            new View("tower-tuer", 99, 3, 94, 91, 1.5, 91));
+
+    /** Die Blickpunkte dieses Laufs: alle, oder nur die bei -Pbasisbilder=name,name genannten. */
+    private static List<View> views() {
+        String want = System.getProperty("masbw.basisbilder", "ja");
+        if (want.isBlank() || want.equals("ja") || want.equals("true")) return VIEWS;
+        var names = java.util.Set.of(want.split(","));
+        return VIEWS.stream().filter(v -> names.contains(v.name())).toList();
+    }
 
     private static boolean created;
     private static int step = -1, wait;
@@ -112,12 +124,12 @@ public final class BasisBilder {
             return;
         }
         int n = (step - 1) / 2;
-        if (n >= VIEWS.size()) {
-            MaSbw.LOG.info("Basisbilder fertig: {}", VIEWS.size());
+        if (n >= views().size()) {
+            MaSbw.LOG.info("Basisbilder fertig: {}", views().size());
             mc.stop();
             return;
         }
-        View v = VIEWS.get(n);
+        View v = views().get(n);
         if ((step - 1) % 2 == 0) {
             var sl = server.overworld();
             BlockPos c = FobManager.world(sl, (int) v.cx(), 0, (int) v.cz()), t = FobManager.world(sl, (int) v.tx(), 0, (int) v.tz());
