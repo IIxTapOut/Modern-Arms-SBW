@@ -111,8 +111,10 @@ public class MissionScreen extends Screen {
     private Component pay(CompoundTag m) {
         Component pay = Component.translatable(m.getBoolean("blueprint") ? "screen.masbw.missions.pay_bp" : "screen.masbw.missions.pay",
                 m.getInt("emeralds"));
-        // an ally's mission: for whom
-        return pay;   // Auftraggeber (Großmächte) kommen mit den Nationen
+        // Auftrag einer Großmacht: bringt dazu Ruf bei ihr
+        if (!m.getString("patron").isEmpty())
+            return pay.copy().append(Component.translatable("screen.masbw.missions.pay_rep", de.masbw.fob.Missions.PATRON_REP));
+        return pay;
     }
 
     @Override
@@ -126,8 +128,7 @@ public class MissionScreen extends Screen {
             int y = top + 20;
             g.fill(left - 4, y - 2, left + W, y + ACTIVE, 0x90302810);
             String type = a.getString("type");
-            g.drawString(font, Component.translatable("screen.masbw.missions.active",
-                    Component.translatable("mission.masbw." + type)), left, y + 1, 0xFFE8B030);
+            g.drawString(font, fit(Component.translatable("screen.masbw.missions.active", title(a)), text), left, y + 1, 0xFFE8B030);
             g.drawString(font, fit(where(a), text), left, y + 13, 0xFFCCCCCC);
             String phase = a.getString("phase");
             Object a2 = phase.startsWith("village") ? String.format(java.util.Locale.ROOT, "%d:%02d", a.getInt("a1") / 60, a.getInt("a1") % 60) : a.getInt("a1");
@@ -146,7 +147,7 @@ public class MissionScreen extends Screen {
             int y = oy + (i - first) * ROW;
             g.fill(left - 4, y - 2, left + W, y + ROW - 4, 0x80000000);
             String type = m.getString("type");
-            g.drawString(font, fit(Component.translatable("mission.masbw." + type), text), left, y + 1, busy() ? 0xFF999999 : 0xFFFFFFFF);
+            g.drawString(font, fit(title(m), text), left, y + 1, busy() ? 0xFF999999 : 0xFFFFFFFF);
             g.drawString(font, fit(Component.translatable("mission.masbw." + type + ".desc"), text), left, y + 11, 0xFFAAAAAA);
             g.drawString(font, fit(where(m), text), left, y + 21, 0xFFCCCCCC);
             g.drawString(font, fit(pay(m).copy().append("  ·  ").append(Component.translatable("screen.masbw.missions.enemy", m.getInt("squad"))
@@ -171,5 +172,15 @@ public class MissionScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    /** Name des Auftrags, bei einer Großmacht mit ihrem Namen davor („Ostblock: Banditentrupp ausheben“). */
+    private static Component title(CompoundTag m) {
+        Component t = Component.translatable("mission.masbw." + m.getString("type"));
+        String p = m.getString("patron");
+        if (p.isEmpty()) return t;
+        var n = de.masbw.nation.Nation.byId(p);
+        return Component.translatable("mission.masbw.for", Component.translatable("nation.masbw." + p)
+                .withStyle(st -> st.withColor(n == null ? 0xFFFFFF : n.color)), t);
     }
 }

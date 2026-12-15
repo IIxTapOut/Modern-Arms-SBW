@@ -63,6 +63,9 @@ import java.util.UUID;
 public final class Missions {
     public static final String NAME = "masbw_missions";
     public static final int OFFERS = 4, MIN_RANGE = 150, MAX_RANGE = 350;
+    /** Aufträge einer Großmacht: wie oft, und was er beim Ruf bringt (geschafft) oder kostet (gescheitert). */
+    public static final float PATRON_CHANCE = 0.35f;
+    public static final int PATRON_REP = 10, PATRON_FAIL = -3;
     /** How near someone must come before the enemy is put there (the chunks are loaded by then). */
     public static final int SPAWN_RANGE = 96;
     /** Two in-game days to get it done. */
@@ -296,6 +299,11 @@ public final class Missions {
             double dist = Math.sqrt(m.target.distSqr(new BlockPos(base.origin.getX(), m.target.getY(), base.origin.getZ())));
             m.emeralds = Math.max(1, (int) Math.round((type.emeralds + m.squad + (int) (dist / 60)) * de.masbw.Config.MISSION_REWARD.get()));
             m.blueprint = type == Type.CAMP || rnd.nextFloat() < 0.35f;
+            // gut jeder dritte Auftrag kommt von der Großmacht, der das Gebiet gehört (nur, wenn sie nicht feindlich ist)
+            if (de.masbw.Config.NATIONS.get() && rnd.nextFloat() < PATRON_CHANCE) {
+                var n = de.masbw.nation.Nations.territory(level, m.target.getX(), m.target.getZ());
+                if (de.masbw.nation.NationData.get(level).standing(n) != de.masbw.nation.NationData.Standing.HOSTILE) m.patron = n.id();
+            }
             d.offers.add(m);
         }
         d.nextRefresh = now + REFRESH;
@@ -930,6 +938,8 @@ public final class Missions {
         d.leftover.addAll(m.crew);
         for (UUID id : m.crew)
             if (level.getEntity(id) instanceof SoldierEntity s) s.orderHold(s.position());
+        de.masbw.nation.Nation patron = de.masbw.nation.Nation.byId(m.patron);
+        if (patron != null) de.masbw.nation.Nations.change(level, patron, success ? PATRON_REP : PATRON_FAIL);
         if (success) {
             d.done++;
             if (p == null) p = (ServerPlayer) nearest(level, Vec3.atCenterOf(m.target), 256, true);
@@ -943,6 +953,10 @@ public final class Missions {
         } else if (p != null && why != null) {
             RadioCalls.say(p, why, RadioCalls.Kind.CONTACT);
         }
+        if (patron != null && p != null)
+            p.displayClientMessage(Component.translatable("message.masbw.nation.mission_rep", Component.translatable(patron.key() + ".the"),
+                    success ? "+" + PATRON_REP : String.valueOf(PATRON_FAIL), de.masbw.nation.NationData.get(level).rep(patron))
+                    .withStyle(success ? ChatFormatting.GREEN : ChatFormatting.GOLD), false);
         refresh(level, true);
         d.setDirty();
     }

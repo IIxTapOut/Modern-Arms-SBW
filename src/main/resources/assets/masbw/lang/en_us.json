@@ -989,5 +989,11 @@
   "message.masbw.xaero.base": "Base",
   "message.masbw.xaero.outpost": "Outpost %s",
   "masbw.configuration.xaeroWaypoints": "Waypoints for Xaero",
-  "masbw.configuration.xaeroWaypoints.tooltip": "With Xaero's Minimap: offer the base, outposts, found posts and mission targets as waypoints in chat (one click opens Xaero's window)."
+  "masbw.configuration.xaeroWaypoints.tooltip": "With Xaero's Minimap: offer the base, outposts, found posts and mission targets as waypoints in chat (one click opens Xaero's window).",
+  "screen.masbw.fob.nation": "%s: %s (%s)",
+  "mission.masbw.for": "%s: %s",
+  "message.masbw.nation.mission_rep": "Standing with %s: %s, now %s.",
+  "event.masbw.base_attack.nation": "Attack! %s moves in from %s: %s men on foot.",
+  "event.masbw.base_attack.allies": "%s sends %s men to help – they hold the flank in front of the gate.",
+  "screen.masbw.missions.pay_rep": " + %s standing"
 }

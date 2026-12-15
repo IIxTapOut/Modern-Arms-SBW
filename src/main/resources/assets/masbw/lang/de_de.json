@@ -989,5 +989,11 @@
   "message.masbw.xaero.base": "Basis",
   "message.masbw.xaero.outpost": "Außenposten %s",
   "masbw.configuration.xaeroWaypoints": "Wegpunkte für Xaero",
-  "masbw.configuration.xaeroWaypoints.tooltip": "Mit Xaero's Minimap: Basis, Außenposten, entdeckte Posten und Auftragsziele im Chat als Wegpunkt anbieten (ein Klick öffnet Xaeros Fenster)."
+  "masbw.configuration.xaeroWaypoints.tooltip": "Mit Xaero's Minimap: Basis, Außenposten, entdeckte Posten und Auftragsziele im Chat als Wegpunkt anbieten (ein Klick öffnet Xaeros Fenster).",
+  "screen.masbw.fob.nation": "%s: %s (%s)",
+  "mission.masbw.for": "%s: %s",
+  "message.masbw.nation.mission_rep": "Ruf bei %s: %s, jetzt %s.",
+  "event.masbw.base_attack.nation": "Angriff! %s rückt aus %s an: %s Mann zu Fuß.",
+  "event.masbw.base_attack.allies": "%s schickt %s Mann zur Unterstützung – sie halten die Flanke vor dem Tor.",
+  "screen.masbw.missions.pay_rep": " + %s Ruf"
 }

@@ -1024,6 +1024,13 @@ public final class FobManager {
             int mine = 0;
             for (var g : FobGuards.guards(level)) if (g.commandedBy(p)) mine++;
             t.putInt("guards", mine);
+            // Ruf bei den Großmächten (Reiter Lage)
+            if (de.masbw.Config.NATIONS.get()) {
+                CompoundTag nat = new CompoundTag();
+                var nd = de.masbw.nation.NationData.get(level);
+                for (de.masbw.nation.Nation n : de.masbw.nation.Nation.values()) nat.putInt(n.id(), nd.rep(n));
+                t.put("nations", nat);
+            }
             t.putInt("posts", FobGuards.usable(level).size());
             t.putBoolean("attacks", de.masbw.Config.BASE_ATTACKS.get());
             t.putInt("intensity", de.masbw.Config.BASE_ATTACK_STRENGTH.get().ordinal());

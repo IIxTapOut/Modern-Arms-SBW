@@ -121,7 +121,10 @@ public final class FobAttacks {
             if (!p.isCreative() && !p.isSpectator() && p.position().distanceTo(mid) < AT_BASE) someone = true;
         if (!someone) return;
         if (MercenaryRaids.active().stream().anyMatch(r -> r.onBase && !r.finished)) return;
-        attack(level);
+        // ist eine Großmacht feindlich, kommt der Angriff jedes zweite Mal von ihr: ein Trupp zu Fuß, ohne Fahrzeuge
+        de.masbw.nation.Nation foe = hostileNation(level);
+        if (foe != null && level.random.nextBoolean()) nationAttack(level, foe, pickSide(level));
+        else attack(level);
         double days = Config.BASE_ATTACK_DAYS.get() * (0.6 + level.random.nextDouble() * 0.8);
         d.nextAttack = now + (long) (days * 24000);
         d.setDirty();
@@ -211,6 +214,86 @@ public final class FobAttacks {
         return attack(level, pickSide(level), null);
     }
 
+    /** Eine Großmacht, mit der du verfeindet bist (die mit dem schlechtesten Ruf), oder null. */
+    @org.jetbrains.annotations.Nullable
+    public static de.masbw.nation.Nation hostileNation(ServerLevel level) {
+        if (!Config.NATIONS.get()) return null;
+        var d = de.masbw.nation.NationData.get(level);
+        de.masbw.nation.Nation worst = null;
+        for (de.masbw.nation.Nation n : de.masbw.nation.Nation.values())
+            if (d.standing(n) == de.masbw.nation.NationData.Standing.HOSTILE && (worst == null || d.rep(n) < d.rep(worst))) worst = n;
+        return worst;
+    }
+
+    /** Für die Tests: der Trupp des letzten Angriffs einer Großmacht (sein Land ist vielleicht noch nicht geladen). */
+    public static List<MercenaryEntity> lastNationSquad = List.of();
+
+    /** So viele kommen bei einem Angriff einer Großmacht höchstens (zu Fuß; klein, wie die Angriffe überhaupt). */
+    public static final int NATION_SQUAD = 7;
+
+    /**
+     * Angriff einer feindlichen Großmacht: ein Trupp zu Fuß in ihren Uniformen, ohne Fahrzeuge, Mörser oder
+     * Scharfschützen draußen; so groß wie der Fußtrupp eines Banditenangriffs, höchstens {@link #NATION_SQUAD}.
+     */
+    public static MercenaryRaids.Raid nationAttack(ServerLevel level, de.masbw.nation.Nation n, Side side) {
+        Strength s = strength(FobManager.stages(level).size(), level.getDifficulty(), Config.BASE_ATTACK_STRENGTH.get());
+        int size = Math.max(4, Math.min(NATION_SQUAD, s.infantry()));
+        BlockPos from = outFrom(level, side, FROM_MIN - 20 + level.random.nextInt(FROM_MAX - FROM_MIN + 1), 24);
+        int[] a = assault(level, side);
+        BlockPos objective = FobManager.world(level, a[0], 0, a[1]);
+        List<MercenaryEntity> all = MercenaryRaids.squad(level, from, MercenaryRaids.roles(size), objective);
+        for (MercenaryEntity m : all) m.makeNation(n, level.random);
+        lastNationSquad = List.copyOf(all);
+        MercenaryRaids.Raid r = new MercenaryRaids.Raid(level, objective, all, true);
+        MercenaryRaids.track(r);
+        FobAlarm.start(level, true, r);
+        MaSbw.LOG.info("Attack on the base by {} from {}: {} on foot", n, side, all.size());
+        Vec3 mid = Vec3.atBottomCenterOf(FobManager.world(level, MIDDLE[0], 0, MIDDLE[1]));
+        Component dir = Component.translatable("fob.masbw.dir." + compass(level, side));
+        for (ServerPlayer p : level.players()) {
+            if (p.position().distanceTo(mid) > r.reach()) continue;
+            r.bar.addPlayer(p);
+            RadioCalls.say(p, Component.translatable("event.masbw.base_attack.nation", Component.translatable(n.key() + ".the"), dir, all.size()),
+                    RadioCalls.Kind.CONTACT);
+        }
+        allies(level, side, n);
+        return r;
+    }
+
+    /**
+     * Verbündete helfen: Bei einem Angriff schickt jede verbündete Großmacht, die mit den Angreifern verfeindet ist
+     * (Banditen: alle), mit {@link #ALLY_CHANCE} eine Patrouille, die vor dem Tor der Angriffsseite Stellung bezieht.
+     */
+    public static final float ALLY_CHANCE = 0.6f;
+
+    public static List<MercenaryEntity> allies(ServerLevel level, Side side, @org.jetbrains.annotations.Nullable de.masbw.nation.Nation attacker) {
+        List<MercenaryEntity> out = new ArrayList<>();
+        if (!Config.NATIONS.get()) return out;
+        var d = de.masbw.nation.NationData.get(level);
+        int[] a = assault(level, side);
+        BlockPos hold = FobManager.world(level, a[0] - side.dz * 20, 0, a[1] + side.dx * 20);
+        for (de.masbw.nation.Nation n : de.masbw.nation.Nation.values()) {
+            if (d.standing(n) != de.masbw.nation.NationData.Standing.ALLIED) continue;
+            if (attacker != null && !n.enemyOf(attacker)) continue;
+            if (!allExtras && level.random.nextFloat() >= ALLY_CHANCE) continue;
+            // seitlich vor dem Tor: 20 Blöcke hinaus, 35 zur Seite (sie kommen den Angreifern in die Flanke)
+            BlockPos at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    FobManager.world(level, a[0] + side.dx * 20 + side.dz * 35, 0, a[1] + side.dz * 20 + side.dx * 35));
+            List<MercenaryEntity> p = de.masbw.nation.Nations.patrol(level, at, n, null);
+            for (MercenaryEntity m : p) {
+                m.setPatrol(Vec3.atBottomCenterOf(hold), 16);
+                m.setPersistenceRequired();
+                // nach dem Gefecht ziehen sie weiter (de.masbw.nation.Nations.tick)
+                m.getPersistentData().putLong(de.masbw.nation.Nations.LEAVE, level.getGameTime() + de.masbw.nation.Nations.ALLY_STAY);
+            }
+            out.addAll(p);
+            if (!p.isEmpty()) for (ServerPlayer pl : level.players())
+                RadioCalls.say(pl, Component.translatable("event.masbw.base_attack.allies", Component.translatable(n.key() + ".the"), p.size()),
+                        RadioCalls.Kind.GOOD);
+        }
+        return out;
+    }
+
     /**
      * An attack from a side; {@code pincer} a second side for part of the men (null: chosen by the strength - from
      * heavy on, now and then).
@@ -283,6 +366,7 @@ public final class FobAttacks {
         e.nextFlare = now + 100;
         EXTRAS.add(e);
         FobAlarm.start(level, true, r);
+        allies(level, side, null);
         MaSbw.LOG.info("Attack on the base from {} (pincer {}): {} on foot, vehicles {}, mortar {}, snipers {}", side, pincer,
                 s.infantry(), vehicles, e.mortar != null, snipers);
         Vec3 mid = Vec3.atBottomCenterOf(FobManager.world(level, MIDDLE[0], 0, MIDDLE[1]));

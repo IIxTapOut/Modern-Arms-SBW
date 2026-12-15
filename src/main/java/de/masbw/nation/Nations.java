@@ -51,6 +51,10 @@ import java.util.List;
 public final class Nations {
     private Nations() {}
 
+    /** Merker an Helfern einer verbündeten Macht: bis wann (Spielzeit) sie bleiben; fünf Minuten. */
+    public static final String LEAVE = "masbw_leave";
+    public static final long ALLY_STAY = 6000;
+
     /** Kantenlänge eines Gebiets in Blöcken. */
     public static final int REGION = 1024;
     /** Prüfung alle 5 Sekunden je Spieler, Chance 1 zu ODDS: im Schnitt alle 10 Minuten eine Patrouille. */
@@ -96,6 +100,9 @@ public final class Nations {
         if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel sl) || sl.dimension() != Level.OVERWORLD) return;
         if (sl.getGameTime() % INTERVAL != 70) return;
         NationData.get(sl).newDay(sl.getDayTime() / 24000L);
+        // Helfer bei einem Angriff auf die Basis: nach ihrer Zeit und ohne Gegner ziehen sie ab
+        for (MercenaryEntity m : sl.getEntities(ModRegistry.MERCENARY.get(), x -> x.getPersistentData().contains(LEAVE)))
+            if (sl.getGameTime() > m.getPersistentData().getLong(LEAVE) && m.getTarget() == null) m.discard();
         if (!Config.NATIONS.get() || !Config.NATION_PATROLS.get() || sl.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;
         if (!sl.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) return;
         for (ServerPlayer p : sl.players())

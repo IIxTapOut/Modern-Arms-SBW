@@ -660,6 +660,24 @@ public class FobScreen extends Screen {
                         sec / 60, String.format("%02d", sec % 60)), sx, line + 4, room, 0xFF7FC8E8);
             }
             line = wrapped(g, Component.translatable("screen.masbw.fob.guards", data.getInt("guards"), data.getInt("posts")), sx, line + 4, room, 0xFFE8C547);
+            // Ruf bei den Großmächten: eine Zeile je Macht, Name in ihrer Farbe, Stufe und Wert
+            if (data.contains("nations")) {
+                CompoundTag nat = data.getCompound("nations");
+                line += 4;
+                for (de.masbw.nation.Nation n : de.masbw.nation.Nation.values()) {
+                    int rep = nat.getInt(n.id());
+                    var st = de.masbw.nation.NationData.standing(rep);
+                    int col = switch (st) {
+                        case HOSTILE -> 0xFFFF6B6B;
+                        case ALLIED -> 0xFF8FC97A;
+                        case RESPECTED -> 0xFF7FC8E8;
+                        default -> 0xFFBBBBBB;
+                    };
+                    Component c = Component.translatable("screen.masbw.fob.nation", Component.translatable(n.key()).withStyle(s -> s.withColor(n.color)),
+                            Component.translatable("nation.masbw.standing." + st.name().toLowerCase(java.util.Locale.ROOT)), rep);
+                    line = wrapped(g, c, sx, line, room, col);
+                }
+            }
             if (data.getInt("damage") > 0)
                 line = wrapped(g, Component.translatable("screen.masbw.fob.damage", data.getInt("damage"), data.getInt("engineers")),
                         sx, line + 4, room, 0xFFFF9F43);

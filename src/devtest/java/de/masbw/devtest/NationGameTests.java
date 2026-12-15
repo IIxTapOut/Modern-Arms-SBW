@@ -224,6 +224,104 @@ public class NationGameTests {
     }
 
     /**
+     * Aufträge der Großmächte: Unter den Angeboten kommen welche von der Macht des Zielgebiets, nie von einer feindlichen;
+     * geschafft bringt der Auftrag 10 Ruf, gescheitert kostet er 3. Der Lagetisch zeigt den Auftraggeber.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "nation_missions")
+    public static void powersGiveMissions(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        var rep = saveRep(sl);
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0)).offset(-7000, 0, 0);
+        Object[] old = de.masbw.fob.FobManager.pretendBase(sl, home, home.getY());
+        var d = de.masbw.fob.Missions.data(sl);
+        try {
+            for (Nation n : Nation.values()) NationData.get(sl).set(n, 0);
+            NationData.get(sl).set(Nation.EAST, -50);
+            int patrons = 0;
+            for (int i = 0; i < 12 && patrons < 2; i++) {
+                d.active = null;
+                de.masbw.fob.Missions.refresh(sl, true);
+                for (var m : d.offers) {
+                    if (m.patron.isEmpty()) continue;
+                    patrons++;
+                    h.assertTrue(!m.patron.equals("east"), "keine Aufträge vom feindlichen Ostblock");
+                    h.assertTrue(Nations.territory(sl, m.target.getX(), m.target.getZ()).id().equals(m.patron), "die Macht des Zielgebiets");
+                }
+            }
+            h.assertTrue(patrons > 0, "Aufträge von Großmächten kommen vor");
+            var menu = de.masbw.fob.Missions.menu(sl);
+            h.assertTrue(menu.getList("offers", 10).stream().anyMatch(t -> !((net.minecraft.nbt.CompoundTag) t).getString("patron").isEmpty()),
+                    "der Lagetisch zeigt den Auftraggeber");
+            var m = d.offers.stream().filter(x -> !x.patron.isEmpty()).findFirst().orElseThrow();
+            Nation n = Nation.byId(m.patron);
+            int before = NationData.get(sl).rep(n);
+            d.active = m;
+            de.masbw.fob.Missions.end(sl, d, true, null);
+            h.assertTrue(NationData.get(sl).rep(n) == before + de.masbw.fob.Missions.PATRON_REP, "geschafft: +10");
+            m.player = null;
+            d.active = m;
+            de.masbw.fob.Missions.end(sl, d, false, null);
+            h.assertTrue(NationData.get(sl).rep(n) == before + de.masbw.fob.Missions.PATRON_REP + de.masbw.fob.Missions.PATRON_FAIL, "gescheitert: -3");
+        } finally {
+            d.active = null;
+            d.offers.clear();
+            restoreRep(sl, rep);
+            de.masbw.fob.FobManager.restoreBase(sl, old);
+        }
+        h.succeed();
+    }
+
+    /**
+     * Angriffe: Ist eine Macht feindlich, kann sie die Basis angreifen (zu Fuß, in Uniform, 4–7 Mann); eine verbündete,
+     * die mit den Angreifern verfeindet ist, schickt eine Patrouille zur Hilfe, die nach einer Weile wieder abzieht.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 60, batch = "nation_attack")
+    public static void hostilePowersAttackAlliesHelp(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        var rep = saveRep(sl);
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0)).offset(7000, 0, -7000);
+        var forced = SiloGameTests.forceChunks(h, Vec3.atCenterOf(home.offset(95, 0, 0)), 6);
+        Object[][] old = {null};
+        List<MercenaryEntity> made = new ArrayList<>();
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(sl.isPositionEntityTicking(home.offset(95, 0, 0)), "Land geladen")).thenExecute(() -> {
+            BlockPos at = new BlockPos(home.getX(), sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    home.getX(), home.getZ()), home.getZ());
+            old[0] = de.masbw.fob.FobManager.pretendBase(sl, at, at.getY() - 1);
+            try {
+                for (Nation n : Nation.values()) NationData.get(sl).set(n, 0);
+                h.assertTrue(de.masbw.fob.FobAttacks.hostileNation(sl) == null, "niemand feindlich: keine Großmacht greift an");
+                NationData.get(sl).set(Nation.EAST, -60);
+                NationData.get(sl).set(Nation.WEST, 60);
+                h.assertTrue(de.masbw.fob.FobAttacks.hostileNation(sl) == Nation.EAST, "der Ostblock ist feindlich");
+                de.masbw.fob.FobAttacks.allExtras = true;
+                var r = de.masbw.fob.FobAttacks.nationAttack(sl, Nation.EAST, de.masbw.fob.FobAttacks.Side.NORTH);
+                // die Angreifer aus dem Angriff selbst (ihr Land ist vielleicht noch nicht geladen)
+                List<MercenaryEntity> att = new ArrayList<>(de.masbw.fob.FobAttacks.lastNationSquad);
+                h.assertTrue(r != null && r.total == att.size(), "der Angriff zählt sie");
+                made.addAll(att);
+                h.assertTrue(att.size() >= 4 && att.size() <= de.masbw.fob.FobAttacks.NATION_SQUAD, "ein Trupp zu Fuß: " + att.size());
+                h.assertTrue(att.stream().noneMatch(MercenaryEntity::neutral), "feindlich");
+                h.assertTrue(att.stream().noneMatch(m -> m.isPassenger()), "ohne Fahrzeuge");
+                List<MercenaryEntity> help = sl.getEntitiesOfClass(MercenaryEntity.class, new AABB(at).inflate(400, 64, 400),
+                        m -> m.nation() == Nation.WEST && m.getPersistentData().contains(Nations.LEAVE));
+                made.addAll(help);
+                h.assertTrue(help.size() >= 4, "die verbündete Westallianz hilft: " + help.size());
+                h.assertTrue(help.stream().allMatch(MercenaryEntity::neutral), "die Helfer sind dir freundlich");
+                h.assertTrue(!MercenaryEntity.sameSide(help.get(0), att.get(0)), "und gegen die Angreifer");
+                if (r != null) r.finished = true;
+                de.masbw.fob.FobAlarm.stop(sl, false);
+            } finally {
+                de.masbw.fob.FobAttacks.allExtras = false;
+                restoreRep(sl, rep);
+            }
+        }).thenExecute(() -> {
+            made.forEach(MercenaryEntity::discard);
+            de.masbw.fob.FobManager.restoreBase(sl, old[0]);
+            SiloGameTests.unforce(h, forced);
+        }).thenSucceed();
+    }
+
+    /**
      * Wegpunkt-Link für Xaero's Minimap: das Format, das Xaero beim Klick abfängt und in sein Fenster „Neuer Wegpunkt“
      * übernimmt (im echten Spiel geprüft mit -Pxaeroprobe -PmitKomfort); Doppelpunkte im Namen würden es zerreißen.
      */
