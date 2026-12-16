@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.24.0)
+## Was drin ist (Stand 0.25.0)
 
 ### Soldaten
 
@@ -417,6 +417,10 @@ Laden und Aufmunitionieren auf den Plätzen funktionieren genauso.
 * **Werkstatt Stufe 2** (Ausbau, braucht den Versorgungshof): eine zweite Werkhalle hinter den Landeplätzen mit Öfen,
   Amboss und 13 weiteren Kisten. Jede Lieferung der Werkstatt ist dann doppelt so groß (alle 5 Minuten 152 statt
   76 Teile). Ihre Kisten zählen beim Bauen und beim Quartiermeister zum Lager.
+* **Feldküche mit Gewächshaus** (Ausbau, hinter der Fahrzeughalle): Gewächshaus aus Glas mit Beeten (Weizen, Karotten,
+  Kartoffeln, Rote Bete) und Wassergräben, die Küche mit Herden und Vorratskisten, ein Speisezelt mit Tischen. Alle
+  5 Minuten legt sie Essen in die Vorratskisten: 8 Brot, 4 Steak, 6 Ofenkartoffeln, 4 Brathähnchen, 6 Karotten,
+  4 Äpfel. Solange sie steht, heilen Soldaten in der Basis (nicht im Gefecht, nicht verwundet) 1 Herz alle 2 Sekunden.
 * **Quartiermeister:** Er steht in der Lagerhalle des Versorgungshofs und handelt dort wie in der großen Basis. Was die
   Werkstatt in ihre Kisten legt, zählt beim Bauen als Lagerbestand.
 * **Eckbunker:** Der Schütze schießt nach vorn und zu beiden Seiten (110° links und rechts der Ecke), nie in die Basis.

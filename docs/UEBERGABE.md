@@ -601,4 +601,6 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   `workshop.stage2/chests2`, `FobWorkshop` liefert doppelt, `FobRepair.depot` zählt die Kisten mit.
 * [ ] `fenceAndSignsAreMended` war in zwei vollen Läufen rot (5 bzw. 27 Lücken nach `found`), allein grün, im dritten
   vollen Lauf grün. Die Meldung nennt jetzt die ersten Lücken (Plan-Koordinaten): beim nächsten Rot ansehen.
-* [ ] Fläche hinter der Fahrzeughalle (Plan x 26–55, z 70–124): Besitzer will etwas mit Mehrwert, keine Stellplätze.
+* [x] **Feldküche mit Gewächshaus (0.25.0)** hinter der Fahrzeughalle: Stufe `kitchen_1` (`gen_fob_klein.kitchen`),
+  Plan `kitchen.stage/chests`, `FobWorkshop.cook` (alle 6000 Ticks, `MEALS`) und `healSoldiers` (alle 40 Ticks 2 HP
+  für Soldaten in der Basis ohne Ziel). Test in `smallBaseFoundsAndBuilds`, Fotos `basis-k-kueche`, `basis-k-werkstatt2`.
