@@ -53,8 +53,25 @@ public final class BasisBilder {
             new View("kaserne-tuer", 120, 3, 36, 123, 1.5, 28),
             new View("tower-tuer", 99, 3, 94, 91, 1.5, 91));
 
+    /** Die kleine Basis (-Pbasislayout=klein). */
+    private static final List<View> KLEIN_VIEWS = List.of(
+            new View("k-ueberblick", 88, 110, -60, 88, 0, 80),
+            new View("k-vorfeld", 88, 14, 12, 88, 2, 40),
+            new View("k-gang", 88, 8, 30, 88, 2, 110),
+            new View("k-hangar", 92, 6, 56, 60, 2, 54),
+            new View("k-hallen", 92, 6, 76, 64, 2, 98),
+            new View("k-gefechtsstand", 86, 10, 70, 118, 2, 95),
+            new View("k-versorgung", 76, 14, 112, 44, 0, 140),
+            new View("k-eckbunker", 8, 8, 18, 24, 1, 34),
+            new View("k-hinten", 88, 40, 190, 88, 0, 120));
+
+    private static boolean klein() {
+        return "klein".equals(System.getProperty("masbw.basislayout"));
+    }
+
     /** Die Blickpunkte dieses Laufs: alle, oder nur die bei -Pbasisbilder=name,name genannten. */
     private static List<View> views() {
+        if (klein()) return KLEIN_VIEWS;
         String want = System.getProperty("masbw.basisbilder", "ja");
         if (want.isBlank() || want.equals("ja") || want.equals("true")) return VIEWS;
         var names = java.util.Set.of(want.split(","));
@@ -99,6 +116,7 @@ public final class BasisBilder {
                 sl.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
                 int y = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0) - 1;
                 origin = new BlockPos(0, y, 0);
+                if (klein()) FobManager.setLayout(sl, FobPlan.KLEIN);
                 FobManager.pretendBase(sl, origin, y);
                 long t0 = System.currentTimeMillis();
                 FobManager.buildNowComplete(sl, "found");
@@ -108,7 +126,9 @@ public final class BasisBilder {
                 }
                 MaSbw.LOG.info("Basisbilder: Basis gebaut in {} ms, Stufen {}", System.currentTimeMillis() - t0, FobManager.stages(sl));
                 var air = VehicleWorkshop.facility(sl, "air");
-                for (String id : new String[]{"ashvehicle:f_16", "ashvehicle:su-57", "ashvehicle:c130", "ashvehicle:b-2", "ashvehicle:f-22"}) {
+                String[] planes = klein() ? new String[]{"ashvehicle:f_16", "ashvehicle:su-57"}
+                        : new String[]{"ashvehicle:f_16", "ashvehicle:su-57", "ashvehicle:c130", "ashvehicle:b-2", "ashvehicle:f-22"};
+                for (String id : planes) {
                     var type = SbwVehicles.type(id);
                     if (type != null) VehicleWorkshop.rollOut(sl, air, type);
                 }

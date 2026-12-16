@@ -135,6 +135,7 @@ public final class Bilder {
                 sc.aim(208, 202);
                 return sc;
             }));
+            out.add(new Shot("basiswahl", scale, () -> new de.masbw.client.LayoutScreen("klein")));
             out.add(new Shot("skills", scale, () -> {
                 de.masbw.client.SkillScreen.sync(skillBook().save(), skillProgress());
                 return new de.masbw.client.SkillScreen();

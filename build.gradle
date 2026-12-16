@@ -55,6 +55,8 @@ legacyForge {
             if (project.hasProperty('fahrzeugbilder')) systemProperty 'masbw.fahrzeugbilder', project.fahrzeugbilder
             // -Pbasisbilder[=name,name] (runClient): Fotos der voll ausgebauten Basis in einer flachen Welt (run/screenshots/basis-*.png)
             if (project.hasProperty('basisbilder')) systemProperty 'masbw.basisbilder', (project.basisbilder ?: 'ja').toString()
+            // -Pbasislayout=klein: die kleine Basis fotografieren
+            if (project.hasProperty('basislayout')) systemProperty 'masbw.basislayout', project.basislayout.toString()
             // -Pkartenbilder (runClient): die Militärkarte mit Stadtvierteln und Trupp im Einsatz (run/screenshots/karte-*.png)
             if (project.hasProperty('kartenbilder')) systemProperty 'masbw.kartenbilder', 'ja'
             // -Pnationbilder (runClient): die drei Großmächte, der Handel beim Quartiermeister, die Gebiete auf der Karte
