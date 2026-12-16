@@ -113,6 +113,55 @@ public class KleineBasisGameTests {
                         }
                     h.assertTrue(found, "kein Terminal im Bereich von " + f.id());
                 }
+                // jedes Fahrzeug, das an einen Platz passt, findet dort auch einen freien Platz ohne Blöcke im Weg
+                java.util.List<String> noRoom = new java.util.ArrayList<>(), crated = new java.util.ArrayList<>();
+                for (String fac : new String[]{"motor", "heli", "air"}) {
+                    var f = de.masbw.fob.VehicleWorkshop.facility(sl, fac);
+                    for (var r : de.masbw.fob.SbwVehicles.recipes(sl)) {
+                        if (!de.masbw.fob.VehicleWorkshop.builds(f.kind(), r) || de.masbw.fob.VehicleWorkshop.crated(r)) continue;
+                        var type = de.masbw.fob.SbwVehicles.resultType(r);
+                        String id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+                        if (!de.masbw.fob.VehicleWorkshop.everFits(sl, f, type)) {
+                            crated.add(id + " " + de.masbw.fob.SbwVehicles.size(sl, type));
+                            continue;
+                        }
+                        if (de.masbw.fob.VehicleWorkshop.freeSpot(sl, f, type, null) == null) {
+                            noRoom.add(id);
+                            var size = de.masbw.fob.SbwVehicles.size(sl, type);
+                            for (var sp : de.masbw.fob.VehicleWorkshop.spots(sl, f)) {
+                                if (!sp.fits(size)) continue;
+                                var at2 = de.masbw.fob.VehicleWorkshop.placeOn(sp, size);
+                                var room = de.masbw.fob.VehicleWorkshop.room(sp, at2, size);
+                                for (var shape : sl.getBlockCollisions(null, room)) {
+                                    var b = shape.bounds();
+                                    BlockPos bp = BlockPos.containing(b.minX + 0.01, b.minY + 0.01, b.minZ + 0.01);
+                                    int[] pl = FobManager.toPlan(sl, bp);
+                                    MaSbw.LOG.info("Kleine Basis: {} {} auf Platz {} stößt an {} bei Plan {},{} y {}", id, size, sp.number(),
+                                            sl.getBlockState(bp), pl[0], pl[1], bp.getY());
+                                    break;
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+                MaSbw.LOG.info("Kleine Basis: verladen (passt nirgends): {}", crated);
+                h.assertTrue(noRoom.isEmpty(), "passt, findet aber keinen freien Platz: " + noRoom);
+                // Nachplanieren: ein Erdhügel mit Baum und schwebendes Laub auf dem Gelände kommen weg, die Basis bleibt
+                int by = FobManager.world(sl, 0, 0, 0).getY();
+                BlockPos hill = FobManager.world(sl, 136, 0, 112);
+                int baseY = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, hill.getX(), hill.getZ()) - 1;
+                for (int y = 1; y <= 4; y++) sl.setBlock(hill.atY(baseY + y), Blocks.DIRT.defaultBlockState(), 2);
+                for (int y = 5; y <= 10; y++) sl.setBlock(hill.atY(baseY + y), Blocks.SPRUCE_LOG.defaultBlockState(), 2);
+                sl.setBlock(hill.atY(baseY + 11), Blocks.SPRUCE_LEAVES.defaultBlockState(), 2);
+                BlockPos leaf = hill.offset(3, 0, 0).atY(baseY + 7);
+                sl.setBlock(leaf, Blocks.SPRUCE_LEAVES.defaultBlockState(), 2);
+                int fenceBefore = FobManager.fenceGaps(sl);
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dz = -1; dz <= 1; dz++) de.masbw.fob.FobRelevel.testChunk(sl, hill.offset(dx * 16, 0, dz * 16));
+                h.assertTrue(sl.getBlockState(hill.atY(baseY + 1)).isAir() && sl.getBlockState(hill.atY(baseY + 7)).isAir()
+                        && sl.getBlockState(leaf).isAir(), "Hügel, Baum und Laub über der Basis sind weg");
+                h.assertTrue(FobManager.fenceGaps(sl) == fenceBefore, "der Zaun bleibt");
                 // der Quartiermeister steht im Versorgungshof
                 h.assertTrue(de.masbw.fob.Quartermaster.ensure(sl) != null, "kein Quartiermeister im Versorgungshof");
                 // die Werkstatt liefert
