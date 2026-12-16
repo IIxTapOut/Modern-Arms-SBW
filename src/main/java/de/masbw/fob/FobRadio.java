@@ -36,6 +36,8 @@ import java.util.Set;
 public final class FobRadio extends SavedData {
     private static final String NAME = "masbw_base_radio";
     public final Set<String> speakers = new HashSet<>();
+    /** Masten, deren Lautsprecher schon an der Seite hängt (seit 16.12.). */
+    public final Set<String> moved = new HashSet<>();
 
     public static FobRadio get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(FobRadio::load, FobRadio::new, NAME);
@@ -51,21 +53,29 @@ public final class FobRadio extends SavedData {
         putUp(level, d);
     }
 
-    /** A loudspeaker under the lamp of every other mast that stands (once each: one taken down stays down). */
+    /**
+     * A loudspeaker on every other mast that stands, under the lamp, hung on the side of the mast the lamp looks to
+     * (once each: one taken down stays down). Früher ersetzte er ein Stück des Masts und schien zu schweben: solche
+     * kommen einmal an die Seite, das Maststück wieder hin ({@link #moved}).
+     */
     static void putUp(ServerLevel level, FobManager.Data d) {
         FobRadio r = get(level);
         FobPlan plan = FobPlan.get(level.getServer());
         for (int i = 0; i < plan.masts.size(); i += 2) {
             FobPlan.Mast m = plan.masts.get(i);
-            if (r.speakers.contains(m.id()) || !d.masts.contains(m.id())) continue;
+            if (r.moved.contains(m.id()) || !d.masts.contains(m.id())) continue;
             BlockPos foot = FobManager.world(level, m.x(), 0, m.z());
-            BlockPos at = foot.above(FobLights.MAST - 1);
-            if (!level.isLoaded(at)) continue;
-            if (level.getBlockState(at).is(Blocks.ANDESITE_WALL)) {
-                Direction face = d.rot.rotate(Direction.byName(m.facing()));
-                level.setBlock(at, ModBlocks.LOUDSPEAKER.get().defaultBlockState().setValue(LoudspeakerBlock.FACING, face), 3);
-            }
+            BlockPos old = foot.above(FobLights.MAST - 1);
+            Direction face = d.rot.rotate(Direction.byName(m.facing()));
+            BlockPos side = old.below().relative(face);
+            if (!level.isLoaded(old) || !level.isLoaded(side)) continue;
+            boolean had = r.speakers.contains(m.id());
+            boolean oldThere = level.getBlockState(old).is(ModBlocks.LOUDSPEAKER.get());
+            if (oldThere) level.setBlock(old, Blocks.ANDESITE_WALL.defaultBlockState(), 3);
+            if ((!had || oldThere) && level.getBlockState(old).is(Blocks.ANDESITE_WALL) && level.getBlockState(side).isAir())
+                level.setBlock(side, ModBlocks.LOUDSPEAKER.get().defaultBlockState().setValue(LoudspeakerBlock.FACING, face), 3);
             r.speakers.add(m.id());
+            r.moved.add(m.id());
             r.setDirty();
         }
     }
@@ -114,6 +124,7 @@ public final class FobRadio extends SavedData {
     private static FobRadio load(CompoundTag t) {
         FobRadio r = new FobRadio();
         for (Tag x : t.getList("speakers", Tag.TAG_STRING)) r.speakers.add(x.getAsString());
+        for (Tag x : t.getList("moved", Tag.TAG_STRING)) r.moved.add(x.getAsString());
         return r;
     }
 
@@ -122,6 +133,9 @@ public final class FobRadio extends SavedData {
         ListTag l = new ListTag();
         for (String s : speakers) l.add(StringTag.valueOf(s));
         t.put("speakers", l);
+        ListTag mv = new ListTag();
+        for (String s : moved) mv.add(StringTag.valueOf(s));
+        t.put("moved", mv);
         return t;
     }
 }
