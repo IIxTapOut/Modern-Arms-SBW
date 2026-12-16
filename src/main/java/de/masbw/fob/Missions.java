@@ -944,6 +944,9 @@ public final class Missions {
             d.done++;
             if (p == null) p = (ServerPlayer) nearest(level, Vec3.atCenterOf(m.target), 256, true);
             if (p != null) {
+                int bonus = (int) Math.round(m.emeralds * de.masbw.skill.Skills.stat(p, "mission_pay"));
+                if (bonus > 0 && !p.getInventory().add(new ItemStack(Items.EMERALD, bonus))) p.drop(new ItemStack(Items.EMERALD, bonus), false);
+                de.masbw.skill.Skills.addXp(p, de.masbw.skill.Skills.XP_MISSION);
                 for (ItemStack st : reward(m, level.random))
                     if (!p.getInventory().add(st)) p.drop(st, false);
                 RadioCalls.say(p, Component.translatable("message.masbw.mission.done",

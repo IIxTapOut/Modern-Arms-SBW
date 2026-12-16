@@ -24,7 +24,7 @@ public final class Settings {
     private Settings() {}
 
     /** The pages of the menu. */
-    public enum Tab { COMBAT, ENEMIES, BASE, RESOURCES }
+    public enum Tab { COMBAT, ZOMBIES, ENEMIES, BASE, MAP, RESOURCES, SKILLS }
 
     /** One setting on one page; key is its name in the config file. */
     public record Entry(Tab tab, ForgeConfigSpec.ConfigValue<?> value) {
@@ -46,15 +46,19 @@ public final class Settings {
 
     static {
         add(Tab.COMBAT, Config.MERCENARY_DAMAGE, Config.SOLDIER_DAMAGE, Config.AIM_ERROR, Config.FLANKING, Config.NO_FRIENDLY_FIRE,
-                Config.WOUNDED_SOLDIERS, Config.SOLDIERS_SURVIVE);
-        add(Tab.ENEMIES, Config.MERCENARY_SPAWNS, Config.MERCENARY_RAIDS, Config.RAID_CHANCE, Config.BASE_ATTACKS,
-                Config.BASE_ATTACK_DAYS, Config.BASE_ATTACK_STRENGTH, Config.MAP_DISCOVERY, Config.ZOMBIES_VS_ALL,
-                Config.CITY_ZOMBIES, Config.WILD_ZOMBIES, Config.CITY_ONLY_ZOMBIES, Config.SHOT_ALERT, Config.BABY_ZOMBIES, Config.MERC_POSTS, Config.LOOTERS,
-                Config.NATIONS, Config.NATION_PATROLS, Config.DISTRICTS, Config.DISTRICT_KILLS, Config.DISTRICT_DAYS, Config.CITY_MAP);
-        add(Tab.BASE, Config.SOLDIER_LIMIT, Config.BASE_NO_MONSTERS, Config.BASE_REPAIR, Config.OUTPOSTS, Config.OUTPOST_DEFENSE,
-                Config.RECON, Config.BASE_LIFE, Config.BASE_RADIO, Config.RADIO_CALLS, Config.XAERO_WAYPOINTS);
-        add(Tab.RESOURCES, Config.BUILD_COST, Config.MISSION_REWARD, Config.BASE_DIESEL, Config.BASE_AMMO, Config.CHEAP_AMMO,
-                Config.OUTPOST_SUPPLY, Config.CITY_LOOT, Config.CITY_LOOT_CHANCE);
+                Config.WOUNDED_SOLDIERS, Config.SOLDIERS_SURVIVE, Config.SOLDIER_LIMIT);
+        add(Tab.ZOMBIES, Config.CITY_ZOMBIES, Config.WILD_ZOMBIES, Config.CITY_ONLY_ZOMBIES, Config.BABY_ZOMBIES, Config.ZOMBIES_VS_ALL,
+                Config.SHOT_ALERT, Config.DISTRICTS, Config.DISTRICT_KILLS, Config.DISTRICT_DAYS);
+        add(Tab.ENEMIES, Config.MERCENARY_SPAWNS, Config.MERCENARY_RAIDS, Config.RAID_CHANCE, Config.LOOTERS, Config.MERC_POSTS,
+                Config.BASE_ATTACKS, Config.BASE_ATTACK_DAYS, Config.BASE_ATTACK_STRENGTH, Config.NATIONS, Config.NATION_PATROLS,
+                Config.NATION_PATROL_RATE, Config.NATION_REP_LOSS);
+        add(Tab.BASE, Config.BASE_NO_MONSTERS, Config.BASE_REPAIR, Config.BASE_LIFE, Config.BASE_RADIO, Config.RADIO_CALLS,
+                Config.BASE_DIESEL, Config.BASE_AMMO, Config.OUTPOSTS, Config.OUTPOST_DEFENSE, Config.OUTPOST_SUPPLY,
+                Config.PARKED_VEHICLES);
+        add(Tab.MAP, Config.CITY_MAP, Config.MAP_DISCOVERY, Config.RECON, Config.XAERO_WAYPOINTS);
+        add(Tab.RESOURCES, Config.BUILD_COST, Config.MISSION_REWARD, Config.CHEAP_AMMO, Config.CITY_LOOT, Config.CITY_LOOT_CHANCE,
+                Config.ZOMBIE_LOOT, Config.ZOMBIE_LOOT_CHANCE);
+        add(Tab.SKILLS, Config.SKILLS, Config.SKILL_XP, Config.SKILL_MAX_LEVEL, Config.SKILL_POINTS, Config.SKILL_FREE_RESET);
     }
 
     public static Entry entry(String key) {

@@ -109,6 +109,12 @@ public class MaSbw {
         });
         de.masbw.net.Net.playToClient(de.masbw.fob.OutpostPayloads.Open.TYPE, de.masbw.fob.OutpostPayloads.Open.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.RadioScreen.open(p.radio(), p.data())));
+        // Skills
+        de.masbw.net.Net.playToServer(de.masbw.skill.Skills.Action.TYPE, de.masbw.skill.Skills.Action.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.skill.Skills.handle(sp, p));
+        });
+        de.masbw.net.Net.playToClient(de.masbw.skill.Skills.Sync.TYPE, de.masbw.skill.Skills.Sync.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.SkillScreen.sync(p.book(), p.progress())));
         // Einstellungen und Schwierigkeit
         de.masbw.net.Net.playToServer(de.masbw.settings.Settings.Request.TYPE, de.masbw.settings.Settings.Request.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.settings.Settings.requested(sp));

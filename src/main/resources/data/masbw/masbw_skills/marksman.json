@@ -1,0 +1,111 @@
+{
+  "name": "skill.masbw.tree.marksman",
+  "icon": "minecraft:target",
+  "color": "#D9A441",
+  "order": 1,
+  "skills": [
+    {
+      "id": "treffsicher",
+      "name": "skill.masbw.treffsicher",
+      "description": "skill.masbw.treffsicher.desc",
+      "icon": "minecraft:target",
+      "row": 0,
+      "col": 1,
+      "max": 5,
+      "cost": 1,
+      "level": 0,
+      "requires": [],
+      "effects": [
+        {
+          "stat": "gun_damage",
+          "per_rank": 0.03,
+          "show": "percent"
+        }
+      ]
+    },
+    {
+      "id": "kopfjaeger",
+      "name": "skill.masbw.kopfjaeger",
+      "description": "skill.masbw.kopfjaeger.desc",
+      "icon": "minecraft:spyglass",
+      "row": 1,
+      "col": 0,
+      "max": 3,
+      "cost": 1,
+      "level": 5,
+      "requires": [
+        "treffsicher"
+      ],
+      "effects": [
+        {
+          "stat": "headshot",
+          "per_rank": 0.1,
+          "show": "multiplier"
+        }
+      ]
+    },
+    {
+      "id": "zombiejaeger",
+      "name": "skill.masbw.zombiejaeger",
+      "description": "skill.masbw.zombiejaeger.desc",
+      "icon": "minecraft:rotten_flesh",
+      "row": 1,
+      "col": 2,
+      "max": 3,
+      "cost": 1,
+      "level": 3,
+      "requires": [
+        "treffsicher"
+      ],
+      "effects": [
+        {
+          "stat": "undead_damage",
+          "per_rank": 0.05,
+          "show": "percent"
+        }
+      ]
+    },
+    {
+      "id": "sprengmeister",
+      "name": "skill.masbw.sprengmeister",
+      "description": "skill.masbw.sprengmeister.desc",
+      "icon": "minecraft:tnt",
+      "row": 2,
+      "col": 0,
+      "max": 2,
+      "cost": 1,
+      "level": 8,
+      "requires": [
+        "kopfjaeger"
+      ],
+      "effects": [
+        {
+          "stat": "explosion_damage",
+          "per_rank": 0.1,
+          "show": "percent"
+        }
+      ]
+    },
+    {
+      "id": "adrenalin",
+      "name": "skill.masbw.adrenalin",
+      "description": "skill.masbw.adrenalin.desc",
+      "icon": "minecraft:sugar",
+      "row": 2,
+      "col": 2,
+      "max": 2,
+      "cost": 1,
+      "level": 12,
+      "requires": [
+        "zombiejaeger"
+      ],
+      "effects": [
+        {
+          "stat": "kill_heal",
+          "per_rank": 1,
+          "show": "hearts"
+        }
+      ]
+    }
+  ]
+}

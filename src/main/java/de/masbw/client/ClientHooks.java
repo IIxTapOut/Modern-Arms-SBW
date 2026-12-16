@@ -55,6 +55,7 @@ public final class ClientHooks {
     public static void keys(net.minecraftforge.client.event.RegisterKeyMappingsEvent e) {
         e.register(ModKeys.MAP);
         e.register(ModKeys.SETTINGS);
+        e.register(ModKeys.SKILLS);
     }
 
     @SubscribeEvent

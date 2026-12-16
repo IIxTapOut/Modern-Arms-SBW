@@ -309,7 +309,8 @@ public class SettingsScreen extends Screen {
         if (v instanceof Boolean b) return Component.translatable(b ? "options.on" : "options.off");
         if (v instanceof Enum<?> en) return Component.translatable("masbw.configuration." + key + "." + en.name().toLowerCase());
         if (v instanceof Double d) {
-            if (key.equals("raidChance")) return Component.literal(number(d * 100, 0) + " %");
+            if (key.equals("raidChance") || key.equals("cityLootChance") || key.equals("zombieLootChance"))
+                return Component.literal(number(d * 100, 0) + " %");
             return Component.literal("×" + number(d, 2));
         }
         int n = ((Number) v).intValue();

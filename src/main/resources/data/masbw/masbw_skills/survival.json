@@ -1,0 +1,133 @@
+{
+  "name": "skill.masbw.tree.survival",
+  "icon": "minecraft:iron_chestplate",
+  "color": "#6FB15A",
+  "order": 2,
+  "skills": [
+    {
+      "id": "zaeh",
+      "name": "skill.masbw.zaeh",
+      "description": "skill.masbw.zaeh.desc",
+      "icon": "minecraft:apple",
+      "row": 0,
+      "col": 0,
+      "max": 4,
+      "cost": 1,
+      "level": 0,
+      "requires": [],
+      "effects": [
+        {
+          "attribute": "minecraft:generic.max_health",
+          "per_rank": 2,
+          "operation": "add",
+          "show": "hearts"
+        }
+      ]
+    },
+    {
+      "id": "schutzweste",
+      "name": "skill.masbw.schutzweste",
+      "description": "skill.masbw.schutzweste.desc",
+      "icon": "minecraft:iron_chestplate",
+      "row": 0,
+      "col": 2,
+      "max": 3,
+      "cost": 1,
+      "level": 2,
+      "requires": [],
+      "effects": [
+        {
+          "attribute": "minecraft:generic.armor",
+          "per_rank": 1,
+          "operation": "add",
+          "show": "flat"
+        }
+      ]
+    },
+    {
+      "id": "sanitaeter",
+      "name": "skill.masbw.sanitaeter",
+      "description": "skill.masbw.sanitaeter.desc",
+      "icon": "minecraft:golden_carrot",
+      "row": 1,
+      "col": 0,
+      "max": 3,
+      "cost": 1,
+      "level": 4,
+      "requires": [
+        "zaeh"
+      ],
+      "effects": [
+        {
+          "stat": "heal",
+          "per_rank": 0.1,
+          "show": "percent"
+        }
+      ]
+    },
+    {
+      "id": "laeufer",
+      "name": "skill.masbw.laeufer",
+      "description": "skill.masbw.laeufer.desc",
+      "icon": "minecraft:feather",
+      "row": 1,
+      "col": 2,
+      "max": 3,
+      "cost": 1,
+      "level": 3,
+      "requires": [
+        "schutzweste"
+      ],
+      "effects": [
+        {
+          "attribute": "minecraft:generic.movement_speed",
+          "per_rank": 0.04,
+          "operation": "multiply_base",
+          "show": "percent"
+        }
+      ]
+    },
+    {
+      "id": "zweite_chance",
+      "name": "skill.masbw.zweite_chance",
+      "description": "skill.masbw.zweite_chance.desc",
+      "icon": "minecraft:totem_of_undying",
+      "row": 2,
+      "col": 0,
+      "max": 1,
+      "cost": 2,
+      "level": 15,
+      "requires": [
+        "sanitaeter"
+      ],
+      "effects": [
+        {
+          "stat": "second_chance",
+          "per_rank": 1,
+          "show": "none"
+        }
+      ]
+    },
+    {
+      "id": "pluenderer",
+      "name": "skill.masbw.pluenderer",
+      "description": "skill.masbw.pluenderer.desc",
+      "icon": "minecraft:chest",
+      "row": 2,
+      "col": 2,
+      "max": 3,
+      "cost": 1,
+      "level": 6,
+      "requires": [
+        "laeufer"
+      ],
+      "effects": [
+        {
+          "stat": "loot_chance",
+          "per_rank": 0.15,
+          "show": "percent"
+        }
+      ]
+    }
+  ]
+}

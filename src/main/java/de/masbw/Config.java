@@ -89,6 +89,12 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue CITY_LOOT_CHANCE = B
             .comment("Wie viele dieser Kisten etwas bekommen (0 bis 1).")
             .defineInRange("cityLootChance", 0.75, 0.0, 1.0);
+    public static final ForgeConfigSpec.BooleanValue ZOMBIE_LOOT = B
+            .comment("Zombies lassen manchmal etwas fallen: Patronen (passend zur Waffe des Schützen), Rohstoffe, Essen, selten Medkit, Smaragd oder Aufsatz.")
+            .define("zombieLoot", true);
+    public static final ForgeConfigSpec.DoubleValue ZOMBIE_LOOT_CHANCE = B
+            .comment("Wie oft ein Zombie etwas fallen lässt (0 bis 1). In der Stadt anderthalbmal so oft.")
+            .defineInRange("zombieLootChance", 0.3, 0.0, 1.0);
     public static final ForgeConfigSpec.BooleanValue ZOMBIES_VS_ALL = B
             .comment("Zombies greifen auch Soldaten und Söldner an, Söldner wehren sich gegen Zombies.")
             .define("zombiesVsAll", true);
@@ -152,6 +158,30 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue MAP_DISCOVERY = B
             .comment("Feindliche Stellungen kommen auf die Militärkarte, sobald jemand in ihre Nähe kommt.")
             .define("mapDiscovery", true);
+    public static final ForgeConfigSpec.DoubleValue NATION_PATROL_RATE = B
+            .comment("Wie oft Patrouillen der Großmächte auftauchen: 1 = im Schnitt alle 10 Minuten, 2 = doppelt so oft, 0,5 = halb so oft.")
+            .defineInRange("nationPatrolRate", 1.0, 0.1, 4.0);
+    public static final ForgeConfigSpec.DoubleValue NATION_REP_LOSS = B
+            .comment("Faktor auf den Rufverlust, wenn du eine friedliche Macht angreifst (-5) oder ihre Leute tötest (-2 je Mann). 0 = kein Verlust.")
+            .defineInRange("nationReputationLoss", 1.0, 0.0, 3.0);
+    public static final ForgeConfigSpec.BooleanValue PARKED_VEHICLES = B
+            .comment("Geparkte Fahrzeuge (niemand drin, steht, kein Spieler näher als 16 Blöcke) rechnen nur jeden vierten Tick. Spart viel Leistung bei vollem Fuhrpark; Geschütze sind ausgenommen.")
+            .define("parkedVehiclesSleep", true);
+    public static final ForgeConfigSpec.BooleanValue SKILLS = B
+            .comment("Skillsystem: Erfahrung aus Abschüssen und Aufträgen, Stufen und Skillpunkte (Taste J).")
+            .define("skills", true);
+    public static final ForgeConfigSpec.DoubleValue SKILL_XP = B
+            .comment("Faktor auf die Erfahrung (EP). 2 = doppelt so schnell aufsteigen.")
+            .defineInRange("skillXpMultiplier", 1.0, 0.1, 5.0);
+    public static final ForgeConfigSpec.IntValue SKILL_MAX_LEVEL = B
+            .comment("Höchste Stufe.")
+            .defineInRange("skillMaxLevel", 30, 5, 100);
+    public static final ForgeConfigSpec.IntValue SKILL_POINTS = B
+            .comment("Skillpunkte je Stufe.")
+            .defineInRange("skillPointsPerLevel", 1, 1, 3);
+    public static final ForgeConfigSpec.BooleanValue SKILL_FREE_RESET = B
+            .comment("Skillpunkte jederzeit kostenlos neu verteilen.")
+            .define("skillFreeReset", true);
 
     public static final ForgeConfigSpec.EnumValue<Preset> PRESET = B
             .comment("Schwierigkeit: RELAXED (leicht), NORMAL oder HARD (schwer) setzen Söldnerschaden, Überfälle, Basisangriffe,",

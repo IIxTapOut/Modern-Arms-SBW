@@ -1,0 +1,107 @@
+{
+  "name": "skill.masbw.tree.leadership",
+  "icon": "minecraft:white_banner",
+  "color": "#5B8FD6",
+  "order": 3,
+  "skills": [
+    {
+      "id": "ausbilder",
+      "name": "skill.masbw.ausbilder",
+      "description": "skill.masbw.ausbilder.desc",
+      "icon": "minecraft:book",
+      "row": 0,
+      "col": 0,
+      "max": 3,
+      "cost": 1,
+      "level": 0,
+      "requires": [],
+      "effects": [
+        {
+          "stat": "squad_health",
+          "per_rank": 0.1,
+          "show": "percent"
+        }
+      ]
+    },
+    {
+      "id": "verhandler",
+      "name": "skill.masbw.verhandler",
+      "description": "skill.masbw.verhandler.desc",
+      "icon": "minecraft:emerald",
+      "row": 0,
+      "col": 1,
+      "max": 2,
+      "cost": 1,
+      "level": 0,
+      "requires": [],
+      "effects": [
+        {
+          "stat": "mission_pay",
+          "per_rank": 0.1,
+          "show": "percent"
+        }
+      ]
+    },
+    {
+      "id": "feuerleitung",
+      "name": "skill.masbw.feuerleitung",
+      "description": "skill.masbw.feuerleitung.desc",
+      "icon": "minecraft:compass",
+      "row": 0,
+      "col": 2,
+      "max": 3,
+      "cost": 1,
+      "level": 2,
+      "requires": [],
+      "effects": [
+        {
+          "stat": "squad_damage",
+          "per_rank": 0.05,
+          "show": "percent"
+        }
+      ]
+    },
+    {
+      "id": "truppfuehrer",
+      "name": "skill.masbw.truppfuehrer",
+      "description": "skill.masbw.truppfuehrer.desc",
+      "icon": "minecraft:iron_helmet",
+      "row": 1,
+      "col": 0,
+      "max": 2,
+      "cost": 1,
+      "level": 8,
+      "requires": [
+        "ausbilder"
+      ],
+      "effects": [
+        {
+          "stat": "squad_size",
+          "per_rank": 1,
+          "show": "flat"
+        }
+      ]
+    },
+    {
+      "id": "rueckendeckung",
+      "name": "skill.masbw.rueckendeckung",
+      "description": "skill.masbw.rueckendeckung.desc",
+      "icon": "minecraft:golden_apple",
+      "row": 1,
+      "col": 2,
+      "max": 2,
+      "cost": 1,
+      "level": 12,
+      "requires": [
+        "feuerleitung"
+      ],
+      "effects": [
+        {
+          "stat": "squad_regen",
+          "per_rank": 1,
+          "show": "hearts"
+        }
+      ]
+    }
+  ]
+}

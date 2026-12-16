@@ -118,10 +118,44 @@ public final class Bilder {
                     de.masbw.client.SettingsScreen.firstTab = st;
                     return de.masbw.client.SettingsScreen.open(new TitleScreen());
                 }));
+            out.add(new Shot("skills", scale, () -> {
+                de.masbw.client.SkillScreen.sync(skillBook().save(), skillProgress());
+                return new de.masbw.client.SkillScreen();
+            }));
             out.add(new Shot("auftraege", scale, () -> new de.masbw.client.MissionScreen(table, data)));
             out.add(new Shot("personal", scale, () -> new de.masbw.client.PersonnelScreen(table, data)));
             out.add(new Shot("kaserne", scale, () -> new de.masbw.client.ClientHooks.BarracksScreen(table)));
         }
         return out;
+    }
+
+    /** Die Skills des Addons direkt aus den Dateien (der Fotoclient hat keinen Server, der sie schickt). */
+    static de.masbw.skill.SkillDefs.Book skillBook() {
+        java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> files = new java.util.HashMap<>();
+        for (String n : new String[]{"marksman", "survival", "leadership"})
+            try (var in = Bilder.class.getClassLoader().getResourceAsStream("data/masbw/masbw_skills/" + n + ".json")) {
+                files.put(de.masbw.MaSbw.id(n), com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)));
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        return de.masbw.skill.SkillDefs.parse(files);
+    }
+
+    /** Ein Spieler auf Stufe 12 mit ein paar gelernten Skills und zwei freien Punkten. */
+    static net.minecraft.nbt.CompoundTag skillProgress() {
+        net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+        t.putInt("xp", de.masbw.skill.Skills.totalFor(12) + 70);
+        t.putInt("level", 12);
+        t.putInt("points", 2);
+        t.putInt("max", 30);
+        t.putBoolean("on", true);
+        t.putBoolean("freeReset", true);
+        net.minecraft.nbt.CompoundTag r = new net.minecraft.nbt.CompoundTag();
+        r.putInt("masbw:treffsicher", 5);
+        r.putInt("masbw:zombiejaeger", 2);
+        r.putInt("masbw:zaeh", 2);
+        r.putInt("masbw:ausbilder", 1);
+        t.put("ranks", r);
+        return t;
     }
 }

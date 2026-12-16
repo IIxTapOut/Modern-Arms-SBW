@@ -548,6 +548,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide) return;
+        if (tickCount % 20 == 0) de.masbw.skill.Skills.squadTick(this);
         if (medicCooldown > 0) medicCooldown--;
         tickDoors();
         if (wounded) tickWounded();

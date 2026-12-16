@@ -111,7 +111,7 @@ public final class Nations {
         if (!sl.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) return;
         for (ServerPlayer p : sl.players())
             // nicht bei unechten Spielern (Mods, Tests)
-            if (!p.isSpectator() && !(p instanceof net.minecraftforge.common.util.FakePlayer) && sl.random.nextInt(ODDS) == 0)
+            if (!p.isSpectator() && !(p instanceof net.minecraftforge.common.util.FakePlayer) && sl.random.nextDouble() * ODDS < Config.NATION_PATROL_RATE.get())
                 patrolNear(sl, p, sl.random.nextFloat() < 0.25f);
     }
 
@@ -210,8 +210,14 @@ public final class Nations {
             for (MercenaryEntity o : sl.getEntitiesOfClass(MercenaryEntity.class, m.getBoundingBox().inflate(32),
                     x -> x.nation() == m.nation() && x.postId() == m.postId())) o.provoke();
             if (m.postId() != 0) MercPosts.provoke(sl, m.postId(), e.getSource().getEntity());
-            if (peaceful) change(sl, m.nation(), PROVOKE);
+            if (peaceful) change(sl, m.nation(), loss(PROVOKE));
         }
+    }
+
+    /** Rufverlust mit der Einstellung {@link Config#NATION_REP_LOSS} (aufgerundet, damit er nie ganz verschwindet außer bei 0). */
+    static int loss(int base) {
+        double f = Config.NATION_REP_LOSS.get();
+        return f <= 0 ? 0 : (int) Math.floor(base * f);
     }
 
     @SubscribeEvent
@@ -220,7 +226,7 @@ public final class Nations {
         if (culprit(e.getSource().getEntity()) == null) return;
         Nation n = m.nation();
         if (n != null) {
-            if (NationData.get(sl).standing(n) != NationData.Standing.HOSTILE) change(sl, n, KILL);
+            if (NationData.get(sl).standing(n) != NationData.Standing.HOSTILE) change(sl, n, loss(KILL));
             for (Nation o : Nation.values()) if (n.enemyOf(o)) change(sl, o, ENEMY_KILL);
         } else if (!m.looter() && !Sperrzonen.blocked(sl, m.getBlockX(), m.getBlockZ(), 0)) {
             change(sl, territory(sl, m.getBlockX(), m.getBlockZ()), BANDIT_KILL);

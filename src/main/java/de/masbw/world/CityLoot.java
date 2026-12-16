@@ -108,7 +108,7 @@ public final class CityLoot {
 
     static final String[] STRONG_GUNS = {"hk416d", "scar_l", "g36k", "m249", "pkm", "mk14", "scar_mk20", "ai_awp"};
 
-    private static ItemStack scrap(RandomSource r) {
+    static ItemStack scrap(RandomSource r) {
         return switch (r.nextInt(6)) {
             case 0 -> sbw("steel_ingot", 1 + r.nextInt(3));
             case 1 -> new ItemStack(Items.COPPER_INGOT, 3 + r.nextInt(6));

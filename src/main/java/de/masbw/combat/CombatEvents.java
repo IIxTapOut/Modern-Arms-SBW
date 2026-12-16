@@ -52,6 +52,11 @@ public final class CombatEvents {
             return;
         }
         float f = liveFactor(owner);
+        if (owner instanceof net.minecraft.world.entity.player.Player pl) {
+            f *= de.masbw.skill.Skills.gunFactor(pl);
+            double hs = de.masbw.skill.Skills.stat(pl, "headshot");
+            if (hs > 0 && e.isHeadShot()) e.setHeadshotMultiplier((float) (e.getHeadshotMultiplier() + hs));
+        }
         if (f != 1f) e.setBaseAmount(e.getBaseAmount() * f);
         // Söldner treffen den Kopf nicht doppelt so hart (gemütlich: die eigene Seite ist stärker)
         if (owner instanceof de.masbw.entity.MercenaryEntity && e.isHeadShot()) e.setHeadshotMultiplier(Math.min(e.getHeadshotMultiplier(), 1.25f));
@@ -65,7 +70,7 @@ public final class CombatEvents {
      * {@link de.masbw.entity.MercenaryEntity#LOOTER_DAMAGE}; alle anderen der Faktor der Waffe (Spieler: 1).
      */
     public static float liveFactor(LivingEntity owner) {
-        if (owner instanceof SoldierEntity) return Config.SOLDIER_DAMAGE.get().floatValue();
+        if (owner instanceof SoldierEntity s) return Config.SOLDIER_DAMAGE.get().floatValue() * de.masbw.skill.Skills.squadDamage(s);
         if (owner instanceof de.masbw.entity.MercenaryEntity m) {
             float f = Config.MERCENARY_DAMAGE.get().floatValue();
             if ("shotgun".equals(TaczGuns.type(m.getMainHandItem()))) f *= de.masbw.entity.MercenaryEntity.SHOTGUN_DAMAGE;
