@@ -274,7 +274,11 @@ public final class FobDefense {
     }
 
     private static SoldierEntity spawnCrew(ServerLevel level, FobPlan.Defense df, BlockPos at) {
-        return spawnCrew(level, FobManager.owner(level), BASE_CREW, crewId(df), Vec3.atBottomCenterOf(at), yaw(level, df));
+        float yaw = yaw(level, df);
+        SoldierEntity s = spawnCrew(level, FobManager.owner(level), BASE_CREW, crewId(df), Vec3.atBottomCenterOf(at), yaw);
+        // Feuersektor: der Schütze schießt nur nach vorn und zu den Seiten, nie in die eigene Basis
+        if (df.arc() > 0) s.setSector(yaw, df.arc());
+        return s;
     }
 
     private static float yaw(ServerLevel level, FobPlan.Defense df) {

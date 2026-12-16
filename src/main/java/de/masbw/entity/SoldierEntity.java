@@ -112,6 +112,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
     /** Wachposten der Basis (FobGuards), auf dem er steht; null: kein Wachdienst. */
     @Nullable
     private String guardPost;
+    /** Feuersektor einer festen Stellung: Mitte (Gierwinkel) und halbe Breite in Grad; NaN = rundum. */
+    private float sectorYaw = Float.NaN, sectorHalf;
     @Nullable
     private VehicleEntity boardTarget;
     private int grenades = 1, medicCooldown, rockets, rocketCooldown, radioCooldown;
@@ -489,6 +491,19 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         guardPost = id;
     }
 
+    /** Nur noch Ziele innerhalb von half Grad links und rechts von yaw (für Eckbunker: nicht in die Basis). */
+    public void setSector(float yaw, float half) {
+        sectorYaw = yaw;
+        sectorHalf = half;
+    }
+
+    /** Ob e im Feuersektor liegt (ohne Sektor immer). */
+    public boolean inSector(Entity e) {
+        if (Float.isNaN(sectorYaw)) return true;
+        double yaw = Math.toDegrees(Math.atan2(-(e.getX() - getX()), e.getZ() - getZ()));
+        return Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw - sectorYaw)) <= sectorHalf;
+    }
+
     @Nullable
     public String guardPost() {
         return order() == Order.HOLD ? guardPost : null;
@@ -560,7 +575,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         targetSelector.addGoal(1, new DefendOwnerGoal(this));
         targetSelector.addGoal(2, new HurtByTargetGoal(this, SoldierEntity.class));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
-                e -> e instanceof Enemy && !(e instanceof SoldierEntity) && !(e instanceof MercenaryEntity m && m.neutral())
+                e -> e instanceof Enemy && !(e instanceof SoldierEntity) && !(e instanceof MercenaryEntity m && m.neutral()) && inSector(e)
                         && (!holdFire || e.distanceToSqr(this) < HOLD_FIRE_RANGE * HOLD_FIRE_RANGE)) {
             @Override
             public AABB getTargetSearchArea(double r) {
@@ -578,6 +593,7 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         tickDoors();
         if (wounded) tickWounded();
         if (getTarget() == null && tickCount % 50 == 0 && getHealth() < getMaxHealth()) heal(1f);
+        if (getTarget() != null && !inSector(getTarget())) setTarget(null);
         if (getTarget() != null && (!getTarget().isAlive() || allied(this, getTarget()))) setTarget(null);
         if (rocketCooldown > 0) rocketCooldown--;
         if (role() == SoldierRole.ANTI_TANK && rockets < maxRockets() && getTarget() == null && tickCount % ROCKET_RESUPPLY == 0) rockets++;
@@ -1136,6 +1152,10 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         tag.putInt("RadioCooldown", radioCooldown);
         if (inTrupp) tag.putBoolean("Trupp", true);
         if (holdFire) tag.putBoolean("HoldFire", true);
+        if (!Float.isNaN(sectorYaw)) {
+            tag.putFloat("SectorYaw", sectorYaw);
+            tag.putFloat("SectorHalf", sectorHalf);
+        }
     }
 
     @Override
@@ -1147,6 +1167,8 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         entityData.set(ORDER, "HOLD".equals(tag.getString("Order")) ? 1 : 0);
         post = tag.contains("PostX") ? new Vec3(tag.getDouble("PostX"), tag.getDouble("PostY"), tag.getDouble("PostZ")) : null;
         guardPost = tag.contains("GuardPost") ? tag.getString("GuardPost") : null;
+        sectorYaw = tag.contains("SectorYaw") ? tag.getFloat("SectorYaw") : Float.NaN;
+        sectorHalf = tag.getFloat("SectorHalf");
         garrison = tag.getInt("Garrison");
         grenades = tag.getInt("Grenades");
         xp = tag.getInt("Xp");
