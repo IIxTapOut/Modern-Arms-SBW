@@ -86,6 +86,10 @@ public class RadioScreen extends Screen {
                 .bounds(l + 12, t + h() - (compact() ? 25 : 28), 200, 20).build();
         respawn.setTooltip(Tooltip.create(Component.translatable("screen.masbw.radio.respawn.tip")));
         addRenderableWidget(respawn);
+        Button travel = Button.builder(Component.translatable("screen.masbw.fob.tab.travel"), b -> TravelScreen.request())
+                .bounds(l + 218, t + h() - (compact() ? 25 : 28), W - 92 - 218 - 6, 20).build();
+        travel.setTooltip(Tooltip.create(Component.translatable("screen.masbw.travel.tip")));
+        addRenderableWidget(travel);
         addRenderableWidget(Button.builder(Component.translatable("screen.masbw.radio.close"), b -> onClose())
                 .bounds(l + W - 92, t + h() - (compact() ? 25 : 28), 80, 20).build());
     }

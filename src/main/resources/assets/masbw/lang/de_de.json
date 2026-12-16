@@ -1214,5 +1214,18 @@
   "direction.masbw.w": "Westen",
   "direction.masbw.nw": "Nordwesten",
   "item.masbw.parachute": "Fallschirm",
-  "item.masbw.parachute.tip": "Im freien Fall mit der Sprungtaste öffnen"
+  "item.masbw.parachute.tip": "Im freien Fall mit der Sprungtaste öffnen",
+  "screen.masbw.fob.tab.travel": "Reisen",
+  "screen.masbw.travel": "Schnellreise",
+  "screen.masbw.travel.base": "Basis",
+  "screen.masbw.travel.dest": "%s (%s m)",
+  "screen.masbw.travel.cost": "Kostet %s MFE Strom der Basis (vorrätig: %s). Der Trupp kommt mit.",
+  "screen.masbw.travel.free": "Kostenlos (Strom wird nicht gezählt). Der Trupp kommt mit.",
+  "screen.masbw.travel.tip": "Direkt zur Basis oder zu einem anderen Außenposten",
+  "message.masbw.travel.done": "Angekommen.",
+  "message.masbw.travel.not_here": "Schnellreise geht nur von der Basis oder einem Außenposten aus.",
+  "message.masbw.travel.same": "Da bist du schon.",
+  "message.masbw.travel.gone": "Das Ziel gibt es nicht mehr.",
+  "message.masbw.travel.vehicle": "Erst aussteigen.",
+  "message.masbw.travel.no_power": "Zu wenig Strom in der Basis."
 }

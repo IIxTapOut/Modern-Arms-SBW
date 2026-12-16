@@ -1214,5 +1214,18 @@
   "direction.masbw.w": "west",
   "direction.masbw.nw": "northwest",
   "item.masbw.parachute": "Parachute",
-  "item.masbw.parachute.tip": "Open with the jump key while falling"
+  "item.masbw.parachute.tip": "Open with the jump key while falling",
+  "screen.masbw.fob.tab.travel": "Travel",
+  "screen.masbw.travel": "Fast travel",
+  "screen.masbw.travel.base": "Base",
+  "screen.masbw.travel.dest": "%s (%s m)",
+  "screen.masbw.travel.cost": "Costs %s MFE of base power (in stock: %s). Your squad comes along.",
+  "screen.masbw.travel.free": "Free (power is not counted). Your squad comes along.",
+  "screen.masbw.travel.tip": "Straight to the base or to another outpost",
+  "message.masbw.travel.done": "Arrived.",
+  "message.masbw.travel.not_here": "Fast travel only works from the base or an outpost.",
+  "message.masbw.travel.same": "You are already there.",
+  "message.masbw.travel.gone": "That destination no longer exists.",
+  "message.masbw.travel.vehicle": "Get out first.",
+  "message.masbw.travel.no_power": "Not enough power at the base."
 }

@@ -109,6 +109,12 @@ public class MaSbw {
         });
         de.masbw.net.Net.playToClient(de.masbw.fob.OutpostPayloads.Open.TYPE, de.masbw.fob.OutpostPayloads.Open.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.RadioScreen.open(p.radio(), p.data())));
+        // Schnellreise
+        de.masbw.net.Net.playToServer(de.masbw.fob.FastTravel.Go.TYPE, de.masbw.fob.FastTravel.Go.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.fob.FastTravel.handle(sp, p));
+        });
+        de.masbw.net.Net.playToClient(de.masbw.fob.FastTravel.Open.TYPE, de.masbw.fob.FastTravel.Open.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.TravelScreen.open(p.data())));
         // Fallschirm
         de.masbw.net.Net.playToServer(de.masbw.gear.Parachutes.Deploy.TYPE, de.masbw.gear.Parachutes.Deploy.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.gear.Parachutes.deploy(sp));

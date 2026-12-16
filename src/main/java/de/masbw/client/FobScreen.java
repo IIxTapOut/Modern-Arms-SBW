@@ -50,7 +50,7 @@ public class FobScreen extends Screen {
         return compact() ? 24 : 30 + 14;
     }
     private static final String[] INTENSITY = {"light", "normal", "heavy", "extreme"};
-    public static final String[] TABS = {"build", "situation", "guard", "missions", "depot", "personal"};
+    public static final String[] TABS = {"build", "situation", "guard", "missions", "depot", "personal", "travel"};
     /** The tab last open (kept while the game runs). */
     public static int lastTab;
     /** Kategorien des Baumenüs; gewählte bleibt beim Neuaufbau und beim nächsten Öffnen. */
@@ -128,6 +128,7 @@ public class FobScreen extends Screen {
             Button b = Button.builder(label, btn -> {
                 if (idx == 3) Minecraft.getInstance().setScreen(new MissionScreen(table, data));
                 else if (idx == 5) Minecraft.getInstance().setScreen(new PersonnelScreen(table, data));
+                else if (idx == 6) TravelScreen.request();
                 else {
                     lastTab = idx;
                     Minecraft.getInstance().setScreen(new FobScreen(table, data, 0));
