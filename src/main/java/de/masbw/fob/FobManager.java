@@ -102,6 +102,9 @@ public final class FobManager {
         boolean mendAll;
         /** Stand des späten Flickens; kleiner als {@link #MEND_VERSION}: einmal alles neu (seit 0.20.2 mit Verbinden). */
         int mendVersion;
+        /** Nachplanieren (FobRelevel): Fassung und die schon bearbeiteten Chunks. */
+        int relevelVersion;
+        final Set<Long> relevelled = new java.util.HashSet<>();
 
         static Data load(CompoundTag t) {
             Data d = new Data();
@@ -127,6 +130,8 @@ public final class FobManager {
             // eine Basis aus der Zeit davor wird einmal ganz geflickt
             d.mendAll = t.contains("mendAll") ? t.getBoolean("mendAll") : d.founded;
             d.mendVersion = t.getInt("mendVersion");
+            d.relevelVersion = t.getInt("relevelVersion");
+            for (long c : t.getLongArray("relevelled")) d.relevelled.add(c);
             var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
             t.getList("damage", Tag.TAG_COMPOUND).forEach(x -> {
                 CompoundTag c = (CompoundTag) x;
@@ -151,6 +156,8 @@ public final class FobManager {
             t.putLongArray("mended", mended.stream().mapToLong(Long::longValue).toArray());
             t.putBoolean("mendAll", mendAll);
             t.putInt("mendVersion", mendVersion);
+            t.putInt("relevelVersion", relevelVersion);
+            t.putLongArray("relevelled", relevelled.stream().mapToLong(Long::longValue).toArray());
             if (job != null) t.put("job", job.save());
             t.putLong("nextAttack", nextAttack);
             if (owner != null) t.putUUID("owner", owner);
@@ -473,6 +480,7 @@ public final class FobManager {
                 d.setDirty();
             }
             if (level.getGameTime() % 100 == 50 && d.mendAll && d.founded) mendLater(level, plan, d);
+            if (level.getGameTime() % 20 == 10 && d.founded) FobRelevel.tick(level, plan, d);
             return;
         }
         if (j.phase == Phase.SURVEY) survey(level, plan, j);
@@ -761,6 +769,9 @@ public final class FobManager {
             int i = j.cursor;
             int px = j.gx0 + i % j.gw, pz = j.gz0 + i / j.gw;
             int x = wx(j.origin, j.rot, px, pz), z = wz(j.origin, j.rot, px, pz);
+            // erst laden: in einem nicht geladenen Chunk meldet getHeight den Boden der Welt, dann blieben dort Hügel und
+            // Bäume einfach stehen (kleine Basis: der hintere Teil lag außerhalb der Simulationsweite)
+            level.getChunk(x >> 4, z >> 4);
             int surf = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
             BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, surf, z);
             int y = surf;
@@ -1003,7 +1014,7 @@ public final class FobManager {
     }
 
     /** Fells a whole tree from one of its logs: connected logs, and the leaves hanging on them. */
-    private static void fell(ServerLevel level, BlockPos start) {
+    static void fell(ServerLevel level, BlockPos start) {
         ArrayDeque<BlockPos> q = new ArrayDeque<>();
         Map<BlockPos, Integer> seen = new HashMap<>();
         q.add(start);
