@@ -149,7 +149,7 @@ public class KleineBasisGameTests {
                 h.assertTrue(noRoom.isEmpty(), "passt, findet aber keinen freien Platz: " + noRoom);
                 // Nachplanieren: ein Erdhügel mit Baum und schwebendes Laub auf dem Gelände kommen weg, die Basis bleibt
                 int by = FobManager.world(sl, 0, 0, 0).getY();
-                BlockPos hill = FobManager.world(sl, 136, 0, 112);
+                BlockPos hill = FobManager.world(sl, 40, 0, 100);
                 int baseY = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, hill.getX(), hill.getZ()) - 1;
                 for (int y = 1; y <= 4; y++) sl.setBlock(hill.atY(baseY + y), Blocks.DIRT.defaultBlockState(), 2);
                 for (int y = 5; y <= 10; y++) sl.setBlock(hill.atY(baseY + y), Blocks.SPRUCE_LOG.defaultBlockState(), 2);
@@ -166,7 +166,8 @@ public class KleineBasisGameTests {
                 h.assertTrue(de.masbw.fob.Quartermaster.ensure(sl) != null, "kein Quartiermeister im Versorgungshof");
                 // die Werkstatt liefert
                 int made = FobWorkshop.deliver(sl);
-                h.assertTrue(made > 0, "Werkstatt liefert nichts");
+                int one = FobWorkshop.DELIVERY.stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
+                h.assertTrue(made == 2 * one, "Werkstatt mit Halle 2 liefert doppelt: " + made + " statt " + 2 * one);
                 MaSbw.LOG.info("Kleine Basis: Werkstatt lieferte {} Gegenstände", made);
             } finally {
                 for (String st : new ArrayList<>(FobManager.testStages(sl))) FobManager.pretendStage(sl, st, false);

@@ -379,7 +379,7 @@ public class FobGameTests {
             try {
                 FobManager.buildNowComplete(sl, "found");
                 FobManager.pretendStage(sl, "found", true);
-                h.assertTrue(FobManager.fenceGaps(sl) == 0, "nach dem Gründen ganz: " + FobManager.fenceGaps(sl));
+                h.assertTrue(FobManager.fenceGaps(sl) == 0, "nach dem Gründen ganz: " + FobManager.fenceGaps(sl) + " " + FobManager.testFenceReport(sl).stream().limit(6).toList());
                 // zwölf Stücke Maschendraht weg
                 FobPiece per = FobPiece.get(sl.getServer(), "core_perimeter");
                 int cut = 0;
