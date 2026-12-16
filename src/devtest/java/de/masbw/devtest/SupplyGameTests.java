@@ -503,4 +503,22 @@ public class SupplyGameTests {
         h.assertTrue(!de.masbw.Config.CHEAP_AMMO.get() || n >= 15, "günstige Rezepte geladen: " + n);
         h.succeed();
     }
+
+    /**
+     * Fahrzeug-Bauteile beim Quartiermeister: Jedes teure Teil ist dort käuflich, und ein Kampfpanzer kostet in
+     * Bauteilen höchstens etwa sechs Aufträge (großer Akku, schweres Waffenmodul, großer Motor).
+     */
+    @GameTest(template = "range", timeoutTicks = 20, batch = "supply_parts")
+    public static void vehiclePartsAreForSale(GameTestHelper h) {
+        var offers = de.masbw.entity.QuartermasterTrades.quartermaster();
+        java.util.Map<String, Integer> sold = new java.util.HashMap<>();
+        for (var o : offers)
+            sold.put(BuiltInRegistries.ITEM.getKey(o.getResult().getItem()).toString(), o.getBaseCostA().getCount());
+        for (var e : de.masbw.entity.QuartermasterTrades.partPrices().entrySet())
+            h.assertTrue(e.getValue().equals(sold.get(e.getKey())), e.getKey() + " für " + e.getValue() + " Smaragde: " + sold.get(e.getKey()));
+        int tank = sold.get("superbwarfare:large_battery_pack") + sold.get("superbwarfare:heavy_armament_module")
+                + sold.get("superbwarfare:large_motor");
+        h.assertTrue(tank <= 80, "Bauteile eines Kampfpanzers: " + tank);
+        h.succeed();
+    }
 }

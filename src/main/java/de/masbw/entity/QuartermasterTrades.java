@@ -25,6 +25,30 @@ public final class QuartermasterTrades {
     /** Preis in Smaragden und was es dafür gibt. */
     record Offer(int emeralds, Supplier<ItemStack> what) {}
 
+    /** Hartmetallbarren in Smaragden (vorher 3: Kampfpanzer und Jets brauchen 2–6 Blöcke davon). */
+    public static final int CARBIDE = 2;
+
+    /**
+     * Fahrzeug-Bauteile, die in SBW sehr teuer herzustellen sind (der große Akku aus 36 Akkuzellen, die Waffenmodule
+     * aus Materialpaketen, der Ancient CPU nur mit Netherschrott). Nur beim Quartiermeister, in Smaragden. Die Rezepte an
+     * der Werkbank bleiben. Ausgelegt auf „casual“: ein Geländewagen etwa ein Auftrag, ein Schützenpanzer drei, ein
+     * Kampfpanzer oder Kampfhubschrauber fünf bis sechs.
+     */
+    static final java.util.LinkedHashMap<String, Integer> PARTS = new java.util.LinkedHashMap<>();
+
+    static {
+        PARTS.put("superbwarfare:large_motor", 6);
+        PARTS.put("superbwarfare:medium_battery_pack", 8);
+        PARTS.put("superbwarfare:large_battery_pack", 28);
+        PARTS.put("superbwarfare:light_armament_module", 6);
+        PARTS.put("superbwarfare:medium_armament_module", 16);
+        PARTS.put("superbwarfare:heavy_armament_module", 32);
+        PARTS.put("superbwarfare:ancient_cpu", 24);
+        PARTS.put("superbwarfare:tow_deployer", 8);
+        PARTS.put("vvp:gmlrs_m31", 2);
+    }
+
+    /** Für den Bericht und die Tests: Bauteil -> Smaragde. */
     /** Rohstoffe für Basis und Fahrzeuge: die Liste, aus der auch die Söldnerhändler wählen. */
     static final List<Offer> MATERIALS = List.of(
             new Offer(1, () -> new ItemStack(Items.IRON_INGOT, 3)),
@@ -36,7 +60,11 @@ public final class QuartermasterTrades {
             new Offer(1, () -> new ItemStack(Items.COBBLESTONE, 32)),
             new Offer(1, () -> sbw("steel_ingot", 2)),
             new Offer(2, () -> sbw("tungsten_ingot", 1)),
-            new Offer(3, () -> sbw("cemented_carbide_ingot", 1)));
+            new Offer(CARBIDE, () -> sbw("cemented_carbide_ingot", 1)));
+
+    public static java.util.Map<String, Integer> partPrices() {
+        return java.util.Collections.unmodifiableMap(PARTS);
+    }
 
     /** Darüber hinaus nur beim Quartiermeister. */
     static final List<Offer> EXTRA = List.of(
@@ -74,6 +102,11 @@ public final class QuartermasterTrades {
                 ItemStack st = o.what().get();
                 if (!st.isEmpty()) out.add(new MerchantOffer(new ItemStack(Items.EMERALD, o.emeralds()), st, Integer.MAX_VALUE, 0, 0f));
             }
+        for (var e : PARTS.entrySet()) {
+            Item it = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(e.getKey()));
+            if (it == null || it == Items.AIR) continue;
+            out.add(new MerchantOffer(new ItemStack(Items.EMERALD, e.getValue()), new ItemStack(it), Integer.MAX_VALUE, 0, 0f));
+        }
         return out;
     }
 
