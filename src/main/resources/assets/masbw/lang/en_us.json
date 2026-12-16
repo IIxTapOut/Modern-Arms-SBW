@@ -1199,5 +1199,18 @@
   "message.masbw.horde.coming": "A zombie horde is coming at the base from %s: %s zombies in three waves!",
   "message.masbw.horde.wave": "Wave %s of %s is here.",
   "message.masbw.horde.won": "Horde beaten off! A reward is in the store (%s emeralds, iron, gunpowder, a golden apple).",
-  "message.masbw.horde.over": "Dawn breaks: the horde has scattered."
+  "message.masbw.horde.over": "Dawn breaks: the horde has scattered.",
+  "entity.masbw.supply_drop": "Supply drop",
+  "map.masbw.drop": "Supply drop",
+  "masbw.configuration.supplyDrops": "Supply drops",
+  "masbw.configuration.supplyDropMinutes": "Drop about every … minutes",
+  "message.masbw.drop.incoming": "Radio: supply drop %s blocks to the %s (x %s, z %s). Red smoke marks the crate; it draws zombies.",
+  "direction.masbw.n": "north",
+  "direction.masbw.ne": "northeast",
+  "direction.masbw.e": "east",
+  "direction.masbw.se": "southeast",
+  "direction.masbw.s": "south",
+  "direction.masbw.sw": "southwest",
+  "direction.masbw.w": "west",
+  "direction.masbw.nw": "northwest"
 }

@@ -164,6 +164,7 @@ public class MapIntel extends SavedData {
             out.addAll(de.masbw.fob.MercPosts.markers(sl));
             out.addAll(de.masbw.world.Viertel.markers(p));
             out.addAll(de.masbw.nation.Nations.markers(p));
+            out.addAll(de.masbw.world.SupplyDrops.markers(sl));
         }
         BlockPos t = target(p);
         if (t != null) out.add(new MapMarker(MapMarker.Kind.TARGET, t.getX(), t.getZ(), 0f, p.getPersistentData().getString(TARGET_NAME)));

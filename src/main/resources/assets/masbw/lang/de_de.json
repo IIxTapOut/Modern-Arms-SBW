@@ -1199,5 +1199,18 @@
   "message.masbw.horde.coming": "Eine Zombie-Horde zieht von %s gegen die Basis: %s Zombies in drei Wellen!",
   "message.masbw.horde.wave": "Welle %s von %s ist da.",
   "message.masbw.horde.won": "Horde abgewehrt! Im Lager liegt eine Belohnung (%s Smaragde, Eisen, Schwarzpulver, ein goldener Apfel).",
-  "message.masbw.horde.over": "Der Morgen graut: Die Horde hat sich zerstreut."
+  "message.masbw.horde.over": "Der Morgen graut: Die Horde hat sich zerstreut.",
+  "entity.masbw.supply_drop": "Versorgungsabwurf",
+  "map.masbw.drop": "Versorgungsabwurf",
+  "masbw.configuration.supplyDrops": "Versorgungsabwürfe",
+  "masbw.configuration.supplyDropMinutes": "Abwurf etwa alle … Minuten",
+  "message.masbw.drop.incoming": "Funk: Versorgungsabwurf %s Blöcke im %s (x %s, z %s). Roter Rauch markiert die Kiste, Zombies werden davon angelockt.",
+  "direction.masbw.n": "Norden",
+  "direction.masbw.ne": "Nordosten",
+  "direction.masbw.e": "Osten",
+  "direction.masbw.se": "Südosten",
+  "direction.masbw.s": "Süden",
+  "direction.masbw.sw": "Südwesten",
+  "direction.masbw.w": "Westen",
+  "direction.masbw.nw": "Nordwesten"
 }

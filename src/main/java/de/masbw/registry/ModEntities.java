@@ -27,4 +27,9 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<de.masbw.silo.CruiseMissileEntity>> CRUISE_MISSILE = REGISTER.register("cruise_missile",
             () -> EntityType.Builder.<de.masbw.silo.CruiseMissileEntity>of(de.masbw.silo.CruiseMissileEntity::new, MobCategory.MISC)
                     .sized(0.8f, 0.8f).clientTrackingRange(16).updateInterval(1).build("cruise_missile"));
+
+    /** Eine Versorgungskiste am Fallschirm. */
+    public static final RegistryObject<EntityType<de.masbw.world.SupplyDropEntity>> SUPPLY_DROP = REGISTER.register("supply_drop",
+            () -> EntityType.Builder.<de.masbw.world.SupplyDropEntity>of(de.masbw.world.SupplyDropEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(16).updateInterval(2).build("supply_drop"));
 }

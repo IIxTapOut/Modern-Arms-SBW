@@ -173,6 +173,12 @@ public final class Config {
     public static final ForgeConfigSpec.IntValue HORDE_NIGHTS = B
             .comment("Im Schnitt jede wievielte Nacht eine Horde kommt.")
             .defineInRange("hordeNights", 6, 2, 30);
+    public static final ForgeConfigSpec.BooleanValue SUPPLY_DROPS = B
+            .comment("Versorgungsabwürfe: ab und zu landet 150 bis 450 Blöcke von dir eine Kiste am Fallschirm, mit guter Beute.")
+            .define("supplyDrops", true);
+    public static final ForgeConfigSpec.IntValue SUPPLY_DROP_MINUTES = B
+            .comment("Im Schnitt alle wie viele Minuten ein Abwurf kommt.")
+            .defineInRange("supplyDropMinutes", 40, 10, 240);
     public static final ForgeConfigSpec.BooleanValue VEHICLE_ONCE = B
             .comment("Jedes Fahrzeug nur einmal: Ein Typ, den die Basis schon gebaut hat (draußen oder im Fahrzeugdepot), lässt sich erst wieder bauen, wenn er zerstört ist.")
             .define("vehicleOnce", true);

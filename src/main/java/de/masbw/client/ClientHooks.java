@@ -44,6 +44,7 @@ public final class ClientHooks {
         e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.SILO_BE.get(), SiloRenderers.Pad::new);
         e.registerBlockEntityRenderer(de.masbw.registry.ModBlocks.SILO_HATCH_BE.get(), SiloRenderers.Door::new);
         e.registerEntityRenderer(de.masbw.registry.ModEntities.CRUISE_MISSILE.get(), SiloRenderers.Flight::new);
+        e.registerEntityRenderer(de.masbw.registry.ModEntities.SUPPLY_DROP.get(), SupplyDropRenderer::new);
     }
 
     @SubscribeEvent

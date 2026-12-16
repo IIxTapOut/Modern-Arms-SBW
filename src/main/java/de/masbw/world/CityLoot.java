@@ -119,7 +119,7 @@ public final class CityLoot {
         };
     }
 
-    private static ItemStack treasure(RandomSource r) {
+    static ItemStack treasure(RandomSource r) {
         int pick = r.nextInt(13);
         if (pick < 3) return new ItemStack(Items.DIAMOND, 1 + r.nextInt(3));
         if (pick < 4) return new ItemStack(Items.NETHERITE_SCRAP);
