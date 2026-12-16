@@ -1191,5 +1191,13 @@
   "fob.masbw.building.k_workshop_2": "Workshop level 2",
   "fob.masbw.building.k_workshop_2.desc": "A second workshop hall behind the helipads with furnaces, anvil and 13 chests: every workshop delivery is twice as large (152 instead of 76 items every 5 minutes)",
   "fob.masbw.building.k_kitchen": "Field kitchen with greenhouse",
-  "fob.masbw.building.k_kitchen.desc": "Behind the motor pool: greenhouse with beds, kitchen and mess tent. Food into the store chests every 5 minutes (8 bread, 4 steak, 6 baked potatoes, 4 chicken, 6 carrots, 4 apples); soldiers in the base heal 1 heart every 2 seconds"
+  "fob.masbw.building.k_kitchen.desc": "Behind the motor pool: greenhouse with beds, kitchen and mess tent. Food into the store chests every 5 minutes (8 bread, 4 steak, 6 baked potatoes, 4 chicken, 6 carrots, 4 apples); soldiers in the base heal 1 heart every 2 seconds",
+  "masbw.configuration.hordes": "Zombie hordes against the base",
+  "masbw.configuration.hordeNights": "Horde about every … nights",
+  "bossbar.masbw.horde": "Zombie horde",
+  "bossbar.masbw.horde.left": "Zombie horde: %s of %s left",
+  "message.masbw.horde.coming": "A zombie horde is coming at the base from %s: %s zombies in three waves!",
+  "message.masbw.horde.wave": "Wave %s of %s is here.",
+  "message.masbw.horde.won": "Horde beaten off! A reward is in the store (%s emeralds, iron, gunpowder, a golden apple).",
+  "message.masbw.horde.over": "Dawn breaks: the horde has scattered."
 }

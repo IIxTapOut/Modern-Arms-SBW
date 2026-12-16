@@ -167,6 +167,12 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue PARKED_VEHICLES = B
             .comment("Geparkte Fahrzeuge (niemand drin, steht, kein Spieler näher als 16 Blöcke) rechnen nur jeden vierten Tick. Spart viel Leistung bei vollem Fuhrpark; Geschütze sind ausgenommen.")
             .define("parkedVehiclesSleep", true);
+    public static final ForgeConfigSpec.BooleanValue HORDES = B
+            .comment("Zombie-Horden gegen die Basis: alle paar Nächte zieht bei Einbruch der Nacht eine Horde in drei Wellen gegen die Basis (nur wenn du dort bist).")
+            .define("hordes", true);
+    public static final ForgeConfigSpec.IntValue HORDE_NIGHTS = B
+            .comment("Im Schnitt jede wievielte Nacht eine Horde kommt.")
+            .defineInRange("hordeNights", 6, 2, 30);
     public static final ForgeConfigSpec.BooleanValue VEHICLE_ONCE = B
             .comment("Jedes Fahrzeug nur einmal: Ein Typ, den die Basis schon gebaut hat (draußen oder im Fahrzeugdepot), lässt sich erst wieder bauen, wenn er zerstört ist.")
             .define("vehicleOnce", true);

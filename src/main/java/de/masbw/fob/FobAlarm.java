@@ -186,7 +186,7 @@ public final class FobAlarm {
                 && (only == null || s.commandedBy(only)) && FobPeace.inBase(level, s.blockPosition()));
     }
 
-    private static void tellAll(ServerLevel level, Component msg) {
+    static void tellAll(ServerLevel level, Component msg) {
         for (ServerPlayer p : level.players())
             if (FobPeace.inBase(level, p.blockPosition()) || p.distanceToSqr(Vec3.atCenterOf(FobManager.world(level, 95, 0, 42))) < 200 * 200)
                 p.displayClientMessage(msg, false);
