@@ -519,6 +519,7 @@ public class SupplyGameTests {
         int tank = sold.get("superbwarfare:large_battery_pack") + sold.get("superbwarfare:heavy_armament_module")
                 + sold.get("superbwarfare:large_motor");
         h.assertTrue(tank <= 80, "Bauteile eines Kampfpanzers: " + tank);
+        h.assertTrue(sold.containsKey("superbwarfare:charging_station"), "Ladestation für unterwegs im Angebot");
         h.succeed();
     }
 }

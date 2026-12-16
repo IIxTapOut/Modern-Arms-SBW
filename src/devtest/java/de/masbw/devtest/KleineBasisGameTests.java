@@ -113,6 +113,8 @@ public class KleineBasisGameTests {
                         }
                     h.assertTrue(found, "kein Terminal im Bereich von " + f.id());
                 }
+                // der Quartiermeister steht im Versorgungshof
+                h.assertTrue(de.masbw.fob.Quartermaster.ensure(sl) != null, "kein Quartiermeister im Versorgungshof");
                 // die Werkstatt liefert
                 int made = FobWorkshop.deliver(sl);
                 h.assertTrue(made > 0, "Werkstatt liefert nichts");

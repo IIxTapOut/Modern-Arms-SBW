@@ -246,13 +246,18 @@ public class NationGameTests {
         try {
             for (Nation n : Nation.values()) NationData.get(sl).set(n, 0);
             NationData.get(sl).set(Nation.EAST, -50);
+            // so lange neu würfeln, bis das letzte Angebot einen Auftraggeber hat (Zufall: früher nach 12 Versuchen
+            // manchmal keiner, oder einer nur in einem früheren Angebot)
             int patrons = 0;
-            for (int i = 0; i < 12 && patrons < 2; i++) {
+            boolean inLast = false;
+            for (int i = 0; i < 60 && !(patrons >= 2 && inLast); i++) {
                 d.active = null;
                 de.masbw.fob.Missions.refresh(sl, true);
+                inLast = false;
                 for (var m : d.offers) {
                     if (m.patron.isEmpty()) continue;
                     patrons++;
+                    inLast = true;
                     h.assertTrue(!m.patron.equals("east"), "keine Aufträge vom feindlichen Ostblock");
                     h.assertTrue(Nations.territory(sl, m.target.getX(), m.target.getZ()).id().equals(m.patron), "die Macht des Zielgebiets");
                 }
