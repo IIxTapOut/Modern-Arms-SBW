@@ -571,6 +571,11 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] Tests `KleineBasisGameTests` (Plan stimmig; gründen + alles bauen auf Hügeln: 0 Lücken, Tor 27, Terminals in
   ihren Bereichen, Werkstatt liefert; Sektor). Fotos: `-Pbasisbilder -Pbasislayout=klein`.
 * [x] `Net.sendToServer` ohne Verbindung (Menüfotos im Hauptmenü) tut nichts; das Silo-Foto stürzte sonst ab.
-* [ ] **Fahrzeugdepot** (Wunsch des Besitzers): Fahrzeuge am Terminal einlagern/ausrollen mit vollem Zustand (NBT),
-  jeder Typ nur einmal (draußen oder eingelagert), neu bauen erst nach Zerstörung. Menü: baubar / eingelagert / draußen.
+* [x] **Fahrzeugdepot (0.22.0):** `fob/VehicleDepot` (SavedData `masbw_vehicle_depot`: `out` Typ → UUID bzw. `CRATED`,
+  `stored` mit voller Entity-NBT). Einlagern = `saveWithoutId` + Merker `masbw_storing` + `discard`; Ausrollen =
+  `load` + `VehicleWorkshop.freeSpot`. Frei wird ein Typ bei `EntityLeaveLevelEvent` mit `shouldDestroy()` (zerstört
+  per Schaden getestet). `Config.VEHICLE_ONCE` (Basis-Reiter). Terminal: Aktionen 2 (einlagern, entity = Id) und 3
+  (ausrollen, entity = Index), Menüdaten `have`, `busy`, `depot`. `WorkshopScreen` Reiter 3 „Depot“. Test
+  `DepotGameTests`, Fotos `menu-motor-depot`, `menu-motor-gebaut`.
+* [ ] `soldiersOpenSlidingGates` war im vollen Lauf einmal rot („beim Kommandeur“), allein zweimal grün (lastabhängig).
 * [ ] **Truppenmenü:** Soldatenliste mit Rang, Leben, Waffe, EP; Befehle für alle und einzeln.

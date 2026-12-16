@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.21.0)
+## Was drin ist (Stand 0.22.0)
 
 ### Soldaten
 
@@ -503,6 +503,16 @@ freien Platz heraus, der groß genug ist. Was nirgends hinpasst, bekommst du als
 es selbst auf. **Nicht im Terminal:** Boote (Speedboat, Tiny Speedboat), Schiffsgeschütze (5"/54 Mk42, 138,6 mm
 Mle1934, 130 mm BL-132), das HPJ-11 (steht als Basisverteidigung bereit), die Pautina und der LAV-150. Am
 SBW-Montagetisch lassen sie sich weiter bauen.
+
+**Fahrzeugdepot:** Am Terminal hat das Menü drei Reiter: **Bauen**, **Auf den Plätzen** (aufrüsten mit Bausätzen,
+**Einlagern**) und **Depot**. Ein Fahrzeug auf einem Platz der Anlage, in dem niemand sitzt, lässt sich einlagern: Es
+verschwindet aus der Welt und bleibt ganz erhalten, mit Hülle, Strom, Munition und Bausätzen. Im Reiter Depot steht,
+was dieses Terminal ausrollen kann (gleiche Art, passt an den Platz), mit Hülle, Strom, Bausätzen und wie lange es schon
+eingelagert ist. **Ausrollen** stellt es genau so auf den ersten freien passenden Platz, den Platz des Terminals zuerst.
+So kannst du auch in der kleinen Basis mit zwei Hangars beliebig viele Flugzeuge haben, nur zwei stehen draußen.
+**Jedes Fahrzeug nur einmal** (Einstellung, Reiter Basis, an): Ein Typ, den die Basis schon gebaut hat, lässt sich nicht
+noch einmal bauen, solange er draußen steht (✔ in der Bauliste) oder im Depot liegt (▣). Erst wenn er zerstört ist,
+geht es wieder. Auch ein als Container verladenes Fahrzeug zählt; es wird beim Aufstellen zugeordnet.
 
 | Platz | Größe (L × B × H) | Was passt (gemessen an den SBW-Fahrzeugen) |
 |---|---|---|
