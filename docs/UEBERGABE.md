@@ -489,3 +489,16 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] Vorher kostete ein Abschuss 12, sieben Abschüsse machten eine Macht für Wochen feindlich, und der Kampf gegen sie
   zog weiter nach unten. Jetzt: Angriff auf eine friedliche Gruppe einmal −5, je Abschuss −2, gegen eine schon
   feindliche Macht nichts (Notwehr); Untergrenze −50; Erholung +5 je Tag. Test `reputationDecidesWhoFights` prüft das.
+
+## 16.12. (zweiter Account): Ökonomie und Menüs vor dem ersten echten Spiel
+
+* [x] **Bericht** `devtest/EconomyReport` (Testgruppe `report_economy`, schreibt `run-gametest/oekonomie.txt`): rechnet
+  jedes Fahrzeug und Gebäude rekursiv über die billigsten Werkbankrezepte in Smaragde um (Preise des Quartiermeisters).
+* [x] Befund: Kampfpanzer 320–437, Mi-24 414, B-2 961 Smaragde, bei grob 150 Smaragden je Stunde aus Aufträgen. Treiber
+  waren großer Akku (139), schweres Waffenmodul (145) und Netherit. Munition und Strom kosten nichts (Basis).
+* [x] **Bauteile beim Quartiermeister** (`QuartermasterTrades.PARTS`): großer Motor 6, Akku 8/28, Waffenmodul 6/16/32,
+  Ancient CPU 24, TOW-Werfer 8, GMLRS 2; Hartmetall 2 statt 3. Jetzt: Pickup 24, Schützenpanzer 61–66, Kampfpanzer
+  91–163, Hubschrauber 52–126, Jäger 63–155, C-130 270, B-2 510. Test `vehiclePartsAreForSale`.
+* [x] Terminal: PLZ-05, TOS-1A, HIMARS unter Flak/Artillerie statt Panzer; zu lange Namen in der Liste gekürzt.
+* [x] README: AshVehicle im Kopf, „Söldner“ → „Banditen“, Bauteilpreise und Fahrzeugkosten. 107/107 grün. Paket 0.19.0.
+* [ ] Nach dem Spieltest des Besitzers: Einnahmen pro Stunde messen statt schätzen, Preise nachziehen.

@@ -1,8 +1,10 @@
 # Modern Arms SBW
 
-Addon für **Superb Warfare** (SBW), das **SBW Vintage Vehicle Pack** (VVP) und **Timeless and Classics Zero** (TaCZ):
-Die Strategie-Ebene aus [Modern Arms](https://github.com/IIxTapOut/Minecraft-Guns-) – Soldaten, Söldner, Stützpunkt mit
-Raketensilo, Militärkarte, Außenposten und Aufträge, später die Großmächte. Die Handwaffen kommen von TaCZ, die
+Addon für **Superb Warfare** (SBW), das **SBW Vintage Vehicle Pack** (VVP), **AshVehicle** und **Timeless and Classics
+Zero** (TaCZ):
+Die Strategie-Ebene aus [Modern Arms](https://github.com/IIxTapOut/Minecraft-Guns-) – Soldaten, Banditen, Stützpunkt mit
+Raketensilo, Militärkarte, Außenposten und Aufträge – dazu drei Großmächte als Gegner und Handelspartner, in einer
+Zombie-Endzeit mit den Städten von The Lost Cities. Die Handwaffen kommen von TaCZ, die
 Fahrzeuge von SBW, dem Vintage Vehicle Pack und **AshVehicle** (vor allem Flugzeuge). Diese Mods bleiben unverändert,
 das Addon setzt nur auf ihnen auf.
 Nur für den eigenen Gebrauch.
@@ -92,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.18)
+## Was drin ist (Stand 0.19)
 
 ### Soldaten
 
@@ -115,7 +117,7 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   Stehend legen sie an, im Laufen schießen sie aus der Hüfte. Die Reserve ist TaCZ' Dummy-Munition an der Waffe:
   Soldaten müssen nachladen, gehen aber nie leer aus.
 * **Schaden:** Deine Soldaten treffen mit **70 %** des Schadens, den die Waffe in deiner Hand macht (einstellbar,
-  Voreinstellungen leicht 85 %, schwer 60 %). Du bist damit der Stärkste, und sie gewinnen trotzdem klar gegen Söldner
+  Voreinstellungen leicht 85 %, schwer 60 %). Du bist damit der Stärkste, und sie gewinnen trotzdem klar gegen Banditen
   (45 %). Gemessen auf 10 Blöcke: ein Soldat mit M4A1 legt einen Zombie mit 5 Treffern um (du mit 3).
 * **Niederhalten:** Kugeln, die dicht neben einem Kämpfer einschlagen, drücken ihn in die Hocke und machen ihn
   ungenauer.
@@ -126,7 +128,7 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   dort, sonst nach **10 Minuten** am Gefechtsstand (ohne Basis: bei dir). Solange er im Lazarett liegt, zählt er zu
   deinen 8 Soldaten. Wachen der Außenposten fallen wie bisher.
 * **Ränge:** Jeder Soldat hat einen Nachnamen und steigt durch Abschüsse auf (Zombie und andere Gegner 1 Punkt,
-  Söldner 3): Rekrut, Gefreiter (10), Obergefreiter (30), Unteroffizier (75), Feldwebel (150). Jeder Rang gibt
+  Bandit 3): Rekrut, Gefreiter (10), Obergefreiter (30), Unteroffizier (75), Feldwebel (150). Jeder Rang gibt
   **4 Leben mehr** und streut **8 % weniger**; eine Meldung sagt dir, wer befördert wurde. Über dem Kopf steht Rang und
   Name, solange du ihn nicht selbst umbenannt hast.
 * **Rangvorteile:** Ab Unteroffizier hat jede Rolle einen Vorteil (eine Meldung sagt ihn dir):
@@ -175,7 +177,7 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   2 Blöcke davor auf und eine Sekunde nach dem Durchgehen wieder zu; ein Schiebetor fahren sie schon 5 Blöcke davor
   auf und schließen es, sobald niemand mehr davor steht. Bei Alarm bleiben die Tore zu.
 * **Abschussliste** (oben rechts, von SBW): Es erscheinen nur deine eigenen Abschüsse und die deiner Soldaten, wenn du
-  höchstens 64 Blöcke von ihnen weg bist. Basisschützen, Wachen und Söldner tauchen dort nicht auf.
+  höchstens 64 Blöcke von ihnen weg bist. Basisschützen, Wachen und Banditen tauchen dort nicht auf.
 * **Feuerdisziplin:** Bei *Nur erwidern* suchen sich Soldaten selbst keine Ziele weiter als 8 Blöcke, schießen aber auf
   alles, was sie, dich oder ihre Kameraden angreift, und auf das, was du triffst. Die Panzerabwehr schießt dann nur
   auf befohlene Ziele. Gut zum Schleichen, denn Schüsse locken Zombies an.
@@ -188,7 +190,7 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   deines Lebens nimmt. Ihre Handgranaten sind genauso abgeschwächt wie ihre Waffen. Wie schnell sie dich erwischen,
   gemessen mit Treffern, die alle sitzen (du hast 20 Leben; im Spiel gehen viele Kugeln daneben, und du bewegst dich):
 
-  | Söldner mit | ohne Rüstung | in Eisen | in Diamant |
+  | Banditen mit | ohne Rüstung | in Eisen | in Diamant |
   |---|---|---|---|
   | AK-47 (10 Blöcke) | 5 Treffer, gut 3 s | 9 Treffer, knapp 5 s | etwa 12 Treffer |
   | Glock 17 (10 Blöcke) | 7 Treffer, knapp 5 s | 17 Treffer | 33 Treffer |
@@ -200,9 +202,9 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 * **Plünderer** (abschaltbar): nur in der Stadt (Sperrzone), im Schnitt alle sieben Minuten, die du dort bist, zwei bis
   drei zusammen, 36 bis 56 Blöcke von dir und nie zwei Gruppen dicht beieinander. Zerlumpte Kleidung, keine Rüstung, 18 Leben, keine Granaten und kein
   Verbandszeug. Sie tragen einfache Waffen (Glock 17, M1911, CZ75, Uzi, TEC-9, SKS, Kar98k) mit drei Vierteln des
-  Söldnerschadens und greifen dich, deine Soldaten und Zombies an. Deine Soldaten schießen auf sie wie auf Banditen.
+  Banditenschadens und greifen dich, deine Soldaten und Zombies an. Deine Soldaten schießen auf sie wie auf Banditen.
 * Rollen: Schütze, Scharfschütze (Zielfernrohr blitzt vor dem Schuss), Schwerer (MG, zäh), Sanitäter, Offizier
-  (funkt sein Ziel an alle Söldner in der Nähe).
+  (funkt sein Ziel an alle Banditen in der Nähe).
 * Beute: TaCZ-Patronen passend zur Waffe, mal eine Granate, ein Medkit, Smaragde. Selten die Waffe selbst, dann als
   ganz normale TaCZ-Waffe ohne Abschwächung und ohne Reserve.
 
@@ -317,7 +319,7 @@ SBW-Geschütze.
   Nachschublager. „Ansehen“ zeigt ein Gebäude vorher als Hologramm. „Erneuern“ baut ein stehendes Gebäude für die
   halben Kosten neu.
 * **Wache:** Soldaten auf Posten stellen. Alarm, Sirene und Durchsagen.
-* **Angriffe:** Söldner greifen die Basis an, standardmäßig alle 3 Tage und in der Stärke *leicht*. Sie kommen mit
+* **Angriffe:** Banditen greifen die Basis an, standardmäßig alle 3 Tage und in der Stärke *leicht*. Sie kommen mit
   Fahrzeugen: zuerst ein Pickup mit MG, dann ein BTR-4 (Vintage Vehicle Pack), bei großer Basis ein BMP-2 (Vintage Vehicle Pack) und später
   ein T-90M (Vintage Vehicle Pack).
   Ab Stärke *normal* bringen sie manchmal einen SBW-Mörser mit. Es gibt
@@ -334,7 +336,7 @@ SBW-Geschütze.
   | 6 Redstone, 6 Lapislazuli | je 1 |
   | 8 Kohle, 8 Glas, 32 Bruchstein | je 1 |
   | 1 Wolframbarren | 2 |
-  | 1 Hartmetallbarren | 3 |
+  | 1 Hartmetallbarren | 2 |
   | 1 Diamant | 6 |
   | 1 Bauplan-Datenchip | 10 |
   | 1 Netherit-Schmiedevorlage | 12 |
@@ -344,12 +346,29 @@ SBW-Geschütze.
 
   Netherit gibt es hier, damit niemand in den Nether muss.
 
+  **Fahrzeug-Bauteile** gibt es fertig, weil sie in SBW sehr teuer sind (der große Akku braucht 36 Akkuzellen, das
+  schwere Waffenmodul drei Materialpakete und Netherit). Die Rezepte an der Werkbank bleiben.
+
+  | Bauteil | Smaragde |
+  |---|---|
+  | großer Motor | 6 |
+  | mittlerer / großer Akku | 8 / 28 |
+  | leichtes / mittleres / schweres Waffenmodul | 6 / 16 / 32 |
+  | Ancient CPU (F-22, B-2) | 24 |
+  | TOW-Werfer (Pickup TOW) | 8 |
+  | GMLRS-Rakete (HIMARS) | 2 |
+
   **Verwerten:** Schleichen + Rechtsklick auf ihn mit einer Waffe oder einem Aufsatz in der Hand zerlegt das Stück:
   Jede TaCZ-Waffe gibt **4 Stahlbarren** (je Aufsatz darauf einen mehr), jeder lose Aufsatz **3 Eisenbarren**. So wird
   aus überzähligen Funden Baumaterial.
 
-  Zum Vergleich: Die ganze Basis braucht rund 980 Eisen (gut 300 Smaragde), ein Kampfpanzer etwa 200 Eisen, je 160
-  Kupfer und Redstone, 110 Glas und 45 Hartmetall.
+  **Was ein Fahrzeug kostet** (Zutaten am Terminal, alles in Smaragden gerechnet, mit den Bauteilen von hier): Pickup
+  24, Tigr und Humvee 34, Bushmaster 38, Schützenpanzer (BMP-3, Puma, CV90, BTR-4) 61–66, M1A1 91, Kampfpanzer
+  (T-90M, Leopard 2, Challenger, M1A2) 127–163, Hubschrauber 52–126 (Ka-52 52, AH-64 61 bzw. 107, Mi-24 126), Jäger
+  63–155, A-10 107, C-130 270, B-2 510. Ein Auftrag bringt etwa 20–30 Smaragde, dazu kommen Stadtkisten, Banditen und
+  das Verwerten. Ein Kampfpanzer sind damit gut eine Stunde Spiel, ein Geländewagen ein bis zwei Aufträge. Die Basis
+  braucht zusammen rund 980 Eisen (gut 300 Smaragde), über alle Ausbaustufen verteilt. Munition und Strom für die
+  Fahrzeuge kosten nichts: Die Basis lädt und munitioniert auf, die Fabrik macht ihre Munition ohne Zutaten.
 
 #### Strom und Munition
 
@@ -382,19 +401,19 @@ SBW-Fahrzeuge und -Geschütze laufen mit Energie (FE), Diesel gibt es nicht mehr
   Landeplatz, Hangar), wird alle 2 Sekunden **repariert** (10 % der Hülle), **geladen** (25 % der Energie) und
   **aufmunitioniert**: Für **jede Munitionssorte jeder Waffe** (beim M1A2 also Wuchtgeschoss, Sprenggranate und
   MG-Munition) liegen bis zu 4 Magazine im Laderaum, 35 % pro Runde. MGs, die SBW-Gewehr- oder schwere Munition
-  verschießen, bekommen sie als Munitionsstücke in den Laderaum. Fahrzeuge mit Söldnerbesatzung werden nicht
+  verschießen, bekommen sie als Munitionsstücke in den Laderaum. Fahrzeuge mit Banditenbesatzung werden nicht
   versorgt.
 
 #### Verteidigung
 
-Am Lagetisch baust du feste Stellungen, alles ohne Science-Fiction. Alle Anlagen kämpfen gegen Monster, Söldner und
-Fahrzeuge mit Söldnerbesatzung (die Söldner stehen dafür im Scoreboard-Team `masbw_soeldner`). Eigene Soldaten,
+Am Lagetisch baust du feste Stellungen, alles ohne Science-Fiction. Alle Anlagen kämpfen gegen Monster, Banditen und
+Fahrzeuge mit Banditenbesatzung (die Banditen stehen dafür im Scoreboard-Team `masbw_soeldner`). Eigene Soldaten,
 Dorfbewohner und Mitspieler lassen sie in Ruhe. Ein gefallener Schütze oder ein zerstörtes Geschütz wird nach einer
 Minute Ruhe ersetzt.
 
 | Anlage | Was dort steht | Zahl | Reichweite | Wofür |
 |---|---|---|---|---|
-| MG-Nester | Nester vor dem Hauptzaun (5 × 5, halbhohe Sandsack-Brüstung, Tarndach aus Laub), je ein MG-Schütze; dazu 2 Feuerplattformen am hinteren Zaun | 4 + 2 | ca. 60 | Zombies, Söldner und Monster vor dem Zaun |
+| MG-Nester | Nester vor dem Hauptzaun (5 × 5, halbhohe Sandsack-Brüstung, Tarndach aus Laub), je ein MG-Schütze; dazu 2 Feuerplattformen am hinteren Zaun | 4 + 2 | ca. 60 | Zombies, Banditen und Monster vor dem Zaun |
 | MG-Nester an den Flanken | dieselben Nester vor dem West- und dem Ostzaun | 4 | ca. 60 | vor Fahrzeugpark und Ostbereich |
 | Torbunker | zwei Betonbunker vor dem Haupttor, links und rechts der Straße: drinnen ein MG-Schütze hinter der Schießscharte, auf dem Dach eine **Kornet** (Vintage Vehicle Pack) | 2 + 2 | 60 / 160 | MG gegen alles vor dem Tor, Kornet: gelenkte Flugkörper gegen feindliche Fahrzeuge und große Monster |
 | Nahbereichsschutz | Stellung mit 2 SBW-HPJ-11 (30-mm-Gatling mit Radar) rechts hinter dem Haupttor | 2 | 256 | holt Mörsergranaten und Raketen herunter, trifft Hubschrauber und Fahrzeuge |
@@ -475,7 +494,8 @@ Block steht im Weg (geprüft im Test). Beim ausgebauten Flugfeld (Stufe 2) liegt
 hinten, damit die Wachtürme nicht in die großen Flächen ragen.
 
 Die Teile dafür entstehen in Survival an der Werkbank: SBW-Motoren, Stahl- und Hartmetallblöcke, Akkus und
-Waffenmodule (aus Eisen, Bleiglanz, Scheelit/Wolfram und Silber, die Erze bringt SBW mit). Die **Triebwerksfans** und
+Waffenmodule (aus Eisen, Bleiglanz, Scheelit/Wolfram und Silber, die Erze bringt SBW mit). Akkus, Waffenmodule und
+Motoren verkauft auch der Quartiermeister fertig (siehe *Quartiermeister*). Die **Triebwerksfans** und
 **Strahltriebwerke** von AshVehicle gab es nur am SBW-Montagetisch; das Addon fügt Werkbank-Rezepte hinzu (4 große
 Propeller um einen Stahlbarren = 2 Fans; 2 Stahlbarren, 2 Fans, Wolframstab und großer Motor = 1 Strahltriebwerk).
 Der M1A1 Abrams von AshVehicle wollte 50 Stahlblöcke, 8 Ketten und ein Strahltriebwerk; das Addon gibt ihm einen
@@ -532,10 +552,10 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
 
 | Auftrag | Was zu tun ist |
 |---|---|
-| Söldnerlager | einen Söldnertrupp ausheben |
+| Banditenlager | einen Banditentrupp ausheben |
 | Absturzstelle | die Wrackteile und die Kiste mit SBW-Beute bergen |
 | Rettung | einen gefangenen Piloten befreien und in die Basis bringen (er bekommt eine SBW-Pistole) |
-| Dorf verteidigen | zwei oder drei Söldnerwellen an einem Dorf abwehren |
+| Dorf verteidigen | zwei oder drei Banditenwellen an einem Dorf abwehren |
 | Aufklärung | drei Punkte erkunden, auch mit einer SBW-Drohne |
 
 * **Lohn:** Smaragde, je nach Entfernung und Trupp. Dazu kommt eine Beigabe, zum Beispiel SBW-Granaten,
@@ -555,7 +575,7 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   * deine Soldaten und die Fahrzeuge, in denen sie oder du sitzen
   * Mitspieler aus deinem Team
   * markierte (leuchtende) Gegner
-  * SBW-Fahrzeuge mit Söldnerbesatzung, wenn sie markiert oder näher als 96 Blöcke sind
+  * SBW-Fahrzeuge mit Banditenbesatzung, wenn sie markiert oder näher als 96 Blöcke sind
   * in der Stadt die Viertel, rot, gelb oder grün (siehe *Viertel säubern*), blau mit deinem Trupp im Einsatz, bis
     24 Viertel (gut 1,5 km) um dich
 * **Ziel:** Rechtsklick auf die Karte setzt ein Ziel, ein zweiter löscht es. Oben im Bild zeigt ein Kompassbalken
@@ -616,7 +636,7 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   Gefundene Waffen sind Pistolen oder einfache Langwaffen mit teilweise gefülltem Magazin. Behälter ohne eigene Beute in einer
   Sperrzone werden beim ersten Öffnen gefüllt, selbst gestellte nie. Abschaltbar und einstellbar auf der Seite
   *Ressourcen* (`cityLoot`, `cityLootChance`).
-* **Zombies:** Zombies greifen auch Söldner und deine Soldaten an, und beide schießen zurück (*Gegner*, `zombiesVsAll`).
+* **Zombies:** Zombies greifen auch Banditen und deine Soldaten an, und beide schießen zurück (*Gegner*, `zombiesVsAll`).
   Dazu gibt es mehr Zombies (alles auf der Seite *Gegner*):
   * **Stadt:** In einer Sperrzone hält das Addon um dich 24 Zombies im Umkreis von 48 Blöcken, Tag und Nacht, in
     Gruppen von 2 bis 4, meist auf der Straße und in den unteren Stockwerken, nie näher als 24 Blöcke und nicht vor
@@ -625,7 +645,7 @@ Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
   * **Draußen:** Rudel von 4 bis 7 Zombies ziehen gemeinsam von Punkt zu Punkt, bis 8 im Umkreis von 64 Blöcken (tagsüber
     4), höchstens ein neues Rudel pro Minute (`wildZombies`, 0 bis 40).
   * **Schüsse locken:** Ein Schuss holt Zombies ohne Ziel bis 40 Blöcke heran, mit Schalldämpfer 10 (`shotAlert`). Das
-    gilt auch für die Schüsse deiner Soldaten und der Söldner.
+    gilt auch für die Schüsse deiner Soldaten und der Banditen.
   * **Nie in der Basis:** Weder die zusätzlichen noch die normalen Monster spawnen in der Basis (samt 12 Blöcken Rand).
     Zombies, die dort trotzdem zur Welt kämen (Horde, Umwandlung, Spawn-Ei), stehen sofort hinter dem Basisrand, vom
     nächsten Spieler aus gesehen, und greifen von dort an.
@@ -742,7 +762,7 @@ Einstellungen* im Pausenmenü oder über eine Taste (in den Steuerungseinstellun
 
 * **Schwierigkeit:**
 
-  | Stufe | Söldnerschaden | Soldatenschaden | Basisangriffe | Soldaten | Baukosten | Lohn |
+  | Stufe | Banditenschaden | Soldatenschaden | Basisangriffe | Soldaten | Baukosten | Lohn |
   |---|---|---|---|---|---|---|
   | Entspannt | ×0,35 | ×1,2 | alle 5 Tage, leicht | 12 | ×0,75 | ×1,25 |
   | Normal | ×0,45 | ×1,0 | alle 3 Tage, normal | 8 | ×1,0 | ×1,0 |
@@ -773,21 +793,21 @@ deren Name so beginnt (eine Gruppe in gut 20 Sekunden statt alle in vier Minuten
 Alle Mods kommen über das Modrinth-Maven, Accelerated Rendering über CurseForge (Curse Maven). Die Versionen stehen in
 `gradle.properties` (Modrinth-Versions-IDs).
 
-**Automatische Tests** (`src/devtest`): Alle Rollen tragen geladene TaCZ-Waffen mit Reserve. Söldnerwaffen sind
-abgeschwächt und fallen gelassen wieder normal. Ein Schütze trifft einen Zombie. Ein MG-Schütze besiegt einen Söldner. Wachen und MG-Schützen bleiben bei
+**Automatische Tests** (`src/devtest`): Alle Rollen tragen geladene TaCZ-Waffen mit Reserve. Banditenwaffen sind
+abgeschwächt und fallen gelassen wieder normal. Ein Schütze trifft einen Zombie. Ein MG-Schütze besiegt einen Banditen. Wachen und MG-Schützen bleiben bei
 Rechtsklick und Funk auf dem Posten.
 Ein Kamerad in der Schusslinie bleibt heil, das Ziel dahinter wird trotzdem getroffen. Kein Rezept macht etwas
 Ausgeblendetes, die SBW-Beute enthält es nicht, und jedes Fahrzeug (SBW und Vintage Vehicle Pack) hat einen Bauplan. Alle Stücke des Basisplans laden ohne unbekannte Blöcke. Jedes SBW-Fahrzeug
 wird vermessen und bekommt einen Platz (oder den Container); Panzer passen in die Halle, Hubschrauber auf die
 Landeplätze. Die Halle baut keine Boote, Geschütze, Pautina und LAV-150. A-10 und Ju 87 rollen in einen Hangar, ohne
 an etwas im Hangar zu stoßen. Kein anderes Gebäude legt Draht oder Blöcke in den Flugfeldzaun. Ein Fahrzeug, das beim
-Bau in der neuen Wand stecken würde, steht danach frei in einer Hallenbucht. Bausätze verändern Hülle und Schaden, die Nebelwerfer ab Werk bleiben. Die Versorgung repariert und belädt. Die Karte zeigt eigene Soldaten, nur markierte Söldner, feindliche
+Bau in der neuen Wand stecken würde, steht danach frei in einer Hallenbucht. Bausätze verändern Hülle und Schaden, die Nebelwerfer ab Werk bleiben. Die Versorgung repariert und belädt. Die Karte zeigt eigene Soldaten, nur markierte Banditen, feindliche
 Fahrzeuge und die Basis; das Kartenziel geht nur mit Karte; die Aufklärung erkundet von der Mitte aus. Die Basis lädt SBW-Ladestationen und
 SBW-Akkus aus ihrem Strom. Aufmunitionieren füllt jede Granatsorte. MG-Stellungen werden besetzt. Ein HPJ-11 der Basis schießt mit Strom über 10 Sekunden ohne
 Munitionspause. Die Panzerabwehr trifft
-ein Fahrzeug mit Söldnerbesatzung, aber kein leeres. Günstige Munitionsrezepte laden. Die Schwierigkeit setzt ihre Werte. Silo: Tor, Start, Flug, Langstrecke außer Sicht, Einschlag gegen drei M1A2. Außenposten: Plan,
+ein Fahrzeug mit Banditenbesatzung, aber kein leeres. Günstige Munitionsrezepte laden. Die Schwierigkeit setzt ihre Werte. Silo: Tor, Start, Flug, Langstrecke außer Sicht, Einschlag gegen drei M1A2. Außenposten: Plan,
 Regeln, Versorgung in der Halle, Nachschub, Verlust. Aufträge: Angebote, Lager, Rettung. In einer Sperrzone entsteht
-kein Auftrag; Fässer der Stadt und die Beutetabellen der Karte bekommen Stadtbeute; Zombies und Söldner bekämpfen sich.
+kein Auftrag; Fässer der Stadt und die Beutetabellen der Karte bekommen Stadtbeute; Zombies und Banditen bekämpfen sich.
 In der Stadt kommen bis zu 24 Zombies, draußen ein Rudel, das gemeinsam weiterzieht; Skelette werden in der Stadt meist
 zu Zombies; ein Zombie, der in der Basis zur Welt käme, steht hinter dem Rand; ein Schuss lockt nahe Zombies an, ferne
 nicht.
