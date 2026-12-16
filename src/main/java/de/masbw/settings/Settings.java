@@ -54,7 +54,7 @@ public final class Settings {
                 Config.NATION_PATROL_RATE, Config.NATION_REP_LOSS);
         add(Tab.BASE, Config.BASE_NO_MONSTERS, Config.BASE_REPAIR, Config.BASE_LIFE, Config.BASE_RADIO, Config.RADIO_CALLS,
                 Config.BASE_DIESEL, Config.BASE_AMMO, Config.OUTPOSTS, Config.OUTPOST_DEFENSE, Config.OUTPOST_SUPPLY,
-                Config.PARKED_VEHICLES);
+                Config.PARKED_VEHICLES, Config.VEHICLE_ONCE);
         add(Tab.MAP, Config.CITY_MAP, Config.MAP_DISCOVERY, Config.RECON, Config.XAERO_WAYPOINTS);
         add(Tab.RESOURCES, Config.BUILD_COST, Config.MISSION_REWARD, Config.CHEAP_AMMO, Config.CITY_LOOT, Config.CITY_LOOT_CHANCE,
                 Config.ZOMBIE_LOOT, Config.ZOMBIE_LOOT_CHANCE);

@@ -167,6 +167,9 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue PARKED_VEHICLES = B
             .comment("Geparkte Fahrzeuge (niemand drin, steht, kein Spieler näher als 16 Blöcke) rechnen nur jeden vierten Tick. Spart viel Leistung bei vollem Fuhrpark; Geschütze sind ausgenommen.")
             .define("parkedVehiclesSleep", true);
+    public static final ForgeConfigSpec.BooleanValue VEHICLE_ONCE = B
+            .comment("Jedes Fahrzeug nur einmal: Ein Typ, den die Basis schon gebaut hat (draußen oder im Fahrzeugdepot), lässt sich erst wieder bauen, wenn er zerstört ist.")
+            .define("vehicleOnce", true);
     public static final ForgeConfigSpec.BooleanValue SKILLS = B
             .comment("Skillsystem: Erfahrung aus Abschüssen und Aufträgen, Stufen und Skillpunkte (Taste J).")
             .define("skills", true);

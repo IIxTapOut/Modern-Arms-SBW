@@ -1,5 +1,7 @@
 package de.masbw.fob;
 
+import de.masbw.Config;
+
 import com.atsuishio.superbwarfare.data.vehicle.VehicleData;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.recipe.vehicle.VehicleAssemblingRecipe;
@@ -337,6 +339,18 @@ public final class VehicleWorkshop {
     /** Wie oben, der Platz des Terminals zuerst, dann die anderen Plätze derselben Art (home null: alle Plätze). */
     @Nullable
     public static VehicleEntity rollOut(ServerLevel level, @Nullable FobPlan.Facility f, EntityType<?> type, @Nullable Spot home) {
+        Spot s = freeSpot(level, f, type, home);
+        if (s == null || !(type.create(level) instanceof VehicleEntity v)) return null;
+        Vec3 at = placeOn(s, SbwVehicles.size(level, type));
+        v.moveTo(at.x, at.y, at.z, s.yaw(), 0f);
+        v.setYHeadRot(s.yaw());
+        level.addFreshEntity(v);
+        return v;
+    }
+
+    /** Der erste freie Platz, auf den das Fahrzeug passt (der Platz des Terminals zuerst); null: keiner. */
+    @Nullable
+    public static Spot freeSpot(ServerLevel level, @Nullable FobPlan.Facility f, EntityType<?> type, @Nullable Spot home) {
         SbwVehicles.Size size = SbwVehicles.size(level, type);
         List<Spot> order = new ArrayList<>();
         if (home != null) {
@@ -347,13 +361,27 @@ public final class VehicleWorkshop {
             if (!s.fits(size) || !free(level, s)) continue;
             Vec3 at = placeOn(s, size);
             if (level.getBlockCollisions(null, room(s, at, size)).iterator().hasNext()) continue;
-            if (!(type.create(level) instanceof VehicleEntity v)) return null;
-            v.moveTo(at.x, at.y, at.z, s.yaw(), 0f);
-            v.setYHeadRot(s.yaw());
-            level.addFreshEntity(v);
-            return v;
+            return s;
         }
         return null;
+    }
+
+    /** Holt ein eingelagertes Fahrzeug auf einen freien Platz dieser Anlage; null, wenn keiner frei ist. */
+    @Nullable
+    public static VehicleEntity rollOutStored(ServerLevel level, @Nullable FobPlan.Facility f, int index, @Nullable Spot home) {
+        var list = VehicleDepot.stored(level);
+        if (index < 0 || index >= list.size()) return null;
+        EntityType<?> type = typeOf(list.get(index).getString("type"));
+        if (type == null) return null;
+        Spot s = freeSpot(level, f, type, home);
+        if (s == null) return null;
+        return VehicleDepot.restore(level, index, placeOn(s, SbwVehicles.size(level, type)), s.yaw());
+    }
+
+    @Nullable
+    static EntityType<?> typeOf(String id) {
+        var rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+        return rl == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(rl).orElse(null);
     }
 
     /**
@@ -508,6 +536,8 @@ public final class VehicleWorkshop {
             boolean fits = everFits(level, f, type);
             e.putBoolean("fits", fits);
             e.putBoolean("crate", crated(r) || !fits);
+            // schon da? (draußen oder im Depot; mit „Jedes Fahrzeug nur einmal“ dann nicht baubar)
+            e.putString("have", Config.VEHICLE_ONCE.get() ? VehicleDepot.state(level, type).name() : "NONE");
             e.put("cost", costTag(cost));
             e.putFloat("len", (float) size.length());
             e.putFloat("wid", (float) size.width());
@@ -546,9 +576,38 @@ public final class VehicleWorkshop {
                 kits.add(kt);
             }
             e.put("kits", kits);
+            e.putBoolean("busy", v.isVehicle());
             veh.add(e);
         }
         t.put("veh", veh);
+        // das Depot: was hier ausrollen kann (gleiche Art, passt an diesen Platz)
+        ListTag dep = new ListTag();
+        var stored = VehicleDepot.stored(level);
+        for (int i = 0; i < stored.size(); i++) {
+            CompoundTag s = stored.get(i);
+            EntityType<?> type = typeOf(s.getString("type"));
+            if (type == null || !kindOf(type).equals(f.kind()) || !offersAt(level, f, home, type) || !everFits(level, f, type)) continue;
+            CompoundTag e = s.copy();
+            e.remove("nbt");
+            e.putInt("idx", i);
+            SbwVehicles.Size size = SbwVehicles.size(level, type);
+            e.putFloat("len", (float) size.length());
+            e.putFloat("wid", (float) size.width());
+            e.putFloat("hgt", (float) size.height());
+            e.putFloat("rotor", (float) size.rotor());
+            // die Bausätze: an einer Kopie des Fahrzeugs nachsehen (nicht in der Welt)
+            ListTag kits = new ListTag();
+            if (type.create(level) instanceof VehicleEntity copy) {
+                copy.load(s.getCompound("nbt"));
+                for (SbwKits.Kit k : SbwKits.Kit.values())
+                    if (k.fits(type) && SbwKits.has(copy, k)) kits.add(net.minecraft.nbt.StringTag.valueOf(k.id()));
+                copy.discard();
+            }
+            e.put("kits", kits);
+            dep.add(e);
+        }
+        t.put("depot", dep);
+        t.putBoolean("once", Config.VEHICLE_ONCE.get());
         return t;
     }
 
@@ -569,6 +628,11 @@ public final class VehicleWorkshop {
             Spot home = homeSpot(level, f, a.pos());
             if (!offersAt(level, f, home, type)) return;
             Component name = type.getDescription();
+            if (!VehicleDepot.mayBuild(level, type)) {
+                p.displayClientMessage(Component.translatable("message.masbw.depot.exists." + VehicleDepot.state(level, type).name().toLowerCase(java.util.Locale.ROOT), name)
+                        .withStyle(ChatFormatting.YELLOW), true);
+                return;
+            }
             if (f.kind().equals("ground") && lv < levelFor(type) && !crated(r)) {
                 p.displayClientMessage(Component.translatable("message.masbw.workshop.needs_level").withStyle(ChatFormatting.RED), true);
                 return;
@@ -582,6 +646,7 @@ public final class VehicleWorkshop {
                 }
                 ItemStack crate = r.result.getResult().copy();
                 if (!p.getInventory().add(crate)) p.drop(crate, false);
+                VehicleDepot.built(level, type, null);
                 level.playSound(null, a.pos(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 0.7f);
                 p.displayClientMessage(Component.translatable("message.masbw.workshop.crated", name).withStyle(ChatFormatting.GREEN), true);
                 open(p, a.pos());
@@ -600,10 +665,12 @@ public final class VehicleWorkshop {
                 // nichts verloren: dann eben verladen
                 ItemStack crate = r.result.getResult().copy();
                 if (!p.getInventory().add(crate)) p.drop(crate, false);
+                VehicleDepot.built(level, type, null);
                 p.displayClientMessage(Component.translatable("message.masbw.workshop.blocked", name).withStyle(ChatFormatting.GOLD), true);
                 open(p, a.pos());
                 return;
             }
+            VehicleDepot.built(level, type, v);
             level.playSound(null, v.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 0.7f);
             Spot at = spotOf(spots(level, f), v);
             p.displayClientMessage(Component.translatable("message.masbw.workshop.built", name,
@@ -623,6 +690,39 @@ public final class VehicleWorkshop {
             level.playSound(null, v.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 1.1f);
             p.displayClientMessage(Component.translatable("message.masbw.workshop.kit_fitted",
                     Component.translatable("kit.masbw." + k.id()), v.getType().getDescription()).withStyle(ChatFormatting.GREEN), true);
+        } else if (a.action() == 2) {
+            // einlagern: ein Fahrzeug auf einem Platz dieser Anlage, in dem niemand sitzt
+            VehicleEntity v = null;
+            for (VehicleEntity x : vehiclesAt(level, f)) if (x.getId() == a.entity()) v = x;
+            if (v == null) return;
+            if (v.isVehicle()) {
+                p.displayClientMessage(Component.translatable("message.masbw.depot.occupied").withStyle(ChatFormatting.RED), true);
+                open(p, a.pos());
+                return;
+            }
+            Component name = v.getType().getDescription();
+            level.playSound(null, v.blockPosition(), SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.8f, 0.8f);
+            VehicleDepot.store(level, v);
+            p.displayClientMessage(Component.translatable("message.masbw.depot.stored", name).withStyle(ChatFormatting.GREEN), true);
+        } else if (a.action() == 3) {
+            // ausrollen: Nummer im Depot steht in entity
+            var stored = VehicleDepot.stored(level);
+            if (a.entity() < 0 || a.entity() >= stored.size()) return;
+            EntityType<?> type = typeOf(stored.get(a.entity()).getString("type"));
+            if (type == null || !kindOf(type).equals(f.kind())) return;
+            Spot home = homeSpot(level, f, a.pos());
+            if (!offersAt(level, f, home, type)) return;
+            VehicleEntity v = rollOutStored(level, f, a.entity(), home);
+            if (v == null) {
+                p.displayClientMessage(Component.translatable("message.masbw.workshop.full").withStyle(ChatFormatting.RED), true);
+                open(p, a.pos());
+                return;
+            }
+            level.playSound(null, v.blockPosition(), SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.8f, 0.8f);
+            Spot at = spotOf(spots(level, f), v);
+            p.displayClientMessage(Component.translatable("message.masbw.depot.out", type.getDescription(),
+                    Component.translatable("screen.masbw.workshop.spot" + (at == null ? 0 : at.kind()), at == null ? 0 : at.number()))
+                    .withStyle(ChatFormatting.GREEN), true);
         }
         open(p, a.pos());
     }
