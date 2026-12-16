@@ -109,6 +109,9 @@ public class MaSbw {
         });
         de.masbw.net.Net.playToClient(de.masbw.fob.OutpostPayloads.Open.TYPE, de.masbw.fob.OutpostPayloads.Open.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.RadioScreen.open(p.radio(), p.data())));
+        // Kennung der Welt (Kartenspeicher)
+        de.masbw.net.Net.playToClient(de.masbw.map.WorldId.Payload.TYPE, de.masbw.map.WorldId.Payload.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.map.MapTiles.worldId(p.id())));
         // Skills
         de.masbw.net.Net.playToServer(de.masbw.skill.Skills.Action.TYPE, de.masbw.skill.Skills.Action.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.skill.Skills.handle(sp, p));

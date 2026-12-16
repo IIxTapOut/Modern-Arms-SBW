@@ -72,6 +72,15 @@ public final class MapTiles {
     private static ClientLevel keyLevel;
     private static String keyCache;
 
+    /** Kennung der Welt vom Server ({@link de.masbw.map.WorldId}); ohne sie gilt der Ordner- oder Servername allein. */
+    private static String worldId = "";
+
+    public static void worldId(String id) {
+        if (id.equals(worldId)) return;
+        worldId = id;
+        keyCache = null;
+    }
+
     private static String currentKey(ClientLevel level) {
         if (level == keyLevel && keyCache != null) return keyCache;
         keyCache = computeKey(level);
@@ -89,6 +98,7 @@ public final class MapTiles {
         } else {
             world = "unknown";
         }
+        if (!worldId.isEmpty()) world += "_" + worldId;
         return (world + "/" + level.dimension().location().getNamespace() + "_" + level.dimension().location().getPath())
                 .replaceAll("[^A-Za-z0-9_./-]", "_");
     }

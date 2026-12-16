@@ -107,6 +107,7 @@ public final class MapClient {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut e) {
         MapTiles.saveAll();
         MapTiles.clear();
+        MapTiles.worldId("");
         QUEUE.clear();
         QUEUED.clear();
         markers = List.of();
