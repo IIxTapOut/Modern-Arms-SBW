@@ -242,6 +242,17 @@
   "fix_2": [
    "fix_2_defense_mg_1@defense_mg_1",
    "fix_2_defense_flank_1@defense_flank_1"
+  ],
+  "fix_3": [
+   "fix_3_range_1@range_1",
+   "fix_3_refinery_1@refinery_1",
+   "fix_3_factory_1@factory_1",
+   "fix_3_defense_mg_1@defense_mg_1",
+   "fix_3_defense_cram_1@defense_cram_1",
+   "fix_3_defense_sam_1@defense_sam_1",
+   "fix_3_airfield_1@airfield_1",
+   "fix_3_airfield_2@airfield_2",
+   "fix_3_silo_1@silo_1"
   ]
  },
  "airfield_plan": {
@@ -1108,11 +1119,13 @@
   "retrofit_2",
   "retrofit_3",
   "fix_1",
-  "fix_2"
+  "fix_2",
+  "fix_3"
  ],
  "fixes": [
   "fix_1",
-  "fix_2"
+  "fix_2",
+  "fix_3"
  ],
  "services": [
   {

@@ -267,6 +267,14 @@ def guard_tower(p, x0, z0, ladder_side='south'):
     return p
 
 
+def clear_box(p, x0, z0, x1, z1, y0, y1):
+    """Alles im Quader zu Luft (Boden bleibt)."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            for y in range(y0, y1 + 1):
+                p.set(x, y, z, 'air')
+
+
 def fighting_position(p, x0, z0, x1, z1, out):
     """Sandbagged fighting position on the rectangle x0..x1, z0..z1: walls two bags high open to the inside, the
     outer wall with a firing slit between its corners, overhead cover of planks with a row of bags on top, held up
@@ -586,6 +594,8 @@ def sign_wall(p, x, y, z, facing, lines, color='black'):
 # Die Gebäudeschilder hängen über der Eingangstür (15.12.). Mit OLD_SIGNS = True entstehen die Stücke wie vorher (Schild
 # neben der Tür, T-Wände vor dem Gefechtsstand): daraus rechnet fixes() die Nachbesserung für bestehende Basen.
 OLD_SIGNS = False
+# Mit OLD_3 = True entstehen die Stücke wie vor Nachbesserung 3 (16.12.): daraus rechnet fix3_pieces() die Unterschiede.
+OLD_3 = False
 
 
 def door_sign(p, old, door, facing, lines, color='black'):
@@ -2191,7 +2201,12 @@ def hangar(p, x0, z0, x1, z1, number):
     p.set(x1 - 3, 0, z0 + 1, 'barrel', {'facing': 'up'})
     # dicht an der Wand: weiter innen stößt ein Flügel daran
     p.set(x0 + 1, 0, z0 + 2, 'red_concrete')
-    sign_wall(p, mid, H - 1, z1 + 1, 'south', ['HANGAR %d' % number])   # über der Öffnung
+    if OLD_3:
+        sign_wall(p, mid, H - 1, z1 + 1, 'south', ['HANGAR %d' % number])   # früher frei über der Öffnung
+    else:
+        # in Augenhöhe: außen an der Stirn der linken Wand und innen über dem Terminal
+        sign_wall(p, x0, 2, z1 + 1, 'south', ['', 'HANGAR %d' % number])
+        sign_wall(p, x0 + 4, 2, z0 + 1, 'south', ['HANGAR %d' % number, 'Terminal'])
 
 
 HANGAR_H = 9            # lichte Höhe der Hangars (das Dach liegt in dieser Höhe)
@@ -2841,6 +2856,10 @@ def east_common(p):
         for y in (0, 1, 2):
             p.set(xb, y, z, 'air')
     sign_wall(p, xb + 1, 2, g0 - 1, 'east', ['OSTBEREICH', 'Schießstand', 'Raffinerie'])
+    # die Kampfstände am Ostzaun zielten jetzt in den eigenen Ostbereich: weg
+    if not OLD_3:
+        for z in (22, 60):
+            clear_box(p, xb - 3, z - 2, xb - 1, z + 2, 0, 3)
     def fence_at(x, z):
         p.set(x, 0, z, CHAIN)
         p.set(x, 1, z, CHAIN)
@@ -2851,6 +2870,8 @@ def east_common(p):
         fence_at(x, za)
         fence_at(x, zb)
     for z in range(za - 3, zb + 4):
+        if not OLD_3:
+            p.set(EAST_FENCE_X + 2, 0, z, WIRE)
         p.set(EAST_FENCE_X + 3, 0, z, WIRE)
     for x in range(xb + 4, EAST_FENCE_X + 3):
         for z in (za - 3, za - 2, zb + 2, zb + 3):
@@ -3222,7 +3243,11 @@ def silo():
         p.set(x, -6, z, 'sea_lantern')
     p.set(cx, -10, rz0 + 1, M('launch_console'), {'facing': 'south'})
     for x in (cx - 2, cx + 2):
-        p.set(x, -10, rz0 + 1, M('vehicle_terminal'), {'facing': 'south'})
+        # links und rechts vom Startpult nur Schreibtische (früher Fahrzeug-Terminals ohne Aufgabe)
+        if OLD_3:
+            p.set(x, -10, rz0 + 1, M('vehicle_terminal'), {'facing': 'south'})
+        else:
+            p.set(x, -10, rz0 + 1, 'spruce_slab', {'type': 'top'})
         p.set(x, -10, rz0 + 3, 'spruce_stairs', {'facing': 'south'})
     p.set(cx, -10, rz0 + 3, 'spruce_stairs', {'facing': 'south'})
     for z in range(rz0 + 2, rz1):
@@ -3231,7 +3256,8 @@ def silo():
     p.set(rx1, -9, rz1 - 3, M('warning_light'), {'lit': 'false'})
     p.set(rx1, -10, rz1 - 4, 'barrel', {'facing': 'up'})
     p.set(rx0, -10, rz1, 'barrel', {'facing': 'up'})
-    p.set(rx0 + 2, -7, rz1 + 1, 'oak_wall_sign', {'facing': 'north'}, sign_nbt(['STARTFREIGABE', 'nur mit', 'Befehl', '']))
+    if OLD_3:   # früher: ein Schild in der Wand (Loch in der Wand), jetzt ist die Wand zu
+        p.set(rx0 + 2, -7, rz1 + 1, 'oak_wall_sign', {'facing': 'north'}, sign_nbt(['STARTFREIGABE', 'nur mit', 'Befehl', '']))
     # the way up: a ladder in a concrete chimney to the entry hut
     lx, lz = cx + 2, rz1
     for y in range(-10, 1):
@@ -3401,6 +3427,15 @@ DEFENSES = [
 FACING = {(0, -1): 'north', (0, 1): 'south', (1, 0): 'east', (-1, 0): 'west'}
 
 
+def defense_extra(stage, p):
+    """Was eine Verteidigungsstufe außer ihren Stellungen ändert."""
+    if stage == 'defense_mg_1' and not OLD_3:
+        # die Kampfstände am hinteren Zaun standen dicht neben den MG-Plattformen: weg
+        zb = FENCE['z1']
+        for x in (60, 130):
+            clear_box(p, x - 2, zb - 3, x + 2, zb - 1, 0, 3)
+
+
 def defense(stage, p=None):
     """Die Bauten einer Stufe der Verteidigung (die Geschütze und Schützen stellt das Spiel auf). With p, they go into
     that piece."""
@@ -3423,6 +3458,7 @@ def defense(stage, p=None):
                 p.set(x, -1, z, ASPHALT)
             for x in (GATE_X - 4, GATE_X + 4):
                 p.set(x, -1, z, PAVE)
+    defense_extra(stage, p)
     return p
 
 
@@ -3481,8 +3517,8 @@ def gate_bunker(p, cx, cz, ox, oz):
 
 
 def aa_site(p, stage, x0, z0, x1, z1):
-    """Flugabwehrstellung: Betonplatte, Sandsackwall zwei hoch (Zugang zur Basis hin), Radarmast, Munitionskisten;
-    die zwei HPJ-11 stellt das Spiel auf."""
+    """Flugabwehrstellung: Betonplatte, Sandsackwall einen Block hoch (die Rohre der HPJ-11 schießen darüber hinweg,
+    auch auf Ziele am Boden), Zugang zur Basis hin, Radarmast, Munitionskisten; die zwei HPJ-11 stellt das Spiel auf."""
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             for y in range(0, 8):
@@ -3491,7 +3527,8 @@ def aa_site(p, stage, x0, z0, x1, z1):
             edge = x in (x0, x1) or z in (z0, z1)
             if edge and not (z == z1 and abs(x - (x0 + x1) // 2) <= 1):
                 p.set(x, 0, z, SANDBAGS)
-                p.set(x, 1, z, SANDBAGS)
+                if OLD_3:
+                    p.set(x, 1, z, SANDBAGS)
     # Radarmast in der hinteren Ecke
     mx, mz = x1 - 1, z1 - 1
     for y in range(0, 6):
@@ -3688,6 +3725,31 @@ def fix2_pieces():
     return out
 
 
+# Nachbesserung 3 (16.12.): Sandsackwall der Flugabwehr einen Block hoch, Stacheldraht hinter dem Ostbereich doppelt,
+# Kampfstände am Ost- und Hinterzaun weg, Hangarschilder in Augenhöhe. Das Stück einer Stufe enthält genau die Blöcke,
+# die sich gegenüber vorher geändert haben. Den Zaun flickt dieselbe Nachbesserung beim Fertigwerden.
+def fix3_pieces():
+    global OLD_3
+    makers = [('range_1', range_), ('refinery_1', lambda: strip_silo_area(refinery())), ('factory_1', factory),
+              ('defense_mg_1', lambda: defense('defense_mg_1')), ('defense_cram_1', lambda: defense('defense_cram_1')),
+              ('defense_sam_1', lambda: defense('defense_sam_1')), ('airfield_1', airfield), ('airfield_2', lambda: airfield(2)), ('silo_1', silo)]
+    out = []
+    for stage, make in makers:
+        OLD_3 = True
+        old = make()
+        OLD_3 = False
+        new = make()
+        p = Piece('fix_3_' + stage)
+        for k in set(old.blocks) | set(new.blocks):
+            if old.blocks.get(k) != new.blocks.get(k) or old.nbt.get(k) != new.nbt.get(k):
+                p.blocks[k] = new.blocks.get(k, ('minecraft:air', {}))
+                if k in new.nbt:
+                    p.nbt[k] = new.nbt[k]
+        if p.blocks:
+            out.append((stage, p))
+    return out
+
+
 def plan():
     pieces = {
         'found': ['core_ground', 'core_perimeter', 'core_ecp', 'hq_1'],
@@ -3708,6 +3770,7 @@ def plan():
         'defense_sam_1': ['defense_sam_1'], 'defense_flank_1': ['defense_flank_1'], 'defense_airfield_1': ['defense_airfield_1'],
         'fix_1': ['fix_1_%s@%s' % (st, st) for st, _ in fix_pieces()],
         'fix_2': ['fix_2_%s@%s' % (st, st) for st, _ in fix2_pieces()],
+        'fix_3': ['fix_3_%s@%s' % (st, st) for st, _ in fix3_pieces()],
     }
     # where the vehicle terminal puts what it builds (plan coordinates): x0, z0, x1, z1 (inclusive), the way the nose
     # points (dx, dz), the most height that fits (tenths of a block, 0 = open sky) and the kind (1 hall bay, 0 outside).
@@ -3816,7 +3879,7 @@ def plan():
            'plots': {k: list(v) for k, v in PLOTS.items()}, 'stages': pieces,
            'airfield_plan': AIRFIELD_PLAN, 'buildings': BUILDINGS, 'spots': spots,
            # stages a base founded now has from the start (they bring older bases up to date)
-           'with_found': ['retrofit_1', 'retrofit_2', 'retrofit_3', 'fix_1', 'fix_2'], 'fixes': ['fix_1', 'fix_2'], 'services': services,
+           'with_found': ['retrofit_1', 'retrofit_2', 'retrofit_3', 'fix_1', 'fix_2', 'fix_3'], 'fixes': ['fix_1', 'fix_2', 'fix_3'], 'services': services,
            'posts': posts, 'ecp': ecp, 'life': life,
            'back_gate': [GATE_X + 6, 0, FENCE['z1']],
            'alarm': {'siren': [x for (x, y, z), b in hq().blocks.items() if b[0] == M('siren') for x in (x, y, z)],
@@ -4030,6 +4093,6 @@ if __name__ == '__main__':
         if piece.name in vehicle_spots():
             charging_pads(piece)
         print(piece.name, piece.save(), 'blocks')
-    for _, piece in fix_pieces() + fix2_pieces():
+    for _, piece in fix_pieces() + fix2_pieces() + fix3_pieces():
         print(piece.name, piece.save(), 'blocks')
     plan()

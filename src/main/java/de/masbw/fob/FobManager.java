@@ -92,6 +92,13 @@ public final class FobManager {
         double powder, metal;
         /** Blocks of the base broken by blasts and shots, with what stood there (FobRepair). */
         final java.util.Map<BlockPos, BlockState> damage = new java.util.LinkedHashMap<>();
+        /**
+         * Zaun flicken, auch in Land, das beim Fertigwerden nicht geladen war: Chunks, die seit dem letzten Bau schon
+         * geflickt sind; leer und {@code mendAll} gesetzt heißt, jeder Chunk der Basis wird einmal geflickt, sobald er
+         * geladen ist. Danach bleibt, was der Spieler am Zaun ändert.
+         */
+        final Set<Long> mended = new java.util.HashSet<>();
+        boolean mendAll;
 
         static Data load(CompoundTag t) {
             Data d = new Data();
@@ -112,6 +119,9 @@ public final class FobManager {
             d.factoryState = t.getInt("factoryState");
             d.powder = t.getDouble("powder");
             d.metal = t.getDouble("metal");
+            for (long c : t.getLongArray("mended")) d.mended.add(c);
+            // eine Basis aus der Zeit davor wird einmal ganz geflickt
+            d.mendAll = t.contains("mendAll") ? t.getBoolean("mendAll") : d.founded;
             var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
             t.getList("damage", Tag.TAG_COMPOUND).forEach(x -> {
                 CompoundTag c = (CompoundTag) x;
@@ -132,6 +142,8 @@ public final class FobManager {
             ListTag l = new ListTag();
             levelled.forEach(x -> l.add(StringTag.valueOf(x)));
             t.put("levelled", l);
+            t.putLongArray("mended", mended.stream().mapToLong(Long::longValue).toArray());
+            t.putBoolean("mendAll", mendAll);
             if (job != null) t.put("job", job.save());
             t.putLong("nextAttack", nextAttack);
             if (owner != null) t.putUUID("owner", owner);
@@ -436,6 +448,7 @@ public final class FobManager {
         Job j = d.job;
         if (j == null) {
             if (level.getGameTime() % 100 == 0) applyFixes(level, plan, d);
+            if (level.getGameTime() % 100 == 50 && d.mendAll && d.founded) mendLater(level, plan, d);
             return;
         }
         if (j.phase == Phase.SURVEY) survey(level, plan, j);
@@ -465,6 +478,8 @@ public final class FobManager {
         if (j.found) d.stages.addAll(plan.withFound);
         restoreSalvage(level, j);
         mendFence(level, plan, d);
+        d.mended.clear();
+        d.mendAll = true;
         // Fahrzeuge, die auf der Fläche standen und jetzt in einer Wand stecken: in ihre Halle, sonst daneben
         int moved = j.found || plan.fixes.contains(j.stage) ? 0 : VehicleWorkshop.rehouse(level, footprint(level, plan, j.stage));
         ServerPlayer p = j.owner == null ? null : level.getServer().getPlayerList().getPlayer(j.owner);
@@ -492,12 +507,76 @@ public final class FobManager {
         return fence(level, plan, d, true);
     }
 
+    /** Zaunstellen nach dem Plan aller gebauten Stufen (Plan-Koordinaten {x, y, z} -> Block), für die gebauten Stufen. */
+    private static List<String> wantKey = List.of();
+    private static Map<Long, Map.Entry<int[], BlockState>> wantCache = Map.of();
+
+    private static Map<Long, Map.Entry<int[], BlockState>> fenceWant(ServerLevel level, FobPlan plan, Data d) {
+        List<String> key = new ArrayList<>(d.stages);
+        if (key.equals(wantKey)) return wantCache;
+        Map<Long, Map.Entry<int[], BlockState>> want = new HashMap<>();
+        for (String stage : d.stages)
+            for (String raw : plan.stages.getOrDefault(stage, List.of())) {
+                String name = pieceFor(level, raw);
+                if (name == null) continue;
+                FobPiece piece = FobPiece.get(level.getServer(), name);
+                for (int b = 0; b < piece.blocks.length; b += 4) {
+                    int px = piece.blocks[b], py = piece.blocks[b + 1], pz = piece.blocks[b + 2];
+                    want.put(BlockPos.asLong(px, py, pz), Map.entry(new int[]{px, py, pz}, piece.palette[piece.blocks[b + 3]]));
+                }
+            }
+        want.values().removeIf(e -> !fenceLike(e.getValue()));
+        wantKey = key;
+        wantCache = want;
+        return want;
+    }
+
+    /** Ein Durchgang des späten Flickens: jeder geladene, noch nicht geflickte Chunk der Basis kommt einmal dran. */
+    static void mendLater(ServerLevel level, FobPlan plan, Data d) {
+        if (d.origin == null) return;
+        var want = fenceWant(level, plan, d);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        Set<Long> done = new java.util.HashSet<>(), open = new java.util.HashSet<>();
+        for (var e : want.values()) {
+            int[] p = e.getKey();
+            m.set(wx(d.origin, d.rot, p[0], p[2]), d.baseY + 1 + p[1], wz(d.origin, d.rot, p[0], p[2]));
+            long chunk = net.minecraft.world.level.ChunkPos.asLong(m.getX() >> 4, m.getZ() >> 4);
+            if (d.mended.contains(chunk)) continue;
+            if (!level.isLoaded(m)) {
+                open.add(chunk);
+                continue;
+            }
+            done.add(chunk);
+            BlockState now = level.getBlockState(m);
+            if (fenceLike(now) || !now.isAir() && !(now.canBeReplaced() && now.getFluidState().isEmpty()) && !natural(now)) continue;
+            level.setBlock(m, e.getValue().rotate(d.rot), 2);
+        }
+        open.removeAll(done);
+        d.mended.addAll(done);
+        if (open.isEmpty()) {
+            d.mendAll = false;
+            d.mended.clear();
+        }
+        if (!done.isEmpty()) d.setDirty();
+    }
+
     /** Für die Tests: wie viele Zaunblöcke nach dem Plan fehlen (nur in geladenem Land). */
     public static int fenceGaps(ServerLevel level) {
         return fence(level, FobPlan.get(level.getServer()), data(level), false);
     }
 
+    /** Für die Tests: jede fehlende Zaunstelle als "x,y,z (Plan) soll ... ist ...". */
+    public static List<String> testFenceReport(ServerLevel level) {
+        List<String> out = new java.util.ArrayList<>();
+        fence(level, FobPlan.get(level.getServer()), data(level), false, out);
+        return out;
+    }
+
     private static int fence(ServerLevel level, FobPlan plan, Data d, boolean mend) {
+        return fence(level, plan, d, mend, null);
+    }
+
+    private static int fence(ServerLevel level, FobPlan plan, Data d, boolean mend, @Nullable List<String> report) {
         if (d.origin == null) return 0;
         Map<Long, BlockState> want = new HashMap<>();
         Map<Long, int[]> where = new HashMap<>();
@@ -523,14 +602,23 @@ public final class FobManager {
             if (!level.isLoaded(m)) continue;
             BlockState now = level.getBlockState(m);
             if (!mend) {
-                if (!fenceLike(now)) n++;
+                if (!fenceLike(now)) {
+                    n++;
+                    if (report != null) report.add(p[0] + "," + p[1] + "," + p[2] + " soll " + s.getBlock() + " ist " + now.getBlock());
+                }
                 continue;
             }
-            if (!now.isAir() && !(now.canBeReplaced() && now.getFluidState().isEmpty())) continue;
+            if (fenceLike(now) || !now.isAir() && !(now.canBeReplaced() && now.getFluidState().isEmpty()) && !natural(now)) continue;
             level.setBlock(m, s.rotate(d.rot), 2);
             n++;
         }
         return n;
+    }
+
+    /** Gewachsener Boden (Erde, Gras, Stein, Sand, Kies, Schnee): verschüttet er eine Zaunstelle, kommt er weg. */
+    static boolean natural(BlockState s) {
+        return s.is(BlockTags.DIRT) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL)
+                || s.is(BlockTags.SNOW) || s.is(Blocks.SANDSTONE) || s.is(Blocks.DIRT_PATH) || s.is(Blocks.COARSE_DIRT);
     }
 
     /** Teil des Zauns: Maschendraht, Tore, Stacheldraht. */
@@ -673,6 +761,22 @@ public final class FobManager {
                 || s.is(Blocks.BEE_NEST) || s.is(Blocks.SWEET_BERRY_BUSH) || s.is(Blocks.LILY_PAD);
     }
 
+    /** Breite des ebenen Streifens vor einer Zone (dort liegen Zaun, Stacheldraht und Wege), in Blöcken. */
+    static final int APRON = 5;
+
+    /** Wie weit eine Spalte außerhalb der schon früher eingeebneten Zonen liegt. */
+    private static double keepDistance(FobPlan plan, Job j, int px, int pz) {
+        double best = Double.MAX_VALUE;
+        for (String name : j.keep) {
+            int[] r = plan.zones.get(name);
+            if (r == null) continue;
+            double dx = Math.max(0, Math.max(r[0] - px, px - (r[2] - 1)));
+            double dz = Math.max(0, Math.max(r[1] - pz, pz - (r[3] - 1)));
+            best = Math.min(best, Math.hypot(dx, dz));
+        }
+        return best;
+    }
+
     /** How far (plan blocks) a column lies outside the zones being levelled and those levelled before. */
     private static double distance(FobPlan plan, Job j, int px, int pz) {
         double best = Double.MAX_VALUE;
@@ -698,7 +802,12 @@ public final class FobManager {
         }
         double d = distance(plan, j, px, pz);
         if (d <= 0) return j.baseY;
+        // Rings um schon Stehendes (Zaun, Stacheldraht, Wege bis APRON Blöcke außerhalb) rührt ein späterer Bau nicht an:
+        // sonst schüttet seine Böschung den Zaun zu oder reißt ihn weg
+        if (!j.keep.isEmpty() && keepDistance(plan, j, px, pz) <= APRON) return Integer.MIN_VALUE;
         if (d >= plan.blend || j.water[i] != 0) return Integer.MIN_VALUE;
+        // ein ebener Streifen gleich vor der Zone, ohne Unruhe: dort liegen Draht und Wege
+        if (d <= APRON) return j.baseY;
         double t = d / plan.blend, s = t * t * (3 - 2 * t);
         // etwas Unruhe im Übergang, damit Böschungen natürlich aussehen; auf ebenem Land (Boden nah an der Basishöhe)
         // entsprechend weniger, sonst entstehen dort grundlos Stufen
@@ -1158,7 +1267,7 @@ public final class FobManager {
      * Takes the cost from the inventory and, for what is not there, from the depot's chests and barrels (nothing in
      * creative); false and a message if it is not all there.
      */
-    static boolean pay(ServerPlayer p, java.util.Map<String, Integer> cost) {
+    public static boolean pay(ServerPlayer p, java.util.Map<String, Integer> cost) {
         if (p.getAbilities().instabuild) return true;
         ServerLevel level = p.serverLevel();
         for (var c : cost.entrySet()) {
@@ -1485,6 +1594,30 @@ public final class FobManager {
         if (done) d.stages.add(id);
         else d.stages.remove(id);
         return was;
+    }
+
+    /** Für die Tests: die eingeebneten Zonen setzen; gibt die bisherigen zurück. */
+    public static List<String> testLevelled(ServerLevel level, List<String> to) {
+        Data d = data(level);
+        List<String> old = new ArrayList<>(d.levelled);
+        d.levelled.clear();
+        d.levelled.addAll(to);
+        return old;
+    }
+
+    /** Für die Tests: wie mit dem Planer gründen (vermessen, einebnen, bauen), alles sofort, ohne Spieler. */
+    public static void testFoundComplete(ServerLevel level, BlockPos stand) {
+        FobPlan plan = FobPlan.get(level.getServer());
+        Job j = newJob(level, plan, stand, Rotation.NONE);
+        j.found = true;
+        Data d = data(level);
+        d.job = j;
+        for (int guard = 0; d.job != null && guard < 1_000_000; guard++) {
+            if (j.phase == Phase.SURVEY) survey(level, plan, j);
+            else if (j.phase == Phase.TERRAFORM) terraform(level, plan, j);
+            else if (j.phase == Phase.BUILD) build(level, plan, j);
+            if (j.phase == Phase.DONE) complete(level, plan, d, j);
+        }
     }
 
     /** For tests: found instantly at the player's position looking the way they do (no survey preview). */
