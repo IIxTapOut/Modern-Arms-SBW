@@ -525,3 +525,19 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] Tests `SkillGameTests` (7), `LeistungGameTests`. `followInFormation` schlug einmal im vollen Lauf fehl, einzeln
   zweimal grün (lastabhängig, schon früher wackelig).
 * [ ] Nach dem Spieltest: EP-Tempo und Beutechance nachziehen; ob die Leistungsstufe reicht.
+
+## 16.12. Mittag (zweiter Account): Rückmeldungen aus dem ersten echten Spiel
+
+* [x] **Zaunlücken an Anbauten:** Ursache: das Einebnen späterer Zonen (j.keep) zog seine Böschung bis an den Zaun der
+  früheren und verschüttete ihn; `mendFence` ließ Erde liegen. Jetzt `FobManager.target`: Streifen `APRON` (5) um
+  frühere Zonen bleibt, vor der eigenen Zone eben ohne Unruhe; `natural()` wird beim Flicken ersetzt; `mendLater` flickt
+  jeden Chunk der Basis einmal, sobald geladen (`Data.mended/mendAll`, nach jedem Bau neu, alte Basen einmal).
+  Test `ZaunGameTests.fenceClosedOnHills` (Hügel bis 10 hoch, echtes Gründen über `testFoundComplete`): vorher 337
+  Lücken, jetzt 0.
+* [x] **Nachbesserung 3** (`gen_fob.fix3_pieces`, Flag `OLD_3`, Unterschied alt/neu je Stück): Flak-Sandsäcke 1 hoch,
+  Ostdraht doppelt, Kampfstände Ost (mit Ostbereich) und hinten (mit `defense_mg_1`) weg, Hangarschilder in
+  Augenhöhe, Silo: Terminals → Schreibtische, Schild aus der Wand.
+* [x] Lautsprecher seitlich am Mast (`FobRadio.moved`, alte einmal umgehängt).
+* [x] Militärkarte: `map/WorldId` (Kennung im Spielstand, beim Anmelden zuerst geschickt), `MapTiles` speichert je Kennung.
+* [x] Silo-Menü: Knöpfe zweispaltig, Text weicht, `Kartenziel` aus `MapIntel.target` (vom Server), **Rakete laden**
+  (Aktion 3, `SiloPayloads.build`, Kosten wie das Rezept). Test `buildMissileAtConsole`. 117/117 grün.

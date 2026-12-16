@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.20)
+## Was drin ist (Stand 0.20.1)
 
 ### Soldaten
 
@@ -417,7 +417,7 @@ Minute Ruhe ersetzt.
 | MG-Nester | Nester vor dem Hauptzaun (5 × 5, halbhohe Sandsack-Brüstung, Tarndach aus Laub), je ein MG-Schütze; dazu 2 Feuerplattformen am hinteren Zaun | 4 + 2 | ca. 60 | Zombies, Banditen und Monster vor dem Zaun |
 | MG-Nester an den Flanken | dieselben Nester vor dem West- und dem Ostzaun | 4 | ca. 60 | vor Fahrzeugpark und Ostbereich |
 | Torbunker | zwei Betonbunker vor dem Haupttor, links und rechts der Straße: drinnen ein MG-Schütze hinter der Schießscharte, auf dem Dach eine **Kornet** (Vintage Vehicle Pack) | 2 + 2 | 60 / 160 | MG gegen alles vor dem Tor, Kornet: gelenkte Flugkörper gegen feindliche Fahrzeuge und große Monster |
-| Nahbereichsschutz | Stellung mit 2 SBW-HPJ-11 (30-mm-Gatling mit Radar) rechts hinter dem Haupttor | 2 | 256 | holt Mörsergranaten und Raketen herunter, trifft Hubschrauber und Fahrzeuge |
+| Nahbereichsschutz | Stellung mit 2 SBW-HPJ-11 (30-mm-Gatling mit Radar) rechts hinter dem Haupttor, Sandsackwall einen Block hoch (die Rohre schießen darüber) | 2 | 256 | holt Mörsergranaten und Raketen herunter, trifft Hubschrauber und Fahrzeuge |
 | Flugabwehr | Stellung mit 2 HPJ-11 und Radarmast daneben | 2 | 256 | Hubschrauber und alles aus der Luft |
 | MG-Stellungen am Flugfeld, am Silo | Feuerplattformen | 2 + 1 | ca. 60 | Startbahn, Silo |
 
@@ -448,9 +448,11 @@ Im Ostbereich hinter der Raffinerie, nach Stromversorgung und Munitionslager (51
 und seinem Modell:
 
 * **Marschflugkörper** (`SBW-Panzerplatte, Komparator, SBW-Panzerplatte` / `TNT TNT TNT` / `TNT, SBW-Raketentriebwerk,
-  TNT`): Das Silo fasst einen. Mit der Rakete in der Hand **Rechtsklick aufs Startpult** lädt sie.
+  TNT`): Das Silo fasst einen. Mit der Rakete in der Hand **Rechtsklick aufs Startpult** lädt sie. Einfacher: Im Menü
+  des Startpults **Rakete laden** nimmt eine fertige aus dem Inventar oder baut sie gleich aus den Teilen (2
+  Panzerplatten, 1 Komparator, 7 TNT, 1 Raketentriebwerk; was im Inventar fehlt, aus dem Nachschublager).
 * **Startpult:** Es zeigt die Militärkarte mit Mindest- und Höchstreichweite (**200 bis 8000 Blöcke**). Rechtsklick auf
-  die Karte setzt das Ziel, oder du übernimmst dein Kartenziel. Dann Startfreigabe und **STARTEN**. Jeder Start kostet
+  die Karte setzt das Ziel, oder **Kartenziel** übernimmt das Ziel, das du auf deiner Militärkarte gesetzt hast. Dann Startfreigabe und **STARTEN**. Jeder Start kostet
   4 MFE Strom.
 * **Ablauf:** Der Deckel fährt auf, der Booster zündet, die Rakete steigt aus dem Schacht. Sie kippt zum Ziel, klappt
   die Flügel aus und fliegt mindestens 45 Blöcke über Grund. Außer Sicht fliegt sie ungesehen weiter und taucht 320
@@ -815,6 +817,19 @@ Düsterer als Vanilla, aber nachts und im Nebel bleibt die Sicht gut, und es lä
 | Complementary-Unbound | wie oben, Profil *Mittel* | Grundwert |
 | Complementary-Unbound-Leistung | dasselbe Aussehen und dieselben Farben, Profil *Niedrig*: einfachere Schatten (96 Blöcke), keine Lichtstrahlen, keine Kantenglättung | deutlich schneller |
 | MakeUp – Ultra Fast | eigener, schlichterer Stil, Schatten und Wasser schön, kaum Nachbearbeitung | am schnellsten |
+
+**Zaun an Anbauten:** Das Einebnen eines späteren Anbaus (Flugfeld, Fahrzeugpark, Ostbereich, Vorfeld) lässt einen
+Streifen von 5 Blöcken um alles, was schon steht, unberührt; so schüttet es Zaun und Stacheldraht nicht mehr zu. Nach
+jedem Bau wird der Zaun geflickt, auch wo Erde oder Stein ihn verschüttet hat, und zwar in jedem Chunk der Basis einmal,
+sobald er geladen ist (auch weit draußen). Danach bleibt, was du selbst am Zaun änderst. Eine Basis von vor 0.20.1
+bekommt die Nachbesserung 3, sobald du in der Nähe bist: Zaun geflickt, Stacheldraht hinter dem Ostbereich doppelt, die
+Kampfstände am Ostzaun (sobald der Ostbereich steht) und am hinteren Zaun (mit den MG-Plattformen) weg, Sandsäcke der
+Flugabwehr einen Block hoch, Hangarschilder in Augenhöhe (außen an der Wand und über dem Terminal), im Silo die zwei
+Terminals ohne Aufgabe und das Schild in der Wand weg. Die Lautsprecher hängen jetzt seitlich am Lichtmast statt an
+seiner Stelle.
+
+**Militärkarte je Welt:** Die Karte speichert, was du gesehen hast, unter einer Kennung der Welt. Eine neue Welt mit
+demselben Namen wie eine gelöschte zeigt deren Karte nicht mehr.
 
 **Schatten von Objekten aus:** Complementary zeichnet sonst für jedes Fahrzeug, jeden Soldaten und jedes Geschütz einen
 Schatten, also jedes Modell zweimal. Mit vollem Fuhrpark in der Basis kostet das am meisten. Beide Complementary-Stufen
