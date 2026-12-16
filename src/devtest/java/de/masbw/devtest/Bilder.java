@@ -141,6 +141,7 @@ public final class Bilder {
                 sc.aim(208, 202);
                 return sc;
             }));
+            out.add(new Shot("trupp", scale, () -> new de.masbw.client.TruppScreen(truppData())));
             out.add(new Shot("basiswahl", scale, () -> new de.masbw.client.LayoutScreen("klein")));
             out.add(new Shot("skills", scale, () -> {
                 de.masbw.client.SkillScreen.sync(skillBook().save(), skillProgress());
@@ -210,5 +211,39 @@ public final class Bilder {
             }
             depot.put("depot", dep);
         }
+    }
+
+    /** Ein Trupp für das Foto des Truppenmenüs. */
+    static net.minecraft.nbt.CompoundTag truppData() {
+        var t = new net.minecraft.nbt.CompoundTag();
+        var l = new net.minecraft.nbt.ListTag();
+        Object[][] men = {{"Feldwebel Krämer", 4, 0, 160, 31f, 36f, "FOLLOW", false, true, 3},
+                {"Unteroffizier Brandt", 3, 2, 92, 22f, 32f, "RIDE", false, true, 12},
+                {"Gefreiter Yilmaz", 1, 1, 18, 9f, 24f, "HOLD", true, true, 25},
+                {"Soldat Weber", 0, 3, 4, 20f, 20f, "FOLLOW", false, false, 40}};
+        for (Object[] m : men) {
+            var e = new net.minecraft.nbt.CompoundTag();
+            e.putString("id", java.util.UUID.nameUUIDFromBytes(((String) m[0]).getBytes()).toString());
+            e.putString("name", net.minecraft.network.chat.Component.Serializer.toJson(net.minecraft.network.chat.Component.literal((String) m[0])));
+            int rank = (int) m[1];
+            e.putInt("rank", rank);
+            e.putInt("role", (int) m[2]);
+            e.putInt("xp", (int) m[3]);
+            e.putInt("xpFrom", de.masbw.entity.SoldierEntity.RANK_XP[rank]);
+            e.putInt("xpTo", rank + 1 < de.masbw.entity.SoldierEntity.RANK_XP.length ? de.masbw.entity.SoldierEntity.RANK_XP[rank + 1] : -1);
+            e.putInt("kills", (int) m[3] / 3);
+            e.putFloat("health", (float) m[4]);
+            e.putFloat("max", (float) m[5]);
+            e.putInt("armor", 12);
+            e.put("weapon", new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CROSSBOW).save(new net.minecraft.nbt.CompoundTag()));
+            e.putString("order", (String) m[6]);
+            if ("RIDE".equals(m[6])) e.putString("vehicle", net.minecraft.network.chat.Component.Serializer.toJson(net.minecraft.network.chat.Component.literal("Bradley")));
+            e.putBoolean("holdFire", (boolean) m[7]);
+            e.putBoolean("inTrupp", (boolean) m[8]);
+            e.putInt("dist", (int) m[9]);
+            l.add(e);
+        }
+        t.put("soldiers", l);
+        return t;
     }
 }

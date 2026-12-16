@@ -390,4 +390,45 @@ public class TruppGameTests {
             h.succeed();
         });
     }
+
+    /**
+     * Das Truppenmenü: zeigt die eigenen Soldaten mit Rang, Leben und Waffe; Befehle an einen gehen nur an ihn, „Alle“
+     * an den Trupp; „Zu mir“ holt einen Fernen heran, „Trupp“ nimmt auf.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "trupp_menu")
+    public static void squadMenuOrders(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        ServerPlayer p = player(h, CombatGameTests.at(h, 2, 2));
+        SoldierEntity a = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, CombatGameTests.at(h, 4, 4), p.getUUID());
+        SoldierEntity b = SoldierEntity.create(sl, SoldierRole.MACHINE_GUNNER, CombatGameTests.at(h, 12, 12), p.getUUID());
+        h.runAfterDelay(3, () -> {
+            try {
+                var data = de.masbw.soldier.TruppMenu.data(p);
+                var list = data.getList("soldiers", 10);
+                h.assertTrue(list.size() == 2, "zwei Soldaten im Menü: " + list.size());
+                var first = list.getCompound(0);
+                h.assertTrue(first.contains("rank") && first.getFloat("max") > 0 && first.contains("weapon"), "Rang, Leben, Waffe: " + first);
+                // Feuer halten nur für a
+                de.masbw.soldier.TruppMenu.handle(p, new de.masbw.soldier.TruppMenu.Action(
+                        de.masbw.soldier.TruppMenu.Cmd.HOLD_FIRE.ordinal(), a.getUUID().toString()));
+                h.assertTrue(a.holdFire() && !b.holdFire(), "nur der eine hält das Feuer");
+                // a in den Trupp: „Alle“ geht dann nur an ihn
+                de.masbw.soldier.TruppMenu.handle(p, new de.masbw.soldier.TruppMenu.Action(
+                        de.masbw.soldier.TruppMenu.Cmd.TRUPP.ordinal(), a.getUUID().toString()));
+                h.assertTrue(a.inTrupp() && !b.inTrupp(), "a ist im Trupp");
+                b.orderHold(b.position());
+                de.masbw.soldier.TruppMenu.handle(p, new de.masbw.soldier.TruppMenu.Action(de.masbw.soldier.TruppMenu.Cmd.HOLD.ordinal(), ""));
+                h.assertTrue(a.order() == SoldierEntity.Order.HOLD, "Alle: der Trupp hält");
+                // „Zu mir“ für b: steht danach beim Kommandeur und folgt
+                de.masbw.soldier.TruppMenu.handle(p, new de.masbw.soldier.TruppMenu.Action(
+                        de.masbw.soldier.TruppMenu.Cmd.COME.ordinal(), b.getUUID().toString()));
+                h.assertTrue(b.distanceTo(p) < 6 && b.order() == SoldierEntity.Order.FOLLOW, "b kam her: " + b.distanceTo(p));
+            } finally {
+                a.discard();
+                b.discard();
+                gone(p);
+            }
+            h.succeed();
+        });
+    }
 }
