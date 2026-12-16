@@ -65,6 +65,7 @@ public final class Skills {
     public static final String KEY = "masbw_skills";
 
     /** EP je Abschuss und Auftrag. */
+    public static final int XP_DRAGON = 500, XP_WITHER = 300, XP_WARDEN = 150, XP_ELDER_GUARDIAN = 60;
     public static final int XP_ZOMBIE = 2, XP_MONSTER = 2, XP_BANDIT = 10, XP_OFFICER = 20, XP_NATION = 10, XP_MISSION = 50;
     /** Anteil des Spielers an den Abschüssen seiner Soldaten. */
     public static final double SQUAD_SHARE = 0.5;
@@ -332,8 +333,13 @@ public final class Skills {
             if (m.nation() != null) return XP_NATION;
             return m.role() == de.masbw.entity.MercenaryRole.OFFICER ? XP_OFFICER : XP_BANDIT;
         }
-        if (dead instanceof Zombie) return XP_ZOMBIE;
-        if (dead instanceof Enemy) return XP_MONSTER;
+        // Bosse fest, sonst nach Stärke: ein Zehntel der Lebenspunkte, mindestens 2 (Zombie, Skelett, Creeper 2,
+        // Enderman 4, Verwüster 10)
+        if (dead instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) return XP_DRAGON;
+        if (dead instanceof net.minecraft.world.entity.boss.wither.WitherBoss) return XP_WITHER;
+        if (dead instanceof net.minecraft.world.entity.monster.warden.Warden) return XP_WARDEN;
+        if (dead instanceof net.minecraft.world.entity.monster.ElderGuardian) return XP_ELDER_GUARDIAN;
+        if (dead instanceof Zombie || dead instanceof Enemy) return Math.max(XP_MONSTER, Math.round(dead.getMaxHealth() / 10f));
         return 0;
     }
 
