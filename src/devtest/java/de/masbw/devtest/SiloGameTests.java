@@ -214,4 +214,25 @@ public class SiloGameTests {
                 })
                 .thenSucceed();
     }
+
+    /** Am Startpult eine Rakete aus den Teilen im Inventar bauen und laden; ohne Teile geht es nicht. */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "silo_build")
+    public static void buildMissileAtConsole(GameTestHelper h) {
+        BlockPos pad = new BlockPos(4, 1, 7);
+        h.setBlock(pad, ModBlocks.SILO_PAD.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
+        SiloBlockEntity silo = (SiloBlockEntity) h.getBlockEntity(pad);
+        var p = net.minecraftforge.common.util.FakePlayerFactory.get(h.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Raketenbauer"));
+        p.moveTo(net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(pad.above())));
+        h.runAfterDelay(2, () -> {
+            de.masbw.silo.SiloPayloads.build(p, silo);
+            h.assertTrue(!silo.loaded(), "ohne Teile keine Rakete");
+            for (var e : de.masbw.silo.SiloPayloads.MISSILE_COST.entrySet())
+                p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                        new net.minecraft.resources.ResourceLocation(e.getKey())), e.getValue()));
+            de.masbw.silo.SiloPayloads.build(p, silo);
+            h.assertTrue(silo.loaded(), "gebaut und geladen");
+            h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.TNT) == 0, "Teile verbraucht");
+            h.succeed();
+        });
+    }
 }

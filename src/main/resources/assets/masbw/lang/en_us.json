@@ -510,7 +510,7 @@
   "screen.masbw.silo.far": "Out of range",
   "screen.masbw.silo.range": "Range %s–%s m",
   "screen.masbw.silo.diesel": "Launch: %s MFE of power",
-  "screen.masbw.silo.take": "Use map target",
+  "screen.masbw.silo.take": "Map target",
   "screen.masbw.silo.arm": "Arm",
   "screen.masbw.silo.launch": "LAUNCH",
   "screen.masbw.silo.abort": "Abort launch",
@@ -1086,5 +1086,8 @@
   "skill.masbw.stat.mission_pay": "%s mission pay",
   "skill.masbw.attr.minecraft.generic.max_health": "%s health",
   "skill.masbw.attr.minecraft.generic.armor": "%s armour",
-  "skill.masbw.attr.minecraft.generic.movement_speed": "%s speed"
+  "skill.masbw.attr.minecraft.generic.movement_speed": "%s speed",
+  "screen.masbw.silo.take.tip": "Use the target you set on your military map (right-click on the map, key B).",
+  "screen.masbw.silo.build": "Load missile",
+  "screen.masbw.silo.build.tip": "Loads a cruise missile into the silo: a finished one from your inventory, otherwise one is built from 2 SBW armour plates, 1 comparator, 7 TNT and 1 SBW missile engine (from your inventory, what is missing from the depot)."
 }

@@ -8,6 +8,7 @@ import de.masbw.silo.SiloPayloads;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -29,7 +30,13 @@ public class SiloScreen extends MilitaryMapScreen {
     private CompoundTag data;
     private Integer tx, tz;
     private int armed, poll;
-    private Button arm, launch, abort, take;
+    private Button arm, launch, abort, take, build;
+    /** Knopfreihen unten im Feld (je 22 hoch). */
+    private static final int ROWS = 3;
+
+    private int buttonsTop() {
+        return height - 30 - ROWS * 22;
+    }
 
     public SiloScreen(BlockPos console, CompoundTag data) {
         super(Component.translatable("screen.masbw.silo"), data.getInt("sx"), data.getInt("sz"), 0);
@@ -61,15 +68,18 @@ public class SiloScreen extends MilitaryMapScreen {
     @Override
     public void init() {
         super.init();
-        int px = width - PANEL - 2, w = PANEL - 8;
-        int by = height - 30 - 4 * 22;
+        int px = width - PANEL - 2, w = PANEL - 8, half = (w - 2) / 2;
+        int by = buttonsTop();
         take = addRenderableWidget(Button.builder(Component.translatable("screen.masbw.silo.take"), b -> takeMapTarget())
-                .bounds(px, by, w, 20).build());
+                .bounds(px, by, half, 20).tooltip(Tooltip.create(Component.translatable("screen.masbw.silo.take.tip"))).build());
+        build = addRenderableWidget(Button.builder(Component.translatable("screen.masbw.silo.build"), b -> {
+            de.masbw.net.Net.sendToServer(new SiloPayloads.Order(console, 3, 0, 0));
+        }).bounds(px + half + 2, by, half, 20).tooltip(Tooltip.create(Component.translatable("screen.masbw.silo.build.tip"))).build());
         arm = addRenderableWidget(Button.builder(Component.translatable("screen.masbw.silo.arm"), b -> {
             armed = ARMED;
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.LEVER_CLICK, 0.6f));
             update();
-        }).bounds(px, by + 22, w, 20).build());
+        }).bounds(px, by + 22, half, 20).build());
         launch = addRenderableWidget(Button.builder(Component.translatable("screen.masbw.silo.launch").withStyle(net.minecraft.ChatFormatting.RED),
                 b -> {
                     if (tx == null) return;
@@ -77,9 +87,9 @@ public class SiloScreen extends MilitaryMapScreen {
                     armed = 0;
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.STONE_BUTTON_CLICK_ON, 0.5f));
                     update();
-                }).bounds(px, by + 44, w, 20).build());
+                }).bounds(px + half + 2, by + 22, half, 20).build());
         abort = addRenderableWidget(Button.builder(Component.translatable("screen.masbw.silo.abort"),
-                b -> de.masbw.net.Net.sendToServer(new SiloPayloads.Order(console, 2, 0, 0))).bounds(px, by + 66, w, 20).build());
+                b -> de.masbw.net.Net.sendToServer(new SiloPayloads.Order(console, 2, 0, 0))).bounds(px, by + 44, w, 20).build());
         update();
     }
 
@@ -104,7 +114,8 @@ public class SiloScreen extends MilitaryMapScreen {
     private void update() {
         if (arm == null) return;
         boolean ready = data.getBoolean("found") && data.getBoolean("loaded") && idle() && inRange();
-        take.active = idle();
+        take.active = idle() && data.contains("mapX");
+        build.active = data.getBoolean("found") && !data.getBoolean("loaded") && idle();
         arm.active = ready && armed <= 0;
         launch.active = ready && armed > 0;
         launch.visible = true;
@@ -118,16 +129,14 @@ public class SiloScreen extends MilitaryMapScreen {
         update();
     }
 
+    /** Das Ziel, das der Spieler auf seiner Militärkarte gesetzt hat (der Server schickt es mit dem Zustand). */
     private void takeMapTarget() {
-        for (MapMarker m : MapClient.markers()) {
-            if (m.kind() != MapMarker.Kind.TARGET) continue;
-            tx = m.x();
-            tz = m.z();
-            armed = 0;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1.2f));
-            update();
-            return;
-        }
+        if (!data.contains("mapX")) return;
+        tx = data.getInt("mapX");
+        tz = data.getInt("mapZ");
+        armed = 0;
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1.2f));
+        update();
     }
 
     @Override
@@ -205,11 +214,14 @@ public class SiloScreen extends MilitaryMapScreen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
         int px = width - PANEL - 2, y = 22;
-        g.fill(px - 4, 18, width - 4, height - 30 - 4 * 22 - 6, 0xFF1A1E14);
+        int bottom = buttonsTop() - 4;
+        g.fill(px - 4, 18, width - 4, bottom, 0xFF1A1E14);
+        g.enableScissor(px - 4, 18, width - 4, bottom);
         g.drawString(font, Component.translatable("screen.masbw.silo.panel"), px, y, AMBER, false);
         y += 14;
         if (!data.getBoolean("found")) {
             g.drawWordWrap(font, Component.translatable("screen.masbw.silo.nosilo"), px, y, PANEL - 10, RED);
+            g.disableScissor();
             return;
         }
         boolean loaded = data.getBoolean("loaded");
@@ -243,15 +255,20 @@ public class SiloScreen extends MilitaryMapScreen {
                 y += 20;
             }
         }
-        y += 6;
-        g.drawString(font, Component.translatable("screen.masbw.silo.range", data.getInt("min"), data.getInt("max")), px, y, DIM, false);
-        y += 11;
-        g.drawString(font, Component.translatable("screen.masbw.silo.diesel", Math.round(data.getDouble("diesel"))), px, y, DIM, false);
-        y += 11;
+        y += 4;
+        // Startfreigabe zuerst (wichtig), Reichweite und Strom nur, wenn Platz ist (die Ringe stehen auf der Karte)
         if (armed > 0) {
             boolean blink = (armed / 5) % 2 == 0;
-            g.drawString(font, Component.translatable("screen.masbw.silo.armed", (armed + 19) / 20), px, y + 4, blink ? RED : AMBER, false);
+            g.drawString(font, Component.translatable("screen.masbw.silo.armed", (armed + 19) / 20), px, y, blink ? RED : AMBER, false);
+            y += 11;
         }
+        if (y + 9 <= bottom - 2) {
+            g.drawString(font, Component.translatable("screen.masbw.silo.range", data.getInt("min"), data.getInt("max")), px, y, DIM, false);
+            y += 11;
+        }
+        if (y + 9 <= bottom - 2)
+            g.drawString(font, Component.translatable("screen.masbw.silo.diesel", Math.round(data.getDouble("diesel"))), px, y, DIM, false);
+        g.disableScissor();
     }
 
     private void line(GuiGraphics g, int x, int y, String key, Component value, int color) {

@@ -510,7 +510,7 @@
   "screen.masbw.silo.far": "Außer Reichweite",
   "screen.masbw.silo.range": "Reichweite %s–%s m",
   "screen.masbw.silo.diesel": "Start: %s MFE Strom",
-  "screen.masbw.silo.take": "Kartenziel übernehmen",
+  "screen.masbw.silo.take": "Kartenziel",
   "screen.masbw.silo.arm": "Startfreigabe",
   "screen.masbw.silo.launch": "STARTEN",
   "screen.masbw.silo.abort": "Start abbrechen",
@@ -1086,5 +1086,8 @@
   "skill.masbw.stat.mission_pay": "%s Lohn für Aufträge",
   "skill.masbw.attr.minecraft.generic.max_health": "%s Leben",
   "skill.masbw.attr.minecraft.generic.armor": "%s Rüstung",
-  "skill.masbw.attr.minecraft.generic.movement_speed": "%s Tempo"
+  "skill.masbw.attr.minecraft.generic.movement_speed": "%s Tempo",
+  "screen.masbw.silo.take.tip": "Das Ziel übernehmen, das du auf deiner Militärkarte gesetzt hast (Rechtsklick auf der Karte, Taste B).",
+  "screen.masbw.silo.build": "Rakete laden",
+  "screen.masbw.silo.build.tip": "Lädt einen Marschflugkörper ins Silo: einen fertigen aus dem Inventar, sonst wird einer gebaut aus 2 SBW-Panzerplatten, 1 Komparator, 7 TNT und 1 SBW-Raketentriebwerk (aus dem Inventar, was fehlt, aus dem Nachschublager)."
 }

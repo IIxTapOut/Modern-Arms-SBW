@@ -118,6 +118,23 @@ public final class Bilder {
                     de.masbw.client.SettingsScreen.firstTab = st;
                     return de.masbw.client.SettingsScreen.open(new TitleScreen());
                 }));
+            out.add(new Shot("silo", scale, () -> {
+                net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+                t.putBoolean("found", true);
+                t.putBoolean("loaded", false);
+                t.putString("phase", "IDLE");
+                t.putInt("door", 0);
+                t.putInt("sx", 0);
+                t.putInt("sz", 0);
+                t.putInt("min", 200);
+                t.putInt("max", 8000);
+                t.putDouble("diesel", 4);
+                t.putInt("mapX", 208);
+                t.putInt("mapZ", 202);
+                var sc = new de.masbw.client.SiloScreen(net.minecraft.core.BlockPos.ZERO, t);
+                sc.aim(208, 202);
+                return sc;
+            }));
             out.add(new Shot("skills", scale, () -> {
                 de.masbw.client.SkillScreen.sync(skillBook().save(), skillProgress());
                 return new de.masbw.client.SkillScreen();
