@@ -66,4 +66,83 @@ public class DepotGameTests {
             });
         });
     }
+
+    /**
+     * Zurückrufen: ein Bradley der Basis 400 Blöcke weg (in einem nicht geladenen Gebiet) kommt auf einen Platz der
+     * Fahrzeughalle; was nicht mehr dort ist, wo es zuletzt stand, wird abgeschrieben.
+     */
+    @GameTest(template = "range", timeoutTicks = 400, batch = "depot_recall")
+    public static void recallBringsVehicleHome(GameTestHelper h) {
+        var sl = h.getLevel();
+        VehicleDepot.testClear(sl);
+        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0)).offset(0, 0, 3000);
+        // der Boden der Halle: fest und frei (die Halle selbst ist nur vorgetäuscht)
+        var forcedHome = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>();
+        Object[] old = de.masbw.fob.FobManager.pretendBase(sl, home, home.getY());
+        boolean had = de.masbw.fob.FobManager.stages(sl).contains("motor_pool_1");
+        de.masbw.fob.FobManager.pretendStage(sl, "motor_pool_1", true);
+        var f = de.masbw.fob.VehicleWorkshop.facility(sl, "motor");
+        for (int[] sp : de.masbw.fob.FobPlan.get(sl.getServer()).spots.get("motor_pool_1")) {
+            for (int x = sp[0] - 1; x <= sp[2] + 1; x++)
+                for (int z = sp[1] - 1; z <= sp[3] + 1; z++) {
+                    BlockPos w = de.masbw.fob.FobManager.world(sl, x, 0, z);
+                    var cp = new net.minecraft.world.level.ChunkPos(w);
+                    if (!forcedHome.contains(cp)) {
+                        forcedHome.add(cp);
+                        sl.setChunkForced(cp.x, cp.z, true);
+                    }
+                    sl.setBlock(w.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                    for (int y = 0; y < 8; y++) sl.setBlock(w.above(y), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
+        }
+        // weit draußen: Bradley abstellen, dann das Gebiet wieder entladen lassen
+        BlockPos far = home.offset(400, 0, 0);
+        var farChunk = new net.minecraft.world.level.ChunkPos(far);
+        sl.setChunkForced(farChunk.x, farChunk.z, true);
+        EntityType<?> t = SbwVehicles.type("superbwarfare:bradley");
+        VehicleEntity[] v = {null};
+        var p = TruppGameTests.player(h, Vec3.atBottomCenterOf(home.offset(5, 0, 5)));
+        Runnable cleanup = () -> {
+            for (var cp : forcedHome) sl.setChunkForced(cp.x, cp.z, false);
+            sl.setChunkForced(farChunk.x, farChunk.z, false);
+            de.masbw.fob.FobManager.pretendStage(sl, "motor_pool_1", had);
+            de.masbw.fob.FobManager.restoreBase(sl, old);
+            TruppGameTests.gone(p);
+            VehicleDepot.testClear(sl);
+        };
+        h.startSequence().thenIdle(5).thenExecute(() -> {
+            int gy = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, far.getX(), far.getZ());
+            v[0] = (VehicleEntity) t.create(sl);
+            v[0].moveTo(far.getX() + 0.5, gy, far.getZ() + 0.5);
+            sl.addFreshEntity(v[0]);
+            VehicleDepot.built(sl, t, v[0]);
+            sl.setChunkForced(farChunk.x, farChunk.z, false);
+        }).thenWaitUntil(() -> h.assertTrue(sl.getEntity(v[0].getUUID()) == null, "das Gebiet draußen ist entladen"))
+                .thenExecute(() -> {
+                    var r = VehicleDepot.recall(p, f, home, VehicleDepot.id(t));
+                    h.assertTrue(r == VehicleDepot.Recall.WAITING || r == VehicleDepot.Recall.SPOT, "Rückruf: " + r);
+                })
+                .thenWaitUntil(() -> {
+                    var back = sl.getEntity(v[0].getUUID());
+                    h.assertTrue(back instanceof VehicleEntity, "zurück: noch nicht da");
+                    boolean onSpot = false;
+                    for (var s : de.masbw.fob.VehicleWorkshop.spots(sl, f)) if (s.holds((VehicleEntity) back)) onSpot = true;
+                    h.assertTrue(onSpot, "auf einem Platz der Halle: " + back.position());
+                })
+                .thenExecute(() -> {
+                    try {
+                        // eines, das verschwunden ist (nicht mehr da, wo es zuletzt stand): abgeschrieben
+                        var back = (VehicleEntity) sl.getEntity(v[0].getUUID());
+                        back.getPersistentData().putBoolean("masbw_storing", true);   // still weg, ohne Zerstörung
+                        back.discard();
+                        var r = VehicleDepot.recall(p, f, home, VehicleDepot.id(t));
+                        h.assertTrue(r == VehicleDepot.Recall.WAITING || r == VehicleDepot.Recall.LOST, "Rückruf ins Leere: " + r);
+                    } catch (RuntimeException e) {
+                        cleanup.run();
+                        throw e;
+                    }
+                })
+                .thenWaitUntil(() -> h.assertTrue(VehicleDepot.mayBuild(sl, t), "abgeschrieben: wieder baubar"))
+                .thenExecute(cleanup).thenSucceed();
+    }
 }
