@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.23.0)
+## Was drin ist (Stand 0.23.1)
 
 ### Soldaten
 
@@ -369,6 +369,7 @@ SBW-Geschütze.
   | Ancient CPU (F-22, B-2) | 24 |
   | TOW-Werfer (Pickup TOW) | 8 |
   | GMLRS-Rakete (HIMARS) | 2 |
+  | SBW-Ladestation (für unterwegs: neben das Fahrzeug stellen, Kohle oder Holz hinein, lädt Fahrzeuge im Umkreis) | 10 |
 
   **Verwerten:** Schleichen + Rechtsklick auf ihn mit einer Waffe oder einem Aufsatz in der Hand zerlegt das Stück:
   Jede TaCZ-Waffe gibt **4 Stahlbarren** (je Aufsatz darauf einen mehr), jeder lose Aufsatz **3 Eisenbarren**. So wird
@@ -407,6 +408,8 @@ Laden und Aufmunitionieren auf den Plätzen funktionieren genauso.
   4 Glas, 8 Bretter, 8 Sand), solange Platz ist. Das Kraftwerk macht wie die Raffinerie 36 MFE Strom pro Minute, die
   Munition füllt sich wie mit der Fabrik nach (72 Punkte pro Minute, mehr mit Schwarzpulver und Metall in den vier
   Kisten an der Nordwand).
+* **Quartiermeister:** Er steht in der Lagerhalle des Versorgungshofs und handelt dort wie in der großen Basis. Was die
+  Werkstatt in ihre Kisten legt, zählt beim Bauen als Lagerbestand.
 * **Eckbunker:** Der Schütze schießt nach vorn und zu beiden Seiten (110° links und rechts der Ecke), nie in die Basis.
 
 #### Strom und Munition

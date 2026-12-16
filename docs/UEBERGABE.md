@@ -586,5 +586,5 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] **Truppenmenü (0.23.0):** `soldier/TruppMenu` (Action cmd/soldier, -1 = anfordern; Open mit Daten),
   `client/TruppScreen`, Taste H (`ModKeys.TRUPP`). „Alle“ = Trupp, sonst alle gezeigten (`everyone`). Test
   `TruppGameTests.squadMenuOrders`, Foto `menu-trupp`. `powersGiveMissions` war einmal rot (Zufall), allein 2× grün.
-* [ ] Idee für später: Ladestation für unterwegs beim Quartiermeister (SBW-Ladestation: brennt Kohle, lädt Fahrzeuge
-  im Umkreis) – nur, wenn der Besitzer es möchte.
+* [x] 0.23.1: SBW-Ladestation beim Quartiermeister (10 Smaragde). Test `kleine_basis_bau` prüft den Quartiermeister im
+  Versorgungshof. `powersGiveMissions` würfelt jetzt, bis das letzte Angebot einen Auftraggeber hat (war zufällig rot).
