@@ -57,10 +57,15 @@ public class WorkshopScreen extends Screen {
         filter();
     }
 
+    private static final java.util.Set<String> ARTILLERY = java.util.Set.of(
+            "superbwarfare:plz_05", "ashvehicle:tos", "vvp:m142_himars");
+
     private static final String[] GROUPS = {"tank", "apc", "car", "support", "plane", "drone", "heli", "other"};
 
     /** Gruppe eines Fahrzeugs nach seiner SBW-Art. */
     private static String group(CompoundTag e) {
+        // SBW führt einige Raketen- und Geschützwerfer als Panzer: die gehören zu Flak/Artillerie.
+        if (ARTILLERY.contains(e.getString("type"))) return "support";
         return switch (e.getString("vt")) {
             case "TANK" -> "tank";
             case "APC" -> "apc";
@@ -171,6 +176,8 @@ public class WorkshopScreen extends Screen {
             CompoundTag r = rows.get(idx);
             Component label = tab == 0 ? name(r) : Component.translatable("screen.masbw.workshop.spot" + r.getInt("kind"), r.getInt("bay"))
                     .append(" · ").append(name(r));
+            if (font.width(label) > 142)
+                label = Component.literal(font.plainSubstrByWidth(label.getString(), 136) + "…");
             Button b = Button.builder(label, x -> {
                 sel = idx;
                 rebuildWidgets();
