@@ -502,3 +502,26 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] Terminal: PLZ-05, TOS-1A, HIMARS unter Flak/Artillerie statt Panzer; zu lange Namen in der Liste gekürzt.
 * [x] README: AshVehicle im Kopf, „Söldner“ → „Banditen“, Bauteilpreise und Fahrzeugkosten. 107/107 grün. Paket 0.19.0.
 * [ ] Nach dem Spieltest des Besitzers: Einnahmen pro Stunde messen statt schätzen, Preise nachziehen.
+
+## 16.12. (zweiter Account): Zombie-Beute, Skills, Einstellungen, Leistung
+
+* [x] **Zombie-Beute** (`world/ZombieLoot`): 30 % (Stadt ×1,5, Skill Plünderer), ein Fund; Patronen einzeln (4–10) zur
+  Waffe des Schützen. In der Basis nur bei eigenen Treffern. `zombieLoot`, `zombieLootChance`.
+* [x] **Skills** (`skill/SkillDefs`, `skill/Skills`, `client/SkillScreen`, Taste J): Datenpakete
+  `data/*/masbw_skills/*.json` (Ast oder Erweiterung `"tree"`), Fortschritt in den bleibenden Spielerdaten
+  (`PlayerPersisted.masbw_skills`: xp, carry, ranks, secondChance). Wirkung über `stat` (ausgewertet in CombatEvents,
+  Skills, ZombieLoot, Missions, RecruitPayload, SoldierEntity.aiStep) oder Attribute (vorübergehende Modifikatoren, bei
+  Anmeldung, Wiedereinstieg, Dimensionswechsel und /reload neu). Kurve 30 + 10·(n−1), Stufe 30 = 5250 EP.
+* [x] Nebenbei: `RecruitPayload` nahm nur `soldierLimit` aus der Einstellung, ohne Unterkunft und Außenposten; jetzt
+  `FobManager.soldierLimit` + Truppführer.
+* [x] **Einstellungen:** sieben Reiter (Kampf, Zombies, Gegner, Basis, Karte, Beute, Skills), neu `nationPatrolRate`,
+  `nationReputationLoss`, `parkedVehiclesSleep`, Skill-Werte.
+* [x] **Leistung:** `devtest/Lastprobe` (-Plastprobe -Pjfr) mit JFR ausgewertet: SBW-Fahrzeugticks und GeckoLib fressen am
+  meisten, unser Code kaum. `fob/ParkedVehicles` (+ `client/ParkedVehiclesClient`): geparkte Fahrzeuge rechnen jeden
+  4. Tick (Forge `canUpdate`, nur innerhalb des Ticks aus). Server 11 % → 5,8 %, Client 12 % → 5,4 %.
+  `MapTiles.currentKey` gepuffert. Shader: `ENTITY_SHADOW=-1` (war an: jedes Modell doppelt), zweite Stufe
+  „Complementary-Unbound-Leistung“ (Profil Niedrig, gleiche Farben), MakeUp – Ultra Fast. Shader-Voreinstellungen im
+  Manifest mit `nurWennUnveraendert`: Update.ps1 ersetzt sie nur, wenn sie noch die alte Voreinstellung sind.
+* [x] Tests `SkillGameTests` (7), `LeistungGameTests`. `followInFormation` schlug einmal im vollen Lauf fehl, einzeln
+  zweimal grün (lastabhängig, schon früher wackelig).
+* [ ] Nach dem Spieltest: EP-Tempo und Beutechance nachziehen; ob die Leistungsstufe reicht.

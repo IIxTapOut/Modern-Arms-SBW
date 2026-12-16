@@ -49,7 +49,7 @@ wie sie sind. Wer will, trägt es in der Modrinth App beim Profil unter *Einstel
 | Aussehen | Entity Texture Features, Entity Model Features, Bray's Zombie Overhaul (Ressourcenpaket) |
 | Komfort | Xaero's Minimap, Corpse (beim Tod bleibt eine Leiche mit allen Sachen liegen), Sophisticated Backpacks (Rucksäcke für Beute), Flashier Flashlights (Taschenlampe mit Batterie, echte Schatten, läuft mit Shadern), Sound Physics Remastered (Hall und Dämpfung: Schüsse klingen in Häuserschluchten und Gebäuden echt), AmbientSounds (Umgebungsgeräusche: Wind, Vögel, Grillen, Höhlen; mit CreativeCore), Jade (zeigt oben, worauf du schaust: Block, Mod, Leben eines Gegners), Chunky (Gelände vorab erzeugen) |
 | Leistung | FerriteCore, ModernFix, ImmediatelyFast, Entity Culling, Memory Leak Fix, BadOptimizations, JEI (+ MezzConfig), Distant Horizons |
-| Shader | **Complementary Unbound** (eingeschaltet), Bliss, Hysteria |
+| Shader | **Complementary Unbound** (eingeschaltet, dazu als schnellere Stufe *Leistung*), MakeUp – Ultra Fast (am schnellsten), Bliss, Hysteria |
 
 Nicht dabei, obwohl im Profil *Modded Military*: Sinytra Connector, Forgified Fabric API und Continuity. Connector lädt
 Fabric-Mods in Forge; mit SBW, TaCZ und GeckoLib ist das ein häufiger Absturzgrund, und Continuity (verbundene
@@ -94,12 +94,13 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.19)
+## Was drin ist (Stand 0.20)
 
 ### Soldaten
 
 * **Kaserne** (Block): Rechtsklick öffnet die Anwerbeliste. Bezahlt wird mit Smaragden, im Kreativmodus gratis.
-  Der Soldat erscheint vor der Tür der Kaserne. Höchstens 8 Soldaten je Spieler (einstellbar).
+  Der Soldat erscheint vor der Tür der Kaserne. Höchstens 8 Soldaten je Spieler (einstellbar), dazu 4 je Ausbaustufe
+  der Unterkunft, die Wachen arbeitender Außenposten und der Skill *Truppführer* (bis 2).
 * **Rollen** mit TaCZ-Waffen (eine aus der Liste, zufällig):
 
 | Rolle | Preis | Waffe | Besonderheit |
@@ -731,6 +732,71 @@ Ferne vollständig zeigt. Im Spiel (Cheats an oder als Operator):
   für das spielbare Gelände um die Basis; zeigen sich danach Löcher in der Ferne, in den Distant-Horizons-Einstellungen
   mehr CPU-Threads geben.
 
+### Zombie-Beute
+
+Zombies, die du oder deine Soldaten erlegen, lassen in 30 % der Fälle etwas fallen, in der Stadt in 45 % (einstellbar
+auf der Seite *Beute*, `zombieLoot`, `zombieLootChance`). Immer nur ein Fund:
+
+| Fund | Anteil |
+|---|---|
+| 4 bis 10 Patronen, meist für die Waffe, mit der getroffen wurde (sonst eine häufige Sorte) | 45 % |
+| Eisennuggets, Schwarzpulver, Kupfer, Faden oder Knochen (1–4) | 20 % |
+| Essen | 12 % |
+| Schrott wie in der Stadt (Stahl, Kupfer, Redstone, Eisen, Lapis, Kohle) | 8 % |
+| Medkit | 5 % |
+| Smaragd | 5 % |
+| Splittergranate | 3 % |
+| Waffenaufsatz | 2 % |
+
+TaCZ zählt Munition in einzelnen Patronen: Was ein Zombie fallen lässt, lädt die Waffe direkt aus dem Inventar nach.
+In der Basis gibt es nur Beute, wenn du selbst triffst, damit die Geschütze keine Beutehaufen vor das Tor legen.
+
+### Skills (Taste J)
+
+Abschüsse und Aufträge bringen Erfahrung (EP), jede Stufe einen Skillpunkt. Die Taste **J** öffnet die Fähigkeiten:
+oben Stufe, EP-Balken und freie Punkte, darunter drei Äste. Ein Klick lernt einen Rang; die Linien zeigen, was ein Skill
+voraussetzt, ein Tooltip zeigt, was er jetzt und mit dem nächsten Rang bewirkt. *Neu verteilen* gibt alle Punkte zurück
+(einstellbar).
+
+* **EP:** Zombie 2, anderes Monster 2, Bandit 10, Banditenoffizier 20, Soldat einer Großmacht 10, Auftrag 50. Erlegt
+  ein Soldat von dir einen Gegner, bekommst du die Hälfte.
+* **Stufen:** Stufe 1 braucht 30 EP, jede weitere 10 mehr (Stufe 10: 750 EP insgesamt, Stufe 20: 2500, Stufe 30:
+  5250). Mit Stadtausflügen und Aufträgen sind das grob 300 bis 500 EP je Stunde: die ersten Stufen an einem Abend,
+  Stufe 30 nach etwa 10 bis 15 Stunden. Höchste Stufe, Punkte je Stufe und Tempo sind einstellbar.
+* **45 Ränge für 30 Punkte:** Man muss sich entscheiden.
+
+| Ast | Skill | Ränge | ab Stufe | Wirkung je Rang |
+|---|---|---|---|---|
+| Schütze | Treffsicher | 5 | 0 | +3 % Waffenschaden (TaCZ) |
+| | Kopfjäger (nach Treffsicher) | 3 | 5 | +10 % Kopftrefferschaden |
+| | Zombiejäger (nach Treffsicher) | 3 | 3 | +5 % Schaden gegen Zombies, jede Waffe |
+| | Sprengmeister (nach Kopfjäger) | 2 | 8 | +10 % Explosionsschaden |
+| | Adrenalin (nach Zombiejäger) | 2 | 12 | jeder Abschuss heilt ein halbes Herz |
+| Überleben | Zäh | 4 | 0 | +1 Herz |
+| | Schutzweste | 3 | 2 | +1 Rüstung |
+| | Feldsanitäter (nach Zäh) | 3 | 4 | +10 % Heilung (Medkits, Essen, Erholung) |
+| | Läufer (nach Schutzweste) | 3 | 3 | +4 % Tempo |
+| | Zweite Chance (nach Feldsanitäter, 2 Punkte) | 1 | 15 | ein tödlicher Treffer lässt dich mit 3 Herzen stehen, 5 s Schutz und Regeneration, dann 10 min Pause |
+| | Plünderer (nach Läufer) | 3 | 6 | +15 % Beutechance bei Zombies |
+| Führung | Ausbilder | 3 | 0 | +10 % Leben deiner Soldaten |
+| | Verhandler | 2 | 0 | +10 % Smaragde aus Aufträgen |
+| | Feuerleitung | 3 | 2 | +5 % Schaden deiner Soldaten |
+| | Truppführer (nach Ausbilder) | 2 | 8 | +1 Soldat |
+| | Rückendeckung (nach Feuerleitung) | 2 | 12 | deine Soldaten im Umkreis von 24 Blöcken heilen alle 3 s ein halbes Herz |
+
+Ganz ausgebaut bist du etwa ein Drittel stärker (+15 % Waffenschaden, +4 Herzen, +3 Rüstung), aber nicht
+unverwundbar: Eine Horde in der Stadt bleibt gefährlich.
+
+**Erweitern:** Die Skills stehen in Datenpaketen (`data/<namensraum>/masbw_skills/*.json`). Eine Datei ist entweder ein
+neuer Ast mit seinen Skills (`name`, `icon`, `color`, `order`, `skills`) oder erweitert einen vorhandenen
+(`"tree": "masbw:survival"`, `skills`). Ein Skill hat `id`, `name`, `description` (Übersetzungsschlüssel oder Klartext),
+`icon`, `row`/`col` (Platz im Ast), `max`, `cost`, `level`, `requires` und `effects`: entweder ein Wert des Addons
+(`{"stat": "gun_damage", "per_rank": 0.03, "show": "percent"}`; dazu `headshot`, `undead_damage`, `explosion_damage`,
+`kill_heal`, `heal`, `loot_chance`, `second_chance`, `squad_health`, `squad_damage`, `squad_size`, `squad_regen`,
+`mission_pay`) oder ein beliebiges Minecraft-Attribut (`{"attribute": "minecraft:generic.max_health", "per_rank": 2,
+"operation": "add"}`). Neue Skills und Äste gehen auch in einer laufenden Welt: Der Fortschritt speichert nur Namen und
+Ränge, `/reload` lädt sie. Fällt ein Skill weg, sind seine Punkte wieder frei.
+
 ### Aussehen
 
 Optional, im Modrinth-Paket dabei: **Entity Texture Features** und **Entity Model Features** und das Ressourcenpaket
@@ -742,7 +808,25 @@ Version“ mit *Ja* bestätigen, im Paket ist es schon als bestätigt eingetrage
 **Shader:** Complementary Unbound, im Paket gleich eingeschaltet und voreingestellt: Profil *Mittel* (Schatten 128
 Blöcke weit, einfache Spiegelungen), Farben auf 80 % entsättigt (Vibranz 85 %), Dunst auf 65 %, keine Polarlichter.
 Düsterer als Vanilla, aber nachts und im Nebel bleibt die Sicht gut, und es läuft deutlich leichter als Bliss.
-Ändern unter *Optionen → Grafik → Shader-Pakete → Einstellungen*.
+Ändern unter *Optionen → Grafik → Shader-Pakete → Einstellungen*. Zur Wahl stehen drei Stufen:
+
+| Shader | Aussehen | Leistung |
+|---|---|---|
+| Complementary-Unbound | wie oben, Profil *Mittel* | Grundwert |
+| Complementary-Unbound-Leistung | dasselbe Aussehen und dieselben Farben, Profil *Niedrig*: einfachere Schatten (96 Blöcke), keine Lichtstrahlen, keine Kantenglättung | deutlich schneller |
+| MakeUp – Ultra Fast | eigener, schlichterer Stil, Schatten und Wasser schön, kaum Nachbearbeitung | am schnellsten |
+
+**Schatten von Objekten aus:** Complementary zeichnet sonst für jedes Fahrzeug, jeden Soldaten und jedes Geschütz einen
+Schatten, also jedes Modell zweimal. Mit vollem Fuhrpark in der Basis kostet das am meisten. Beide Complementary-Stufen
+haben es aus (`ENTITY_SHADOW=-1`); Block- und Spielerschatten bleiben. `Update.bat` setzt die Voreinstellung nur, wenn
+du sie nicht selbst geändert hast; sonst *Shader-Einstellungen → Leistung → Entity Shadows: Off*.
+
+**Geparkte Fahrzeuge schlafen:** SBW rechnet jedes abgestellte Fahrzeug in jedem Tick komplett durch (Waffen, Motor,
+Gelände). Das Addon lässt ein Fahrzeug, in dem niemand sitzt, das steht und heil ist und dem kein Spieler näher als
+16 Blöcke kommt, nur jeden vierten Tick rechnen, auf Server und Client. Gemessen mit vollem Fuhrpark (17 Fahrzeuge,
+18 Geschütze, 8 Soldaten): Die Fahrzeuge brauchen auf dem Server statt 11 % nur noch 5 bis 6 % der Rechenzeit, auf dem
+Client statt 12 % nur 5 %. Geschütze wie das HPJ-11 bleiben immer wach. Steigst du ein oder kommst näher, rechnet es
+sofort wieder voll. Abschaltbar auf der Seite *Basis* (`parkedVehiclesSleep`).
 
 **Minikarte:** Xaero's Minimap oben in der Ecke, passend zur Weltkarte von Xaero (die das Vintage Vehicle Pack ohnehin
 braucht). Das Addon greift nicht in Xaero ein, bietet aber Wegpunkte an: Bei der Gründung der Basis, wenn ein
@@ -769,7 +853,11 @@ Einstellungen* im Pausenmenü oder über eine Taste (in den Steuerungseinstellun
   | Schwer | ×0,8 | ×0,8 | alle 2 Tage, schwer | 6 | ×1,25 | ×0,8 |
   | Eigene | lässt alle Werte, wie du sie einstellst | | | | | |
 
-* **Vier Seiten:** Kampf, Gegner, Basis, Ressourcen. Dort stellst du jeden Wert einzeln ein.
+* **Sieben Seiten:** Kampf (Schaden, Streuung, Soldaten), Zombies (Anzahl, Stadtviertel, Lärm), Gegner (Banditen,
+  Überfälle, Basisangriffe, Großmächte samt Häufigkeit der Patrouillen und Rufverlust), Basis (Versorgung, Funk,
+  Außenposten, geparkte Fahrzeuge), Karte (Stadtkarte, Aufklärung, Xaero-Wegpunkte), Beute (Baukosten, Lohn,
+  Stadtbeute, Zombie-Beute) und Skills (an/aus, Tempo, höchste Stufe, Punkte je Stufe, kostenlos neu verteilen). Dort
+  stellst du jeden Wert einzeln ein.
 * **Wer ändern darf:** Im Mehrspieler nur Operatoren. Im Einzelspieler darfst du es immer.
 
 Alles steht auch in `config/masbw-common.toml`.
@@ -787,13 +875,13 @@ Alles steht auch in `config/masbw-common.toml`.
 
 `-PmitZombies` lädt bei `runClient` und `runGameTestServer` Zombie Awareness und The Hordes mit, `-PmitEndzeit`
 Lost Cities und Keerdm, `-PmitAllem` (bei `runClient`) fast alles aus dem Modrinth-Paket; `-Pspeicher=3G` gibt dem Spiel
-mehr Arbeitsspeicher. `-Pbasisbilder=mg-nest-nah,tower-tuer` fotografiert nur diese Blickpunkte (`devtest/BasisBilder.java`). `-Pnationbilder` fotografiert die drei Großmächte, den Handel beim Quartiermeister (neutral und verbündet) und die Gebiete auf der Militärkarte (`devtest/NationBilder.java`). `-Pnur=supply_nest,trupp` lässt bei `runGameTestServer` nur die Testgruppen laufen,
+mehr Arbeitsspeicher. `-Pbasisbilder=mg-nest-nah,tower-tuer` fotografiert nur diese Blickpunkte (`devtest/BasisBilder.java`). `-Pnationbilder` fotografiert die drei Großmächte, den Handel beim Quartiermeister (neutral und verbündet) und die Gebiete auf der Militärkarte (`devtest/NationBilder.java`). `-Plastprobe` baut die volle Basis mit 17 Fahrzeugen, Geschützen und 8 Soldaten und schreibt alle 5 Sekunden Tickzeit und FPS ins Log (`devtest/Lastprobe.java`); mit `-Pjfr` zeichnet Java Flight Recorder nach `run/aufnahme.jfr` auf. `-Pnur=supply_nest,trupp` lässt bei `runGameTestServer` nur die Testgruppen laufen,
 deren Name so beginnt (eine Gruppe in gut 20 Sekunden statt alle in vier Minuten).
 
 Alle Mods kommen über das Modrinth-Maven, Accelerated Rendering über CurseForge (Curse Maven). Die Versionen stehen in
 `gradle.properties` (Modrinth-Versions-IDs).
 
-**Automatische Tests** (`src/devtest`): Alle Rollen tragen geladene TaCZ-Waffen mit Reserve. Banditenwaffen sind
+**Automatische Tests** (`src/devtest`): Skills laden, Stufen, Lernen und Zurücksetzen, Zweite Chance, Trupp-Skills, Erweiterung durch Datenpakete; Zombie-Beute; geparkte Fahrzeuge schlafen, wachen mit Besatzung auf und werden nie schlafend gespeichert. Alle Rollen tragen geladene TaCZ-Waffen mit Reserve. Banditenwaffen sind
 abgeschwächt und fallen gelassen wieder normal. Ein Schütze trifft einen Zombie. Ein MG-Schütze besiegt einen Banditen. Wachen und MG-Schützen bleiben bei
 Rechtsklick und Funk auf dem Posten.
 Ein Kamerad in der Schusslinie bleibt heil, das Ziel dahinter wird trotzdem getroffen. Kein Rezept macht etwas
