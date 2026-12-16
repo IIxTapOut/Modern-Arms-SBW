@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.22.1)
+## Was drin ist (Stand 0.23.0)
 
 ### Soldaten
 
@@ -170,6 +170,12 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 * **Trupp:** Rechtsklick mit dem Funkgerät auf einen eigenen Soldaten nimmt ihn in deinen Trupp auf (er folgt dir) oder
   entlässt ihn (er bleibt, wo er ist). Gibt es einen Trupp, gehen Funkbefehle nur an ihn, egal wie weit weg; sonst an
   alle eigenen Soldaten in 128 Blöcken. So nimmst du drei mit auf Erkundung, und der Rest bleibt in der Basis.
+* **Truppenmenü (Taste H, frei belegbar):** Links der Trupp (★, wo er auch ist) und alle eigenen Soldaten in 128 Blöcken
+  (ohne Wachen) mit Waffe, Name, Lebensbalken, Auftrag und Entfernung; rechts der gewählte mit Rang und Rolle,
+  Erfahrung bis zum nächsten Rang, Leben, Rüstung, Abschüssen, Waffe und Fahrzeug. Befehle an ihn: Folgen, Halten,
+  **Zu mir** (kommt sofort her, auch aus einer anderen Dimension, und folgt dann), Feuer frei bzw. Feuer halten,
+  Einsteigen (in dein Fahrzeug oder das anvisierte) bzw. Aussteigen, in den Trupp holen bzw. entlassen. Unten die
+  gleichen Befehle an alle: an den Trupp, ohne Trupp an alle gezeigten. Das Menü frischt sich alle 2 Sekunden auf.
 * **Formation:** Wer folgt, läuft an einem festen Platz: zwei schräg hinter dir links und rechts (2,5 Blöcke), einer
   5 Blöcke dahinter als Rückendeckung, weitere in einer zweiten Reihe. Die Formation dreht sich mit deiner Laufrichtung,
   nicht mit deinem Blick. Bleibst du stehen, sichern alle nach außen (vorne links, vorne rechts, hinten); im Laufen

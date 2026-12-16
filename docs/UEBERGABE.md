@@ -583,4 +583,8 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   `setChunkForced` (`PENDING`), dann auf einen freien Platz (`freeSpot`) oder ins Depot; nicht gefunden → abgeschrieben.
   Test `recallBringsVehicleHome`. Voller Lauf 123/123.
 * [ ] `soldiersOpenSlidingGates` war im vollen Lauf einmal rot („beim Kommandeur“), allein zweimal grün (lastabhängig).
-* [ ] **Truppenmenü:** Soldatenliste mit Rang, Leben, Waffe, EP; Befehle für alle und einzeln.
+* [x] **Truppenmenü (0.23.0):** `soldier/TruppMenu` (Action cmd/soldier, -1 = anfordern; Open mit Daten),
+  `client/TruppScreen`, Taste H (`ModKeys.TRUPP`). „Alle“ = Trupp, sonst alle gezeigten (`everyone`). Test
+  `TruppGameTests.squadMenuOrders`, Foto `menu-trupp`. `powersGiveMissions` war einmal rot (Zufall), allein 2× grün.
+* [ ] Idee für später: Ladestation für unterwegs beim Quartiermeister (SBW-Ladestation: brennt Kohle, lädt Fahrzeuge
+  im Umkreis) – nur, wenn der Besitzer es möchte.
