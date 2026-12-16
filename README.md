@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.23.2)
+## Was drin ist (Stand 0.24.0)
 
 ### Soldaten
 
@@ -414,6 +414,9 @@ Laden und Aufmunitionieren auf den Plätzen funktionieren genauso.
   4 Glas, 8 Bretter, 8 Sand), solange Platz ist. Das Kraftwerk macht wie die Raffinerie 36 MFE Strom pro Minute, die
   Munition füllt sich wie mit der Fabrik nach (72 Punkte pro Minute, mehr mit Schwarzpulver und Metall in den vier
   Kisten an der Nordwand).
+* **Werkstatt Stufe 2** (Ausbau, braucht den Versorgungshof): eine zweite Werkhalle hinter den Landeplätzen mit Öfen,
+  Amboss und 13 weiteren Kisten. Jede Lieferung der Werkstatt ist dann doppelt so groß (alle 5 Minuten 152 statt
+  76 Teile). Ihre Kisten zählen beim Bauen und beim Quartiermeister zum Lager.
 * **Quartiermeister:** Er steht in der Lagerhalle des Versorgungshofs und handelt dort wie in der großen Basis. Was die
   Werkstatt in ihre Kisten legt, zählt beim Bauen als Lagerbestand.
 * **Eckbunker:** Der Schütze schießt nach vorn und zu beiden Seiten (110° links und rechts der Ecke), nie in die Basis.

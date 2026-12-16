@@ -597,5 +597,8 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] **Lange Panzer kamen als Container** (Challenger, M1A2 SEPv2, M1A2 HV): `VehicleWorkshop.room` lag mittig um den
   Drehpunkt statt von Heck bis Mündung, das Heck stieß an die Hallenrückwand. Galt auch in der großen Basis. Test prüft
   jetzt für jedes Fahrzeug, das passt, einen freien Platz.
-* [ ] Leere Flächen der kleinen Basis füllen (Vorschläge an den Besitzer: Fahrzeugpark hinter der Halle, Werkstatt
-  Stufe 2 / Funk- und Radarstation hinter den Landeplätzen) – auf Antwort warten.
+* [x] **Werkstatt Stufe 2 (0.24.0):** Stufe `depot_2` (`gen_fob_klein.workshop2`, hinter den Landeplätzen), Plan
+  `workshop.stage2/chests2`, `FobWorkshop` liefert doppelt, `FobRepair.depot` zählt die Kisten mit.
+* [ ] `fenceAndSignsAreMended` war in zwei vollen Läufen rot (5 bzw. 27 Lücken nach `found`), allein grün, im dritten
+  vollen Lauf grün. Die Meldung nennt jetzt die ersten Lücken (Plan-Koordinaten): beim nächsten Rot ansehen.
+* [ ] Fläche hinter der Fahrzeughalle (Plan x 26–55, z 70–124): Besitzer will etwas mit Mehrwert, keine Stellplätze.
