@@ -24,7 +24,8 @@ public class ZaunGameTests {
     @GameTest(template = "range", timeoutTicks = 600, batch = "zaun_hills")
     public static void fenceClosedOnHills(GameTestHelper h) {
         var sl = h.getLevel();
-        BlockPos home = h.absolutePos(new BlockPos(0, 1, 0)).offset(6400, 0, -6400);
+        // fester Ort weit draußen: die Basis bleibt in der Testwelt stehen und darf keinem anderen Test in die Quere kommen
+        BlockPos home = new BlockPos(60000, h.absolutePos(BlockPos.ZERO).getY() + 1, 60000);
         var forced = SiloGameTests.forceChunks(h, Vec3.atCenterOf(home.offset(150, 0, 60)), 13);
         h.startSequence().thenIdle(10).thenExecute(() -> {
             int ground = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, home.getX(), home.getZ());
@@ -46,7 +47,7 @@ public class ZaunGameTests {
                 MaSbw.LOG.info("Zaun: nach found {} Lücken", FobManager.fenceGaps(sl));
                 for (FobPlan.Building b : FobPlan.get(sl.getServer()).buildings) {
                     FobManager.buildNowComplete(sl, b.id());
-                    MaSbw.LOG.info("Zaun: nach {} {} Lücken", b.id(), FobManager.fenceGaps(sl));
+                    MaSbw.LOG.info("Zaun: nach {} {} Lücken, {} unverbunden", b.id(), FobManager.fenceGaps(sl), FobManager.testFenceUnconnected(sl));
                 }
                 var gaps = FobManager.testFenceReport(sl);
                 try {
@@ -54,6 +55,8 @@ public class ZaunGameTests {
                 } catch (java.io.IOException ignored) {
                 }
                 h.assertTrue(gaps.isEmpty(), gaps.size() + " Lücken, z. B. " + gaps.subList(0, Math.min(8, gaps.size())));
+                int loose = FobManager.testFenceUnconnected(sl);
+                h.assertTrue(loose == 0, loose + " Zaunteile nicht mit ihren Nachbarn verbunden");
             } finally {
                 for (String st : new ArrayList<>(FobManager.testStages(sl))) FobManager.pretendStage(sl, st, false);
                 for (String st : stagesBefore) FobManager.pretendStage(sl, st, true);

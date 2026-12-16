@@ -99,6 +99,8 @@ public final class FobManager {
          */
         final Set<Long> mended = new java.util.HashSet<>();
         boolean mendAll;
+        /** Stand des späten Flickens; kleiner als {@link #MEND_VERSION}: einmal alles neu (seit 0.20.2 mit Verbinden). */
+        int mendVersion;
 
         static Data load(CompoundTag t) {
             Data d = new Data();
@@ -122,6 +124,7 @@ public final class FobManager {
             for (long c : t.getLongArray("mended")) d.mended.add(c);
             // eine Basis aus der Zeit davor wird einmal ganz geflickt
             d.mendAll = t.contains("mendAll") ? t.getBoolean("mendAll") : d.founded;
+            d.mendVersion = t.getInt("mendVersion");
             var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
             t.getList("damage", Tag.TAG_COMPOUND).forEach(x -> {
                 CompoundTag c = (CompoundTag) x;
@@ -144,6 +147,7 @@ public final class FobManager {
             t.put("levelled", l);
             t.putLongArray("mended", mended.stream().mapToLong(Long::longValue).toArray());
             t.putBoolean("mendAll", mendAll);
+            t.putInt("mendVersion", mendVersion);
             if (job != null) t.put("job", job.save());
             t.putLong("nextAttack", nextAttack);
             if (owner != null) t.putUUID("owner", owner);
@@ -448,6 +452,12 @@ public final class FobManager {
         Job j = d.job;
         if (j == null) {
             if (level.getGameTime() % 100 == 0) applyFixes(level, plan, d);
+            if (d.founded && d.mendVersion < MEND_VERSION) {
+                d.mendVersion = MEND_VERSION;
+                d.mended.clear();
+                d.mendAll = true;
+                d.setDirty();
+            }
             if (level.getGameTime() % 100 == 50 && d.mendAll && d.founded) mendLater(level, plan, d);
             return;
         }
@@ -551,6 +561,13 @@ public final class FobManager {
             if (fenceLike(now) || !now.isAir() && !(now.canBeReplaced() && now.getFluidState().isEmpty()) && !natural(now)) continue;
             level.setBlock(m, e.getValue().rotate(d.rot), 2);
         }
+        // danach verbinden: Die Stücke werden ohne Nachbar-Updates gesetzt, an den Nahtstellen zweier Stufen zeigt der
+        // Maschendraht sonst nicht zum Nachbarn hin (sichtbare Lücke, durch die man gehen kann)
+        for (var e : want.values()) {
+            int[] p = e.getKey();
+            m.set(wx(d.origin, d.rot, p[0], p[2]), d.baseY + 1 + p[1], wz(d.origin, d.rot, p[0], p[2]));
+            if (done.contains(net.minecraft.world.level.ChunkPos.asLong(m.getX() >> 4, m.getZ() >> 4))) reshape(level, m);
+        }
         open.removeAll(done);
         d.mended.addAll(done);
         if (open.isEmpty()) {
@@ -558,6 +575,21 @@ public final class FobManager {
             d.mended.clear();
         }
         if (!done.isEmpty()) d.setDirty();
+    }
+
+    /** Für die Tests: Zaunteile, die nicht so verbunden sind, wie ihre Nachbarn es verlangen (sichtbare Lücken). */
+    public static int testFenceUnconnected(ServerLevel level) {
+        Data d = data(level);
+        int n = 0;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (var e : fenceWant(level, FobPlan.get(level.getServer()), d).values()) {
+            int[] p = e.getKey();
+            m.set(wx(d.origin, d.rot, p[0], p[2]), d.baseY + 1 + p[1], wz(d.origin, d.rot, p[0], p[2]));
+            if (!level.isLoaded(m)) continue;
+            BlockState now = level.getBlockState(m);
+            if (fenceLike(now) && Block.updateFromNeighbourShapes(now, level, m) != now) n++;
+        }
+        return n;
     }
 
     /** Für die Tests: wie viele Zaunblöcke nach dem Plan fehlen (nur in geladenem Land). */
@@ -612,7 +644,21 @@ public final class FobManager {
             level.setBlock(m, s.rotate(d.rot), 2);
             n++;
         }
+        if (mend) for (var e : want.entrySet()) {
+            if (!fenceLike(e.getValue())) continue;
+            int[] p = where.get(e.getKey());
+            reshape(level, m.set(wx(d.origin, d.rot, p[0], p[2]), d.baseY + 1 + p[1], wz(d.origin, d.rot, p[0], p[2])));
+        }
         return n;
+    }
+
+    /** Verbindungen eines Zaunteils neu nach seinen Nachbarn (wie beim Setzen von Hand). */
+    static void reshape(ServerLevel level, BlockPos pos) {
+        if (!level.isLoaded(pos)) return;
+        BlockState now = level.getBlockState(pos);
+        if (!fenceLike(now)) return;
+        BlockState upd = Block.updateFromNeighbourShapes(now, level, pos);
+        if (upd != now) level.setBlock(pos, upd, Block.UPDATE_CLIENTS);
     }
 
     /** Gewachsener Boden (Erde, Gras, Stein, Sand, Kies, Schnee): verschüttet er eine Zaunstelle, kommt er weg. */
@@ -760,6 +806,9 @@ public final class FobManager {
                 || s.is(Blocks.VINE) || s.is(Blocks.MOSS_CARPET) || s.is(Blocks.PUMPKIN) || s.is(Blocks.MELON)
                 || s.is(Blocks.BEE_NEST) || s.is(Blocks.SWEET_BERRY_BUSH) || s.is(Blocks.LILY_PAD);
     }
+
+    /** Fassung des späten Flickens: steigt sie, wird jede Basis einmal ganz neu geflickt. */
+    static final int MEND_VERSION = 2;
 
     /** Breite des ebenen Streifens vor einer Zone (dort liegen Zaun, Stacheldraht und Wege), in Blöcken. */
     static final int APRON = 5;
