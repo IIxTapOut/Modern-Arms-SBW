@@ -63,7 +63,9 @@ public final class BasisBilder {
             new View("k-gefechtsstand", 86, 10, 70, 118, 2, 95),
             new View("k-versorgung", 76, 14, 112, 44, 0, 140),
             new View("k-eckbunker", 8, 8, 18, 24, 1, 34),
-            new View("k-hinten", 88, 40, 190, 88, 0, 120));
+            new View("k-hinten", 88, 40, 190, 88, 0, 120),
+            new View("k-kueche", 66, 22, 60, 40, 0, 100),
+            new View("k-werkstatt2", 112, 14, 140, 139, 2, 115));
 
     private static boolean klein() {
         return "klein".equals(System.getProperty("masbw.basislayout"));

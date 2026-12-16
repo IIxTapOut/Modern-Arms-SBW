@@ -149,7 +149,7 @@ public class KleineBasisGameTests {
                 h.assertTrue(noRoom.isEmpty(), "passt, findet aber keinen freien Platz: " + noRoom);
                 // Nachplanieren: ein Erdhügel mit Baum und schwebendes Laub auf dem Gelände kommen weg, die Basis bleibt
                 int by = FobManager.world(sl, 0, 0, 0).getY();
-                BlockPos hill = FobManager.world(sl, 40, 0, 100);
+                BlockPos hill = FobManager.world(sl, 133, 0, 94);
                 int baseY = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, hill.getX(), hill.getZ()) - 1;
                 for (int y = 1; y <= 4; y++) sl.setBlock(hill.atY(baseY + y), Blocks.DIRT.defaultBlockState(), 2);
                 for (int y = 5; y <= 10; y++) sl.setBlock(hill.atY(baseY + y), Blocks.SPRUCE_LOG.defaultBlockState(), 2);
@@ -162,6 +162,14 @@ public class KleineBasisGameTests {
                 h.assertTrue(sl.getBlockState(hill.atY(baseY + 1)).isAir() && sl.getBlockState(hill.atY(baseY + 7)).isAir()
                         && sl.getBlockState(leaf).isAir(), "Hügel, Baum und Laub über der Basis sind weg");
                 h.assertTrue(FobManager.fenceGaps(sl) == fenceBefore, "der Zaun bleibt");
+                // die Feldküche kocht, und ein Soldat in der Basis heilt schneller
+                h.assertTrue(FobWorkshop.cook(sl) > 0, "Feldküche kocht nichts");
+                var soldier = de.masbw.entity.SoldierEntity.create(sl, de.masbw.entity.SoldierRole.RIFLEMAN,
+                        Vec3.atBottomCenterOf(FobManager.world(sl, 88, 1, 100)), null);
+                soldier.setHealth(4f);
+                FobWorkshop.healSoldiers(sl);
+                h.assertTrue(soldier.getHealth() >= 4f + FobWorkshop.HEAL - 0.01f, "Soldat heilt in der Basis: " + soldier.getHealth());
+                soldier.discard();
                 // der Quartiermeister steht im Versorgungshof
                 h.assertTrue(de.masbw.fob.Quartermaster.ensure(sl) != null, "kein Quartiermeister im Versorgungshof");
                 // die Werkstatt liefert
