@@ -51,7 +51,6 @@ public final class FobManager {
     private static final double MAX_WATER = 0.15;
     private static final int PREVIEW_TICKS = 1200;
     /** Where the player stands when founding, in plan coordinates (just outside the gate). */
-    private static final int STAND_Z = -4;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private static final Map<UUID, Job> PREVIEWS = new HashMap<>();
@@ -62,6 +61,8 @@ public final class FobManager {
 
     public static final class Data extends SavedData {
         public boolean founded;
+        /** Grundriss: {@link FobPlan#GROSS} oder {@link FobPlan#KLEIN} (beim Gründen gewählt). */
+        public String layout = FobPlan.GROSS;
         BlockPos origin = BlockPos.ZERO;
 
         public boolean founded() {
@@ -105,6 +106,7 @@ public final class FobManager {
         static Data load(CompoundTag t) {
             Data d = new Data();
             d.founded = t.getBoolean("founded");
+            if (t.contains("layout")) d.layout = t.getString("layout");
             d.origin = BlockPos.of(t.getLong("origin"));
             d.rot = Rotation.values()[t.getInt("rot")];
             d.baseY = t.getInt("baseY");
@@ -136,6 +138,7 @@ public final class FobManager {
         @Override
         public CompoundTag save(CompoundTag t) {
             t.putBoolean("founded", founded);
+            t.putString("layout", layout);
             t.putLong("origin", origin.asLong());
             t.putInt("rot", rot.ordinal());
             t.putInt("baseY", baseY);
@@ -173,6 +176,14 @@ public final class FobManager {
             t.put("damage", dm);
             return t;
         }
+    }
+
+    /** Den Grundriss wählen (nur solange keine Basis steht); alte Vermessungen gelten dann nicht mehr. */
+    public static void setLayout(ServerLevel level, String layout) {
+        Data d = data(level);
+        d.layout = FobPlan.KLEIN.equals(layout) ? FobPlan.KLEIN : FobPlan.GROSS;
+        d.setDirty();
+        PREVIEWS.clear();
     }
 
     public static Data data(ServerLevel level) {
@@ -318,6 +329,7 @@ public final class FobManager {
         }
         Data d = data(level);
         if (sneaking) {
+            LayoutChoice.forget(p);
             if (PREVIEWS.remove(p.getUUID()) != null)
                 p.displayClientMessage(Component.translatable("message.masbw.fob.cancelled"), true);
             return;
@@ -328,6 +340,8 @@ public final class FobManager {
                     at.getX(), at.getZ()).withStyle(ChatFormatting.YELLOW), false);
             return;
         }
+        // zuerst die Wahl: große oder kleine Basis
+        if (!PREVIEWS.containsKey(p.getUUID()) && LayoutChoice.ask(p)) return;
         FobPlan plan = FobPlan.get(level.getServer());
         Rotation rot = rotationFor(p.getDirection());
         BlockPos stand = p.blockPosition();
@@ -371,9 +385,9 @@ public final class FobManager {
         Job j = new Job();
         j.rot = rot;
         int sx = stand.getX(), sz = stand.getZ();
-        // the origin is where plan (0, 0) lands; the player stands at (gateX, STAND_Z)
+        // the origin is where plan (0, 0) lands; the player stands at (gateX, plan.standZ)
         BlockPos o = new BlockPos(sx, 0, sz);
-        j.origin = new BlockPos(sx - (wx(o, rot, plan.gateX, STAND_Z) - sx), 0, sz - (wz(o, rot, plan.gateX, STAND_Z) - sz));
+        j.origin = new BlockPos(sx - (wx(o, rot, plan.gateX, plan.standZ) - sx), 0, sz - (wz(o, rot, plan.gateX, plan.standZ) - sz));
         if (overlapsSperrzone(level, j.origin, rot, plan)) return null;
         j.level.add("core");
         int[] c = plan.zones.get("core");
@@ -416,11 +430,11 @@ public final class FobManager {
     }
 
     private static int standX(Job j, FobPlan plan) {
-        return wx(j.origin, j.rot, plan.gateX, STAND_Z);
+        return wx(j.origin, j.rot, plan.gateX, plan.standZ);
     }
 
     private static int standZ(Job j, FobPlan plan) {
-        return wz(j.origin, j.rot, plan.gateX, STAND_Z);
+        return wz(j.origin, j.rot, plan.gateX, plan.standZ);
     }
 
     // ------------------------------------------------------------------ ticking
@@ -502,7 +516,7 @@ public final class FobManager {
                     .withStyle(ChatFormatting.GREEN), false);
             level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.9f);
             if (j.found) de.masbw.compat.XaeroWaypoints.offer(p, Component.translatable("message.masbw.xaero.base"),
-                    world(level, plan.gateX, 0, STAND_Z), "B", de.masbw.compat.XaeroWaypoints.BLUE);
+                    world(level, plan.gateX, 0, plan.standZ), "B", de.masbw.compat.XaeroWaypoints.BLUE);
         }
         d.setDirty();
     }
@@ -523,6 +537,7 @@ public final class FobManager {
 
     private static Map<Long, Map.Entry<int[], BlockState>> fenceWant(ServerLevel level, FobPlan plan, Data d) {
         List<String> key = new ArrayList<>(d.stages);
+        key.add(plan.layout);
         if (key.equals(wantKey)) return wantCache;
         Map<Long, Map.Entry<int[], BlockState>> want = new HashMap<>();
         for (String stage : d.stages)
@@ -777,7 +792,7 @@ public final class FobManager {
         }
         Collections.sort(hs);
         if (!j.extend) {
-            int si = (plan.gateX - j.gx0) + (STAND_Z - j.gz0) * j.gw;
+            int si = (plan.gateX - j.gx0) + (plan.standZ - j.gz0) * j.gw;
             int stand = si >= 0 && si < n ? j.ground[si] : hs.isEmpty() ? level.getSeaLevel() : hs.get(hs.size() / 2);
             j.baseY = wet > 0 && stand < level.getSeaLevel() ? level.getSeaLevel() : stand;
         }

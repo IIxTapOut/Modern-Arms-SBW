@@ -15,7 +15,16 @@ import java.util.Map;
 
 /** The master plan of the base (data/masbw/fob/plan.json, written by tools/gen_fob.py). */
 public final class FobPlan {
-    private static FobPlan cached;
+    /** Die beiden Grundrisse: die große Basis (fob/) und die kompakte (fob_klein/). */
+    public static final String GROSS = "gross", KLEIN = "klein";
+    private static final Map<String, FobPlan> CACHE = new HashMap<>();
+
+    /** Welcher Grundriss das ist; wo der Spieler beim Vermessen steht (Plan-z, vor dem Tor). */
+    public String layout = GROSS;
+    public int standZ = -4;
+    /** Die Werkstatt der kleinen Basis: ihre Stufe und die Kisten, in die sie Material legt (Plan x, y, z). */
+    public String workshopStage;
+    public final List<int[]> workshopChests = new ArrayList<>();
 
     public int width = 190, depth = 165, blend = 25, gateX = 95;
     /** name -> x0, z0, x1, z1 (end exclusive) in plan coordinates. */
@@ -84,7 +93,7 @@ public final class FobPlan {
     public String factoryStage = "factory_1";
     public final List<int[]> factoryFeeds = new ArrayList<>();
     /** A base defence post: its pad (plan x, y, z of the gun's foot) and the side it faces (dx, dz). */
-    public record Defense(String id, String stage, String type, int[] pos, int[] out) {}
+    public record Defense(String id, String stage, String type, int[] pos, int[] out, int arc) {}
     public final List<Defense> defenses = new ArrayList<>();
     public int[] factoryStack;
 
@@ -109,16 +118,40 @@ public final class FobPlan {
         return null;
     }
 
-    public static synchronized FobPlan get(MinecraftServer server) {
+    /** Ordner der Stücke dieses Grundrisses (unter data/masbw/). */
+    public String folder() {
+        return folder(layout);
+    }
+
+    public static String folder(String layout) {
+        return KLEIN.equals(layout) ? "fob_klein" : "fob";
+    }
+
+    /** Der Plan der Basis dieser Welt (große oder kleine, wie beim Gründen gewählt). */
+    public static FobPlan get(MinecraftServer server) {
+        var ow = server.overworld();
+        return get(server, ow == null ? GROSS : FobManager.data(ow).layout);
+    }
+
+    public static synchronized FobPlan get(MinecraftServer server, String layout) {
+        String key = KLEIN.equals(layout) ? KLEIN : GROSS;
+        FobPlan cached = CACHE.get(key);
         if (cached != null) return cached;
         FobPlan p = new FobPlan();
-        var res = server.getResourceManager().getResource(MaSbw.id("fob/plan.json"));
+        p.layout = key;
+        var res = server.getResourceManager().getResource(MaSbw.id(folder(key) + "/plan.json"));
         if (res.isPresent()) {
             try (var in = new InputStreamReader(res.get().open(), StandardCharsets.UTF_8)) {
                 JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
                 p.width = o.getAsJsonArray("size").get(0).getAsInt();
                 p.depth = o.getAsJsonArray("size").get(1).getAsInt();
                 p.blend = o.get("blend").getAsInt();
+                if (o.has("stand")) p.standZ = o.get("stand").getAsInt();
+                if (o.has("workshop")) {
+                    JsonObject ws = o.getAsJsonObject("workshop");
+                    p.workshopStage = ws.get("stage").getAsString();
+                    ws.getAsJsonArray("chests").forEach(j -> p.workshopChests.add(ints(j.getAsJsonArray())));
+                }
                 p.gateX = o.getAsJsonArray("gate").get(0).getAsInt();
                 for (var e : o.getAsJsonObject("zones").entrySet()) p.zones.put(e.getKey(), ints(e.getValue().getAsJsonArray()));
                 for (var e : o.getAsJsonObject("plots").entrySet()) p.plots.put(e.getKey(), ints(e.getValue().getAsJsonArray()));
@@ -154,7 +187,7 @@ public final class FobPlan {
                 }
                 if (o.has("ecp")) {
                     JsonObject e = o.getAsJsonObject("ecp");
-                    p.ecpBarrier = ints(e.getAsJsonArray("barrier"));
+                    if (e.has("barrier")) p.ecpBarrier = ints(e.getAsJsonArray("barrier"));
                     p.ecpGate = ints(e.getAsJsonArray("gate"));
                     p.ecpWatch = e.get("watch").getAsInt();
                 }
@@ -184,7 +217,7 @@ public final class FobPlan {
                 if (o.has("defenses")) for (var j : o.getAsJsonArray("defenses")) {
                     JsonObject df = j.getAsJsonObject();
                     p.defenses.add(new Defense(df.get("id").getAsString(), df.get("stage").getAsString(), df.get("type").getAsString(),
-                            ints(df.getAsJsonArray("pos")), ints(df.getAsJsonArray("out"))));
+                            ints(df.getAsJsonArray("pos")), ints(df.getAsJsonArray("out")), df.has("arc") ? df.get("arc").getAsInt() : 0));
                 }
                 if (o.has("alarm")) {
                     JsonObject al = o.getAsJsonObject("alarm");
@@ -219,7 +252,7 @@ public final class FobPlan {
         } else {
             MaSbw.LOG.error("FOB plan missing");
         }
-        cached = p;
+        CACHE.put(key, p);
         return p;
     }
 

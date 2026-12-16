@@ -106,6 +106,8 @@ public final class Net {
     }
 
     public static void sendToServer(CustomPacketPayload msg) {
+        // ohne Verbindung (Menü-Fotos im Hauptmenü) gibt es niemanden, dem man schreiben könnte
+        if (net.minecraft.client.Minecraft.getInstance().getConnection() == null) return;
         CHANNEL.sendToServer(new ToServer(msg));
     }
 }

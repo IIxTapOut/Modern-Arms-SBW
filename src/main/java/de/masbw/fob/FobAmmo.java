@@ -222,9 +222,9 @@ public final class FobAmmo {
 
     /** Where the ammunition crates of a building stand (plan x, y, z). */
     private static List<int[]> crates(ServerLevel level, String stage) {
-        return CRATES.computeIfAbsent(stage, s -> {
+        return CRATES.computeIfAbsent(FobPlan.get(level.getServer()).layout + "/" + stage, k -> {
             List<int[]> l = new ArrayList<>();
-            FobPiece piece = FobPiece.get(level.getServer(), s);
+            FobPiece piece = FobPiece.get(level.getServer(), stage);
             if (piece == null) return l;
             for (int b = 0; b < piece.blocks.length; b += 4) {
                 BlockState st = piece.palette[piece.blocks[b + 3]];

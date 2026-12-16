@@ -109,6 +109,12 @@ public class MaSbw {
         });
         de.masbw.net.Net.playToClient(de.masbw.fob.OutpostPayloads.Open.TYPE, de.masbw.fob.OutpostPayloads.Open.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.RadioScreen.open(p.radio(), p.data())));
+        // Wahl des Grundrisses der Basis
+        de.masbw.net.Net.playToServer(de.masbw.fob.LayoutChoice.Choose.TYPE, de.masbw.fob.LayoutChoice.Choose.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.fob.LayoutChoice.handle(sp, p));
+        });
+        de.masbw.net.Net.playToClient(de.masbw.fob.LayoutChoice.Open.TYPE, de.masbw.fob.LayoutChoice.Open.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.LayoutScreen.open(p.current())));
         // Kennung der Welt (Kartenspeicher)
         de.masbw.net.Net.playToClient(de.masbw.map.WorldId.Payload.TYPE, de.masbw.map.WorldId.Payload.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.map.MapTiles.worldId(p.id())));

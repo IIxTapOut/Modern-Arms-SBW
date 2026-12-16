@@ -26,7 +26,7 @@ import net.minecraft.world.phys.AABB;
  * about to close over stops it there until the way is clear.
  */
 public class SlidingGateBlockEntity extends BlockEntity {
-    public static final int MAX_LENGTH = 16, MAX_HEIGHT = 4;
+    public static final int MAX_LENGTH = 28, MAX_HEIGHT = 4;
     /** Blocks a tick: an eleven-block gate takes about four and a half seconds. */
     public static final float SPEED = 0.125f;
 
@@ -73,6 +73,11 @@ public class SlidingGateBlockEntity extends BlockEntity {
         int h = 1;
         while (h < MAX_HEIGHT && level.getBlockState(worldPosition.above(h)).getBlock() instanceof GateHousingBlock) h++;
         return h;
+    }
+
+    /** Für die Tests: wie weit das Tor laufen kann. */
+    public int testMeasure() {
+        return measure();
     }
 
     /** Free run out of the housing to the next solid block (or the leaves of this gate). */

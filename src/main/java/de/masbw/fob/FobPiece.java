@@ -43,17 +43,21 @@ public final class FobPiece {
         return blocks.length / 4;
     }
 
+    /** Das Stück aus dem Ordner des Grundrisses dieser Welt; was es dort nicht gibt (Außenposten), aus fob/. */
     public static synchronized FobPiece get(MinecraftServer server, String name) {
-        FobPiece p = CACHE.get(name);
+        String folder = FobPlan.get(server).folder();
+        String key = folder + "/" + name;
+        FobPiece p = CACHE.get(key);
         if (p == null) {
-            p = load(server, name);
-            CACHE.put(name, p);
+            p = load(server, folder, name);
+            CACHE.put(key, p);
         }
         return p;
     }
 
-    private static FobPiece load(MinecraftServer server, String name) {
-        var res = server.getResourceManager().getResource(MaSbw.id("fob/" + name + ".json.gz"));
+    private static FobPiece load(MinecraftServer server, String folder, String name) {
+        var res = server.getResourceManager().getResource(MaSbw.id(folder + "/" + name + ".json.gz"));
+        if (res.isEmpty() && !"fob".equals(folder)) res = server.getResourceManager().getResource(MaSbw.id("fob/" + name + ".json.gz"));
         if (res.isEmpty()) {
             MaSbw.LOG.error("FOB piece {} missing", name);
             return new FobPiece(name, new BlockState[0], new int[0]);

@@ -72,6 +72,7 @@ public final class FobRepair {
     private static final Map<Item, Long> TOLD = new HashMap<>();
     private static int mended;
     @Nullable private static List<int[]> depotPlan;
+    @Nullable private static FobPlan depotFor;
 
     private FobRepair() {}
 
@@ -285,7 +286,9 @@ public final class FobRepair {
     public static List<Container> depot(ServerLevel level) {
         List<Container> out = new ArrayList<>();
         if (!FobManager.stages(level).contains("depot_1")) return out;
-        if (depotPlan == null) {
+        FobPlan plan = FobPlan.get(level.getServer());
+        if (depotPlan == null || depotFor != plan) {
+            depotFor = plan;
             List<int[]> l = new ArrayList<>();
             FobPiece piece = FobPiece.get(level.getServer(), "depot_1");
             for (int b = 0; b < piece.blocks.length; b += 4) {

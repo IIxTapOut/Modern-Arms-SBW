@@ -33,11 +33,13 @@ public final class FobLayout {
     /** building id -> its cells (x * 1000 + z), from its pieces; worked out once per server. */
     private static final Map<String, int[]> CELLS = new HashMap<>();
     private static MinecraftServer cached;
+    private static FobPlan cachedPlan;
 
     static synchronized Map<String, int[]> cells(MinecraftServer server) {
-        if (cached != server) {
+        if (cached != server || cachedPlan != FobPlan.get(server)) {
             CELLS.clear();
             cached = server;
+            cachedPlan = FobPlan.get(server);
         }
         if (!CELLS.isEmpty()) return CELLS;
         FobPlan plan = FobPlan.get(server);
