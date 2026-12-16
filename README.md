@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.20.1)
+## Was drin ist (Stand 0.20.2)
 
 ### Soldaten
 
@@ -760,7 +760,9 @@ oben Stufe, EP-Balken und freie Punkte, darunter drei Äste. Ein Klick lernt ein
 voraussetzt, ein Tooltip zeigt, was er jetzt und mit dem nächsten Rang bewirkt. *Neu verteilen* gibt alle Punkte zurück
 (einstellbar).
 
-* **EP:** Zombie 2, anderes Monster 2, Bandit 10, Banditenoffizier 20, Soldat einer Großmacht 10, Auftrag 50. Erlegt
+* **EP:** Monster nach Stärke, ein Zehntel ihrer Lebenspunkte und mindestens 2 (Zombie, Skelett, Creeper 2, Enderman 4,
+  Verwüster 10), Bandit 10, Banditenoffizier 20, Soldat einer Großmacht 10, Auftrag 50. Bosse: Großer Wächter 60,
+  Warden 150, Wither 300, Enderdrache 500. Erlegt
   ein Soldat von dir einen Gegner, bekommst du die Hälfte.
 * **Stufen:** Stufe 1 braucht 30 EP, jede weitere 10 mehr (Stufe 10: 750 EP insgesamt, Stufe 20: 2500, Stufe 30:
   5250). Mit Stadtausflügen und Aufträgen sind das grob 300 bis 500 EP je Stunde: die ersten Stufen an einem Abend,
@@ -821,7 +823,9 @@ Düsterer als Vanilla, aber nachts und im Nebel bleibt die Sicht gut, und es lä
 **Zaun an Anbauten:** Das Einebnen eines späteren Anbaus (Flugfeld, Fahrzeugpark, Ostbereich, Vorfeld) lässt einen
 Streifen von 5 Blöcken um alles, was schon steht, unberührt; so schüttet es Zaun und Stacheldraht nicht mehr zu. Nach
 jedem Bau wird der Zaun geflickt, auch wo Erde oder Stein ihn verschüttet hat, und zwar in jedem Chunk der Basis einmal,
-sobald er geladen ist (auch weit draußen). Danach bleibt, was du selbst am Zaun änderst. Eine Basis von vor 0.20.1
+sobald er geladen ist (auch weit draußen), und jedes Zaunteil wird danach mit seinen Nachbarn verbunden: Die Gebäude
+werden ohne Nachbar-Updates gesetzt, an der Naht zwischen zwei Bauten zeigte der Maschendraht sonst nicht zum Nachbarn
+(sichtbare Lücke, durch die man ging). Danach bleibt, was du selbst am Zaun änderst. Eine Basis von vor 0.20.1
 bekommt die Nachbesserung 3, sobald du in der Nähe bist: Zaun geflickt, Stacheldraht hinter dem Ostbereich doppelt, die
 Kampfstände am Ostzaun (sobald der Ostbereich steht) und am hinteren Zaun (mit den MG-Plattformen) weg, Sandsäcke der
 Flugabwehr einen Block hoch, Hangarschilder in Augenhöhe (außen an der Wand und über dem Terminal), im Silo die zwei

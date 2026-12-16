@@ -541,3 +541,12 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] Militärkarte: `map/WorldId` (Kennung im Spielstand, beim Anmelden zuerst geschickt), `MapTiles` speichert je Kennung.
 * [x] Silo-Menü: Knöpfe zweispaltig, Text weicht, `Kartenziel` aus `MapIntel.target` (vom Server), **Rakete laden**
   (Aktion 3, `SiloPayloads.build`, Kosten wie das Rezept). Test `buildMissileAtConsole`. 117/117 grün.
+
+## 16.12. Mittag, Teil 2 (zweiter Account): Zaun wirklich zu
+
+* [x] Die eigentliche Ursache der Lücken an den Nähten: Stücke werden mit `UPDATE_KNOWN_SHAPE` gesetzt, ein schon
+  stehender Maschendraht (wie Eisenstangen) bekam keine Verbindung zum neuen Nachbarn → sichtbare Lücke, begehbar.
+  `FobManager.reshape` (`Block.updateFromNeighbourShapes`) nach dem Flicken, auch in `mendLater`; `MEND_VERSION` 2
+  flickt jede bestehende Basis einmal neu. Test misst `testFenceUnconnected`: ohne Verbinden 401, mit 0.
+* [x] Skill-EP nach Gegnerstärke (Lebenspunkte/10, mind. 2), Bosse fest (Großer Wächter 60, Warden 150, Wither 300,
+  Enderdrache 500).
