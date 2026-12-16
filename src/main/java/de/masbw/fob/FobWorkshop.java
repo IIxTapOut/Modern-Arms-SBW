@@ -15,7 +15,8 @@ import java.util.List;
 
 /**
  * Die Werkstatt im Versorgungshof der kleinen Basis: Statt Raffinerie und Fabrik legt sie alle {@link #INTERVAL} Ticks
- * (fünf Minuten) eine Lieferung Baumaterial in ihre Kisten, solange dort Platz ist. So füllen sich die Vorräte von
+ * (fünf Minuten) eine Lieferung Baumaterial in ihre Kisten, solange dort Platz ist. Mit der Werkstatt Stufe 2 (zweite
+ * Werkhalle) ist jede Lieferung doppelt so groß. So füllen sich die Vorräte von
  * selbst nach, ohne dass man Rohstoffe heranschaffen muss.
  */
 @EventBusSubscriber(modid = MaSbw.MODID)
@@ -41,10 +42,15 @@ public final class FobWorkshop {
     public static int deliver(ServerLevel level) {
         FobPlan plan = FobPlan.get(level.getServer());
         if (plan.workshopStage == null || !FobManager.stages(level).contains(plan.workshopStage)) return 0;
+        // Stufe 2: die zweite Werkhalle verdoppelt jede Lieferung und bringt eigene Kisten mit
+        boolean second = plan.workshopStage2 != null && FobManager.stages(level).contains(plan.workshopStage2);
+        java.util.List<int[]> chests = new java.util.ArrayList<>(plan.workshopChests);
+        if (second) chests.addAll(plan.workshopChests2);
         int put = 0;
-        for (ItemStack want : DELIVERY) {
+        for (ItemStack base : DELIVERY) {
+            ItemStack want = base.copyWithCount(base.getCount() * (second ? 2 : 1));
             ItemStack left = want.copy();
-            for (int[] c : plan.workshopChests) {
+            for (int[] c : chests) {
                 if (left.isEmpty()) break;
                 BlockPos at = FobManager.world(level, c[0], c[1], c[2]);
                 if (!level.isLoaded(at) || !(level.getBlockEntity(at) instanceof Container con)) continue;

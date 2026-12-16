@@ -25,6 +25,9 @@ public final class FobPlan {
     /** Die Werkstatt der kleinen Basis: ihre Stufe und die Kisten, in die sie Material legt (Plan x, y, z). */
     public String workshopStage;
     public final List<int[]> workshopChests = new ArrayList<>();
+    /** Werkstatt Stufe 2 (zweite Werkhalle): ihre Stufe und Kisten; steht sie, ist jede Lieferung doppelt so groß. */
+    public String workshopStage2;
+    public final List<int[]> workshopChests2 = new ArrayList<>();
 
     public int width = 190, depth = 165, blend = 25, gateX = 95;
     /** name -> x0, z0, x1, z1 (end exclusive) in plan coordinates. */
@@ -151,6 +154,10 @@ public final class FobPlan {
                     JsonObject ws = o.getAsJsonObject("workshop");
                     p.workshopStage = ws.get("stage").getAsString();
                     ws.getAsJsonArray("chests").forEach(j -> p.workshopChests.add(ints(j.getAsJsonArray())));
+                    if (ws.has("stage2")) {
+                        p.workshopStage2 = ws.get("stage2").getAsString();
+                        ws.getAsJsonArray("chests2").forEach(j -> p.workshopChests2.add(ints(j.getAsJsonArray())));
+                    }
                 }
                 p.gateX = o.getAsJsonArray("gate").get(0).getAsInt();
                 for (var e : o.getAsJsonObject("zones").entrySet()) p.zones.put(e.getKey(), ints(e.getValue().getAsJsonArray()));

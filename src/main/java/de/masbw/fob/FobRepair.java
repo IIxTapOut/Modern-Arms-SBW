@@ -73,6 +73,7 @@ public final class FobRepair {
     private static int mended;
     @Nullable private static List<int[]> depotPlan;
     @Nullable private static FobPlan depotFor;
+    private static boolean depotSecond;
 
     private FobRepair() {}
 
@@ -282,19 +283,23 @@ public final class FobRepair {
         return null;
     }
 
-    /** The chests and barrels of the depot, if it stands. */
+    /** The chests and barrels of the depot (and of the second workshop hall of the small base), if it stands. */
     public static List<Container> depot(ServerLevel level) {
         List<Container> out = new ArrayList<>();
         if (!FobManager.stages(level).contains("depot_1")) return out;
         FobPlan plan = FobPlan.get(level.getServer());
-        if (depotPlan == null || depotFor != plan) {
+        boolean second = FobManager.stages(level).contains("depot_2") && plan.stages.containsKey("depot_2");
+        if (depotPlan == null || depotFor != plan || depotSecond != second) {
             depotFor = plan;
+            depotSecond = second;
             List<int[]> l = new ArrayList<>();
-            FobPiece piece = FobPiece.get(level.getServer(), "depot_1");
-            for (int b = 0; b < piece.blocks.length; b += 4) {
-                BlockState s = piece.palette[piece.blocks[b + 3]];
-                if (s.is(Tags.Blocks.CHESTS) || s.is(Tags.Blocks.BARRELS))
-                    l.add(new int[]{piece.blocks[b], piece.blocks[b + 1], piece.blocks[b + 2]});
+            for (String name : second ? List.of("depot_1", "depot_2") : List.of("depot_1")) {
+                FobPiece piece = FobPiece.get(level.getServer(), name);
+                for (int b = 0; b < piece.blocks.length; b += 4) {
+                    BlockState s = piece.palette[piece.blocks[b + 3]];
+                    if (s.is(Tags.Blocks.CHESTS) || s.is(Tags.Blocks.BARRELS))
+                        l.add(new int[]{piece.blocks[b], piece.blocks[b + 1], piece.blocks[b + 2]});
+                }
             }
             depotPlan = l;
         }

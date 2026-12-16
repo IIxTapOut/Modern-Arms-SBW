@@ -1187,5 +1187,7 @@
   "screen.masbw.trupp.weapon": "Weapon: ",
   "screen.masbw.trupp.no_weapon": "none",
   "message.masbw.trupp.order": "%s → %s soldiers",
-  "message.masbw.trupp.no_seat": "No seat left in the vehicle."
+  "message.masbw.trupp.no_seat": "No seat left in the vehicle.",
+  "fob.masbw.building.k_workshop_2": "Workshop level 2",
+  "fob.masbw.building.k_workshop_2.desc": "A second workshop hall behind the helipads with furnaces, anvil and 13 chests: every workshop delivery is twice as large (152 instead of 76 items every 5 minutes)"
 }

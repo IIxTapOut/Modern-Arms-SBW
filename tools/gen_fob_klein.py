@@ -467,6 +467,66 @@ def depot():
 
 
 
+WORKSHOP2 = (129, 104, 149, 132)         # Werkstatt Stufe 2: Fläche hinter den Landeplätzen
+WORKSHOP2_HALL = (131, 107, 147, 122)
+
+
+def workshop2():
+    """Werkstatt Stufe 2: eine zweite Werkhalle hinter den Landeplätzen, das breite Tor nach Süden zum Platz. Innen eine
+    Reihe Kisten an der Nordwand (dort legt die Werkstatt ihre Lieferung ab), Öfen, Amboss und Werkbänke an der Ostwand,
+    Werktische in der Mitte, zwei Schornsteine mit Rauch; draußen Holzstapel und Metallbarren. Mit ihr ist jede
+    Lieferung der Werkstatt doppelt so groß."""
+    p = Piece('depot_2', 81)
+    x0, z0, x1, z1 = WORKSHOP2
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            p.set(x, -1, z, PLATE)
+            for y in range(0, 9):
+                p.set(x, y, z, 'air')
+    hx0, hz0, hx1, hz1 = WORKSHOP2_HALL
+    g.concrete_building(p, hx0, hz0, hx1, hz1, 6, [(hx0, 2, z) for z in range(hz0 + 2, hz1 - 1, 3)] +
+                        [(hx1, 2, z) for z in (hz0 + 2, hz1 - 2)], [(x, z) for x in (hx0 + 4, hx1 - 4) for z in (hz0 + 4, hz1 - 4)])
+    gx = (hx0 + hx1) // 2
+    for x in range(gx - 2, gx + 2):                        # breites Tor nach Süden
+        for y in range(0, 3):
+            p.set(x, y, hz1, 'air')
+    g.door_sign(p, None, (gx - 2, 0, hz1), 'south', ['WERKSTATT', 'Halle 2'])
+    chests = []
+    for x in range(hx0 + 2, hx1 - 1):                      # Kistenreihe an der Nordwand, Fässer darauf
+        p.set(x, 0, hz0 + 1, 'chest', {'facing': 'south'})
+        chests.append([x, 0, hz0 + 1])
+        p.set(x, 1, hz0 + 1, 'barrel', {'facing': 'up'})
+    machines = [('blast_furnace', {'facing': 'west', 'lit': 'false'}), ('furnace', {'facing': 'west', 'lit': 'false'}),
+                ('smoker', {'facing': 'west', 'lit': 'false'}), ('anvil', {'facing': 'north'}),
+                ('smithing_table', None), ('grindstone', {'face': 'floor', 'facing': 'west'}),
+                ('stonecutter', {'facing': 'west'}), ('blast_furnace', {'facing': 'west', 'lit': 'false'})]
+    for i, (name, props) in enumerate(machines):
+        p.set(hx1 - 1, 0, hz0 + 3 + i, name, props)
+    for x in range(gx - 3, gx + 3):                        # Werktische in der Mitte
+        p.set(x, 0, (hz0 + hz1) // 2, 'crafting_table' if x % 2 else 'spruce_slab', None if x % 2 else {'type': 'top'})
+    for x in (hx0 + 4, hx1 - 4):
+        p.set(x, 5, (hz0 + hz1) // 2, 'lantern', {'hanging': 'true'})
+    for sx in (hx1 - 2, hx1 - 5):                         # Schornsteine mit Rauch
+        for y in range(6, 9):
+            p.set(sx, y, hz0 + 2, 'bricks')
+        p.set(sx, 9, hz0 + 2, 'campfire', {'lit': 'true', 'signal_fire': 'false', 'facing': 'north', 'waterlogged': 'false'})
+    # draußen: Holzstapel und Metall an der Ostseite
+    for z in range(hz0 + 2, hz0 + 8):
+        for y in range(0, 2):
+            p.set(hx1 + 2, y, z, 'spruce_log', {'axis': 'z'})
+    for z in range(hz0 + 10, hz0 + 13):
+        p.set(hx1 + 2, 0, z, 'iron_block')
+        p.set(hx1 + 2, 1, z, 'copper_block' if z % 2 else 'iron_block')
+    # Weg vom Tor zum Platz vor der Unterkunft
+    for z in range(hz1 + 1, z1 + 1):
+        for x in range(gx - 2, gx + 2):
+            p.set(x, -1, z, PAVE)
+    for x in range(118, x0):
+        for z in (126, 127):
+            p.set(x, -1, z, PAVE)
+    return p, chests
+
+
 def aa(stage, site, k):
     """Eine Flugabwehrstellung (wie in der großen Basis), mit dem Zugang zur Basis hin."""
     tmp = Piece('tmp_aa', 71)
@@ -500,6 +560,9 @@ BUILDINGS = [
     {'id': 'depot_1', 'name': 'k_supply', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 256, 'minecraft:iron_ingot': 40, 'minecraft:chest': 8, 'minecraft:barrel': 8,
               'minecraft:glass': 8, 'minecraft:redstone': 8}},
+    {'id': 'depot_2', 'name': 'k_workshop_2', 'requires': ['depot_1'],
+     'cost': {'minecraft:cobblestone': 256, 'minecraft:iron_ingot': 48, 'minecraft:chest': 12, 'minecraft:blast_furnace': 2,
+              'minecraft:anvil': 1, 'minecraft:bricks': 16, 'minecraft:glass': 8}},
     {'id': 'medical_1', 'name': 'medical', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 128, 'minecraft:white_wool': 12, 'minecraft:red_dye': 8, 'minecraft:glass': 12,
               'minecraft:glistering_melon_slice': 2}},
@@ -568,9 +631,10 @@ def main():
     bar2.name = 'barracks_2'
     af, m1, m2, he, med = airfield(), motor(1), motor(2), heli(), medical()
     dep, chests, gens, stack = depot()
+    ws2, chests2 = workshop2()
     cram = aa('defense_cram_1', CRAM_SITE, 2)
     sam = aa('defense_sam_1', SAM_SITE, 0)
-    pieces = [gr, per, hq, bar1, bar2, af, m1, m2, he, med, dep, cram, sam]
+    pieces = [gr, per, hq, bar1, bar2, af, m1, m2, he, med, dep, ws2, cram, sam]
     for pc in pieces:
         print(pc.name, pc.save(), 'blocks')
     sp = spots()
@@ -579,7 +643,7 @@ def main():
         'barracks_1': [], 'defense_mg_1': [],
         'barracks_2': ['barracks_2'],
         'airfield_1': ['airfield_1'], 'motor_pool_1': ['motor_pool_1'], 'motor_pool_2': ['motor_pool_2'],
-        'helipads_1': ['helipads_1'], 'medical_1': ['medical_1'], 'depot_1': ['depot_1'],
+        'helipads_1': ['helipads_1'], 'medical_1': ['medical_1'], 'depot_1': ['depot_1'], 'depot_2': ['depot_2'],
         'defense_cram_1': ['defense_cram_1'], 'defense_sam_1': ['defense_sam_1'],
     }
     hw, he_ = HANGAR_W, HANGAR_E
@@ -623,7 +687,7 @@ def main():
         'alarm': {'siren': siren, 'lights': [[GATE[1] + 1, 3, FENCE['z0']]], 'stations': stations},
         'fuel': {'stage': 'depot_1', 'feeds': [], 'flares': []},
         'factory': {'stage': 'depot_1', 'feeds': chests[:4], 'stack': stack},
-        'workshop': {'stage': 'depot_1', 'chests': chests[4:]},
+        'workshop': {'stage': 'depot_1', 'chests': chests[4:], 'stage2': 'depot_2', 'chests2': chests2},
         'defenses': defenses_list(),
         'power': {'stage': 'depot_1', 'generators': [list(x) for x in gens],
                   'masts': [{'id': 'mast%d' % (i + 1), 'stage': st, 'pos': [x, z], 'facing': f}
