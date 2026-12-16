@@ -1212,5 +1212,7 @@
   "direction.masbw.s": "south",
   "direction.masbw.sw": "southwest",
   "direction.masbw.w": "west",
-  "direction.masbw.nw": "northwest"
+  "direction.masbw.nw": "northwest",
+  "item.masbw.parachute": "Parachute",
+  "item.masbw.parachute.tip": "Open with the jump key while falling"
 }

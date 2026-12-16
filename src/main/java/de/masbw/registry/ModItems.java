@@ -59,4 +59,7 @@ public final class ModItems {
     public static final RegistryObject<BlockItem> OUTPOST_RADIO = Reg.blockItem(REGISTER, ModBlocks.OUTPOST_RADIO);
     public static final RegistryObject<de.masbw.fob.OutpostPlannerItem> OUTPOST_PLANNER = Reg.item(REGISTER, "outpost_planner",
             de.masbw.fob.OutpostPlannerItem::new, new Item.Properties().stacksTo(1));
+    /** Der Fallschirm: im freien Fall mit der Sprungtaste öffnen (64 Sprünge). */
+    public static final RegistryObject<de.masbw.gear.ParachuteItem> PARACHUTE = Reg.item(REGISTER, "parachute",
+            de.masbw.gear.ParachuteItem::new, new Item.Properties().durability(64));
 }

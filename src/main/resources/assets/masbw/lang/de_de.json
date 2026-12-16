@@ -1212,5 +1212,7 @@
   "direction.masbw.s": "Süden",
   "direction.masbw.sw": "Südwesten",
   "direction.masbw.w": "Westen",
-  "direction.masbw.nw": "Nordwesten"
+  "direction.masbw.nw": "Nordwesten",
+  "item.masbw.parachute": "Fallschirm",
+  "item.masbw.parachute.tip": "Im freien Fall mit der Sprungtaste öffnen"
 }

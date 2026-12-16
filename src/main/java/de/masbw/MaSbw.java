@@ -109,6 +109,12 @@ public class MaSbw {
         });
         de.masbw.net.Net.playToClient(de.masbw.fob.OutpostPayloads.Open.TYPE, de.masbw.fob.OutpostPayloads.Open.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.RadioScreen.open(p.radio(), p.data())));
+        // Fallschirm
+        de.masbw.net.Net.playToServer(de.masbw.gear.Parachutes.Deploy.TYPE, de.masbw.gear.Parachutes.Deploy.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.gear.Parachutes.deploy(sp));
+        });
+        de.masbw.net.Net.playToClient(de.masbw.gear.Parachutes.State.TYPE, de.masbw.gear.Parachutes.State.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.ParachuteClient.state(p.entity(), p.open())));
         // Truppenmenü
         de.masbw.net.Net.playToServer(de.masbw.soldier.TruppMenu.Action.TYPE, de.masbw.soldier.TruppMenu.Action.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.soldier.TruppMenu.handle(sp, p));

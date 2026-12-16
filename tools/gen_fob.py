@@ -1254,6 +1254,28 @@ def bundle_icon():
     return img
 
 
+def parachute_icon():
+    """Fallschirm: ein olivgrüner Rucksack mit Gurten und dem Auslösegriff, oben ein Zipfel der Kappe."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(3, 15):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (3, 14)
+            px[x, y] = (52, 60, 30, 255) if edge else (82, 96, 48, 255)
+    for x in range(5, 11):                                  # Deckel
+        px[x, 5] = (104, 118, 62, 255)
+    for y in range(4, 15):                                  # Gurte
+        px[5, y] = px[10, y] = (40, 40, 36, 255)
+    for x in range(4, 12):
+        px[x, 10] = (40, 40, 36, 255)
+    px[7, 10] = px[8, 10] = (200, 60, 50, 255)              # roter Griff
+    px[7, 11] = px[8, 11] = (160, 45, 40, 255)
+    for x in range(6, 10):                                  # weißer Zipfel der Kappe
+        px[x, 2] = (238, 238, 232, 255)
+    px[7, 1] = px[8, 1] = (238, 238, 232, 255)
+    return img
+
+
 def terminal_front():
     """Workshop console: a dark bezel round a green screen with a tank outline, a keyboard ledge below."""
     img = Image.new('RGBA', (16, 16), (52, 58, 44, 255))
@@ -2043,6 +2065,10 @@ def blocks():
     gi.save_tex('outpost_planner', img)
     gi.wjson('models/item/outpost_planner.json', {'parent': 'minecraft:item/generated',
                                                   'textures': {'layer0': f'{MOD}:item/outpost_planner'}})
+    # der Fallschirm
+    gi.save_tex('parachute', parachute_icon())
+    gi.wjson('models/item/parachute.json', {'parent': 'minecraft:item/generated',
+                                            'textures': {'layer0': f'{MOD}:item/parachute'}})
     # the airdrop package: an olive crate under a white canopy on its lines
     gi.save_tex('supply_bundle', bundle_icon())
     gi.wjson('models/item/supply_bundle.json', {'parent': 'minecraft:item/generated',

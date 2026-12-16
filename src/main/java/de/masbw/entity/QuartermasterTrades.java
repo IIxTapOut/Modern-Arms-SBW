@@ -48,6 +48,7 @@ public final class QuartermasterTrades {
         PARTS.put("vvp:gmlrs_m31", 2);
         // die SBW-Ladestation für unterwegs: neben das Fahrzeug stellen, Kohle oder Holz hinein, sie lädt im Umkreis
         PARTS.put("superbwarfare:charging_station", 10);
+        PARTS.put("masbw:parachute", 6);
     }
 
     /** Für den Bericht und die Tests: Bauteil -> Smaragde. */
