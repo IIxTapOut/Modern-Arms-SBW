@@ -101,6 +101,8 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 * **Kaserne** (Block): Rechtsklick öffnet die Anwerbeliste. Bezahlt wird mit Smaragden, im Kreativmodus gratis.
   Der Soldat erscheint vor der Tür der Kaserne. Höchstens 8 Soldaten je Spieler (einstellbar), dazu 4 je Ausbaustufe
   der Unterkunft, die Wachen arbeitender Außenposten und der Skill *Truppführer* (bis 2).
+* **Teleport:** Springst du weit (Teleport-Befehl, Wegpunkt der Minikarte, Enderperle, Dimensionswechsel), kommen die
+  Soldaten mit, die dir folgen und bis 48 Blöcke um die alte Stelle waren. Wer einen Posten hält, bleibt.
 * **Rollen** mit TaCZ-Waffen (eine aus der Liste, zufällig):
 
 | Rolle | Preis | Waffe | Besonderheit |

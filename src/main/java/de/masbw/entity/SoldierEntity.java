@@ -307,6 +307,31 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         return squad(owner).stream().filter(s -> s.inTrupp).toList();
     }
 
+    /**
+     * Zum Kommandeur, der weit weggesprungen ist (Teleport, Wegpunkt der Minikarte): an eine freie Stelle neben ihm,
+     * auch in eine andere Dimension. Gibt zurück, ob es geklappt hat.
+     */
+    public boolean bringTo(net.minecraft.server.level.ServerPlayer p) {
+        if (isPassenger()) stopRiding();
+        net.minecraft.server.level.ServerLevel to = p.serverLevel();
+        for (int i = 0; i < 24; i++) {
+            int dx = random.nextInt(7) - 3, dz = random.nextInt(7) - 3;
+            if (Math.abs(dx) < 2 && Math.abs(dz) < 2) continue;
+            BlockPos at = p.blockPosition().offset(dx, 0, dz);
+            if (!to.getBlockState(at.below()).isSolid() || !to.noCollision(this, getBoundingBox().move(Vec3.atBottomCenterOf(at).subtract(position()))))
+                continue;
+            if (to == level()) {
+                moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, getYRot(), getXRot());
+                getNavigation().stop();
+            } else {
+                teleportTo(to, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), getYRot(), getXRot());
+            }
+            return true;
+        }
+        moveTo(p.getX(), p.getY(), p.getZ(), getYRot(), getXRot());
+        return true;
+    }
+
     public boolean inTrupp() {
         return inTrupp;
     }

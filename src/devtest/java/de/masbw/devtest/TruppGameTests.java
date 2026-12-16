@@ -368,4 +368,26 @@ public class TruppGameTests {
             z.discard();
         });
     }
+
+    /** Springt der Kommandeur weit, kommen die folgenden Soldaten von der alten Stelle mit; wer hält, bleibt. */
+    @GameTest(template = RANGE, timeoutTicks = 40, batch = "trupp_sprung")
+    public static void squadFollowsTeleport(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.get(sl, new com.mojang.authlib.GameProfile(UUID.randomUUID(), "Springer"));
+        Vec3 old = CombatGameTests.at(h, 3, 3);
+        SoldierEntity follow = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, old, p.getUUID());
+        SoldierEntity hold = SoldierEntity.create(sl, SoldierRole.RIFLEMAN, old.add(2, 0, 0), p.getUUID());
+        hold.orderHold(hold.position());
+        Vec3 there = CombatGameTests.at(h, 12, 12);
+        h.runAfterDelay(5, () -> {
+            p.moveTo(there.x, there.y, there.z);
+            int n = de.masbw.soldier.TruppNachziehen.bring(p, sl, old);
+            h.assertTrue(n == 1, "einer kam mit: " + n);
+            h.assertTrue(follow.distanceTo(p) < 6, "der Folgende steht beim Kommandeur: " + follow.distanceTo(p));
+            h.assertTrue(hold.position().distanceTo(old.add(2, 0, 0)) < 1, "wer hält, bleibt");
+            follow.discard();
+            hold.discard();
+            h.succeed();
+        });
+    }
 }
