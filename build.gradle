@@ -59,6 +59,10 @@ legacyForge {
             if (project.hasProperty('kartenbilder')) systemProperty 'masbw.kartenbilder', 'ja'
             // -Pnationbilder (runClient): die drei Großmächte, der Handel beim Quartiermeister, die Gebiete auf der Karte
             if (project.hasProperty('nationbilder')) systemProperty 'masbw.nationbilder', 'ja'
+            // -Plastprobe (runClient): volle Basis mit Fahrzeugen und Soldaten, Tickzeit und FPS im Log (devtest/Lastprobe.java)
+            if (project.hasProperty('lastprobe')) systemProperty 'masbw.lastprobe', 'ja'
+            // -Pjfr: Java Flight Recorder zeichnet auf (run/aufnahme.jfr bzw. run-gametest/aufnahme.jfr)
+            if (project.hasProperty('jfr')) jvmArgument "-XX:StartFlightRecording=filename=aufnahme.jfr,settings=profile,dumponexit=true"
             // -Pxaeroprobe -PmitKomfort (runClient): öffnet ein Wegpunkt-Link Xaeros Fenster? (devtest/XaeroProbe.java)
             if (project.hasProperty('xaeroprobe')) systemProperty 'masbw.xaeroprobe', 'ja'
             // -Pstadtkarte=<Welt in run/saves> (runClient): die Stadtkarte einer echten Stadt fotografieren (nur lokal, z. B. Mosslorn)

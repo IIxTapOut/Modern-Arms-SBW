@@ -68,7 +68,18 @@ public final class MapTiles {
     }
 
     /** Which world (and dimension) the cache belongs to; switching drops the old one after saving it. */
+    /** Zuletzt berechneter Schlüssel und für welche Welt (die Berechnung mit Pfaden und Regex lief sonst bei jedem Zugriff). */
+    private static ClientLevel keyLevel;
+    private static String keyCache;
+
     private static String currentKey(ClientLevel level) {
+        if (level == keyLevel && keyCache != null) return keyCache;
+        keyCache = computeKey(level);
+        keyLevel = level;
+        return keyCache;
+    }
+
+    private static String computeKey(ClientLevel level) {
         Minecraft mc = Minecraft.getInstance();
         String world;
         if (mc.getSingleplayerServer() != null) {
