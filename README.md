@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.23.1)
+## Was drin ist (Stand 0.23.2)
 
 ### Soldaten
 
@@ -319,6 +319,12 @@ SBW-Geschütze.
   Schleichen + Rechtsklick bricht ab. Du hast eine Basis pro Welt. Gelände mit über 15 % Wasser wird abgelehnt.
   Der Kern (140 × 84) wird eingeebnet und läuft über 15 Blöcke ins Gelände aus. Auf ebenem Land bleibt der Übergang
   glatt; nur wo Hügel oder Senken angeglichen werden, ist die Böschung etwas unruhig, damit sie natürlich aussieht.
+* **Nachplanieren:** Bis 0.23.1 vermaß der Planer Chunks außerhalb der Simulationsweite falsch; dort blieben Hügel,
+  Bäume und schwebendes Laub stehen. Jetzt lädt er jeden Chunk zum Vermessen. Eine schon stehende Basis wird einmal
+  Chunk für Chunk nachgearbeitet (sobald er geladen ist, drei Chunks pro Sekunde): Auf dem eingeebneten Gelände kommt
+  alles Gewachsene über der Basishöhe weg (Erde, Stein, Bäume, Laub, Pflanzen), in der Böschung alles, was steiler als
+  45 Grad ist. Was die Basis gebaut hat, bleibt. Achtung: Auch selbst gepflanzte Bäume oder aufgeschüttete Erde auf dem
+  Gelände der Basis verschwinden dabei.
 * **Gründung:** Zaun mit Stacheldraht und HESCO-Wand, Wachtürme, Torwache mit Schranke, Straßen und Gefechtsstand mit
   Lagetisch. Die Gebäudeschilder hängen über der Eingangstür.
 * **Zaun:** Nach jedem fertigen Bau setzt die Basis fehlende Stücke Maschendraht, Tore und Stacheldraht wieder, wo der

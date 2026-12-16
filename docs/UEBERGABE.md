@@ -588,3 +588,14 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   `TruppGameTests.squadMenuOrders`, Foto `menu-trupp`. `powersGiveMissions` war einmal rot (Zufall), allein 2× grün.
 * [x] 0.23.1: SBW-Ladestation beim Quartiermeister (10 Smaragde). Test `kleine_basis_bau` prüft den Quartiermeister im
   Versorgungshof. `powersGiveMissions` würfelt jetzt, bis das letzte Angebot einen Auftraggeber hat (war zufällig rot).
+
+## 16.12. später Nachmittag: Rückmeldungen zur kleinen Basis (0.23.2)
+
+* [x] **Ungeplant gebliebene Teile** (Hügel rechts, Bäume, schwebendes Laub): `Level.getHeight` meldet in nicht
+  geladenen Chunks den Weltboden; `survey` lädt jetzt jeden Chunk (`level.getChunk`). Bestehende Basen: `FobRelevel`
+  (einmal je Chunk, `Data.relevelVersion/relevelled`, nicht im Testserver), schützt alle Blöcke der gebauten Stücke.
+* [x] **Lange Panzer kamen als Container** (Challenger, M1A2 SEPv2, M1A2 HV): `VehicleWorkshop.room` lag mittig um den
+  Drehpunkt statt von Heck bis Mündung, das Heck stieß an die Hallenrückwand. Galt auch in der großen Basis. Test prüft
+  jetzt für jedes Fahrzeug, das passt, einen freien Platz.
+* [ ] Leere Flächen der kleinen Basis füllen (Vorschläge an den Besitzer: Fahrzeugpark hinter der Halle, Werkstatt
+  Stufe 2 / Funk- und Radarstation hinter den Landeplätzen) – auf Antwort warten.
