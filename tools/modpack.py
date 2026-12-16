@@ -40,6 +40,26 @@ T_SATURATION=0.80
 T_VIBRANCE=0.85
 ATM_FOG_MULT=0.65
 AURORA_CONDITION=0
+ENTITY_SHADOW=-1
+"""
+# Frühere Fassungen dieser Voreinstellung: Update.bat ersetzt die Datei nur, wenn sie noch eine davon ist (nicht selbst geändert)
+SHADER_SETTINGS_OLD = ["90504b5679126aadcd206f1b4fb7883db2695a33"]
+# Dasselbe Paket ein zweites Mal als "Leistung": Profil "Niedrig" mit demselben Aussehen, deutlich schneller
+SHADER_FAST = "Complementary-Unbound-Leistung.zip"
+SHADER_FAST_SETTINGS = """SHADOW_QUALITY=0
+shadowDistance=96.0
+WATER_REFLECT_QUALITY=2
+BLOCK_REFLECT_QUALITY=1
+LIGHTSHAFT_QUALI_DEFINE=0
+SSAO_QUALI_DEFINE=2
+FXAA_DEFINE=-1
+DETAIL_QUALITY=2
+CLOUD_QUALITY=2
+T_SATURATION=0.80
+T_VIBRANCE=0.85
+ATM_FOG_MULT=0.65
+AURORA_CONDITION=0
+ENTITY_SHADOW=-1
 """
 
 BOTH = {"client": "required", "server": "required"}
@@ -100,6 +120,8 @@ ENTRIES = [
     ("mezzconfig_version", "mods", BOTH, None),
     ("distanthorizons_version", "mods", CLIENT, None),
     ("complementary_unbound_version", "shaderpacks", CLIENT_OPT, SHADER),
+    ("complementary_unbound_version", "shaderpacks", CLIENT_OPT, SHADER_FAST),
+    ("makeup_version", "shaderpacks", CLIENT_OPT, None),
     ("bliss_version", "shaderpacks", CLIENT_OPT, None),
     ("hysteria_version", "shaderpacks", CLIENT_OPT, None),
 ]
@@ -138,6 +160,15 @@ def write_manifest(path, version, files, jar, karte):
         shutil.copyfile(src, dst)
         entries.append({"path": rel, "url": f"https://raw.githubusercontent.com/{REPO}/main/pack/dateien/{rel}",
                         "sha1": sha1(src), "size": os.path.getsize(src)})
+    # Shader-Voreinstellungen: nur anlegen oder ersetzen, solange sie niemand selbst geändert hat
+    for name, text, olds in ((SHADER, SHADER_SETTINGS, SHADER_SETTINGS_OLD), (SHADER_FAST, SHADER_FAST_SETTINGS, [])):
+        rel = f"shaderpacks/{name}.txt"
+        dst = os.path.join(dateien, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        with open(dst, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        entries.append({"path": rel, "url": f"https://raw.githubusercontent.com/{REPO}/main/pack/dateien/{rel}",
+                        "sha1": sha1(dst), "size": os.path.getsize(dst), "nurWennUnveraendert": olds})
     remove = set()
     if os.path.exists(path):
         old = json.load(open(path, encoding="utf-8"))
@@ -203,6 +234,7 @@ def main():
         # Shader Complementary Unbound gleich eingeschaltet, mit der Voreinstellung oben
         z.writestr("overrides/config/oculus.properties", f"enableShaders=true\nshaderPack={SHADER}\n")
         z.writestr(f"overrides/shaderpacks/{SHADER}.txt", SHADER_SETTINGS)
+        z.writestr(f"overrides/shaderpacks/{SHADER_FAST}.txt", SHADER_FAST_SETTINGS)
         # Bray's trägt die Formatnummer neuerer Versionen (läuft aber ab Format 10): als bestätigt eintragen, sonst wirft
         # 1.20.1 es beim Start wieder aus der Liste
         z.writestr("overrides/options.txt",

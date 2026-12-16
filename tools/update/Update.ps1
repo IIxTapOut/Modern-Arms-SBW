@@ -30,6 +30,8 @@ $neu = 0; $weg = 0; $fehler = 0
 foreach ($f in $m.files) {
     $ziel = Pfad $f.path
     if ((Test-Path -LiteralPath $ziel) -and ((Sha1 $ziel) -eq $f.sha1)) { continue }
+    # Voreinstellungen (Shader): nur ersetzen, wenn sie noch eine frühere Voreinstellung sind, nie eigene Änderungen
+    if (($null -ne $f.nurWennUnveraendert) -and (Test-Path -LiteralPath $ziel) -and -not (@($f.nurWennUnveraendert) -contains (Sha1 $ziel))) { continue }
     Write-Host "  lade $($f.path)"
     try {
         New-Item -ItemType Directory -Force -Path (Split-Path $ziel) | Out-Null
