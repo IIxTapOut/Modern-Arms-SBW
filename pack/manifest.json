@@ -1,5 +1,5 @@
 {
- "version": "0.19.0",
+ "version": "0.20.0",
  "files": [
   {
    "path": "mods/superbwarfare-0.8.9-final-mc1.20.1-6effe4385-all.jar",
@@ -272,6 +272,18 @@
    "size": 567670
   },
   {
+   "path": "shaderpacks/Complementary-Unbound-Leistung.zip",
+   "url": "https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip",
+   "sha1": "25b3b06a6101c1e401e1d4074beaa9b23fe77cc5",
+   "size": 567670
+  },
+  {
+   "path": "shaderpacks/MakeUp-UltraFast-9.6b.zip",
+   "url": "https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip",
+   "sha1": "a9c8a6e6282baa102002a59a848430346ea81996",
+   "size": 406863
+  },
+  {
    "path": "shaderpacks/Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip",
    "url": "https://cdn.modrinth.com/data/ZvMtQlho/versions/kC2Y8q1P/Bliss_v2.1.2_%28Chocapic13_Shaders_edit%29.zip",
    "sha1": "ded6c8a98305f8aff90ef781e7585b33b8452cfd",
@@ -284,10 +296,10 @@
    "size": 1578052
   },
   {
-   "path": "mods/masbw-0.19.0.jar",
-   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/mods/masbw-0.19.0.jar",
-   "sha1": "154afbb418ce542939d7cee1109a1fd022004021",
-   "size": 3556393
+   "path": "mods/masbw-0.20.0.jar",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/mods/masbw-0.20.0.jar",
+   "sha1": "9a9d283ce060d68d26ae23d9a2e624527676726c",
+   "size": 3607328
   },
   {
    "path": "Mosslorn-holen.bat",
@@ -312,6 +324,22 @@
    "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/config/lostcities/profiles/endzeit.json",
    "sha1": "d30f4b3cc653f6dd21f01f34b572a659b9a1a9a2",
    "size": 5325
+  },
+  {
+   "path": "shaderpacks/Complementary-Unbound.zip.txt",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/shaderpacks/Complementary-Unbound.zip.txt",
+   "sha1": "931bbbd52ed739416f21839418955fbd7ddeddfc",
+   "size": 267,
+   "nurWennUnveraendert": [
+    "90504b5679126aadcd206f1b4fb7883db2695a33"
+   ]
+  },
+  {
+   "path": "shaderpacks/Complementary-Unbound-Leistung.zip.txt",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/shaderpacks/Complementary-Unbound-Leistung.zip.txt",
+   "sha1": "3b2b101d874e651d91f8ebfe97ffda222994db76",
+   "size": 267,
+   "nurWennUnveraendert": []
   }
  ],
  "remove": [
@@ -330,6 +358,7 @@
   "mods/masbw-0.17.0.jar",
   "mods/masbw-0.17.1.jar",
   "mods/masbw-0.18.0.jar",
-  "mods/masbw-0.18.1.jar"
+  "mods/masbw-0.18.1.jar",
+  "mods/masbw-0.19.0.jar"
  ]
 }
