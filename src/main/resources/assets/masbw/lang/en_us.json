@@ -1189,5 +1189,7 @@
   "message.masbw.trupp.order": "%s → %s soldiers",
   "message.masbw.trupp.no_seat": "No seat left in the vehicle.",
   "fob.masbw.building.k_workshop_2": "Workshop level 2",
-  "fob.masbw.building.k_workshop_2.desc": "A second workshop hall behind the helipads with furnaces, anvil and 13 chests: every workshop delivery is twice as large (152 instead of 76 items every 5 minutes)"
+  "fob.masbw.building.k_workshop_2.desc": "A second workshop hall behind the helipads with furnaces, anvil and 13 chests: every workshop delivery is twice as large (152 instead of 76 items every 5 minutes)",
+  "fob.masbw.building.k_kitchen": "Field kitchen with greenhouse",
+  "fob.masbw.building.k_kitchen.desc": "Behind the motor pool: greenhouse with beds, kitchen and mess tent. Food into the store chests every 5 minutes (8 bread, 4 steak, 6 baked potatoes, 4 chicken, 6 carrots, 4 apples); soldiers in the base heal 1 heart every 2 seconds"
 }

@@ -25,6 +25,9 @@ public final class FobPlan {
     /** Die Werkstatt der kleinen Basis: ihre Stufe und die Kisten, in die sie Material legt (Plan x, y, z). */
     public String workshopStage;
     public final List<int[]> workshopChests = new ArrayList<>();
+    /** Die Feldküche der kleinen Basis: ihre Stufe und die Vorratskisten, in die sie Essen legt. */
+    public String kitchenStage;
+    public final List<int[]> kitchenChests = new ArrayList<>();
     /** Werkstatt Stufe 2 (zweite Werkhalle): ihre Stufe und Kisten; steht sie, ist jede Lieferung doppelt so groß. */
     public String workshopStage2;
     public final List<int[]> workshopChests2 = new ArrayList<>();
@@ -150,6 +153,11 @@ public final class FobPlan {
                 p.depth = o.getAsJsonArray("size").get(1).getAsInt();
                 p.blend = o.get("blend").getAsInt();
                 if (o.has("stand")) p.standZ = o.get("stand").getAsInt();
+                if (o.has("kitchen")) {
+                    JsonObject k = o.getAsJsonObject("kitchen");
+                    p.kitchenStage = k.get("stage").getAsString();
+                    k.getAsJsonArray("chests").forEach(j -> p.kitchenChests.add(ints(j.getAsJsonArray())));
+                }
                 if (o.has("workshop")) {
                     JsonObject ws = o.getAsJsonObject("workshop");
                     p.workshopStage = ws.get("stage").getAsString();

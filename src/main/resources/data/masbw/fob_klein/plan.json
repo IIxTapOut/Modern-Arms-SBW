@@ -131,6 +131,9 @@
   "depot_2": [
    "depot_2"
   ],
+  "kitchen_1": [
+   "kitchen_1"
+  ],
   "defense_cram_1": [
    "defense_cram_1"
   ],
@@ -226,6 +229,23 @@
     "minecraft:anvil": 1,
     "minecraft:bricks": 16,
     "minecraft:glass": 8
+   }
+  },
+  {
+   "id": "kitchen_1",
+   "name": "k_kitchen",
+   "requires": [
+    "found"
+   ],
+   "cost": {
+    "minecraft:cobblestone": 160,
+    "minecraft:glass": 48,
+    "minecraft:iron_ingot": 24,
+    "minecraft:wheat_seeds": 8,
+    "minecraft:carrot": 4,
+    "minecraft:potato": 4,
+    "minecraft:smoker": 2,
+    "minecraft:white_wool": 16
    }
   },
   {
@@ -1654,6 +1674,76 @@
    33,
    8,
    140
+  ]
+ },
+ "kitchen": {
+  "stage": "kitchen_1",
+  "chests": [
+   [
+    31,
+    0,
+    103
+   ],
+   [
+    32,
+    0,
+    103
+   ],
+   [
+    33,
+    0,
+    103
+   ],
+   [
+    34,
+    0,
+    103
+   ],
+   [
+    35,
+    0,
+    103
+   ],
+   [
+    36,
+    0,
+    103
+   ],
+   [
+    37,
+    0,
+    103
+   ],
+   [
+    38,
+    0,
+    103
+   ],
+   [
+    39,
+    0,
+    103
+   ],
+   [
+    40,
+    0,
+    103
+   ],
+   [
+    41,
+    0,
+    103
+   ],
+   [
+    42,
+    0,
+    103
+   ],
+   [
+    43,
+    0,
+    103
+   ]
   ]
  },
  "workshop": {

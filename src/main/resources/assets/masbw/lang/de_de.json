@@ -1189,5 +1189,7 @@
   "message.masbw.trupp.order": "%s → %s Soldaten",
   "message.masbw.trupp.no_seat": "Kein Platz mehr frei im Fahrzeug.",
   "fob.masbw.building.k_workshop_2": "Werkstatt Stufe 2",
-  "fob.masbw.building.k_workshop_2.desc": "Zweite Werkhalle hinter den Landeplätzen mit Öfen, Amboss und 13 Kisten: Jede Lieferung der Werkstatt ist doppelt so groß (alle 5 Minuten 152 statt 76 Teile)"
+  "fob.masbw.building.k_workshop_2.desc": "Zweite Werkhalle hinter den Landeplätzen mit Öfen, Amboss und 13 Kisten: Jede Lieferung der Werkstatt ist doppelt so groß (alle 5 Minuten 152 statt 76 Teile)",
+  "fob.masbw.building.k_kitchen": "Feldküche mit Gewächshaus",
+  "fob.masbw.building.k_kitchen.desc": "Hinter der Fahrzeughalle: Gewächshaus mit Beeten, Küche und Speisezelt. Alle 5 Minuten Essen in die Vorratskisten (8 Brot, 4 Steak, 6 Ofenkartoffeln, 4 Hähnchen, 6 Karotten, 4 Äpfel); Soldaten in der Basis heilen 1 Herz alle 2 Sekunden"
 }

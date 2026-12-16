@@ -213,6 +213,8 @@ def ground():
                 for y in range(0, 5):
                     p.set(x, y, z, 'iron_bars')
                 p.set(x, 5, z, 'lantern')
+    for (x, z) in kitchen_paths():
+        p.set(x, -1, z, PAVE)
     # Wege vom Gang zur Sanität und zum Versorgungshof
     for x in range(128, 140):
         for z in (84, 85):
@@ -527,6 +529,124 @@ def workshop2():
     return p, chests
 
 
+KITCHEN_AREA = (27, 72, 53, 124)          # hinter der Fahrzeughalle
+GREENHOUSE = (29, 75, 46, 96)
+KITCHEN = (30, 102, 44, 113)
+MESS_TENT = (47, 100, 53, 116)
+
+
+def kitchen():
+    """Feldküche mit Gewächshaus hinter der Fahrzeughalle: ein Gewächshaus aus Glas mit Beeten (Weizen, Karotten,
+    Kartoffeln, Rote Bete) und Wassergräben, die Küche (Räucherofen, Öfen, Kessel, Vorratskisten: dort legt sie alle
+    5 Minuten Essen ab), daneben ein Speisezelt mit Tischen; ein Weg zum Mittelgang und zum Platz."""
+    p = Piece('kitchen_1', 91)
+    x0, z0, x1, z1 = KITCHEN_AREA
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            for y in range(0, 9):
+                p.set(x, y, z, 'air')
+    # Gewächshaus: Rahmen aus Eisen, Wände und Dach aus Glas, Tür nach Süden zur Küche
+    gx0, gz0, gx1, gz1 = GREENHOUSE
+    H = 5
+    for x in range(gx0, gx1 + 1):
+        for z in range(gz0, gz1 + 1):
+            p.set(x, -1, z, 'smooth_stone' if x in (gx0, gx1) or z in (gz0, gz1) else 'farmland', None if x in (gx0, gx1) or z in (gz0, gz1) else {'moisture': '7'})
+            edge = x in (gx0, gx1) or z in (gz0, gz1)
+            corner = x in (gx0, gx1) and z in (gz0, gz1)
+            for y in range(0, H):
+                if edge:
+                    p.set(x, y, z, 'iron_block' if corner or (y == 0) else ('glass' if (x + z) % 4 else 'iron_bars'))
+            p.set(x, H, z, 'glass' if (x - gx0) % 4 else 'iron_block')
+    crops = [('wheat', 7), ('carrots', 7), ('potatoes', 7), ('beetroots', 3)]
+    for x in range(gx0 + 1, gx1):
+        water = (x - gx0) % 6 == 3
+        for z in range(gz0 + 1, gz1):
+            if water:
+                p.set(x, -1, z, 'water', {'level': '0'})
+                continue
+            if z in (gz0 + 1, gz1 - 1):                     # Gang an den Stirnseiten
+                p.set(x, -1, z, 'coarse_dirt')
+                continue
+            name, age = crops[((x - gx0) // 6 + (z - gz0) // 5) % len(crops)]
+            p.set(x, 0, z, name, {'age': str(age)})
+    for x in (gx0 + 3, gx0 + 9, gx0 + 15):                 # Stege über die Gräben an den Stirnseiten
+        if x < gx1:
+            for z in (gz0 + 1, gz1 - 1):
+                p.set(x, -1, z, 'spruce_slab', {'type': 'top'})
+    dx = (gx0 + gx1) // 2
+    p.set(dx, 0, gz1, 'spruce_door', {'half': 'lower', 'facing': 'south', 'hinge': 'left'})
+    p.set(dx, 1, gz1, 'spruce_door', {'half': 'upper', 'facing': 'south', 'hinge': 'left'})
+    for y in range(2, H):
+        p.set(dx, y, gz1, 'glass')
+    p.set(gx0 + 1, 0, gz1 - 1, 'composter', {'level': '4'})
+    p.set(gx0 + 2, 0, gz1 - 1, 'barrel', {'facing': 'up'})
+    p.set(dx, H - 1, (gz0 + gz1) // 2, 'lantern', {'hanging': 'true'})
+    # Küche: Betonbau, Tür nach Osten zum Speisezelt, Fenster
+    kx0, kz0, kx1, kz1 = KITCHEN
+    g.concrete_building(p, kx0, kz0, kx1, kz1, 4, [(kx0, 1, z) for z in range(kz0 + 2, kz1 - 1, 3)] +
+                        [(x, 1, kz0) for x in range(kx0 + 3, kx1 - 1, 4)], [((kx0 + kx1) // 2, (kz0 + kz1) // 2)])
+    g.steel_door(p, kx1, (kz0 + kz1) // 2, 'east')
+    g.door_sign(p, None, (kx1, 0, (kz0 + kz1) // 2), 'east', ['FELDKÜCHE', '', 'Essen alle', '5 Minuten'])
+    chests = []
+    for x in range(kx0 + 1, kx1):                          # Herdzeile an der Südwand, Vorräte an der Nordwand
+        name = ['smoker', 'furnace', 'smoker', 'water_cauldron', 'crafting_table', 'smoker', 'furnace', 'barrel',
+                'smoker', 'furnace', 'water_cauldron', 'barrel', 'smoker'][(x - kx0 - 1) % 13]
+        props = {'facing': 'north', 'lit': 'false'} if name in ('smoker', 'furnace') else (
+            {'level': '3'} if name == 'water_cauldron' else ({'facing': 'up'} if name == 'barrel' else None))
+        p.set(x, 0, kz1 - 1, name, props)
+        p.set(x, 0, kz0 + 1, 'chest', {'facing': 'south'})
+        chests.append([x, 0, kz0 + 1])
+    for x in range(kx0 + 3, kx1 - 2):                      # Anrichte in der Mitte
+        p.set(x, 0, (kz0 + kz1) // 2, 'smooth_stone_slab', {'type': 'top'})
+    for (cx, cz) in ((kx0 + 2, kz1 + 1), (kx0 + 5, kz1 + 1)):     # Abzug über dem Herd: Schornsteine mit Rauch
+        for y in range(4, 7):
+            p.set(cx, y, cz - 1, 'bricks')
+        p.set(cx, 7, cz - 1, 'campfire', {'lit': 'true', 'signal_fire': 'false', 'facing': 'north', 'waterlogged': 'false'})
+    # Speisezelt: weiße Plane auf Stangen, Tische mit Bänken
+    tx0, tz0, tx1, tz1 = MESS_TENT
+    for x in range(tx0, tx1 + 1):
+        for z in range(tz0, tz1 + 1):
+            p.set(x, -1, z, 'spruce_planks')
+            p.set(x, 4, z, 'white_wool' if x in (tx0, tx1) else 'white_carpet' if False else 'white_wool')
+    for (x, z) in ((tx0, tz0), (tx1, tz0), (tx0, tz1), (tx1, tz1), (tx0, (tz0 + tz1) // 2), (tx1, (tz0 + tz1) // 2)):
+        for y in range(0, 4):
+            p.set(x, y, z, 'spruce_fence')
+    for z in range(tz0 + 2, tz1 - 1, 4):                   # Tische quer, Bänke links und rechts
+        for x in range(tx0 + 1, tx1):
+            p.set(x, 0, z, 'spruce_slab', {'type': 'top'} if x != tx0 + 1 else {'type': 'top'})
+        for x in range(tx0 + 1, tx1):
+            p.set(x, 0, z - 1, 'spruce_stairs', {'facing': 'north'})
+            p.set(x, 0, z + 1, 'spruce_stairs', {'facing': 'south'})
+    p.set((tx0 + tx1) // 2, 3, (tz0 + tz1) // 2, 'lantern', {'hanging': 'true'})
+    # Wege: von der Küche durchs Zelt nach Süden zum Platz, nach Norden zum Gang zwischen Hangar und Halle
+    for z in range(tz1 + 1, z1 + 1):
+        for x in (50, 51):
+            p.set(x, -1, z, PAVE)
+    for z in range(68, tz0):
+        for x in (50, 51):
+            if z >= z0:
+                p.set(x, -1, z, PAVE)
+    for x in range(kx1 + 1, tx0):
+        for z in ((kz0 + kz1) // 2, (kz0 + kz1) // 2 + 1):
+            p.set(x, -1, z, PAVE)
+    for x in range(dx - 1, dx + 2):
+        for z in range(gz1 + 1, kz0 - 1):
+            p.set(x, -1, z, PAVE)
+    return p, chests
+
+
+def kitchen_paths():
+    """Teil des Bodens (bei der Gründung): der Weg zwischen Hangar 1 und Fahrzeughalle vom Gang nach Westen."""
+    out = []
+    for x in range(50, AISLE[0]):
+        for z in (68, 69, 70):
+            out.append((x, z))
+    for x in (50, 51):
+        for z in range(125, 127):
+            out.append((x, z))
+    return out
+
+
 def aa(stage, site, k):
     """Eine Flugabwehrstellung (wie in der großen Basis), mit dem Zugang zur Basis hin."""
     tmp = Piece('tmp_aa', 71)
@@ -563,6 +683,9 @@ BUILDINGS = [
     {'id': 'depot_2', 'name': 'k_workshop_2', 'requires': ['depot_1'],
      'cost': {'minecraft:cobblestone': 256, 'minecraft:iron_ingot': 48, 'minecraft:chest': 12, 'minecraft:blast_furnace': 2,
               'minecraft:anvil': 1, 'minecraft:bricks': 16, 'minecraft:glass': 8}},
+    {'id': 'kitchen_1', 'name': 'k_kitchen', 'requires': ['found'],
+     'cost': {'minecraft:cobblestone': 160, 'minecraft:glass': 48, 'minecraft:iron_ingot': 24, 'minecraft:wheat_seeds': 8,
+              'minecraft:carrot': 4, 'minecraft:potato': 4, 'minecraft:smoker': 2, 'minecraft:white_wool': 16}},
     {'id': 'medical_1', 'name': 'medical', 'requires': ['found'],
      'cost': {'minecraft:cobblestone': 128, 'minecraft:white_wool': 12, 'minecraft:red_dye': 8, 'minecraft:glass': 12,
               'minecraft:glistering_melon_slice': 2}},
@@ -632,9 +755,10 @@ def main():
     af, m1, m2, he, med = airfield(), motor(1), motor(2), heli(), medical()
     dep, chests, gens, stack = depot()
     ws2, chests2 = workshop2()
+    kit, kchests = kitchen()
     cram = aa('defense_cram_1', CRAM_SITE, 2)
     sam = aa('defense_sam_1', SAM_SITE, 0)
-    pieces = [gr, per, hq, bar1, bar2, af, m1, m2, he, med, dep, ws2, cram, sam]
+    pieces = [gr, per, hq, bar1, bar2, af, m1, m2, he, med, dep, ws2, kit, cram, sam]
     for pc in pieces:
         print(pc.name, pc.save(), 'blocks')
     sp = spots()
@@ -643,7 +767,7 @@ def main():
         'barracks_1': [], 'defense_mg_1': [],
         'barracks_2': ['barracks_2'],
         'airfield_1': ['airfield_1'], 'motor_pool_1': ['motor_pool_1'], 'motor_pool_2': ['motor_pool_2'],
-        'helipads_1': ['helipads_1'], 'medical_1': ['medical_1'], 'depot_1': ['depot_1'], 'depot_2': ['depot_2'],
+        'helipads_1': ['helipads_1'], 'medical_1': ['medical_1'], 'depot_1': ['depot_1'], 'depot_2': ['depot_2'], 'kitchen_1': ['kitchen_1'],
         'defense_cram_1': ['defense_cram_1'], 'defense_sam_1': ['defense_sam_1'],
     }
     hw, he_ = HANGAR_W, HANGAR_E
@@ -687,6 +811,7 @@ def main():
         'alarm': {'siren': siren, 'lights': [[GATE[1] + 1, 3, FENCE['z0']]], 'stations': stations},
         'fuel': {'stage': 'depot_1', 'feeds': [], 'flares': []},
         'factory': {'stage': 'depot_1', 'feeds': chests[:4], 'stack': stack},
+        'kitchen': {'stage': 'kitchen_1', 'chests': kchests},
         'workshop': {'stage': 'depot_1', 'chests': chests[4:], 'stage2': 'depot_2', 'chests2': chests2},
         'defenses': defenses_list(),
         'power': {'stage': 'depot_1', 'generators': [list(x) for x in gens],
