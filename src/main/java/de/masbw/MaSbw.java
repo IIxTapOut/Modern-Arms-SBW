@@ -109,6 +109,12 @@ public class MaSbw {
         });
         de.masbw.net.Net.playToClient(de.masbw.fob.OutpostPayloads.Open.TYPE, de.masbw.fob.OutpostPayloads.Open.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.RadioScreen.open(p.radio(), p.data())));
+        // Truppenmenü
+        de.masbw.net.Net.playToServer(de.masbw.soldier.TruppMenu.Action.TYPE, de.masbw.soldier.TruppMenu.Action.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.soldier.TruppMenu.handle(sp, p));
+        });
+        de.masbw.net.Net.playToClient(de.masbw.soldier.TruppMenu.Open.TYPE, de.masbw.soldier.TruppMenu.Open.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.masbw.client.TruppScreen.open(p.data())));
         // Wahl des Grundrisses der Basis
         de.masbw.net.Net.playToServer(de.masbw.fob.LayoutChoice.Choose.TYPE, de.masbw.fob.LayoutChoice.Choose.CODEC, (p, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp) ctx.enqueueWork(() -> de.masbw.fob.LayoutChoice.handle(sp, p));

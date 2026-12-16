@@ -56,6 +56,7 @@ public final class ClientHooks {
         e.register(ModKeys.MAP);
         e.register(ModKeys.SETTINGS);
         e.register(ModKeys.SKILLS);
+        e.register(ModKeys.TRUPP);
     }
 
     @SubscribeEvent
