@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.20.2)
+## Was drin ist (Stand 0.21.0)
 
 ### Soldaten
 
@@ -305,6 +305,9 @@ SBW-Geschütze.
 
 * **Start:** Beim ersten Betreten einer Welt bekommst du den Stützpunkt-Planer, solange es noch keine Basis gibt
   (craften geht auch: Papier, Karte, Eisenbarren, Kompass).
+* **Große oder kleine Basis:** Beim ersten Rechtsklick mit dem Planer fragt ein Menü, welche Basis es werden soll
+  (Abschnitt „Kleine Basis“ unten). Die Wahl gilt bis zur Gründung; Schleichen + Rechtsklick bricht ab und fragt
+  beim nächsten Mal wieder.
 * **Stützpunkt-Planer:** Stell dich dorthin, wo das Haupttor stehen soll, und schau in Richtung Basis. Ein Rechtsklick
   vermisst das Gelände und zeigt die Umrisse, ein zweiter Rechtsklick an derselben Stelle gründet die Basis.
   Schleichen + Rechtsklick bricht ab. Du hast eine Basis pro Welt. Gelände mit über 15 % Wasser wird abgelehnt.
@@ -372,6 +375,33 @@ SBW-Geschütze.
   das Verwerten. Ein Kampfpanzer sind damit gut eine Stunde Spiel, ein Geländewagen ein bis zwei Aufträge. Die Basis
   braucht zusammen rund 980 Eisen (gut 300 Smaragde), über alle Ausbaustufen verteilt. Munition und Strom für die
   Fahrzeuge kosten nichts: Die Basis lädt und munitioniert auf, die Fabrik macht ihre Munition ohne Zutaten.
+
+#### Kleine Basis
+
+![Die kleine Basis von vorn](docs/img/basis_klein.png)
+
+Kompakt (Zaun 129 × 121, mit Startbahn und Böschung etwa 210 × 190), sonst wie die große: Eingeebnet wird der ganze
+Kern samt Startbahn (185 × 159), auslaufend über 15 Blöcke ins Gelände. Zaunflicken, Strom, Munition, Reparieren,
+Laden und Aufmunitionieren auf den Plätzen funktionieren genauso.
+
+* **Aufbau:** Vor dem Haupttor liegt quer die Startbahn (177 × 15). Das Haupttor ist 27 breit (ein Schiebetor) und
+  führt in den Mittelgang bis zum Platz vor der Unterkunft. Links am Gang Hangar 1 und die Fahrzeughalle, rechts
+  Hangar 2, der Gefechtsstand, die Hubschrauberlandeplätze und die Sanitätsstation (längs am Ostzaun). Hinten quer die
+  Unterkunft, hinten links der Versorgungshof. Alle Tore und Öffnungen zeigen zum Gang: Flugzeuge rollen aus dem Hangar
+  über den Gang durchs Tor auf die Bahn, Panzer aus der Halle direkt hinaus.
+* **Bei der Gründung fertig:** Zaun, zwei Rollen Stacheldraht, HESCO hinter dem vorderen Zaun, Schiebetor, zwei
+  Wachtürme am Tor, die Torwache draußen vor dem Tor, an jeder Ecke ein Betonbunker mit MG-Schützen, zwei MG-Nester
+  vorn, Gefechtsstand (Lagetisch: Einsatz, Bauen) und Unterkunft mit Rekrutierung (+4 Soldaten).
+* **Ausbau:** Hangars (2, je 24 × 32 innen, 9 hoch, je ein Terminal), Fahrzeughalle (3 Hallen, Stufe 2: 5),
+  Hubschrauberlandeplätze (2), Sanitätsstation, Versorgungshof, Unterkunft Stufe 2 (+4), Nahbereichsschutz (eine HPJ-11
+  vorn links) und Flugabwehr (eine HPJ-11 hinten rechts, beide brauchen den Versorgungshof). Kein Silo, kein
+  Schießstand, keine Raffinerie und Fabrik, kein Fahrzeugpark; C-130, B-2 und B-52 passen nur in die große Basis.
+* **Versorgungshof:** Lagerhalle mit Werkstatt, Munitionsbunker, zwei Generatoren und Tankstelle. Die Werkstatt legt
+  alle 5 Minuten eine Lieferung in ihre Kisten (32 Bruchstein, 6 Eisen, 4 Kupfer, 4 Redstone, 6 Kohle, 4 Schwarzpulver,
+  4 Glas, 8 Bretter, 8 Sand), solange Platz ist. Das Kraftwerk macht wie die Raffinerie 36 MFE Strom pro Minute, die
+  Munition füllt sich wie mit der Fabrik nach (72 Punkte pro Minute, mehr mit Schwarzpulver und Metall in den vier
+  Kisten an der Nordwand).
+* **Eckbunker:** Der Schütze schießt nach vorn und zu beiden Seiten (110° links und rechts der Ecke), nie in die Basis.
 
 #### Strom und Munition
 

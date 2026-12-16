@@ -550,3 +550,27 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   flickt jede bestehende Basis einmal neu. Test misst `testFenceUnconnected`: ohne Verbinden 401, mit 0.
 * [x] Skill-EP nach Gegnerstärke (Lebenspunkte/10, mind. 2), Bosse fest (Großer Wächter 60, Warden 150, Wither 300,
   Enderdrache 500).
+
+## 16.12. Nachmittag (zweiter Account): kleine Basis (0.21.0)
+
+* [x] **Zwei Grundrisse:** `FobManager.Data.layout` ("gross"/"klein"), `FobPlan.get(server)` liest den Plan aus
+  `fob/` oder `fob_klein/` (Cache je Grundriss), `FobPiece` sucht erst im Ordner des Grundrisses, dann in `fob/`
+  (Außenposten). Caches an den Plan gebunden (`FobRepair.depotFor`, `FobAmmo.CRATES` mit Grundriss im Schlüssel,
+  `FobLayout.cachedPlan`, `fenceWant`). Planfeld `stand` (wo der Spieler beim Vermessen steht), `ecp.barrier` optional.
+* [x] **Wahl am Planer:** `LayoutChoice` (Open/Choose) + `client/LayoutScreen`; `FobManager.setLayout` nur vor der
+  Gründung. Foto `menu-basiswahl`.
+* [x] **Generator** `tools/gen_fob_klein.py`: holt Hangar, Halle, Unterkunft, Gefechtsstand, Landeplätze, Sanität aus
+  `gen_fob.py` und dreht/verschiebt sie (`T`, `place`; facing, axis, rotation, Seiten-Eigenschaften). Eigene Stücke:
+  Boden mit Startbahn, Zaun mit Eckbunkern, Versorgungshof, Flakstellungen. Stufen-IDs wie in der großen Basis, wo Java
+  sie fest kennt (`depot_1`, `medical_1`, `barracks_1/2`). `barracks_1` und `defense_mg_1` stehen leer in
+  `with_found`, ihre Bauten sind Teil von `found`. `depot_1` ist zugleich Strom-, Treibstoff- und Fabrikstufe.
+* [x] `FobWorkshop`: Lieferung alle 6000 Ticks in `plan.workshopChests`.
+* [x] Feuersektor: `SoldierEntity.setSector/inSector` (NBT `SectorYaw/SectorHalf`), Plan `defenses[].arc`;
+  `FobDefense` setzt ihn für Schützen mit `arc`.
+* [x] Schiebetor bis 28 lang (`MAX_LENGTH`), das Haupttor der kleinen Basis ist 27 breit.
+* [x] Tests `KleineBasisGameTests` (Plan stimmig; gründen + alles bauen auf Hügeln: 0 Lücken, Tor 27, Terminals in
+  ihren Bereichen, Werkstatt liefert; Sektor). Fotos: `-Pbasisbilder -Pbasislayout=klein`.
+* [x] `Net.sendToServer` ohne Verbindung (Menüfotos im Hauptmenü) tut nichts; das Silo-Foto stürzte sonst ab.
+* [ ] **Fahrzeugdepot** (Wunsch des Besitzers): Fahrzeuge am Terminal einlagern/ausrollen mit vollem Zustand (NBT),
+  jeder Typ nur einmal (draußen oder eingelagert), neu bauen erst nach Zerstörung. Menü: baubar / eingelagert / draußen.
+* [ ] **Truppenmenü:** Soldatenliste mit Rang, Leben, Waffe, EP; Befehle für alle und einzeln.
