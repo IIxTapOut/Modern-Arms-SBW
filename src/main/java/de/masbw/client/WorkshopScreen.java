@@ -177,8 +177,7 @@ public class WorkshopScreen extends Screen {
             int idx = page * per + i;
             if (idx >= rows.size()) break;
             CompoundTag r = rows.get(idx);
-            Component label = tab == 0 ? buildLabel(r) : tab == 2 ? name(r)
-                    : Component.translatable("screen.masbw.workshop.spot" + r.getInt("kind"), r.getInt("bay")).append(" · ").append(name(r));
+            Component label = tab == 0 ? buildLabel(r) : tab == 2 ? name(r) : vehLabel(r);
             if (font.width(label) > 142)
                 label = Component.literal(font.plainSubstrByWidth(label.getString(), 136) + "…").withStyle(label.getStyle());
             Button b = Button.builder(label, x -> {
@@ -212,6 +211,15 @@ public class WorkshopScreen extends Screen {
             addRenderableWidget(Button.builder(Component.translatable("screen.masbw.workshop.roll_out"),
                     x -> de.masbw.net.Net.sendToServer(new VehicleWorkshop.Action(pos, 3, r.getString("type"), r.getInt("idx"))))
                     .bounds(l + W - 124, tp + H - 24, 120, 20).build());
+        } else if ("away".equals(r.getString("where"))) {
+            int cost = data.getInt("recallCost");
+            Button recall = Button.builder(Component.translatable(cost > 0 ? "screen.masbw.workshop.recall_cost" : "screen.masbw.workshop.recall", cost),
+                    x -> de.masbw.net.Net.sendToServer(new VehicleWorkshop.Action(pos, 4, r.getString("type"), 0)))
+                    .bounds(l + W - 124, tp + H - 24, 120, 20).build();
+            recall.active = !r.getBoolean("busy");
+            recall.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
+                    r.getBoolean("busy") ? "screen.masbw.workshop.recall.busy" : "screen.masbw.workshop.recall.tip")));
+            addRenderableWidget(recall);
         } else {
             Button store = Button.builder(Component.translatable("screen.masbw.workshop.store"),
                     x -> de.masbw.net.Net.sendToServer(new VehicleWorkshop.Action(pos, 2, r.getString("type"), r.getInt("eid"))))
@@ -220,7 +228,7 @@ public class WorkshopScreen extends Screen {
             store.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
                     r.getBoolean("busy") ? "screen.masbw.workshop.store.busy" : "screen.masbw.workshop.store.tip")));
             addRenderableWidget(store);
-            ListTag kits = r.getList("kits", Tag.TAG_COMPOUND);
+            ListTag kits = "spot".equals(r.getString("where")) || !r.contains("where") ? r.getList("kits", Tag.TAG_COMPOUND) : new ListTag();
             for (int i = 0; i < kits.size(); i++) {
                 CompoundTag k = kits.getCompound(i);
                 if (k.getBoolean("has")) continue;
@@ -236,6 +244,16 @@ public class WorkshopScreen extends Screen {
     /** Schon da (draußen oder im Depot): NONE, OUT, STORED. */
     private static String have(CompoundTag r) {
         return r.contains("have") ? r.getString("have") : "NONE";
+    }
+
+    /** Ein Fahrzeug im Reiter „Fahrzeuge“: wo es steht, dann sein Name. */
+    private static Component vehLabel(CompoundTag r) {
+        return switch (r.getString("where")) {
+            case "base" -> Component.translatable("screen.masbw.workshop.where_base").append(" · ").append(name(r));
+            case "away" -> Component.translatable("screen.masbw.workshop.where_away").append(" · ").append(name(r))
+                    .withStyle(ChatFormatting.GOLD);
+            default -> Component.translatable("screen.masbw.workshop.spot" + r.getInt("kind"), r.getInt("bay")).append(" · ").append(name(r));
+        };
     }
 
     private static Component buildLabel(CompoundTag r) {
@@ -312,6 +330,7 @@ public class WorkshopScreen extends Screen {
         int ny = wrap(g, name(r), px + 156, py, l + w() - px - 160, 0xFFFFFFFF);
         if (tab == 0) renderBuild(g, r, px + 156, ny + 2);
         else if (tab == 2) renderStored(g, r, px + 156, ny + 2);
+        else if ("away".equals(r.getString("where"))) renderAway(g, r, px + 156, ny + 2);
         else renderKits(g, r, px, py);
     }
 
@@ -397,6 +416,20 @@ public class WorkshopScreen extends Screen {
         }
     }
 
+    /** Ein eigenes Fahrzeug außerhalb der Basis: wie weit weg, Zustand, ob das Gebiet geladen ist. */
+    private void renderAway(GuiGraphics g, CompoundTag r, int x, int y) {
+        int room = left() + w() - x - 4;
+        int d = r.getInt("dist");
+        y = wrap(g, d >= 0 ? Component.translatable("screen.masbw.workshop.away_dist", d)
+                : Component.translatable("screen.masbw.workshop.away_dim"), x, y, room, 0xFFCCCCCC);
+        if (r.contains("health"))
+            y = wrap(g, Component.translatable("screen.masbw.workshop.hull_now", Math.round(r.getFloat("health")), Math.round(r.getFloat("max"))),
+                    x, y, room, 0xFFCCCCCC);
+        else y = wrap(g, Component.translatable("screen.masbw.workshop.away_unloaded"), x, y, room, 0xFF999999);
+        int cx = left() + 166, cy = Math.max(rightTop() + 102, y + 4);
+        g.drawWordWrap(font, Component.translatable("screen.masbw.workshop.recall.info"), cx, cy, left() + w() - cx - 4, 0xFFAAAAAA);
+    }
+
     private void renderKits(GuiGraphics g, CompoundTag r, int px, int py) {
         int W = w();
         CompoundTag st = r.getCompound("stats");
@@ -406,6 +439,10 @@ public class WorkshopScreen extends Screen {
         if (st.getInt("energy") > 0)
             g.drawString(font, Component.translatable("screen.masbw.workshop.energy", st.getInt("energy") / 1000), x, y + 20, 0xFFCCCCCC);
         g.drawString(font, Component.translatable(st.getBoolean("decoy") ? "screen.masbw.workshop.decoy_yes" : "screen.masbw.workshop.decoy_no"), x, y + 30, 0xFFCCCCCC);
+        if ("base".equals(r.getString("where"))) {
+            g.drawWordWrap(font, Component.translatable("screen.masbw.workshop.base_hint"), px, top() + 92, W - (px - left()) - 4, 0xFFAAAAAA);
+            return;
+        }
         ListTag kits = r.getList("kits", Tag.TAG_COMPOUND);
         int ky = top() + 92;
         for (int i = 0; i < kits.size(); i++) {

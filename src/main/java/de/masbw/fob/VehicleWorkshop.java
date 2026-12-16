@@ -557,8 +557,10 @@ public final class VehicleWorkshop {
             p.displayClientMessage(Component.translatable("message.masbw.workshop.no_big_aircraft").withStyle(ChatFormatting.YELLOW), false);
         ListTag veh = new ListTag();
         List<Spot> spots = spots(level, f);
-        for (VehicleEntity v : vehiclesAt(level, f)) {
+        List<VehicleEntity> onSpots = vehiclesAt(level, f);
+        for (VehicleEntity v : inBase(level, f)) {
             CompoundTag e = new CompoundTag();
+            e.putString("where", onSpots.contains(v) ? "spot" : "base");
             e.putInt("eid", v.getId());
             e.putString("type", BuiltInRegistries.ENTITY_TYPE.getKey(v.getType()).toString());
             Spot at = spotOf(spots, v);
@@ -579,7 +581,30 @@ public final class VehicleWorkshop {
             e.putBoolean("busy", v.isVehicle());
             veh.add(e);
         }
+        // die eigenen Fahrzeuge dieser Art außerhalb der Basis: zurückrufen
+        Vec3 here = Vec3.atCenterOf(pos);
+        for (var en : VehicleDepot.outside(level).entrySet()) {
+            EntityType<?> type = typeOf(en.getKey());
+            CompoundTag c = en.getValue();
+            if (type == null || !kindOf(type).equals(f.kind()) || !everFits(level, f, type)) continue;
+            if (c.getBoolean("loaded") && level.getEntity(c.getUUID("uuid")) instanceof VehicleEntity v && veh.stream()
+                    .anyMatch(x -> ((CompoundTag) x).getInt("eid") == v.getId())) continue;
+            CompoundTag e = new CompoundTag();
+            e.putString("where", "away");
+            e.putInt("eid", -1);
+            e.putString("type", en.getKey());
+            boolean sameDim = level.dimension().location().toString().equals(c.getString("dim"));
+            e.putInt("dist", sameDim && c.contains("x") ? (int) Math.round(Math.hypot(c.getDouble("x") - here.x, c.getDouble("z") - here.z)) : -1);
+            e.putBoolean("loaded", c.getBoolean("loaded"));
+            if (c.contains("health")) {
+                e.putFloat("health", c.getFloat("health"));
+                e.putFloat("max", c.getFloat("max"));
+            }
+            e.putBoolean("busy", c.getBoolean("busy"));
+            veh.add(e);
+        }
         t.put("veh", veh);
+        t.putInt("recallCost", FobFuel.needed() ? (int) VehicleDepot.RECALL_COST : 0);
         // das Depot: was hier ausrollen kann (gleiche Art, passt an diesen Platz)
         ListTag dep = new ListTag();
         var stored = VehicleDepot.stored(level);
@@ -693,7 +718,7 @@ public final class VehicleWorkshop {
         } else if (a.action() == 2) {
             // einlagern: ein Fahrzeug auf einem Platz dieser Anlage, in dem niemand sitzt
             VehicleEntity v = null;
-            for (VehicleEntity x : vehiclesAt(level, f)) if (x.getId() == a.entity()) v = x;
+            for (VehicleEntity x : inBase(level, f)) if (x.getId() == a.entity()) v = x;
             if (v == null) return;
             if (v.isVehicle()) {
                 p.displayClientMessage(Component.translatable("message.masbw.depot.occupied").withStyle(ChatFormatting.RED), true);
@@ -723,7 +748,31 @@ public final class VehicleWorkshop {
             p.displayClientMessage(Component.translatable("message.masbw.depot.out", type.getDescription(),
                     Component.translatable("screen.masbw.workshop.spot" + (at == null ? 0 : at.kind()), at == null ? 0 : at.number()))
                     .withStyle(ChatFormatting.GREEN), true);
+        } else if (a.action() == 4) {
+            // zurückrufen: das eigene Exemplar dieses Typs, wo immer es steht
+            EntityType<?> type = typeOf(a.id());
+            if (type == null || !kindOf(type).equals(f.kind())) return;
+            VehicleDepot.Recall r = VehicleDepot.recall(p, f, a.pos(), a.id());
+            p.displayClientMessage(VehicleDepot.message(r, a.id()), false);
         }
         open(p, a.pos());
+    }
+
+    /** Die Fahrzeuge dieser Art in der Basis (auf den Plätzen und sonst auf dem Gelände), ohne die Geschütze der Basis. */
+    public static List<VehicleEntity> inBase(ServerLevel level, @Nullable FobPlan.Facility f) {
+        List<VehicleEntity> out = new ArrayList<>(vehiclesAt(level, f));
+        if (f == null) return out;
+        FobPlan plan = FobPlan.get(level.getServer());
+        for (int[] z : plan.zones.values()) {
+            BlockPos a = FobManager.world(level, z[0] - 8, 0, z[1] - 8), b = FobManager.world(level, z[2] + 8, 0, z[3] + 8);
+            int y = FobManager.data(level).baseY;
+            AABB box = new AABB(Math.min(a.getX(), b.getX()), y - 8, Math.min(a.getZ(), b.getZ()),
+                    Math.max(a.getX(), b.getX()) + 1, y + 64, Math.max(a.getZ(), b.getZ()) + 1);
+            for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, box, x -> x.isAlive() && !x.isPassenger()
+                    && !(x instanceof com.atsuishio.superbwarfare.entity.vehicle.base.AutoAimableEntity)
+                    && !x.getPersistentData().getBoolean("masbw_post") && kindOf(x.getType()).equals(f.kind())))
+                if (!out.contains(v) && FobPeace.inBase(level, v.blockPosition())) out.add(v);
+        }
+        return out;
     }
 }
