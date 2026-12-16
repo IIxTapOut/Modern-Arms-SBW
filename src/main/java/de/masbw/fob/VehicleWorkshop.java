@@ -324,10 +324,23 @@ public final class VehicleWorkshop {
 
     /** Was das Fahrzeug auf diesem Platz an Raum braucht (für die Prüfung auf Blöcke im Weg). Öffentlich für die Tests. */
     public static AABB room(Spot s, Vec3 at, SbwVehicles.Size size) {
-        boolean alongX = Math.abs(s.nose().x) > 0.5;
-        double hl = size.length() / 2, hw = size.width() / 2;
-        double dx = alongX ? hl : hw, dz = alongX ? hw : hl;
-        return new AABB(at.x - dx, at.y + 0.05, at.z - dz, at.x + dx, at.y + Math.max(1, size.height()), at.z + dz).deflate(0.15);
+        // vom Heck (back hinter dem Drehpunkt) bis zur Rohrmündung (front davor), nicht mittig um den Drehpunkt: sonst
+        // stieß das Heck langer Panzer (Challenger, M1A2) an die Rückwand der Halle, obwohl sie hineinpassen
+        Vec3 n = s.nose();
+        double hw = size.width() / 2;
+        double back = size.back() > 0 || size.front() > 0 ? size.back() : size.length() / 2;
+        double front = size.back() > 0 || size.front() > 0 ? size.front() : size.length() / 2;
+        Vec3 a = at.subtract(n.scale(back)), b = at.add(n.scale(front));
+        boolean alongX = Math.abs(n.x) > 0.5;
+        double x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), z0 = Math.min(a.z, b.z), z1 = Math.max(a.z, b.z);
+        if (alongX) {
+            z0 = at.z - hw;
+            z1 = at.z + hw;
+        } else {
+            x0 = at.x - hw;
+            x1 = at.x + hw;
+        }
+        return new AABB(x0, at.y + 0.05, z0, x1, at.y + Math.max(1, size.height()), z1).deflate(0.15);
     }
 
     /** Stellt ein neues Fahrzeug auf den ersten freien Platz, auf den es passt, Nase in Richtung des Platzes; sonst null. */
