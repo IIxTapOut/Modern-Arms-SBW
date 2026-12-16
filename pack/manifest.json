@@ -1,5 +1,5 @@
 {
- "version": "0.22.0",
+ "version": "0.22.1",
  "files": [
   {
    "path": "mods/superbwarfare-0.8.9-final-mc1.20.1-6effe4385-all.jar",
@@ -296,10 +296,10 @@
    "size": 1578052
   },
   {
-   "path": "mods/masbw-0.22.0.jar",
-   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/mods/masbw-0.22.0.jar",
-   "sha1": "0569f4fcddc652ae3933252baa0690860b3c7da6",
-   "size": 3732834
+   "path": "mods/masbw-0.22.1.jar",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/mods/masbw-0.22.1.jar",
+   "sha1": "4d49efd2354d5bc91d595df59a069c7e09289d83",
+   "size": 3744333
   },
   {
    "path": "Mosslorn-holen.bat",
@@ -364,6 +364,7 @@
   "mods/masbw-0.20.1.jar",
   "mods/masbw-0.20.2.jar",
   "mods/masbw-0.20.3.jar",
-  "mods/masbw-0.21.0.jar"
+  "mods/masbw-0.21.0.jar",
+  "mods/masbw-0.22.0.jar"
  ]
 }

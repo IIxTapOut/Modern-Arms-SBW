@@ -577,5 +577,10 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   per Schaden getestet). `Config.VEHICLE_ONCE` (Basis-Reiter). Terminal: Aktionen 2 (einlagern, entity = Id) und 3
   (ausrollen, entity = Index), Menüdaten `have`, `busy`, `depot`. `WorkshopScreen` Reiter 3 „Depot“. Test
   `DepotGameTests`, Fotos `menu-motor-depot`, `menu-motor-gebaut`.
+* [x] **Depot 0.22.1:** Einlagern überall in der Basis (`VehicleWorkshop.inBase`: Zonen + `FobPeace.inBase`, ohne
+  Geschütze), Reiter heißt „Fahrzeuge“ (`where` spot/base/away). **Zurückrufen** (Aktion 4, id = Typ):
+  `VehicleDepot.recall`, 40 MFE, lädt das Gebiet der letzten Position (`Data.last`, alle 100 Ticks) bis 200 Ticks per
+  `setChunkForced` (`PENDING`), dann auf einen freien Platz (`freeSpot`) oder ins Depot; nicht gefunden → abgeschrieben.
+  Test `recallBringsVehicleHome`. Voller Lauf 123/123.
 * [ ] `soldiersOpenSlidingGates` war im vollen Lauf einmal rot („beim Kommandeur“), allein zweimal grün (lastabhängig).
 * [ ] **Truppenmenü:** Soldatenliste mit Rang, Leben, Waffe, EP; Befehle für alle und einzeln.
