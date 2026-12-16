@@ -111,6 +111,12 @@ public final class Bilder {
                     de.masbw.client.WorkshopScreen.lastGroup = ws[1];
                     return new de.masbw.client.WorkshopScreen(table, data.getCompound(ws[0]), 0, 0, 0);
                 }));
+            if (data.contains("ws_motor")) {
+                // das Depot mit zwei eingelagerten Fahrzeugen und einer schon gebauten Bauliste
+                CompoundTagHolder.make(data.getCompound("ws_motor"));
+                out.add(new Shot("motor-depot", scale, () -> new de.masbw.client.WorkshopScreen(table, CompoundTagHolder.depot, 2, 0, 0)));
+                out.add(new Shot("motor-gebaut", scale, () -> new de.masbw.client.WorkshopScreen(table, CompoundTagHolder.depot, 0, 0, 0)));
+            }
             if (data.contains("radio"))
                 out.add(new Shot("funk", scale, () -> new de.masbw.client.RadioScreen(table, data.getCompound("radio"))));
             for (de.masbw.settings.Settings.Tab st : de.masbw.settings.Settings.Tab.values())
@@ -175,5 +181,34 @@ public final class Bilder {
         r.putInt("masbw:ausbilder", 1);
         t.put("ranks", r);
         return t;
+    }
+
+    /** Menüdaten für die Depot-Fotos, aus denen der echten Halle gemacht. */
+    static final class CompoundTagHolder {
+        static net.minecraft.nbt.CompoundTag depot;
+
+        static void make(net.minecraft.nbt.CompoundTag ws) {
+            depot = ws.copy();
+            var build = depot.getList("build", 10);
+            var dep = new net.minecraft.nbt.ListTag();
+            for (int i = 0; i < Math.min(2, build.size()); i++) {
+                var b = build.getCompound(i);
+                b.putString("have", i == 0 ? "STORED" : "OUT");
+                var e = new net.minecraft.nbt.CompoundTag();
+                e.putString("type", b.getString("type"));
+                e.putInt("idx", i);
+                e.putFloat("health", b.getFloat("hull") * (i == 0 ? 0.62f : 1f));
+                e.putFloat("max", b.getFloat("hull"));
+                e.putInt("energy", b.getInt("energy") / 2);
+                e.putInt("maxEnergy", b.getInt("energy"));
+                e.putLong("when", 0);
+                for (String k : new String[]{"len", "wid", "hgt", "rotor"}) e.putFloat(k, b.getFloat(k));
+                var kits = new net.minecraft.nbt.ListTag();
+                kits.add(net.minecraft.nbt.StringTag.valueOf("applique"));
+                e.put("kits", kits);
+                if (i == 0) dep.add(e);
+            }
+            depot.put("depot", dep);
+        }
     }
 }
