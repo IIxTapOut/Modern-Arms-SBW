@@ -29,9 +29,11 @@ public final class Warzone {
     public static final List<String> MARKSMAN_EAST = List.of("nmw3:longbow", "bo6:aek973");
     /** Schwere Scharfschützengewehre (eigene Scharfschützen). */
     public static final List<String> SNIPERS = List.of("bo6:hdr", "bo7:hawker_hx", "nmw2:ebr14");
-    public static final List<String> SMGS_WEST = List.of("nmw2:vel46", "nmw3:amr9", "bo6:saug", "nmw3:static_hv");
-    public static final List<String> SMGS_EAST = List.of("nmw2:vaznev9k", "bo6:ksv");
-    public static final List<String> SHOTGUNS = List.of("bo6:marine_sp", "bo7:akita", "nmw2:kv_broadside");
+    // static_hv, vaznev9k, akita und kv_broadside fehlen hier: in NPC-Hand treffen sie nicht (Test npcWarzoneGunsFire).
+    // Für Spieler bleiben sie baubar und im Fundgut.
+    public static final List<String> SMGS_WEST = List.of("nmw2:vel46", "nmw3:amr9", "bo6:saug");
+    public static final List<String> SMGS_EAST = List.of("bo6:ksv");
+    public static final List<String> SHOTGUNS = List.of("bo6:marine_sp");
     public static final List<String> PISTOLS = List.of("nmw2:x12", "nmw3:renetti", "bo7:jager45");
     /** Stadtbeute und Händler: ein bunter Querschnitt. */
     public static final List<String> LOOT_LONG = List.of("nmw2:m4", "nmw2:kastov762", "nmw2:vaznev9k", "nmw3:amr9",
