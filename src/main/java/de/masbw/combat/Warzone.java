@@ -8,6 +8,8 @@ import java.util.List;
  * zum Addon (Lizenz des Autors): Update.bat lädt es von CurseForge in den Ordner {@code tacz}. Ist es da, führen Soldaten,
  * Großmächte, Söldner, Stadtbeute und Händler auch diese Waffen; fehlt es, überspringt {@link TaczGuns#pick} sie von
  * selbst. Jede Liste unten wird an die TaCZ-Liste der Rolle angehängt, so kommt etwa die Hälfte der Waffen aus dem Paket.
+ * Nicht zugeordnet: die übermächtigen JAK-Umbauten (Deathmarch, Hand Cannon …) und Waffen, die auf Distanz auf 1 Schaden
+ * fallen (ISO 45, FSS, P890, Haymaker); siehe den Waffenvergleich.
  */
 public final class Warzone {
     private Warzone() {}
@@ -27,13 +29,13 @@ public final class Warzone {
     public static final List<String> MARKSMAN_EAST = List.of("nmw3:longbow", "bo6:aek973");
     /** Schwere Scharfschützengewehre (eigene Scharfschützen). */
     public static final List<String> SNIPERS = List.of("bo6:hdr", "bo7:hawker_hx", "nmw2:ebr14");
-    public static final List<String> SMGS_WEST = List.of("nmw3:amr9", "nmw2:iso45", "nmw2:fss", "nmw3:static_hv");
+    public static final List<String> SMGS_WEST = List.of("nmw2:vel46", "nmw3:amr9", "bo6:saug", "nmw3:static_hv");
     public static final List<String> SMGS_EAST = List.of("nmw2:vaznev9k", "bo6:ksv");
-    public static final List<String> SHOTGUNS = List.of("nmw3:haymaker", "bo6:marine_sp", "bo7:akita");
-    public static final List<String> PISTOLS = List.of("nmw2:x12", "nmw2:p890", "nmw3:renetti", "bo7:jager45");
+    public static final List<String> SHOTGUNS = List.of("bo6:marine_sp", "bo7:akita", "nmw2:kv_broadside");
+    public static final List<String> PISTOLS = List.of("nmw2:x12", "nmw3:renetti", "bo7:jager45");
     /** Stadtbeute und Händler: ein bunter Querschnitt. */
     public static final List<String> LOOT_LONG = List.of("nmw2:m4", "nmw2:kastov762", "nmw2:vaznev9k", "nmw3:amr9",
-            "nmw3:haymaker", "bo6:marine_sp", "nmw3:stg44", "nmw3:kar98k", "nmw2:m16", "nmw2:iso45");
+            "bo6:marine_sp", "bo7:akita", "nmw3:stg44", "nmw3:kar98k", "nmw2:m16", "nmw2:vel46");
 
     /** Die TaCZ-Liste mit den Warzone-Waffen dahinter (neue Liste). */
     @SafeVarargs
