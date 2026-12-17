@@ -146,11 +146,20 @@
    "fix_1_motor_pool_2@motor_pool_2",
    "fix_1_depot_1@depot_1",
    "fix_1_depot_2@depot_2",
-   "fix_1_kitchen_1@kitchen_1"
+   "fix_1_kitchen_1@kitchen_1",
+   "fix_1_defense_cram_1@defense_cram_1",
+   "fix_1_defense_sam_1@defense_sam_1"
   ],
   "fix_2": [
    "fix_2_k_ground@found",
-   "fix_2_motor_pool_2@motor_pool_2"
+   "fix_2_motor_pool_2@motor_pool_2",
+   "fix_2_defense_cram_1@defense_cram_1",
+   "fix_2_defense_sam_1@defense_sam_1"
+  ],
+  "fix_3": [
+   "fix_3_k_ground@found",
+   "fix_3_defense_cram_1@defense_cram_1",
+   "fix_3_defense_sam_1@defense_sam_1"
   ]
  },
  "buildings": [
@@ -451,11 +460,13 @@
   "barracks_1",
   "defense_mg_1",
   "fix_1",
-  "fix_2"
+  "fix_2",
+  "fix_3"
  ],
  "fixes": [
   "fix_1",
-  "fix_2"
+  "fix_2",
+  "fix_3"
  ],
  "services": [
   {
@@ -1982,7 +1993,7 @@
    "type": "defense_cram",
    "pos": [
     32,
-    0,
+    4,
     46
    ],
    "out": [
@@ -1996,7 +2007,7 @@
    "type": "defense_sam",
    "pos": [
     143,
-    0,
+    4,
     141
    ],
    "out": [

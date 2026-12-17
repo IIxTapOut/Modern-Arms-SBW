@@ -41,6 +41,7 @@ TOWERS = [((68, 36), 'south'), ((104, 36), 'south')]
 ECP_BOOTH = (104, 26)                    # x0, z0 der Torwache draußen rechts vor dem Tor (4 x 4)
 CRAM_SITE = (27, 41, 37, 51)             # vorn links hinter dem Zaun
 SAM_SITE = (138, 136, 148, 146)          # hinten rechts
+TOWER_H = 4                              # Geschütztürme der HPJ-11: das Geschütz steht 4 Blöcke über dem Boden
 ARC = 110                                # Feuersektor der Eckbunker: so weit links und rechts der Diagonale nach außen
 
 FACING_V = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
@@ -278,10 +279,10 @@ def defenses_list():
                     'pos': [cx, 0, cz], 'out': [0, -1], 'arc': ARC})
     x0, z0, x1, z1 = CRAM_SITE
     out.append({'id': 'cram1', 'stage': 'defense_cram_1', 'type': 'defense_cram',
-                'pos': [(x0 + x1) // 2, 0, (z0 + z1) // 2], 'out': [0, -1]})
+                'pos': [(x0 + x1) // 2, TOWER_H, (z0 + z1) // 2], 'out': [0, -1]})
     x0, z0, x1, z1 = SAM_SITE
     out.append({'id': 'sam1', 'stage': 'defense_sam_1', 'type': 'defense_sam',
-                'pos': [(x0 + x1) // 2, 0, (z0 + z1) // 2], 'out': [0, 1]})
+                'pos': [(x0 + x1) // 2, TOWER_H, (z0 + z1) // 2], 'out': [0, 1]})
     return out
 
 
@@ -665,16 +666,46 @@ def kitchen_paths():
 
 
 def aa(stage, site, k):
-    """Eine Flugabwehrstellung (wie in der großen Basis), mit dem Zugang zur Basis hin."""
+    """Eine Flugabwehrstellung (wie in der großen Basis), mit dem Zugang zur Basis hin. In der Mitte steht das HPJ-11
+    auf einem Geschützturm (5 x 5, TOWER_H hoch): gerade so hoch, dass es über den Zaun (3 hoch, 8 bis 12 Blöcke weg)
+    hinweg schießt, und rundum frei. Der Radarmast ist dafür kürzer, damit er nicht in der Schusslinie steht."""
     tmp = Piece('tmp_aa', 71)
     x0, z0, x1, z1 = site
     w, d = x1 - x0, z1 - z0
     g.aa_site(tmp, stage, 0, 0, w, d)        # Zugang bei z = d
+    gun_tower(tmp, w // 2, d // 2)
+    mx, mz = w - 1, d - 1                    # Radarmast der Stellung (g.aa_site) kürzen: Spitze unter dem Geschütz
+    for y in range(0, 7):
+        tmp.set(mx, y, mz, 'air')
+    for dx in (-1, 1):
+        tmp.set(mx + dx, 5, mz, 'air')
+    for y in range(0, TOWER_H - 1):
+        tmp.set(mx, y, mz, 'iron_bars')
+    tmp.set(mx, TOWER_H - 1, mz, 'lightning_rod', {'facing': 'up'})
+    for dx in (-1, 1):
+        tmp.set(mx + dx, TOWER_H - 2, mz, 'iron_trapdoor', {'facing': 'north', 'half': 'top', 'open': 'true'})
     p = Piece(stage, 72)
     # k = 2: Zugang nach vorn (-z); k = 0: nach hinten
     t = T(k, x0 + (w if k == 2 else 0), z0 + (d if k == 2 else 0))
     place(p, tmp, t)
     return p
+
+
+def gun_tower(p, cx, cz):
+    """Geschützturm für das HPJ-11: 5 x 5, Seiten aus HESCO, oben eine glatte Betondecke ohne Brüstung (nichts im Weg,
+    auch nicht steil nach unten), Leiter auf der Zugangsseite (+z). Das Geschütz steht auf y = TOWER_H."""
+    for x in range(cx - 2, cx + 3):
+        for z in range(cz - 2, cz + 3):
+            ring = abs(x - cx) == 2 or abs(z - cz) == 2
+            for y in range(0, TOWER_H - 1):
+                p.set(x, y, z, HESCO if ring else CONC_D)
+            p.set(x, TOWER_H - 1, z, CONC_D)
+            for y in range(TOWER_H, TOWER_H + 4):
+                p.set(x, y, z, 'air')
+    for y in range(0, TOWER_H):
+        p.set(cx, y, cz + 3, 'ladder', {'facing': 'south'})
+    for y in range(TOWER_H, TOWER_H + 2):
+        p.set(cx, y, cz + 3, 'air')
 
 
 def defense_mg_empty():
@@ -765,7 +796,8 @@ def light(pieces, sp):
             keep.append((min(s[0], s[2]) - 1, min(s[1], s[3]) - 1, max(s[0], s[2]) + 1, max(s[1], s[3]) + 1))
     for d in defenses_list():
         x, _, z = d['pos']
-        keep.append((x - 3, z - 3, x + 3, z + 3))
+        r = 12 if d['type'] in ('defense_cram', 'defense_sam') else 3  # HPJ-11: keine Laternenmasten in der Schusslinie
+        keep.append((x - r, z - r, x + r, z + r))
     for (x, z) in [(AISLE[0] - 2, 38), (AISLE[1] + 2, 38), (AISLE[0] - 2, 122), (AISLE[1] + 2, 122), (60, 140)]:
         keep.append((x - 2, z - 2, x + 2, z + 2))          # Masten der Stromversorgung
     f = FENCE
@@ -781,10 +813,11 @@ def light(pieces, sp):
 
 ALT = os.path.join(HERE, 'fob_klein_alt')      # Stand 0.26.0, Grundlage von Nachbesserung 1
 ALT2 = os.path.join(HERE, 'fob_klein_alt2')    # Stand 0.26.1, Grundlage von Nachbesserung 2 (keine Laternen vor der Fahrzeughalle)
+ALT3 = os.path.join(HERE, 'fob_klein_alt3')    # Stand 0.28.1, Grundlage von Nachbesserung 3 (Geschütztürme der HPJ-11)
 
 
 def retrofit(pieces, stage, alt):
-    """Nachbesserung (fix_1 ab 0.26.0, fix_2 ab 0.26.1) für schon gebaute kleine Basen: was sich an den Stücken gegenüber dem Stand
+    """Nachbesserung (fix_1 ab 0.26.0, fix_2 ab 0.26.1, fix_3 ab 0.28.2) für schon gebaute kleine Basen: was sich an den Stücken gegenüber dem Stand
     in tools/fob_klein_alt geändert hat (Lagertor, Kisten frei, Schild, Zaun, Wege, Rasen, Licht), als eigene Stücke
     fix_1_<stück>, je nur dort gelegt, wo das Gebäude steht. Ein Feld, das auch ein anderes Stück setzt, bleibt aus
     (sonst überschriebe der Rasen des Bodens den Boden eines Gebäudes)."""
@@ -860,6 +893,7 @@ def main():
         print(pc.name, pc.save(), 'blocks')
     fix1 = retrofit(pieces, 'fix_1', ALT)
     fix2 = retrofit(pieces, 'fix_2', ALT2)
+    fix3 = retrofit(pieces, 'fix_3', ALT3)
     stages = {
         'found': ['k_ground', 'k_perimeter', 'k_hq', 'k_barracks'],
         'barracks_1': [], 'defense_mg_1': [],
@@ -867,7 +901,7 @@ def main():
         'airfield_1': ['airfield_1'], 'motor_pool_1': ['motor_pool_1'], 'motor_pool_2': ['motor_pool_2'],
         'helipads_1': ['helipads_1'], 'medical_1': ['medical_1'], 'depot_1': ['depot_1'], 'depot_2': ['depot_2'], 'kitchen_1': ['kitchen_1'],
         'defense_cram_1': ['defense_cram_1'], 'defense_sam_1': ['defense_sam_1'],
-        'fix_1': fix1, 'fix_2': fix2,
+        'fix_1': fix1, 'fix_2': fix2, 'fix_3': fix3,
     }
     hw, he_ = HANGAR_W, HANGAR_E
     motor_area = T_MOTOR.rect(*MOTOR_BOX)
@@ -904,7 +938,7 @@ def main():
                   'barracks': T_BARRACKS.rect(*BARRACKS_BOX), 'motor_pool': motor_area, 'helipads': heli_area,
                   'depot': list(YARD)},
         'stages': stages, 'buildings': BUILDINGS, 'spots': sp,
-        'with_found': ['barracks_1', 'defense_mg_1', 'fix_1', 'fix_2'], 'fixes': ['fix_1', 'fix_2'], 'services': services, 'posts': posts,
+        'with_found': ['barracks_1', 'defense_mg_1', 'fix_1', 'fix_2', 'fix_3'], 'fixes': ['fix_1', 'fix_2', 'fix_3'], 'services': services, 'posts': posts,
         'ecp': {'gate': [GATE[1] + 1, 0, FENCE['z0']], 'watch': 32}, 'life': life(bar1, bar2, [('motor_pool_1', m1),
                                                                                                ('motor_pool_2', m2)]),
         'alarm': {'siren': siren, 'lights': [[GATE[1] + 1, 3, FENCE['z0']]], 'stations': stations},

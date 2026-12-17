@@ -18,6 +18,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Die kleine Basis: ihr Plan ist stimmig (jedes Stück lesbar, jeder Fahrzeugplatz im Bereich seines Terminals), sie
@@ -269,6 +270,81 @@ public class KleineBasisGameTests {
     }
 
     /** Ein Eckbunker-Schütze (Sektor nach außen) nimmt einen Gegner hinter sich, in der Basis, nicht ins Visier. */
+    /**
+     * Geschütztürme der HPJ-11 (0.28.2): Beide HPJ-11 der kleinen Basis stehen 4 Blöcke hoch auf festem Boden, haben von
+     * der Mündung freie Schussbahn über den Zaun auf Ziele 8 Blöcke draußen (Kopfhöhe eines Zombies) und rundum keine
+     * Blöcke über Turmhöhe in 3 Blöcken Abstand. Ein Geschütz, das noch unten in der alten Stellung steht, kommt hinauf.
+     */
+    @GameTest(template = "range", timeoutTicks = 300, batch = "kleine_basis_turm")
+    public static void hpjTowersSeeOverFence(GameTestHelper h) {
+        var sl = h.getLevel();
+        BlockPos home = new BlockPos(78000, h.absolutePos(BlockPos.ZERO).getY() + 1, 64000);
+        var forced = SiloGameTests.forceChunks(h, Vec3.atCenterOf(home.offset(90, 0, 90)), 7);
+        h.startSequence().thenIdle(10).thenExecute(() -> {
+            String layoutBefore = FobManager.data(sl).layout;
+            int ground = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, home.getX(), home.getZ());
+            BlockPos at = new BlockPos(home.getX(), ground, home.getZ());
+            Object[] old = FobManager.pretendBase(sl, at, at.getY() - 1);
+            var stagesBefore = new ArrayList<>(FobManager.testStages(sl));
+            for (String st : stagesBefore) FobManager.pretendStage(sl, st, false);
+            FobManager.setLayout(sl, FobPlan.KLEIN);
+            com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity low = null;
+            try {
+                FobPlan plan = FobPlan.get(sl.getServer());
+                FobManager.buildNowComplete(sl, "found");
+                FobManager.pretendStage(sl, "found", true);
+                for (String st : List.of("defense_cram_1", "defense_sam_1")) {
+                    FobManager.buildNowComplete(sl, st);
+                    FobManager.pretendStage(sl, st, true);
+                }
+                int[] f = {24, 34, 152, 154};                    // Zaun der kleinen Basis (x0, z0, x1, z1)
+                for (FobPlan.Defense df : plan.defenses) {
+                    if (!df.type().equals("defense_cram") && !df.type().equals("defense_sam")) continue;
+                    int[] p = df.pos();
+                    h.assertTrue(p[1] == 4, df.id() + " steht nicht auf dem Turm: y = " + p[1]);
+                    BlockPos gun = FobManager.world(sl, p[0], p[1], p[2]);
+                    h.assertTrue(sl.getBlockState(gun.below()).isSolidRender(sl, gun.below()), df.id() + ": kein Boden unter dem Geschütz");
+                    Vec3 muzzle = Vec3.atBottomCenterOf(gun).add(0, 1.5, 0);
+                    // die zwei nächsten Zaunseiten: 8 Blöcke dahinter, Kopfhöhe
+                    int nx = p[0] - f[0] < f[2] - p[0] ? f[0] - 8 : f[2] + 8;
+                    int nz = p[2] - f[1] < f[3] - p[2] ? f[1] - 8 : f[3] + 8;
+                    for (int[] t : new int[][]{{nx, p[2]}, {p[0], nz}}) {
+                        Vec3 to = Vec3.atBottomCenterOf(FobManager.world(sl, t[0], 0, t[1])).add(0, 1.6, 0);
+                        var hit = sl.clip(new net.minecraft.world.level.ClipContext(muzzle, to,
+                                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, null));
+                        h.assertTrue(hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS,
+                                df.id() + ": Schuss nach " + t[0] + "," + t[1] + " trifft " + sl.getBlockState(hit.getBlockPos()) + " bei " + hit.getBlockPos());
+                    }
+                    for (int dx = -3; dx <= 3; dx++)
+                        for (int dz = -3; dz <= 3; dz++)
+                            for (int dy = 0; dy <= 3; dy++) {
+                                BlockPos q = gun.offset(dx, dy, dz);
+                                h.assertTrue(sl.getBlockState(q).getCollisionShape(sl, q).isEmpty(), df.id() + ": Block im Schwenkbereich bei " + q);
+                            }
+                }
+                // ein HPJ-11 der Basis unten in der alten Stellung kommt auf den Turm
+                FobPlan.Defense cram = plan.defenses.stream().filter(d -> d.id().equals("cram1")).findFirst().orElseThrow();
+                BlockPos top = FobManager.world(sl, cram.pos()[0], cram.pos()[1], cram.pos()[2]);
+                low = (com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity) de.masbw.fob.SbwVehicles.type("hpj_11").create(sl);
+                low.moveTo(top.getX() + 0.5, top.getY() - 4, top.getZ() + 0.5, 0, 0);
+                low.getPersistentData().putBoolean("masbw_post", true);
+                sl.addFreshEntity(low);
+                de.masbw.fob.FobDefense.place(sl, false);
+                h.assertTrue(Math.abs(low.getY() - top.getY()) < 0.01, "Geschütz nicht hinaufgestellt: y = " + low.getY() + " statt " + top.getY());
+                h.assertTrue(de.masbw.fob.FobDefense.standing(sl, top, de.masbw.fob.FobDefense.Role.CRAM) == low, "ein zweites Geschütz aufgestellt");
+            } finally {
+                for (var v : sl.getEntitiesOfClass(com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity.class,
+                        new net.minecraft.world.phys.AABB(home).inflate(200, 40, 200), v -> true)) v.discard();
+                for (String st : new ArrayList<>(FobManager.testStages(sl))) FobManager.pretendStage(sl, st, false);
+                for (String st : stagesBefore) FobManager.pretendStage(sl, st, true);
+                FobManager.setLayout(sl, layoutBefore);
+                FobManager.restoreBase(sl, old);
+                de.masbw.fob.FobDefense.reset();
+                SiloGameTests.unforce(h, forced);
+            }
+        }).thenSucceed();
+    }
+
     @GameTest(template = "range", timeoutTicks = 200, batch = "kleine_basis_sektor")
     public static void cornerGunnerKeepsToHisSector(GameTestHelper h) {
         var sl = h.getLevel();

@@ -161,6 +161,7 @@ public final class FobDefense {
             BlockPos at = FobManager.world(level, df.pos()[0], df.pos()[1], df.pos()[2]);
             if (!level.isLoaded(at) || !level.areEntitiesLoaded(ChunkPos.asLong(at))) continue;
             Entity up = role == Role.MG ? crew(level, at, crewId(df)) : standing(level, at, role);
+            if (up == null && role != Role.MG && (up = lift(level, at, role)) != null) MISSING.remove(df.id());
             if (up != null && !(up instanceof VehicleEntity v && v.isWreck())) {
                 MISSING.remove(df.id());
                 if (role == Role.AT) AT_POSTS.putIfAbsent(up.getUUID(), 0L);
@@ -211,7 +212,8 @@ public final class FobDefense {
         for (VehicleEntity t : level.getEntitiesOfClass(VehicleEntity.class, area, x -> x.isAlive() && posted(x) && x.tickCount > RETIRE_AGE)) {
             boolean kept = false;
             for (Object[] g : gunsAt)
-                if (g[0] == t.getType() && t.position().distanceToSqr(Vec3.atBottomCenterOf((BlockPos) g[1])) < 4 * 4) kept = true;
+                if (g[0] == t.getType() && flat(t.position(), Vec3.atBottomCenterOf((BlockPos) g[1])) < 4 * 4
+                        && Math.abs(t.getY() - ((BlockPos) g[1]).getY()) < 8) kept = true;      // auch unter einem Turm: lift holt es
             if (kept || t.isVehicle()) continue;               // ein Spieler sitzt daran: bleibt, bis er absteigt
             t.discard();
             gone++;
@@ -225,6 +227,11 @@ public final class FobDefense {
             gone++;
         }
         return gone;
+    }
+
+    private static double flat(Vec3 a, Vec3 b) {
+        double dx = a.x - b.x, dz = a.z - b.z;
+        return dx * dx + dz * dz;
     }
 
     /** Hält die Geschütze bereit: Besitzer und Bereitschaft, Reparatur und Munition (Strom: FobPower). */
@@ -243,6 +250,23 @@ public final class FobDefense {
         }
     }
 
+    /**
+     * Ein Geschütz der Basis, das noch auf der alten Höhe seiner Stellung steht (die HPJ-11 der kleinen Basis stehen seit
+     * 0.28.2 auf einem Geschützturm, 4 Blöcke höher): hinauf auf die Stellung. Wer daran sitzt, bleibt, wo er ist.
+     */
+    @Nullable
+    private static VehicleEntity lift(ServerLevel level, BlockPos at, Role role) {
+        EntityType<?> type = role.type();
+        if (type == null) return null;
+        for (VehicleEntity v : level.getEntitiesOfClass(VehicleEntity.class, new AABB(at).inflate(3, 8, 3),
+                x -> x.getType() == type && x.isAlive() && posted(x) && !x.isVehicle())) {
+            v.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, v.getYRot(), v.getXRot());
+            v.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            return v;
+        }
+        return null;
+    }
+
     /** Ein Geschütz der Basis (von ihr aufgestellt), kein selbst hingestelltes. */
     public static boolean posted(Entity e) {
         return e.getPersistentData().getBoolean("masbw_post");
@@ -253,7 +277,9 @@ public final class FobDefense {
     public static VehicleEntity standing(ServerLevel level, BlockPos at, Role role) {
         EntityType<?> type = role.type();
         if (type == null) return null;
-        List<VehicleEntity> l = level.getEntitiesOfClass(VehicleEntity.class, new AABB(at).inflate(2.5), v -> v.getType() == type && v.isAlive());
+        // auf der Höhe der Stellung (ein Geschütz unten am Fuß des Turms zählt nicht, siehe lift)
+        List<VehicleEntity> l = level.getEntitiesOfClass(VehicleEntity.class, new AABB(at).inflate(2.5),
+                v -> v.getType() == type && v.isAlive() && Math.abs(v.getY() - at.getY()) < 1.5);
         return l.isEmpty() ? null : l.get(0);
     }
 
