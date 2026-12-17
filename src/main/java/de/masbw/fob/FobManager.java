@@ -687,7 +687,8 @@ public final class FobManager {
     /** Gewachsener Boden (Erde, Gras, Stein, Sand, Kies, Schnee): verschüttet er eine Zaunstelle, kommt er weg. */
     static boolean natural(BlockState s) {
         return s.is(BlockTags.DIRT) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL)
-                || s.is(BlockTags.SNOW) || s.is(Blocks.SANDSTONE) || s.is(Blocks.DIRT_PATH) || s.is(Blocks.COARSE_DIRT);
+                || s.is(BlockTags.SNOW) || s.is(Blocks.SANDSTONE) || s.is(Blocks.DIRT_PATH) || s.is(Blocks.COARSE_DIRT)
+                || s.is(net.minecraftforge.common.Tags.Blocks.ORES);
     }
 
     /** Teil des Zauns: Maschendraht, Tore, Stacheldraht. */

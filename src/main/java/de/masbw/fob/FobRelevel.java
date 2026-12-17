@@ -18,13 +18,14 @@ import java.util.Set;
  * der Welt). Dort blieben Hügel, Bäume und schwebendes Laub über der Basis stehen. Jede Basis wird darum einmal Chunk
  * für Chunk nachgearbeitet, sobald der Chunk geladen ist: Auf dem eingeebneten Gelände kommt alles Gewachsene über der
  * Basishöhe weg (Erde, Stein, Bäume, Laub, Pflanzen), in der Böschung alles über einer Neigung von 45 Grad. Was die
- * Basis selbst gebaut hat, bleibt (auch Sandsäcke, Laubdächer und Kies der Wege).
+ * Basis selbst gebaut hat, bleibt (auch Sandsäcke, Laubdächer und Kies der Wege). Fassung 2 (0.26.1) räumt auch die
+ * Erze weg, die Fassung 1 schwebend stehen ließ.
  */
 public final class FobRelevel {
     private FobRelevel() {}
 
     /** Steigt sie, wird jede Basis noch einmal ganz nachgearbeitet. */
-    static final int VERSION = 1;
+    static final int VERSION = 2;
     /** Chunks je Durchgang (jede Sekunde einer). */
     static final int PER_PASS = 3;
     /** So hoch über der Basis wird höchstens geräumt. */
@@ -133,7 +134,12 @@ public final class FobRelevel {
         if (!s.getFluidState().isEmpty()) return false;
         if (s.is(BlockTags.LEAVES)) return !(s.hasProperty(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.PERSISTENT));
         return FobManager.natural(s) || s.is(BlockTags.LOGS) || FobManager.notGround(s) || s.is(Blocks.MOSS_BLOCK)
-                || s.is(Blocks.CLAY) || s.is(BlockTags.TERRACOTTA) || s.is(Blocks.MUD);
+                || s.is(Blocks.CLAY) || s.is(BlockTags.TERRACOTTA) || s.is(Blocks.MUD)
+                // Erze und was sonst im Gestein steckt: blieb in 0.23.2 schwebend stehen
+                || s.is(net.minecraftforge.common.Tags.Blocks.ORES) || s.is(Blocks.CALCITE) || s.is(Blocks.DRIPSTONE_BLOCK)
+                || s.is(Blocks.POINTED_DRIPSTONE) || s.is(Blocks.AMETHYST_BLOCK) || s.is(Blocks.BUDDING_AMETHYST)
+                || s.is(Blocks.SMOOTH_BASALT) || s.is(Blocks.RAW_IRON_BLOCK) || s.is(Blocks.RAW_COPPER_BLOCK)
+                || s.is(Blocks.MOSSY_COBBLESTONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.PACKED_ICE) || s.is(Blocks.ICE) || s.is(Blocks.POWDER_SNOW);
     }
 
     private static double distance(FobPlan plan, FobManager.Data d, int px, int pz) {

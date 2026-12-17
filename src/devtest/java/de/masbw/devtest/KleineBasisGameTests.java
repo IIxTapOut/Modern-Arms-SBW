@@ -152,6 +152,9 @@ public class KleineBasisGameTests {
                 BlockPos hill = FobManager.world(sl, 133, 0, 94);
                 int baseY = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, hill.getX(), hill.getZ()) - 1;
                 for (int y = 1; y <= 4; y++) sl.setBlock(hill.atY(baseY + y), Blocks.DIRT.defaultBlockState(), 2);
+                BlockPos ore = hill.offset(-2, 0, 0).atY(baseY + 3);
+                sl.setBlock(ore, Blocks.COAL_ORE.defaultBlockState(), 2);
+                sl.setBlock(ore.above(), Blocks.DEEPSLATE_IRON_ORE.defaultBlockState(), 2);
                 for (int y = 5; y <= 10; y++) sl.setBlock(hill.atY(baseY + y), Blocks.SPRUCE_LOG.defaultBlockState(), 2);
                 sl.setBlock(hill.atY(baseY + 11), Blocks.SPRUCE_LEAVES.defaultBlockState(), 2);
                 BlockPos leaf = hill.offset(3, 0, 0).atY(baseY + 7);
@@ -160,7 +163,8 @@ public class KleineBasisGameTests {
                 for (int dx = -1; dx <= 1; dx++)
                     for (int dz = -1; dz <= 1; dz++) de.masbw.fob.FobRelevel.testChunk(sl, hill.offset(dx * 16, 0, dz * 16));
                 h.assertTrue(sl.getBlockState(hill.atY(baseY + 1)).isAir() && sl.getBlockState(hill.atY(baseY + 7)).isAir()
-                        && sl.getBlockState(leaf).isAir(), "Hügel, Baum und Laub über der Basis sind weg");
+                        && sl.getBlockState(leaf).isAir() && sl.getBlockState(ore).isAir() && sl.getBlockState(ore.above()).isAir(),
+                        "Hügel, Baum, Laub und Erz über der Basis sind weg");
                 h.assertTrue(FobManager.fenceGaps(sl) == fenceBefore, "der Zaun bleibt");
                 // die Feldküche kocht, und ein Soldat in der Basis heilt schneller
                 h.assertTrue(FobWorkshop.cook(sl) > 0, "Feldküche kocht nichts");
