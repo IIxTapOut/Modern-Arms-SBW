@@ -60,7 +60,7 @@ public final class TaczGuns {
     }
 
     /**
-     * Eine TaCZ-Waffe, deren Waffenpaket nicht mehr da ist (etwa die Warzone-Waffen seit 0.28.2): kein Eintrag im
+     * Eine TaCZ-Waffe, deren Waffenpaket nicht mehr da ist (etwa die Warzone-Waffen bis 0.28.1): kein Eintrag im
      * Waffenindex, sie schießt nicht. NPCs tauschen sie gegen eine vorhandene.
      */
     public static boolean missing(ItemStack st) {

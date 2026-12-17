@@ -26,8 +26,8 @@ public final class MercTrades {
     private MercTrades() {}
 
     static final String[] CALIBRES = {"9mm", "45acp", "556x45", "762x39", "545x39", "12g", "308", "762x54"};
-    static final String[] PISTOLS = de.masbw.combat.Warzone.with(new String[]{"glock_17", "m1911", "cz75", "m9a4"}, de.masbw.combat.Warzone.PISTOLS);
-    static final String[] LONG_GUNS = de.masbw.combat.Warzone.with(new String[]{"ak47", "m4a1", "sks_tactical", "m870", "ump45", "hk_mp5a5", "m700"}, de.masbw.combat.Warzone.LOOT_LONG);
+    static final String[] PISTOLS = new String[]{"glock_17", "m1911", "cz75", "m9a4"};
+    static final String[] LONG_GUNS = new String[]{"ak47", "m4a1", "sks_tactical", "m870", "ump45", "hk_mp5a5", "m700"};
     static final String[] ATTACHMENTS = {"sight_rmr_dot", "sight_t1", "scope_acog_ta31", "scope_elcan_4x", "grip_vertical_military",
             "laser_peq15", "muzzle_silencer_knight_qd", "extended_mag_1"};
 

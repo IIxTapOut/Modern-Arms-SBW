@@ -24,26 +24,22 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Einheitliches Waffen-Crafting (0.28.0, Wunsch des Besitzers): Statt 28 verschiedener Zutaten bei TaCZ und COD-Punkten
- * an der Warzone-Kaufstation baut der TaCZ-Waffentisch jede Schusswaffe aus drei Waffenteilen: Waffenstahl (2 Eisen,
+ * Einheitliches Waffen-Crafting (0.28.0, Wunsch des Besitzers): Statt 28 verschiedener Zutaten baut der TaCZ-Waffentisch jede Schusswaffe aus drei Waffenteilen: Waffenstahl (2 Eisen,
  * 1 Kohle), Waffenmechanik (1 Eisen, 1 Kupfer, 2 Redstone) und Präzisionsteil (1 Gold, 1 Glasscheibe, 1 Redstone).
  * Wie viele, richtet sich nach der Art der Waffe ({@link #BASE}) und ihrer Stärke (Schaden pro Sekunde gegenüber dem
  * Üblichen der Art, Faktor 1 bis 2).
  *
  * <p>Munition (0.28.1) entsteht aus Kupfer und Schwarzpulver, schwere Patronen mit Eisen, Raketen und Granaten aus Eisen und
  * Schwarzpulver; wie viel, richtet sich nach dem Kaliber ({@link AmmoClass}, nach den Waffen, die sie verschießen) und der
- * Menge, die das Rezept macht. Aufsätze entstehen aus den Waffenteilen, je nach Art ({@link #ATTACHMENT}). Damit braucht
- * auch Warzone keine COD-Punkte mehr: ihr Rezept fällt weg, sobald nichts sie mehr verlangt.
+ * Menge, die das Rezept macht. Aufsätze entstehen aus den Waffenteilen, je nach Art ({@link #ATTACHMENT}). Munition, die
+ * keine Waffe verschießt und kein Rezept verlangt, fällt weg.
  *
  * <p>Die Rezepte der Pakete werden nach jedem Laden der Datenpakete (Start, /reload) in der Rezeptverwaltung ersetzt,
- * bevor die Spieler sie bekommen; die Kaufstation verliert ihr Rezept (der Waffentisch zeigt ohnehin alle Rezepte).
+ * bevor die Spieler sie bekommen.
  */
 @Mod.EventBusSubscriber(modid = MaSbw.MODID)
 public final class GunCrafting {
     private GunCrafting() {}
-
-    /** Das Rezept der Warzone-Kaufstation (fällt weg). */
-    public static final ResourceLocation BUY_STATION = new ResourceLocation("wz", "buy_station");
 
     /** Waffenstahl, Mechanik, Präzisionsteile je Art, und der übliche Schaden pro Sekunde der Art (für die Stärke). */
     public record Cost(int steel, int mechanism, int precision, double dps) {}
@@ -100,7 +96,6 @@ public final class GunCrafting {
         List<Recipe<?>> out = new ArrayList<>();
         int guns = 0, rounds = 0, parts = 0;
         for (Recipe<?> r : rm.getRecipes()) {
-            if (r.getId().equals(BUY_STATION)) continue;
             if (r instanceof GunSmithTableRecipe g) {
                 ItemStack st = output(g);
                 List<GunSmithTableIngredient> in = null;
@@ -132,7 +127,7 @@ public final class GunCrafting {
             }
             out.add(r);
         }
-        // was nichts mehr verlangt, fällt weg (die COD-Punkte des Warzone-Pakets)
+        // Munition, die keine Waffe verschießt und nichts mehr verlangt, fällt weg
         java.util.Set<ResourceLocation> wanted = new java.util.HashSet<>();
         for (Recipe<?> r : out)
             if (r instanceof GunSmithTableRecipe g)

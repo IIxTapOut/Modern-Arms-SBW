@@ -46,9 +46,9 @@ public final class CityLoot {
     // Patronen nach Häufigkeit: Pistole und Sturmgewehr oft, Scharfschütze selten
     static final String[] CALIBRES = {"9mm", "9mm", "45acp", "556x45", "556x45", "762x39", "762x39", "545x39", "12g", "12g",
             "308", "762x54", "57x28", "46x30"};
-    static final String[] PISTOLS = de.masbw.combat.Warzone.with(new String[]{"glock_17", "m1911", "cz75", "m9a4", "p320", "deagle"}, de.masbw.combat.Warzone.PISTOLS);
-    static final String[] LONG_GUNS = de.masbw.combat.Warzone.with(new String[]{"uzi", "ump45", "hk_mp5a5", "tec_9", "m870", "db_short", "m1897", "ak47", "m4a1",
-            "sks_tactical", "m16a4", "m700", "kar98"}, de.masbw.combat.Warzone.LOOT_LONG);
+    static final String[] PISTOLS = new String[]{"glock_17", "m1911", "cz75", "m9a4", "p320", "deagle"};
+    static final String[] LONG_GUNS = new String[]{"uzi", "ump45", "hk_mp5a5", "tec_9", "m870", "db_short", "m1897", "ak47", "m4a1",
+            "sks_tactical", "m16a4", "m700", "kar98"};
     static final String[] ATTACHMENTS = {"sight_rmr_dot", "sight_t1", "sight_t2", "sight_exp3", "sight_okp7", "sight_srs_02",
             "scope_acog_ta31", "scope_elcan_4x", "scope_hamr", "scope_pso_1", "scope_standard_8x", "grip_vertical_military", "grip_magpul_afg",
             "grip_td", "laser_compact", "laser_peq15", "muzzle_silencer_knight_qd", "muzzle_silencer_ursus", "muzzle_brake_cyclone_d2",
@@ -106,8 +106,8 @@ public final class CityLoot {
         return it == Items.AIR ? new ItemStack(Items.BREAD, n) : new ItemStack(it, n);
     }
 
-    static final String[] STRONG_GUNS = de.masbw.combat.Warzone.with(new String[]{"hk416d", "scar_l", "g36k", "m249", "pkm", "mk14",
-            "scar_mk20", "ai_awp"}, de.masbw.combat.Warzone.LOOT_STRONG);
+    static final String[] STRONG_GUNS = new String[]{"hk416d", "scar_l", "g36k", "m249", "pkm", "mk14",
+            "scar_mk20", "ai_awp"};
 
     static ItemStack scrap(RandomSource r) {
         return switch (r.nextInt(6)) {

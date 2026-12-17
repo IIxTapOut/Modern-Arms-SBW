@@ -1255,5 +1255,5 @@
   "item.masbw.gun_mechanism.tip": "Waffenteil: Verschluss, Abzug, Zuführung (Waffentisch)",
   "item.masbw.precision_part.tip": "Waffenteil: für Präzisions-, Scharfschützengewehre und Werfer (Waffentisch)",
   "masbw.configuration.unifiedGuns": "Einheitliches Waffen-Crafting",
-  "masbw.configuration.unifiedGuns.tooltip": "Jede Schusswaffe am TaCZ-Waffentisch aus Waffenstahl, Waffenmechanik und Präzisionsteilen; ohne Warzone-Kaufstation. Wirkt nach Neustart oder /reload."
+  "masbw.configuration.unifiedGuns.tooltip": "Jede Schusswaffe am TaCZ-Waffentisch aus Waffenstahl, Waffenmechanik und Präzisionsteilen; Munition aus Kupfer und Schwarzpulver, Aufsätze aus den Waffenteilen. Wirkt nach Neustart oder /reload."
 }

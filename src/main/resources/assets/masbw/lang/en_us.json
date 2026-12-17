@@ -1255,5 +1255,5 @@
   "item.masbw.gun_mechanism.tip": "Gun part: bolt, trigger, feed (gunsmith table)",
   "item.masbw.precision_part.tip": "Gun part: for marksman and sniper rifles and launchers (gunsmith table)",
   "masbw.configuration.unifiedGuns": "Unified gun crafting",
-  "masbw.configuration.unifiedGuns.tooltip": "Every firearm at the TaCZ gunsmith table from gun steel, gun mechanisms and precision parts; no Warzone buy station. Takes effect after a restart or /reload."
+  "masbw.configuration.unifiedGuns.tooltip": "Every firearm at the TaCZ gunsmith table from gun steel, gun mechanisms and precision parts; ammo from copper and gunpowder, attachments from the gun parts. Takes effect after a restart or /reload."
 }

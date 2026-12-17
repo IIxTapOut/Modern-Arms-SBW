@@ -2,7 +2,6 @@ package de.masbw.nation;
 
 import de.masbw.entity.MercenaryRole;
 
-import de.masbw.combat.Warzone;
 import java.util.List;
 import java.util.Locale;
 
@@ -12,15 +11,15 @@ import java.util.Locale;
  * Westallianz gegen Ostblock und Volksrepublik; Ostblock und Volksrepublik verstehen sich.
  */
 public enum Nation {
-    WEST(0x3B6FB6, Warzone.with(List.of("m4a1", "hk416d", "scar_l", "m16a4"), Warzone.RIFLES_WEST),
-            Warzone.with(List.of("m249"), Warzone.MG_WEST), Warzone.with(List.of("mk14", "m700"), Warzone.MARKSMAN_WEST),
-            Warzone.with(List.of("hk_mp5a5", "m9a4"), Warzone.SMGS_WEST), Warzone.with(List.of("p320", "scar_l"), Warzone.PISTOLS)),
-    EAST(0xB03A2E, Warzone.with(List.of("ak74m", "ak12", "ak47"), Warzone.RIFLES_EAST),
-            Warzone.with(List.of("pkm", "rpk"), Warzone.MG_EAST), Warzone.with(List.of("svd"), Warzone.MARKSMAN_EAST),
-            Warzone.with(List.of("ak74m", "cz75"), Warzone.SMGS_EAST), Warzone.with(List.of("ak12", "cz75"), Warzone.PISTOLS)),
-    PEOPLES(0xD4A017, Warzone.with(List.of("qbz_95", "qbz_191", "type_81"), Warzone.RIFLES_PEOPLES),
-            Warzone.with(List.of("rpk"), Warzone.MG_PEOPLES), Warzone.with(List.of("svd", "sks_tactical"), Warzone.MARKSMAN_EAST),
-            Warzone.with(List.of("ump45", "cz75"), Warzone.SMGS_EAST), Warzone.with(List.of("qbz_191", "cz75"), Warzone.PISTOLS));
+    WEST(0x3B6FB6, List.of("m4a1", "hk416d", "scar_l", "m16a4"),
+            List.of("m249"), List.of("mk14", "m700"),
+            List.of("hk_mp5a5", "m9a4"), List.of("p320", "scar_l")),
+    EAST(0xB03A2E, List.of("ak74m", "ak12", "ak47"),
+            List.of("pkm", "rpk"), List.of("svd"),
+            List.of("ak74m", "cz75"), List.of("ak12", "cz75")),
+    PEOPLES(0xD4A017, List.of("qbz_95", "qbz_191", "type_81"),
+            List.of("rpk"), List.of("svd", "sks_tactical"),
+            List.of("ump45", "cz75"), List.of("qbz_191", "cz75"));
 
     /** Farbe auf der Karte und am Ärmelabzeichen. */
     public final int color;
