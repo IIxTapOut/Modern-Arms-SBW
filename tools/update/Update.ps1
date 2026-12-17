@@ -1,4 +1,4 @@
-﻿﻿# Modern Arms SBW: Ein-Klick-Update (gestartet von Update.bat im Profilordner).
+﻿# Modern Arms SBW: Ein-Klick-Update (gestartet von Update.bat im Profilordner).
 # Liest pack/manifest.json aus dem GitHub-Repo, lädt fehlende oder geänderte Dateien (mit SHA-1-Prüfung) und löscht,
 # was eine frühere Fassung mitgebracht hat und jetzt nicht mehr dazugehört. Eigene Mods, Welten, Einstellungen und
 # Shader-Einstellungen bleiben unangetastet.
@@ -31,17 +31,19 @@ foreach ($f in $m.files) {
     $ziel = Pfad $f.path
     if ((Test-Path -LiteralPath $ziel) -and ((Sha1 $ziel) -eq $f.sha1)) { continue }
     if ($f.extern) {
-        # von der Seite des Autors (nicht in unserem Paket): liegt dieselbe Datei schon unter anderem Namen da, nichts tun
-        $ordner = Split-Path $ziel
+        # von der Seite des Autors (nicht in unserem Paket). Heißt $zielOrdner, nicht $ordner: PowerShell unterscheidet
+        # keine Groß-/Kleinschreibung, $ordner wäre derselbe wie der Profilordner $Ordner.
+        # Liegt dieselbe Datei schon unter anderem Namen da, nichts tun.
+        $zielOrdner = Split-Path $ziel
         $schon = $false
-        if (Test-Path -LiteralPath $ordner) {
-            foreach ($d in Get-ChildItem -LiteralPath $ordner -File) {
+        if (Test-Path -LiteralPath $zielOrdner) {
+            foreach ($d in Get-ChildItem -LiteralPath $zielOrdner -File) {
                 if ($d.Length -eq $f.size -and (Sha1 $d.FullName) -eq $f.sha1) { $schon = $true; break }
             }
         }
         if ($schon) { continue }
         Write-Host "  lade $($f.path) (von CurseForge)"
-        New-Item -ItemType Directory -Force -Path $ordner | Out-Null
+        New-Item -ItemType Directory -Force -Path $zielOrdner | Out-Null
         $tmp = "$ziel.laden"
         $ok = $false
         foreach ($u in @($f.urls)) {
@@ -57,7 +59,7 @@ foreach ($f in $m.files) {
             Move-Item -Force -LiteralPath $tmp -Destination $ziel
             $neu++
         } else {
-            $hinweis += "$($f.path): Download ging nicht. Bitte selbst laden: $($f.seite) und die Zip-Datei in den Ordner $ordner legen."
+            $hinweis += "$($f.path): Download ging nicht. Bitte selbst laden: $($f.seite) und die Zip-Datei in den Ordner $zielOrdner legen."
         }
         continue
     }

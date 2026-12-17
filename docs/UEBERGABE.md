@@ -682,3 +682,6 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   Neuer Test `npcWarzoneGunsFire` (Batch `warzone_schuss`, ~2 min): jede Warzone-NPC-Waffe muss einen Husk auf 10 Blöcke
   treffen. static_hv, vaznev9k, akita, kv_broadside taten es nicht und sind aus den NPC-Listen raus (Fundgut bleibt).
   `fenceAndSignsAreMended` wackelt im Gesamtlauf weiter (alleine grün), Ursache offen.
+* [x] **Update.ps1 repariert:** doppeltes BOM (Zeile 1 wurde Befehl, `param` scheiterte) und `$ordner` im Warzone-Teil
+  überschrieb `$Ordner` (PowerShell-Variablen kennen keine Groß-/Kleinschreibung), danach suchte es in `tacz\mods`.
+  `modpack.py` prüft jetzt das BOM. Bei Variablennamen in Update.ps1 auf solche Doppelungen achten.

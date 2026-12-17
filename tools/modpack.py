@@ -215,7 +215,17 @@ def api(url):
         return json.load(r)
 
 
+def check_update_script():
+    """Update.ps1 muss genau eine UTF-8-Kennung (BOM) haben: Windows PowerShell 5 liest Umlaute sonst falsch, und eine
+    doppelte macht aus dem Kommentar in Zeile 1 einen Befehl (dann scheitert auch param())."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'update', 'Update.ps1')
+    b = open(p, 'rb').read()
+    if not b.startswith(b'\xef\xbb\xbf') or b.startswith(b'\xef\xbb\xbf\xef\xbb\xbf'):
+        sys.exit('tools/update/Update.ps1 braucht genau ein UTF-8-BOM am Anfang')
+
+
 def main():
+    check_update_script()
     gp, jar, karte, out, manifest = sys.argv[1:6]
     p = props(gp)
     ids = [p[e[0]] for e in ENTRIES]
