@@ -100,7 +100,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.27.2)
+## Was drin ist (Stand 0.28.0)
 
 ### Soldaten
 
@@ -202,9 +202,10 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 Ist das Warzone-Paket installiert (siehe Ein-Klick-Update), gibt es 151 Waffen mehr: Sturmgewehre, MPs, MGs,
 Scharfschützengewehre, Flinten, Pistolen und Werfer aus Warzone, Black Ops 6/7 und Modern Warfare 2/3.
 
-* **Bauen:** Wie im Paket vorgesehen an der **Kaufstation** (Werkbank: 4 Eisenblöcke, 4 Kupferblöcke, 1 Goldbarren).
-  Bezahlt wird mit **COD-Punkten**, die dort selbst entstehen (10 Kupfer, 5 Eisen, 1 Gold → 10 Punkte). Eine Waffe
-  kostet zum Beispiel 60 Punkte, 60 Schuss 5,56 mm 12 Punkte. Aufsätze gibt es dort auch.
+* **Bauen:** Die Waffen entstehen wie alle anderen am TaCZ-Waffentisch aus den drei Waffenteilen (siehe „Waffen bauen“).
+  Munition und Aufsätze bleiben, wie das Paket sie vorsieht: Sie kosten **COD-Punkte**, die am Waffentisch entstehen
+  (10 Kupfer, 5 Eisen, 1 Gold → 10 Punkte; 60 Schuss 5,56 mm kosten 12 Punkte). Die Kaufstation des Pakets gibt es nicht
+  mehr, der Waffentisch zeigt alles.
 * **Bei uns eingebaut:** Soldaten, Großmächte (West: M4, M13B, XM4, MCW, Holger …; Ost: Kastov, AEK-973, SVA 545 …;
   Volksrepublik: CR-56, BAL-27, Chimera), Banditen, Plünderer, Händler und die Beute in Stadtkisten, auch die seltenen
   starken Funde (M13B, MK35, Holger 26, TR2, Hawker HX, VEL 46, Feng82) in Stadtkisten und Versorgungsabwürfen, führen
@@ -214,6 +215,35 @@ Scharfschützengewehre, Flinten, Pistolen und Werfer aus Warzone, Black Ops 6/7 
 * **Munition:** Munitionskisten der Basis geben für jede Waffe im Inventar Magazine ihrer eigenen Munition, also auch
   für die Warzone-Waffen.
 * Laut den Autoren ist das Paket auf PvP abgestimmt; manche Waffen treffen härter als die TaCZ-Waffen.
+
+### Waffen bauen
+
+Jede Schusswaffe, aus TaCZ wie aus dem Warzone-Paket, baut der **TaCZ-Waffentisch aus drei Waffenteilen** statt aus
+den 28 verschiedenen Zutaten der Pakete. Die Teile entstehen an der normalen Werkbank:
+
+| Teil | Rezept (formlos) | Wofür |
+|---|---|---|
+| Waffenstahl | 2 Eisen + 1 Kohle | Lauf und Gehäuse jeder Waffe |
+| Waffenmechanik | 1 Eisen + 1 Kupfer + 2 Redstone | Verschluss, Abzug, Zuführung |
+| Präzisionsteil | 1 Gold + 1 Glasscheibe + 1 Redstone | Präzisions- und Scharfschützengewehre, Werfer |
+
+Wie viele Teile eine Waffe braucht, hängt von ihrer Art ab, starke Waffen kosten bis doppelt so viel (Schaden pro
+Sekunde gegenüber dem Üblichen der Art):
+
+| Art | Stahl | Mechanik | Präzision | Beispiel |
+|---|---|---|---|---|
+| Pistole | 3 | 1 | 0 | Glock 17 (Hand Cannon: 16 / 8 / 4) |
+| Maschinenpistole | 4 | 2 | 0 | VEL 46, AMR9 Ettin 5 / 2 |
+| Sturmgewehr | 6 | 3 | 0 | M4, AK; BAS-M 7 / 3 |
+| Kampf- und Präzisionsgewehr | 6 | 3 | 2 | TR2, SCAR-H; Deathmarch 12 / 6 / 4 |
+| Flinte | 5 | 2 | 0 | SPAS-12; Marine SP 8 / 3 |
+| Maschinengewehr | 10 | 5 | 0 | M249; Minigun 11 / 5 |
+| Scharfschützengewehr | 8 | 3 | 3 | AWM; Antimaterial (ab 60 Schaden) 12 / 4 / 4 |
+| Werfer | 8 | 4 | 2 | RPG-7; Grim Reaper 16 / 8 / 4 |
+
+Ein Sturmgewehr kostet so etwa 15 Eisen, 6 Kohle, 3 Kupfer und 6 Redstone. Munition und Aufsätze bleiben bei den
+Rezepten der Pakete. Einstellung *Einheitliches Waffen-Crafting* (Reiter Rohstoffe, an); aus gelten wieder die Rezepte
+der Pakete (nach /reload).
 
 ### Banditen (früher Söldner)
 

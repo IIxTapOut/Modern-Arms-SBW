@@ -671,3 +671,7 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   `WarzoneGameTests` (prüft die IDs nur, wenn das Paket da ist: lokal in `run-gametest/tacz/`, git-ignoriert; die Zip
   gibt es nur beim Besitzer). Ob der CurseForge-Download aus PowerShell klappt, konnte ich nicht prüfen (CurseForge ist
   von hier gesperrt): beim Besitzer nachfragen.
+* [x] **Einheitliches Waffen-Crafting (0.28.0):** `combat/GunCrafting` ersetzt nach jedem Laden der Datenpakete
+  (`ServerStartedEvent`, `TagsUpdatedEvent` SERVER_DATA_LOAD) in der `RecipeManager` jedes `GunSmithTableRecipe`, das eine
+  Waffe macht, durch eines aus `masbw:gun_steel`/`gun_mechanism`/`precision_part` (Kosten `BASE` × Stärke 1–2) und
+  entfernt `wz:buy_station`. Munition/Aufsätze unverändert. `Config.UNIFIED_GUNS`. Test `gunsUseThreeParts`.
