@@ -147,6 +147,10 @@
    "fix_1_depot_1@depot_1",
    "fix_1_depot_2@depot_2",
    "fix_1_kitchen_1@kitchen_1"
+  ],
+  "fix_2": [
+   "fix_2_k_ground@found",
+   "fix_2_motor_pool_2@motor_pool_2"
   ]
  },
  "buildings": [
@@ -446,10 +450,12 @@
  "with_found": [
   "barracks_1",
   "defense_mg_1",
-  "fix_1"
+  "fix_1",
+  "fix_2"
  ],
  "fixes": [
-  "fix_1"
+  "fix_1",
+  "fix_2"
  ],
  "services": [
   {

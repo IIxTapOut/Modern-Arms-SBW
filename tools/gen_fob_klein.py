@@ -26,6 +26,7 @@ DATA = os.path.join(HERE, '..', 'src', 'main', 'resources', 'data', 'masbw', 'fo
 GX = 88                                  # Mitte von Tor und Mittelgang
 GATE = (75, 101)                         # lichte Weite des Haupttors (27)
 AISLE = (75, 101)                        # der Mittelgang
+MOTOR_FRONT = (70, 125)                  # z-Bereich der Fahrzeughalle am Gang (die Buchten öffnen sich zum Gang)
 FENCE = {'x0': 24, 'x1': 152, 'z0': 34, 'z1': 154}
 RUNWAY = (0, 6, 176, 20)                 # x0, z0, x1, z1 (inklusive): 177 x 15
 STAND = 27                               # hier steht der Spieler beim Vermessen (vor dem Tor, hinter der Bahn)
@@ -210,7 +211,8 @@ def ground():
     # Laternen am Gang
     for z in range(40, 124, 8):
         for x in (AISLE[0] - 1, AISLE[1] + 1):
-            if p.get(x, 0, z) is None and not (HANGAR_W[2] <= z <= HANGAR_W[3] + 1):   # nicht vor die Hangartore
+            if p.get(x, 0, z) is None and not (HANGAR_W[2] <= z <= HANGAR_W[3] + 1) \
+                    and not (x < GX and MOTOR_FRONT[0] <= z <= MOTOR_FRONT[1]):   # nicht vor die Hangar- und Hallentore
                 for y in range(0, 5):
                     p.set(x, y, z, 'iron_bars')
                 p.set(x, 5, z, 'lantern')
@@ -777,11 +779,12 @@ def light(pieces, sp):
     return klein_licht.light_up(by, ORDER, (f['x0'] + 1, f['z0'] + 1, f['x1'] - 1, f['z1'] - 1), keep, masts)
 
 
-ALT = os.path.join(HERE, 'fob_klein_alt')
+ALT = os.path.join(HERE, 'fob_klein_alt')      # Stand 0.26.0, Grundlage von Nachbesserung 1
+ALT2 = os.path.join(HERE, 'fob_klein_alt2')    # Stand 0.26.1, Grundlage von Nachbesserung 2 (keine Laternen vor der Fahrzeughalle)
 
 
-def retrofit(pieces):
-    """Nachbesserung 1 (17.12., 0.26.1) für schon gebaute kleine Basen: was sich an den Stücken gegenüber dem Stand
+def retrofit(pieces, stage, alt):
+    """Nachbesserung (fix_1 ab 0.26.0, fix_2 ab 0.26.1) für schon gebaute kleine Basen: was sich an den Stücken gegenüber dem Stand
     in tools/fob_klein_alt geändert hat (Lagertor, Kisten frei, Schild, Zaun, Wege, Rasen, Licht), als eigene Stücke
     fix_1_<stück>, je nur dort gelegt, wo das Gebäude steht. Ein Feld, das auch ein anderes Stück setzt, bleibt aus
     (sonst überschriebe der Rasen des Bodens den Boden eines Gebäudes)."""
@@ -800,12 +803,12 @@ def retrofit(pieces):
 
     entries = []
     for p in pieces:
-        path = os.path.join(ALT, p.name + '.json.gz')
+        path = os.path.join(alt, p.name + '.json.gz')
         if not os.path.exists(path):
             continue
         old = load(path)
         new = load(os.path.join(DATA, p.name + '.json.gz'))
-        fx = Piece('fix_1_' + p.name)
+        fx = Piece(stage + '_' + p.name)
         for k in set(old) | set(new):
             if old.get(k) == new.get(k) or users.get(k, {p.name}) != {p.name}:
                 continue
@@ -820,7 +823,7 @@ def retrofit(pieces):
         if fx.blocks:
             fx.connect = lambda: None                       # Zustände stehen schon fertig drin
             print(fx.name, fx.save(), 'blocks')
-            entries.append('fix_1_%s@%s' % (p.name, STAGE_OF.get(p.name, p.name)))
+            entries.append('%s_%s@%s' % (stage, p.name, STAGE_OF.get(p.name, p.name)))
     return entries
 
 
@@ -855,7 +858,8 @@ def main():
     print('Licht: %d Laternen, %d Flutlichtmasten, %d Deckenleuchten' % lamps)
     for pc in pieces:
         print(pc.name, pc.save(), 'blocks')
-    fix1 = retrofit(pieces)
+    fix1 = retrofit(pieces, 'fix_1', ALT)
+    fix2 = retrofit(pieces, 'fix_2', ALT2)
     stages = {
         'found': ['k_ground', 'k_perimeter', 'k_hq', 'k_barracks'],
         'barracks_1': [], 'defense_mg_1': [],
@@ -863,7 +867,7 @@ def main():
         'airfield_1': ['airfield_1'], 'motor_pool_1': ['motor_pool_1'], 'motor_pool_2': ['motor_pool_2'],
         'helipads_1': ['helipads_1'], 'medical_1': ['medical_1'], 'depot_1': ['depot_1'], 'depot_2': ['depot_2'], 'kitchen_1': ['kitchen_1'],
         'defense_cram_1': ['defense_cram_1'], 'defense_sam_1': ['defense_sam_1'],
-        'fix_1': fix1,
+        'fix_1': fix1, 'fix_2': fix2,
     }
     hw, he_ = HANGAR_W, HANGAR_E
     motor_area = T_MOTOR.rect(*MOTOR_BOX)
@@ -900,7 +904,7 @@ def main():
                   'barracks': T_BARRACKS.rect(*BARRACKS_BOX), 'motor_pool': motor_area, 'helipads': heli_area,
                   'depot': list(YARD)},
         'stages': stages, 'buildings': BUILDINGS, 'spots': sp,
-        'with_found': ['barracks_1', 'defense_mg_1', 'fix_1'], 'fixes': ['fix_1'], 'services': services, 'posts': posts,
+        'with_found': ['barracks_1', 'defense_mg_1', 'fix_1', 'fix_2'], 'fixes': ['fix_1', 'fix_2'], 'services': services, 'posts': posts,
         'ecp': {'gate': [GATE[1] + 1, 0, FENCE['z0']], 'watch': 32}, 'life': life(bar1, bar2, [('motor_pool_1', m1),
                                                                                                ('motor_pool_2', m2)]),
         'alarm': {'siren': siren, 'lights': [[GATE[1] + 1, 3, FENCE['z0']]], 'stations': stations},

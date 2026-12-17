@@ -1293,8 +1293,13 @@ public final class FobManager {
         if (!built.contains(b.id()) || b.name().startsWith("retrofit")) return false;
         String kind = kind(b.id());
         for (FobPlan.Building o : plan.buildings)
-            if (built.contains(o.id()) && o.requires().contains(b.id()) && kind(o.id()).equals(kind)) return false;
+            if (built.contains(o.id()) && o.requires().contains(b.id()) && kind(o.id()).equals(kind) && !beside(plan, o)) return false;
         return true;
+    }
+
+    /** Eine Stufe, die als eigenes Gebäude daneben steht statt über der vorigen (kleine Basis: Werkstatt Stufe 2). */
+    private static boolean beside(FobPlan plan, FobPlan.Building o) {
+        return FobPlan.KLEIN.equals(plan.layout) && o.id().equals(plan.workshopStage2);
     }
 
     /** motor_pool_2 -> motor_pool */

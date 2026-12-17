@@ -64,6 +64,14 @@ public class KleineBasisGameTests {
                 h.assertTrue(above == null || above.isAir(), "über der Kiste " + java.util.Arrays.toString(c) + " in " + pair.getKey() + " steht " + above);
             }
         }
+        // die Lagerhalle lässt sich erneuern, auch wenn die Werkstatt Stufe 2 steht (eigenes Gebäude daneben)
+        var built = java.util.Set.of("found", "depot_1", "depot_2", "motor_pool_1", "motor_pool_2");
+        for (FobPlan.Building b : plan.buildings) {
+            if (b.id().equals("depot_1") || b.id().equals("depot_2"))
+                h.assertTrue(FobManager.renewable(plan, built, b), b.id() + " lässt sich nicht erneuern");
+            if (b.id().equals("motor_pool_1"))
+                h.assertTrue(!FobManager.renewable(plan, built, b), "Fahrzeughalle 1 unter Stufe 2 dürfte nicht erneuerbar sein");
+        }
         // Nachbesserung 1 für schon gebaute kleine Basen
         h.assertTrue(plan.fixes.contains("fix_1") && plan.withFound.contains("fix_1") && !plan.stages.get("fix_1").isEmpty(),
                 "Nachbesserung 1 fehlt");
