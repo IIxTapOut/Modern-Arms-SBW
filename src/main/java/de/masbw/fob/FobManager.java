@@ -1041,7 +1041,7 @@ public final class FobManager {
         }
     }
 
-    private static BlockState surface(BlockState s) {
+    static BlockState surface(BlockState s) {
         // (plain dirt is what lies under a tree trunk: the land around is grass)
         if (s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM)) return s.getBlock().defaultBlockState();
         if (s.is(BlockTags.SAND) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.GRAVEL) || s.is(Blocks.COARSE_DIRT)
@@ -1049,14 +1049,14 @@ public final class FobManager {
         return Blocks.GRASS_BLOCK.defaultBlockState();
     }
 
-    private static BlockState subsoil(BlockState s, BlockState top) {
+    static BlockState subsoil(BlockState s, BlockState top) {
         if (s.is(BlockTags.SAND) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE) || s.is(Blocks.GRAVEL)
                 || s.is(Blocks.CLAY) || s.is(BlockTags.TERRACOTTA) || s.is(Blocks.DIRT) || s.is(Blocks.COARSE_DIRT)) return s;
         if (top.is(BlockTags.SAND)) return top.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState();
         return Blocks.DIRT.defaultBlockState();
     }
 
-    private static BlockState rock(BlockState s) {
+    static BlockState rock(BlockState s) {
         if (s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE)
                 || s.is(BlockTags.TERRACOTTA)) return s;
         return Blocks.STONE.defaultBlockState();

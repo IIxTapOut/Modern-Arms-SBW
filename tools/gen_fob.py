@@ -3939,6 +3939,7 @@ OUTPOST_TOWER = (56, 48)                                   # the watchtower; its
 OUTPOST_TOWER_MG = (57.75, 6, 49.75)                       # plan point of the tower MG (clear of the ladder hatch)
 OUTPOST_GUARDS = [(27, 0, 4), (52, 0, 50)]                 # where the two guards stand: by the hut, by the tower
 OUTPOST_MEDIC = (53, 32, 55, 33)                           # the aid corner in the barracks
+OUTPOST_LAMPS = [(12, 3), (50, 3), (20, 8), (20, 25), (20, 42), (41, 26), (59, 26), (36, 49), (47, 50)]
 OUTPOST_SPAWN = (42, 0, 37)                                # where one comes back in after dying, inside the door
 
 
@@ -4085,11 +4086,12 @@ def outpost():
     p.set(fx, 5, fz + 1, 'blue_wool')
     p.set(fx, 6, fz + 2, 'white_wool')
     p.set(fx, 5, fz + 2, 'blue_wool')
-    for z in (10, 24, 40):
-        for x in (gx - 3, gx + 3):
-            for y in range(0, 4):
-                p.set(x, y, z, 'iron_bars')
-            p.set(x, 4, z, 'lantern')
+    # Laternen am Rand, nicht auf der Fahrfläche (17.12.; vorher an der Straße): vorn innen am Wall, zwischen den Hallen,
+    # an den Ecken des Vorfelds, zwischen Landeplatz und Unterkunft, hinten
+    for (x, z) in OUTPOST_LAMPS:
+        for y in range(0, 4):
+            p.set(x, y, z, 'iron_bars')
+        p.set(x, 4, z, 'lantern')
     return p
 
 

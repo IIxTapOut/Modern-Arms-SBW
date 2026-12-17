@@ -60,8 +60,8 @@ public final class Outposts {
     public static final int OW = 64, OD = 56, GATE_X = 32;
     /** Where the player stands when surveying: just outside the entrance. */
     static final int STAND_Z = -3;
-    /** Blocks over which the levelled ground runs out into the land round it. */
-    static final int BLEND = 8;
+    /** Blocks over which the levelled ground runs out into the land round it (wie bei der Basis, 0.26.1; vorher 8). */
+    static final int BLEND = 15;
     static final int[][] HALLS = {{4, 11, 19, 23}, {4, 27, 19, 39}};
     static final int[] PAD = {42, 8, 56, 22};
     public static final int[] RADIO = {56, 0, 42};
@@ -133,6 +133,8 @@ public final class Outposts {
         public long guardsShort;
         public int postsPut;
         public long[] postMissing = new long[MG.length];
+        /** Laternen am Rand (0.26.1): 1 = stehen schon so; 0 = ein älterer Außenposten, die Laternen an der Straße kommen weg. */
+        public int lamps = 1;
 
         /** Plan point to world, with fractions (where entities stand). */
         public net.minecraft.world.phys.Vec3 worldVec(double px, double py, double pz) {
@@ -201,6 +203,7 @@ public final class Outposts {
             t.putLong("guardsShort", guardsShort);
             t.putInt("postsPut", postsPut);
             t.putLongArray("postMissing", postMissing);
+            t.putInt("lamps", lamps);
             return t;
         }
 
@@ -223,6 +226,7 @@ public final class Outposts {
             o.manned = t.getBoolean("manned");
             o.guardsShort = t.getLong("guardsShort");
             o.postsPut = t.getInt("postsPut");
+            o.lamps = t.getInt("lamps");
             long[] pm = t.getLongArray("postMissing");
             if (pm.length == MG.length) o.postMissing = pm;
             return o;
@@ -380,8 +384,8 @@ public final class Outposts {
             return;
         }
         int[] ground = survey(level, origin, rot);
-        int baseY = median(level, origin, rot, ground);
         double water = waterShare(level, origin, rot, ground);
+        int baseY = height(level, ground, water);
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
         for (int i = 0; i < ground.length; i++) {
             if (!inside(i)) continue;
@@ -479,12 +483,16 @@ public final class Outposts {
         return g;
     }
 
-    private static int median(ServerLevel level, BlockPos origin, Rotation rot, int[] ground) {
-        List<Integer> in = new ArrayList<>();
-        for (int i = 0; i < ground.length; i++) if (inside(i)) in.add(ground[i]);
-        in.sort(Integer::compare);
-        return in.isEmpty() ? level.getSeaLevel() : in.get(in.size() / 2);
+    /**
+     * Die Höhe des Außenpostens: wie bei der Basis der Boden, auf dem man beim Vermessen steht (vor der Einfahrt), das
+     * Gelände wird daran angeglichen. Nur ein nasser Platz unter dem Meeresspiegel kommt auf Meereshöhe.
+     */
+    static int height(ServerLevel level, int[] ground, double water) {
+        int si = (STAND_Z + BLEND) * gw() + GATE_X + BLEND;
+        int stand = si >= 0 && si < ground.length ? ground[si] : level.getSeaLevel();
+        return water > 0 && stand < level.getSeaLevel() ? level.getSeaLevel() : stand;
     }
+
 
     private static double waterShare(ServerLevel level, BlockPos origin, Rotation rot, int[] ground) {
         int wet = 0, all = 0;
@@ -527,25 +535,57 @@ public final class Outposts {
         return t * t * (3f - 2f * t);
     }
 
-    /** Levels a few columns: the site flat at baseY, the margin running out into the land; trees and water cleared. */
+    /** Zielhöhe einer Spalte: der Platz auf baseY, der Rand läuft weich ins Gelände aus. */
+    private static int target(Outpost o, int i) {
+        int px = px(i), pz = pz(i);
+        int dx = Math.max(Math.max(-px, 0), px - (OW - 1)), dz = Math.max(Math.max(-pz, 0), pz - (OD - 1));
+        int dist = Math.max(dx, dz);
+        return dist == 0 ? o.baseY : Math.round(Mth.lerp(smooth(dist / (float) (BLEND + 1)), o.baseY, o.ground[i]));
+    }
+
+    /**
+     * Ebnet ein paar Spalten ein wie bei der Basis: Hügel abgetragen (ganze Bäume fallen, Erz und Stein mit), Senken
+     * aufgefüllt, der Rand läuft über BLEND Blöcke ins Gelände aus; steile Stellen am Rand zeigen Fels, flache behalten
+     * den Boden der Gegend. Unter dem Platz werden Höhlen verfüllt.
+     */
     private static void terraform(ServerLevel level, Outpost o) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         int n = o.ground.length;
+        if (n != gw() * gh()) {                            // noch mit dem alten, schmaleren Rand vermessen: so lassen
+            o.state = State.BUILDING;
+            o.cursor = 0;
+            return;
+        }
         for (int k = 0; k < TERRAFORM_PER_TICK && o.cursor < n; k++, o.cursor++) {
             int i = o.cursor, px = px(i), pz = pz(i);
-            int dx = Math.max(Math.max(-px, 0), px - (OW - 1)), dz = Math.max(Math.max(-pz, 0), pz - (OD - 1));
-            int dist = Math.max(dx, dz);
+            boolean inside = inside(i);
             int g = o.ground[i];
-            int h = dist == 0 ? o.baseY : Math.round(Mth.lerp(smooth(dist / (float) (BLEND + 1)), o.baseY, g));
+            int h = target(o, i);
             int x = FobManager.wx(o.origin, o.rot, px, pz), z = FobManager.wz(o.origin, o.rot, px, pz);
-            int top = Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), h + (dist == 0 ? 12 : 2));
-            for (int y = Math.min(g, h) + 1; y <= h; y++) level.setBlock(m.set(x, y, z), y == h ? Blocks.GRASS_BLOCK.defaultBlockState()
-                    : Blocks.DIRT.defaultBlockState(), FLAGS);
-            if (g > h || level.getBlockState(m.set(x, h, z)).isAir()) level.setBlock(m.set(x, h, z), Blocks.GRASS_BLOCK.defaultBlockState(), FLAGS);
-            for (int y = h + 1; y <= top; y++) {
+            BlockState land = level.getBlockState(m.set(x, g, z));
+            BlockState top = FobManager.surface(land), sub = FobManager.subsoil(level.getBlockState(m.set(x, g - 2, z)), top),
+                    deep = FobManager.rock(level.getBlockState(m.set(x, g - 6, z)));
+            int above = Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), h + (inside ? 12 : 2));
+            for (int y = above; y > h; y--) {
                 BlockState s = level.getBlockState(m.set(x, y, z));
-                if (!s.isAir()) level.setBlock(m, Blocks.AIR.defaultBlockState(), FLAGS);
+                if (s.isAir()) continue;
+                if (s.is(net.minecraft.tags.BlockTags.LOGS)) FobManager.fell(level, m.immutable());
+                level.setBlock(m, Blocks.AIR.defaultBlockState(), FLAGS);
             }
+            boolean steep = false;
+            for (int[] dd : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int nx = i % gw() + dd[0], nz = i / gw() + dd[1];
+                if (nx < 0 || nz < 0 || nx >= gw() || nz >= gh()) continue;
+                if (Math.abs(target(o, nz * gw() + nx) - h) >= 2) steep = true;
+            }
+            level.setBlock(m.set(x, h, z), steep && !inside ? deep : top, FLAGS);
+            for (int y = h - 1; y >= h - 3; y--) level.setBlock(m.set(x, y, z), steep && !inside ? deep : sub, FLAGS);
+            for (int y = h - 4; y > g; y--) level.setBlock(m.set(x, y, z), h - y > 5 ? deep : sub, FLAGS);
+            if (inside)
+                for (int y = h - 4; y >= h - 9; y--) {
+                    BlockState s = level.getBlockState(m.set(x, y, z));
+                    if (s.isAir() || !s.getFluidState().isEmpty()) level.setBlock(m, deep, FLAGS);
+                }
         }
         if (o.cursor >= n) {
             o.state = State.BUILDING;
@@ -594,7 +634,7 @@ public final class Outposts {
     public static Outpost buildNow(ServerLevel level, BlockPos stand, Rotation rot) {
         BlockPos origin = originFor(stand, rot);
         int[] ground = survey(level, origin, rot);
-        Outpost o = found(level, origin, rot, median(level, origin, rot, ground), ground, null);
+        Outpost o = found(level, origin, rot, height(level, ground, waterShare(level, origin, rot, ground)), ground, null);
         while (o.state == State.LEVELLING) terraform(level, o);
         while (o.state == State.BUILDING) build(level, o);
         data(level).setDirty();
@@ -639,6 +679,7 @@ public final class Outposts {
             }
         }
         if (now % 20 == 0) dirty |= checkRadios(level, d);
+        if (now % 40 == 0) for (Outpost o : d.list) dirty |= moveLamps(level, o);
         if (now % FobServices.INTERVAL == 0) serve(level, d);
         if (now % OutpostGarrison.CHECK == 0 && Config.OUTPOST_DEFENSE.get()) dirty |= OutpostGarrison.tick(level, d, now);
         if (now >= d.nextRun && d.nextRun > 0) {
@@ -647,6 +688,35 @@ public final class Outposts {
             dirty = true;
         }
         if (dirty) d.setDirty();
+    }
+
+    /** Die Laternen eines Außenpostens: am Rand (tools/gen_fob.py OUTPOST_LAMPS), früher an der Straße. */
+    public static final int[][] LAMPS = {{12, 3}, {50, 3}, {20, 8}, {20, 25}, {20, 42}, {41, 26}, {59, 26}, {36, 49}, {47, 50}};
+    public static final int[][] OLD_LAMPS = {{29, 10}, {35, 10}, {29, 24}, {35, 24}, {29, 40}, {35, 40}};
+
+    /**
+     * Ein vor 0.26.1 gebauter Außenposten: die Laternen von der Straße und dem Vorfeld weg, an den Rand (sobald er
+     * geladen ist). Nur Eisenstangen und Laternen werden abgebaut, neue nur, wo frei ist. Gibt zurück, ob umgestellt.
+     */
+    public static boolean moveLamps(ServerLevel level, Outpost o) {
+        if (o.lamps >= 1 || !(o.state == State.WORKING || o.state == State.LOST)) return false;
+        for (int[] q : LAMPS) if (!level.isLoaded(o.world(q[0], 0, q[1]))) return false;
+        for (int[] q : OLD_LAMPS) if (!level.isLoaded(o.world(q[0], 0, q[1]))) return false;
+        for (int[] q : OLD_LAMPS)
+            for (int y = 0; y <= 4; y++) {
+                BlockPos b = o.world(q[0], y, q[1]);
+                BlockState s = level.getBlockState(b);
+                if (s.is(Blocks.IRON_BARS) || s.is(Blocks.LANTERN)) level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
+            }
+        for (int[] q : LAMPS) {
+            boolean free = level.getBlockState(o.world(q[0], -1, q[1])).isSolid();
+            for (int y = 0; y <= 4 && free; y++) free = level.getBlockState(o.world(q[0], y, q[1])).isAir();
+            if (!free) continue;
+            for (int y = 0; y < 4; y++) level.setBlock(o.world(q[0], y, q[1]), Blocks.IRON_BARS.defaultBlockState(), 3);
+            level.setBlock(o.world(q[0], 4, q[1]), Blocks.LANTERN.defaultBlockState(), 3);
+        }
+        o.lamps = 1;
+        return true;
     }
 
     /** A loaded outpost whose radio is gone is lost; one whose radio is back works again. */

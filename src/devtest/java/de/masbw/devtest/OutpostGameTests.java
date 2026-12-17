@@ -139,6 +139,23 @@ public class OutpostGameTests {
             var o = Outposts.buildNow(level, stand, Rotation.NONE);
             h.assertTrue(o.works(), "built and working: " + o.state);
             h.assertTrue(level.getBlockState(o.radio()).is(ModBlocks.OUTPOST_RADIO.get()), "the radio stands at " + o.radio());
+            // so hoch, wie man beim Vermessen stand (das Gelände wird angeglichen, kein Sockel wie früher)
+            h.assertTrue(o.baseY == stand.getY() - 1 || o.baseY == level.getSeaLevel(),
+                    "Höhe " + o.baseY + " statt des Bodens unter den Füßen " + (stand.getY() - 1));
+            // die Laternen stehen am Rand, nicht mehr an der Straße; ein alter Außenposten wird umgestellt
+            for (int[] q : Outposts.LAMPS)
+                h.assertTrue(level.getBlockState(o.world(q[0], 4, q[1])).is(Blocks.LANTERN), "Laterne fehlt bei " + q[0] + "," + q[1]);
+            for (int[] q : Outposts.OLD_LAMPS)
+                h.assertTrue(!level.getBlockState(o.world(q[0], 4, q[1])).is(Blocks.LANTERN), "Laterne an der Straße bei " + q[0] + "," + q[1]);
+            int[] q0 = Outposts.OLD_LAMPS[0], n0 = Outposts.LAMPS[0];
+            for (int y = 0; y < 4; y++) level.setBlock(o.world(q0[0], y, q0[1]), Blocks.IRON_BARS.defaultBlockState(), 3);
+            level.setBlock(o.world(q0[0], 4, q0[1]), Blocks.LANTERN.defaultBlockState(), 3);
+            for (int y = 0; y <= 4; y++) level.setBlock(o.world(n0[0], y, n0[1]), Blocks.AIR.defaultBlockState(), 3);
+            o.lamps = 0;
+            h.assertTrue(Outposts.moveLamps(level, o) && o.lamps == 1, "nicht umgestellt");
+            h.assertTrue(level.getBlockState(o.world(q0[0], 4, q0[1])).isAir() && level.getBlockState(o.world(q0[0], 0, q0[1])).isAir(),
+                    "die alte Laterne an der Straße steht noch");
+            h.assertTrue(level.getBlockState(o.world(n0[0], 4, n0[1])).is(Blocks.LANTERN), "die neue Laterne am Rand fehlt");
             // a damaged tank in the first hall is repaired
             var hall = Outposts.halls(o).get(0);
             var tank = (VehicleEntity) SbwVehicles.type("vvp:m1a2_sep_ii").create(level);
