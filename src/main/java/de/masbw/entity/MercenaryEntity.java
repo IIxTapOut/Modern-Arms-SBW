@@ -258,6 +258,9 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
     @Override
     public void aiStep() {
         super.aiStep();
+        // Waffe aus einem Paket, das nicht mehr da ist (Warzone bis 0.28.1): gegen eine vorhandene tauschen
+        if (!level().isClientSide && (tickCount + getId()) % 100 == 0 && TaczGuns.missing(getMainHandItem()))
+            setItemSlot(EquipmentSlot.MAINHAND, TaczGuns.pick(randomPool(random), random, Config.MERCENARY_DAMAGE.get().floatValue()));
         // Handel endet, wenn der Kunde weggeht, stirbt oder der Posten feindlich wird
         if (tradingPlayer != null && !level().isClientSide
                 && (!tradingPlayer.isAlive() || tradingPlayer.distanceToSqr(this) > 8 * 8 || !neutral())) stopTrading();

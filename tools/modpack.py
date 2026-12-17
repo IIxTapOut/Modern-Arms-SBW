@@ -66,16 +66,9 @@ ENTITY_SHADOW=-1
 # lädt sie selbst von der Seite des Autors und prüft die Prüfsumme. Nicht in der .mrpack (Modrinth erlaubt dort nur
 # Modrinth und GitHub als Quelle). Liegt dieselbe Datei schon unter anderem Namen im Ordner, lädt Update.bat nichts.
 EXTERN = [
-    {
-        # TaCZ-Waffenpaket „Call of Duty Warzone“ von TuziBeier (CurseForge, Projekt 1196617, Datei 8811574, Fassung
-        # 1.1.8B vom 5.9.2026): 151 Waffen, Kaufstation, COD-Punkte als Währung
-        "path": "tacz/Warzone-Ver1.1.8B.zip",
-        "urls": ["https://www.curseforge.com/api/v1/mods/1196617/files/8811574/download",
-                 "https://mediafilez.forgecdn.net/files/8811/574/%5BTaCZ%26Arcana%5DWarzone%20Ver1.1.8B.zip"],
-        "sha1": "f8ffa31c4ae7f9562beaeb3282d5d7d6d50cb4f3",
-        "size": 59274876,
-        "seite": "https://www.curseforge.com/minecraft/customization/tacz-call-of-duty-warzone-gunpack/files/8811574",
-    },
+    # Das Warzone-Waffenpaket (CurseForge 1196617, tacz/Warzone-Ver1.1.8B.zip) stand hier bis 0.28.1. Raus in 0.28.2:
+    # Modelle, Texturen und Animationen liegen verschlüsselt in recursion/taczpack.dat und brauchen den Mod TaCZ:Arcana,
+    # ohne ihn ist jede Waffe ein lila-schwarzer Würfel. Fehlt der Eintrag, steht die Datei unter "remove".
 ]
 
 BOTH = {"client": "required", "server": "required"}

@@ -53,6 +53,21 @@ public final class TaczGuns {
         return TimelessAPI.getCommonGunIndex(id(id)).isPresent();
     }
 
+    /** Nur die Waffen der Liste, die es gibt (ein Waffenpaket kann fehlen); ist keine da, die ganze Liste. */
+    public static java.util.List<String> present(java.util.List<String> ids) {
+        java.util.List<String> out = ids.stream().filter(TaczGuns::exists).toList();
+        return out.isEmpty() ? ids : out;
+    }
+
+    /**
+     * Eine TaCZ-Waffe, deren Waffenpaket nicht mehr da ist (etwa die Warzone-Waffen seit 0.28.2): kein Eintrag im
+     * Waffenindex, sie schießt nicht. NPCs tauschen sie gegen eine vorhandene.
+     */
+    public static boolean missing(ItemStack st) {
+        IGun g = st.isEmpty() ? null : IGun.getIGunOrNull(st);
+        return g != null && TimelessAPI.getCommonGunIndex(g.getGunId(st)).isEmpty();
+    }
+
     public static Optional<GunData> data(ItemStack st) {
         IGun g = IGun.getIGunOrNull(st);
         if (g == null) return Optional.empty();

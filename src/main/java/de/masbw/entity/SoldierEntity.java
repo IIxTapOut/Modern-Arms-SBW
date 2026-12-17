@@ -598,6 +598,9 @@ public class SoldierEntity extends PathfinderMob implements ArmedMob, OwnableEnt
         if (rocketCooldown > 0) rocketCooldown--;
         if (role() == SoldierRole.ANTI_TANK && rockets < maxRockets() && getTarget() == null && tickCount % ROCKET_RESUPPLY == 0) rockets++;
         if ((tickCount + getId()) % 40 == 0) updateLead();
+        // Waffe aus einem Paket, das nicht mehr da ist (Warzone bis 0.28.1): gegen eine der Rolle tauschen
+        if ((tickCount + getId()) % 100 == 0 && de.masbw.combat.TaczGuns.missing(getMainHandItem()))
+            setItemSlot(EquipmentSlot.MAINHAND, de.masbw.combat.TaczGuns.pick(role().guns, random, Config.SOLDIER_DAMAGE.get().floatValue()));
         if ((tickCount + getId()) % de.masbw.soldier.Personal.REPORT == 0) report();
         if (role() == SoldierRole.RADIO) tickRadio();
         // im SBW-Fahrzeug: nicht auf dem Fahrersitz hocken, den soll der Spieler haben

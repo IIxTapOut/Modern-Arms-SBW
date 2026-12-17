@@ -36,8 +36,8 @@ public final class NationTrades {
         boolean allied = st == NationData.Standing.ALLIED;
         int rounds = allied ? 25 : 20;
         List<MerchantOffer> out = new ArrayList<>();
-        out.add(MercTrades.sell(1, TaczGuns.ammo(TaczGuns.create(n.rifles.get(0), 1f), rounds), 12));
-        if (respected) out.add(MercTrades.sell(1, TaczGuns.ammo(TaczGuns.create(n.machineGuns.get(0), 1f), rounds), 8));
+        out.add(MercTrades.sell(1, TaczGuns.ammo(TaczGuns.create(TaczGuns.present(n.rifles).get(0), 1f), rounds), 12));
+        if (respected) out.add(MercTrades.sell(1, TaczGuns.ammo(TaczGuns.create(TaczGuns.present(n.machineGuns).get(0), 1f), rounds), 8));
         out.add(MercTrades.sell(allied ? 3 : 4, MercTrades.sbw("medical_kit", 1), 4));
         out.add(MercTrades.sell(2, MercTrades.sbw("hand_grenade", 1), 6));
         out.add(MercTrades.sell(2, MercTrades.sbw("m18_smoke_grenade", 1), 4));
@@ -46,13 +46,13 @@ public final class NationTrades {
         if (respected) {
             out.add(MercTrades.sell(ATTACHMENT, com.tacz.guns.api.item.builder.AttachmentItemBuilder.create()
                     .setId(TaczGuns.id(MercTrades.ATTACHMENTS[r.nextInt(MercTrades.ATTACHMENTS.length)])).build(), 2));
-            out.add(MercTrades.sell(SIDEARM, MercTrades.gun(n.medic.get(n.medic.size() - 1)), 1));
-            out.add(MercTrades.sell(RIFLE, MercTrades.gun(n.rifles.get(r.nextInt(n.rifles.size()))), 1));
+            out.add(MercTrades.sell(SIDEARM, MercTrades.gun(TaczGuns.present(n.medic).get(TaczGuns.present(n.medic).size() - 1)), 1));
+            out.add(MercTrades.sell(RIFLE, MercTrades.gun(TaczGuns.present(n.rifles).get(r.nextInt(TaczGuns.present(n.rifles).size()))), 1));
             out.addAll(QuartermasterTrades.forTrader(r));
         }
         if (allied) {
-            out.add(MercTrades.sell(MG, MercTrades.gun(n.machineGuns.get(0)), 1));
-            out.add(MercTrades.sell(MARKSMAN, MercTrades.gun(n.marksman.get(0)), 1));
+            out.add(MercTrades.sell(MG, MercTrades.gun(TaczGuns.present(n.machineGuns).get(0)), 1));
+            out.add(MercTrades.sell(MARKSMAN, MercTrades.gun(TaczGuns.present(n.marksman).get(0)), 1));
         }
         out.add(MercTrades.buy(new ItemStack(Items.ROTTEN_FLESH, 24), 16));
         out.add(MercTrades.buy(new ItemStack(Items.IRON_INGOT, allied ? 5 : 6), 12));

@@ -5,7 +5,9 @@ import java.util.List;
 
 /**
  * Waffen aus dem TaCZ-Waffenpaket „Call of Duty Warzone“ (TuziBeier, CurseForge, Fassung 1.1.8B). Das Paket gehört nicht
- * zum Addon (Lizenz des Autors): Update.bat lädt es von CurseForge in den Ordner {@code tacz}. Ist es da, führen Soldaten,
+ * zum Addon (Lizenz des Autors). Seit 0.28.2 lädt Update.bat es nicht mehr: Modelle und Texturen brauchen den Mod
+ * TaCZ:Arcana (verschlüsselt im Paket), ohne ihn sieht man lila-schwarze Würfel. Legt jemand Paket und Arcana selbst
+ * in {@code tacz} bzw. {@code mods}, führen Soldaten,
  * Großmächte, Söldner, Stadtbeute und Händler auch diese Waffen; fehlt es, überspringt {@link TaczGuns#pick} sie von
  * selbst. Jede Liste unten wird an die TaCZ-Liste der Rolle angehängt, so kommt etwa die Hälfte der Waffen aus dem Paket.
  * Nicht zugeordnet: die übermächtigen JAK-Umbauten (Deathmarch, Hand Cannon …) und Waffen, die auf Distanz auf 1 Schaden
