@@ -604,3 +604,19 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] **Feldküche mit Gewächshaus (0.25.0)** hinter der Fahrzeughalle: Stufe `kitchen_1` (`gen_fob_klein.kitchen`),
   Plan `kitchen.stage/chests`, `FobWorkshop.cook` (alle 6000 Ticks, `MEALS`) und `healSoldiers` (alle 40 Ticks 2 HP
   für Soldaten in der Basis ohne Ziel). Test in `smallBaseFoundsAndBuilds`, Fotos `basis-k-kueche`, `basis-k-werkstatt2`.
+
+## 17.12. Nacht: fünf neue Dinge (0.26.0)
+
+* [x] **Zombie-Horden** `fob/FobHordes` (SavedData `masbw_hordes`, `Config.HORDES/HORDE_NIGHTS`, Wellen über
+  `FobAttacks.outFrom`, Sirene über `FobAlarm.start/stop`, Belohnung ins Lager). Test `HordenGameTests`.
+* [x] **Versorgungsabwürfe** `world/SupplyDrops` + `SupplyDropEntity` (+ `client/SupplyDropRenderer`, `client/Parachute`),
+  Kartenmarker `MapMarker.Kind.EVENT`, Xaero-Wegpunkt, `Config.SUPPLY_DROPS/SUPPLY_DROP_MINUTES`. Test `AbwurfGameTests`.
+  Nebenbei: Sprachschlüssel `direction.masbw.n/ne/...` fehlten (auch bei Aufträgen), jetzt da.
+* [x] **Fallschirm** `gear/Parachutes` (+ `ParachuteItem`, `client/ParachuteClient`): Sprungtaste im freien Fall,
+  Sinken/Gleiten auf dem Client, `SLOW_FALLING` und Fallhöhe auf dem Server. Test `FallschirmGameTests`.
+* [x] **Schnellreise** `fob/FastTravel` + `client/TravelScreen` (Lagetisch-Reiter 7, Knopf am Funkgerät). Test
+  `ReiseGameTests`. Testspieler (FakePlayer) springen nicht per `teleportTo`: im Code `moveTo` für FakePlayer.
+* [x] **Hubschrauber-Taxi** `fob/HeliTaxi` (AH-6, Pilot = Soldat ohne KI auf Sitz 0, Flug serverseitig per `setPos`
+  nach dem Tick, `setPower` für den Rotor), Knopf im Truppenmenü (`TruppMenu.TAXI`). Test `TaxiGameTests`. Im Spiel
+  noch nicht geflogen: ob der Flug auf dem Client ruckelt, beim Besitzer nachfragen.
+* Fotos: `-Pbasisbilder -Pbasislayout=klein` hat jetzt `k-abwurf`, `k-taxi`, `k-schirm`. Voller Lauf 129/129.

@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.25.0)
+## Was drin ist (Stand 0.26.0)
 
 ### Soldaten
 
@@ -622,6 +622,22 @@ aufmunitioniert.
 * **Aufklärung:** Rund um jeden Außenposten werden 250 Blöcke für die Militärkarte erkundet.
 * Ohne Funkgerät ist der Außenposten verloren, bis wieder eines an seinem Platz steht.
 
+### Unterwegs: Schnellreise, Hubschrauber-Taxi, Fallschirm
+
+* **Schnellreise:** Am Lagetisch der Basis (Reiter **Reisen**) und am Funkgerät jedes Außenpostens (Knopf **Reisen**)
+  reist du direkt zur Basis (vor den Gefechtsstand) oder zu einem anderen arbeitenden Außenposten (in die Unterkunft).
+  Kostet 40 MFE Strom der Basis (ohne Stromzählung umsonst). Dein Trupp kommt mit. Geht nur von der Basis oder bis
+  48 Blöcke um einen Außenposten, nicht in einem Fahrzeug.
+* **Hubschrauber-Taxi:** Im Truppenmenü (Taste H) oben rechts **Hubschrauber rufen**. Ein Pilot der Basis kommt mit
+  einer AH-6 Little Bird angeflogen und landet bei dir. Steig ein (der Pilotensitz ist besetzt), dein Trupp in der Nähe
+  steigt mit ein. Dann fliegt er über Gelände und Gebäude hinweg zum ersten Hubschrauberlandeplatz der Basis und landet
+  dort. Steigst du aus, fliegt er wieder weg; nach 90 Sekunden ohne dich fliegt er auch weg. Unverwundbar, kostet 40 MFE,
+  braucht die Hubschrauberlandeplätze. Aus dem fliegenden Taxi kannst du auch mit dem Fallschirm abspringen.
+* **Fallschirm** (beim Quartiermeister für 6 Smaragde; Rezept: 3 weiße Wolle oben, 2 Fäden, 1 Leder unten in der Mitte):
+  Liegt er im Inventar, öffnest du ihn im freien Fall (ab 4 Blöcken) mit der **Sprungtaste**. Dann sinkst du mit gut
+  4 Blöcken je Sekunde, gleitest in Blickrichtung (etwa 6 Blöcke je Sekunde, lenken mit den Bewegungstasten) und nimmst
+  keinen Fallschaden. Am Boden oder im Wasser legt er sich ab. 64 Sprünge.
+
 ### Aufträge
 
 Am Lagetisch im Reiter **Aufträge** gibt es Angebote:
@@ -806,6 +822,22 @@ Ferne vollständig zeigt. Im Spiel (Cheats an oder als Operator):
   braucht es Chunky nicht: Distant Horizons erzeugt die Ferne mit seinem eigenen Generator von selbst. Chunky lohnt sich
   für das spielbare Gelände um die Basis; zeigen sich danach Löcher in der Ferne, in den Distant-Horizons-Einstellungen
   mehr CPU-Threads geben.
+
+### Zombie-Horden und Versorgungsabwürfe
+
+* **Zombie-Horden gegen die Basis** (Einstellungen, Reiter Zombies, an; im Schnitt jede 6. Nacht): Bei Einbruch der
+  Nacht zieht, wenn du in der Basis bist, eine Horde aus einer Richtung (meist von vorn) gegen sie, in **drei Wellen**
+  im Abstand von 40 Sekunden: 15 / 24 / 36 / 48 Zombies je nach Stärke der Angriffe (leicht bis extrem). Die Sirene
+  geht, ein Balken zählt die Zombies, die Wachen kämpfen von ihren Posten. Fallen 9 von 10, ist sie abgewehrt: Im Lager
+  liegen Smaragde (ein Drittel der Hordengröße), Eisen, Schwarzpulver und ein goldener Apfel, jeder Spieler in der Basis
+  bekommt 60 Erfahrung. Sonst ist bei Tagesanbruch Schluss. Die Zombies brechen keine Türen auf, Blöcke bleiben heil.
+  Unabhängig davon kommen die Horden von The Hordes (alle 10 Tage, auf dich zu, egal wo du bist).
+* **Versorgungsabwürfe** (an; im Schnitt alle 40 Minuten): 150 bis 450 Blöcke von einem Spieler sinkt eine Kiste am
+  olivgrünen Fallschirm herab (eine halbe Minute). Funkspruch mit Entfernung, Himmelsrichtung und Koordinaten, auf der
+  Militärkarte ein gelber Ring, mit Xaeros Minimap ein Wegpunkt. Am Boden markiert roter Rauch die Kiste: Munition für
+  die Waffe in deiner Hand (sonst gängige Kaliber), 2 Verbandskästen, 2–3 Granaten, 6–12 Smaragde, ein Aufsatz, etwas
+  Seltenes (Diamanten, Wolfram, Hartmetall, ein Bauplan oder eine starke Waffe) und Essen. Zombies im Umkreis von
+  80 Blöcken laufen hin, und 5 kommen dazu. Nach 20 Minuten oder sobald die Kiste leer ist, ist der Abwurf vom Radar.
 
 ### Zombie-Beute
 
