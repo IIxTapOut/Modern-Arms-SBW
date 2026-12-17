@@ -139,6 +139,14 @@
   ],
   "defense_sam_1": [
    "defense_sam_1"
+  ],
+  "fix_1": [
+   "fix_1_k_ground@found",
+   "fix_1_k_hq@found",
+   "fix_1_motor_pool_2@motor_pool_2",
+   "fix_1_depot_1@depot_1",
+   "fix_1_depot_2@depot_2",
+   "fix_1_kitchen_1@kitchen_1"
   ]
  },
  "buildings": [
@@ -437,9 +445,12 @@
  },
  "with_found": [
   "barracks_1",
-  "defense_mg_1"
+  "defense_mg_1",
+  "fix_1"
  ],
- "fixes": [],
+ "fixes": [
+  "fix_1"
+ ],
  "services": [
   {
    "stage": "motor_pool_1",
@@ -1650,24 +1661,24 @@
   "stage": "depot_1",
   "feeds": [
    [
-    34,
+    45,
     0,
-    131
+    132
    ],
    [
-    35,
+    45,
     0,
-    131
+    133
    ],
    [
-    36,
+    45,
     0,
-    131
+    134
    ],
    [
-    37,
+    45,
     0,
-    131
+    135
    ]
   ],
   "stack": [
@@ -1750,39 +1761,24 @@
   "stage": "depot_1",
   "chests": [
    [
-    38,
+    45,
     0,
-    131
+    136
    ],
    [
-    39,
+    45,
     0,
-    131
+    137
    ],
    [
-    40,
+    45,
     0,
-    131
+    138
    ],
    [
-    41,
+    45,
     0,
-    131
-   ],
-   [
-    42,
-    0,
-    131
-   ],
-   [
-    43,
-    0,
-    131
-   ],
-   [
-    44,
-    0,
-    131
+    139
    ],
    [
     41,

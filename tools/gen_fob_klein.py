@@ -12,6 +12,7 @@ Aufbau (Plan-Koordinaten wie bei der großen Basis: x quer, z vom Tor nach hinte
 
 Die Gebäude stammen aus gen_fob.py (dort gebaut, hier gedreht und verschoben). Ausgabe: data/masbw/fob_klein/.
 """
+import gzip
 import json
 import os
 
@@ -207,14 +208,19 @@ def ground():
             p.set(x, -1, f['z1'] - 2, PLATE)
             p.set(x, -1, f['z1'] - 1, PLATE)
     # Laternen am Gang
-    for z in range(40, 124, 16):
+    for z in range(40, 124, 8):
         for x in (AISLE[0] - 1, AISLE[1] + 1):
-            if p.get(x, 0, z) is None:
+            if p.get(x, 0, z) is None and not (HANGAR_W[2] <= z <= HANGAR_W[3] + 1):   # nicht vor die Hangartore
                 for y in range(0, 5):
                     p.set(x, y, z, 'iron_bars')
                 p.set(x, 5, z, 'lantern')
     for (x, z) in kitchen_paths():
         p.set(x, -1, z, PAVE)
+    # was sonst frei bleibt, wird Rasen (sonst bleibt der Waldboden fleckig liegen)
+    for x in range(f['x0'] + 1, f['x1']):
+        for z in range(f['z0'] + 1, f['z1']):
+            if p.get(x, -1, z) is None:
+                p.set(x, -1, z, 'grass_block', {'snowy': 'false'})
     # Wege vom Gang zur Sanität und zum Versorgungshof
     for x in range(128, 140):
         for z in (84, 85):
@@ -382,6 +388,7 @@ def medical():
 
 
 WAREHOUSE = (32, 130, 46, 141)           # Lagerhalle mit Werkstatt
+WAREHOUSE_GATE = 38                      # x des Tors in der Nordwand (4 breit)
 AMMO_HUT = (49, 130, 57, 137)            # Munitionsbunker
 FUEL = (49, 141, 57, 149)                # Tankstelle und Strom
 
@@ -397,20 +404,22 @@ def depot():
             p.set(x, -1, z, PLATE)
             for y in range(0, 8):
                 p.set(x, y, z, 'air')
-    # die Lagerhalle, Tor nach Osten zum Hof
+    # die Lagerhalle, Tor nach Norden in die Basis (weg vom Munitionsbunker)
     wx0, wz0, wx1, wz1 = WAREHOUSE
     g.concrete_building(p, wx0, wz0, wx1, wz1, 5, [(wx0, 2, z) for z in range(wz0 + 2, wz1 - 1, 3)],
                         [((wx0 + wx1) // 2, z) for z in range(wz0 + 2, wz1, 4)])
-    for z in range(wz0 + 4, wz0 + 8):                      # breites Tor
+    gx = WAREHOUSE_GATE
+    for x in range(gx, gx + 4):                            # breites Tor
         for y in range(0, 3):
-            p.set(wx1, y, z, 'air')
-    g.door_sign(p, None, (wx1, 0, wz0 + 3), 'east', ['VERSORGUNG', 'Lager', 'Werkstatt'])
+            p.set(x, y, wz0, 'air')
+    g.door_sign(p, None, (gx + 1, 1, wz0), 'north', ['VERSORGUNG', 'Lager', 'Werkstatt'])
     chests = []
-    for x in range(wx0 + 2, wx1 - 1):                      # Regal an der Nordwand: Kisten unten, Fässer oben
-        p.set(x, 0, wz0 + 1, 'chest', {'facing': 'south'})
-        chests.append([x, 0, wz0 + 1])
-        p.set(x, 1, wz0 + 1, 'barrel', {'facing': 'up'})
-        p.set(x, 2, wz0 + 1, 'spruce_slab', {'type': 'bottom'})
+    for z in range(wz0 + 2, wz1 - 1):                      # Regal an der Ostwand: Kisten unten, darüber frei, ein Brett
+        p.set(wx1 - 1, 0, z, 'chest', {'facing': 'west'})
+        chests.append([wx1 - 1, 0, z])
+        p.set(wx1 - 1, 2, z, 'spruce_slab', {'type': 'bottom'})
+    for x in range(wx0 + 2, gx - 1):                       # Fässer an der Nordwand links vom Tor
+        p.set(x, 0, wz0 + 1, 'barrel', {'facing': 'up'})
     for x in range(wx0 + 2, wx0 + 8):                      # Werkstatt an der Südwand
         p.set(x, 0, wz1 - 1, ['crafting_table', 'smithing_table', 'anvil', 'blast_furnace', 'grindstone',
                                 'stonecutter'][x - wx0 - 2],
@@ -418,8 +427,8 @@ def depot():
     for x in range(wx0 + 9, wx1 - 1):
         p.set(x, 0, wz1 - 1, 'chest', {'facing': 'north'})
         chests.append([x, 0, wz1 - 1])
-    for z in (wz0 + 4, wz0 + 7):                           # Paletten in der Mitte
-        for x in (wx0 + 3, wx0 + 4, wx0 + 7, wx0 + 8):
+    for z in (wz0 + 4, wz0 + 7):                           # Paletten neben dem Gang vom Tor
+        for x in (wx0 + 2, wx0 + 3, wx1 - 4, wx1 - 3):
             p.set(x, 0, z, 'barrel', {'facing': 'up'})
     p.set(wx1 - 1, 4, wz0 + 1, 'lantern', {'hanging': 'true'})
     # Schornstein der Werkstatt
@@ -459,11 +468,16 @@ def depot():
         for y in range(0, 4):
             p.set(x, y, fz0 + 1, 'iron_bars')
     p.set(fx0 + 1, 0, fz0 + 3, 'spruce_sign', {'rotation': '8'}, g.sign_nbt(['STROM', 'Tankstelle', '', 'Lebensgefahr!'], 'red'))
-    # Zaun um den Hof zum Platz hin offen
-    for z in range(z0, z1 + 1):
-        if not (z0 + 2 <= z <= z0 + 6):
-            p.set(x1, 0, z, CHAIN)
-            p.set(x1, 1, z, CHAIN)
+    # Weg vom Tor der Halle durch den Hof zum Platz (dort mündet auch der Weg von der Küche)
+    for x in range(gx, x1 + 1):
+        for z in (z0 + 1, z0 + 2):
+            p.set(x, -1, z, PAVE)
+    for x in range(gx, gx + 4):
+        p.set(x, -1, z0, PAVE)
+    # Zaun um den Hof, zum Platz hin offen (Zaun erst ab dem Munitionsbunker)
+    for z in range(z0 + 7, z1 + 1):
+        p.set(x1, 0, z, CHAIN)
+        p.set(x1, 1, z, CHAIN)
     return p, chests, gens, [sx, 8, sz]
 
 
@@ -492,12 +506,13 @@ def workshop2():
     for x in range(gx - 2, gx + 2):                        # breites Tor nach Süden
         for y in range(0, 3):
             p.set(x, y, hz1, 'air')
-    g.door_sign(p, None, (gx - 2, 0, hz1), 'south', ['WERKSTATT', 'Halle 2'])
+    g.door_sign(p, None, (gx - 1, 1, hz1), 'south', ['WERKSTATT', 'Halle 2'])     # über dem Tor
     chests = []
-    for x in range(hx0 + 2, hx1 - 1):                      # Kistenreihe an der Nordwand, Fässer darauf
+    for x in range(hx0 + 2, hx1 - 1):                      # Kistenreihe an der Nordwand (darüber frei, sonst gehen sie nicht auf)
         p.set(x, 0, hz0 + 1, 'chest', {'facing': 'south'})
         chests.append([x, 0, hz0 + 1])
-        p.set(x, 1, hz0 + 1, 'barrel', {'facing': 'up'})
+    for z in range(hz0 + 3, hz0 + 7):                      # Fässer an der Westwand
+        p.set(hx0 + 1, 0, z, 'barrel', {'facing': 'up'})
     machines = [('blast_furnace', {'facing': 'west', 'lit': 'false'}), ('furnace', {'facing': 'west', 'lit': 'false'}),
                 ('smoker', {'facing': 'west', 'lit': 'false'}), ('anvil', {'facing': 'north'}),
                 ('smithing_table', None), ('grindstone', {'face': 'floor', 'facing': 'west'}),
@@ -733,6 +748,82 @@ def life(barracks1, barracks2, motors):
     return out
 
 
+STAGE_OF = {'k_ground': 'found', 'k_perimeter': 'found', 'k_hq': 'found', 'k_barracks': 'found'}
+ORDER = ['k_ground', 'k_perimeter', 'k_hq', 'k_barracks', 'barracks_2', 'airfield_1', 'motor_pool_1', 'motor_pool_2',
+         'helipads_1', 'medical_1', 'depot_1', 'depot_2', 'kitchen_1', 'defense_cram_1', 'defense_sam_1']
+
+
+def light(pieces, sp):
+    """Laternen, Flutlichtmasten und Deckenleuchten dahin, wo es nachts dunkel ist (tools/klein_licht.py)."""
+    import klein_licht
+    by = {p.name: p for p in pieces}
+    keep = [RUNWAY, (AISLE[0], RUNWAY[3], AISLE[1], 133), (ECP_BOOTH[0] - 2, ECP_BOOTH[1] - 2, ECP_BOOTH[0] + 6, ECP_BOOTH[1] + 6)]
+    for lst in sp.values():
+        for s in lst:
+            keep.append((min(s[0], s[2]) - 1, min(s[1], s[3]) - 1, max(s[0], s[2]) + 1, max(s[1], s[3]) + 1))
+    for d in defenses_list():
+        x, _, z = d['pos']
+        keep.append((x - 3, z - 3, x + 3, z + 3))
+    for (x, z) in [(AISLE[0] - 2, 38), (AISLE[1] + 2, 38), (AISLE[0] - 2, 122), (AISLE[1] + 2, 122), (60, 140)]:
+        keep.append((x - 2, z - 2, x + 2, z + 2))          # Masten der Stromversorgung
+    f = FENCE
+    for z in (70, 110):                                    # Alarmstationen
+        keep.append((f['x0'] + 2, z - 1, f['x0'] + 4, z + 1))
+        keep.append((f['x1'] - 4, z - 1, f['x1'] - 2, z + 1))
+    keep.append((HANGAR_W[0], HANGAR_W[2], HANGAR_E[1], HANGAR_W[3] + 2))
+    x0, z0, x1, z1 = YARD                                  # vor den Zapfsäulen
+    keep.append((FUEL[0], FUEL[1] - 6, FUEL[2], FUEL[1]))
+    masts = [(AISLE[0] - 2, 38), (AISLE[1] + 2, 38), (AISLE[0] - 2, 122), (AISLE[1] + 2, 122), (60, 140)]
+    return klein_licht.light_up(by, ORDER, (f['x0'] + 1, f['z0'] + 1, f['x1'] - 1, f['z1'] - 1), keep, masts)
+
+
+ALT = os.path.join(HERE, 'fob_klein_alt')
+
+
+def retrofit(pieces):
+    """Nachbesserung 1 (17.12., 0.26.1) für schon gebaute kleine Basen: was sich an den Stücken gegenüber dem Stand
+    in tools/fob_klein_alt geändert hat (Lagertor, Kisten frei, Schild, Zaun, Wege, Rasen, Licht), als eigene Stücke
+    fix_1_<stück>, je nur dort gelegt, wo das Gebäude steht. Ein Feld, das auch ein anderes Stück setzt, bleibt aus
+    (sonst überschriebe der Rasen des Bodens den Boden eines Gebäudes)."""
+    users = {}
+    for p in pieces:
+        for k in p.blocks:
+            users.setdefault(k, set()).add(p.name)
+
+    def load(path):
+        d = json.load(gzip.open(path))
+        out = {}
+        for i in range(0, len(d['blocks']), 4):
+            x, y, z, k = d['blocks'][i:i + 4]
+            out[(x, y, z)] = (d['palette'][k], d['nbt'].get(str(i // 4)))
+        return out
+
+    entries = []
+    for p in pieces:
+        path = os.path.join(ALT, p.name + '.json.gz')
+        if not os.path.exists(path):
+            continue
+        old = load(path)
+        new = load(os.path.join(DATA, p.name + '.json.gz'))
+        fx = Piece('fix_1_' + p.name)
+        for k in set(old) | set(new):
+            if old.get(k) == new.get(k) or users.get(k, {p.name}) != {p.name}:
+                continue
+            state, nbt = new.get(k, ('minecraft:air', None))
+            name, props = state, {}
+            if '[' in state:
+                name, rest = state[:-1].split('[')
+                props = dict(kv.split('=') for kv in rest.split(','))
+            fx.blocks[k] = (name, props)
+            if nbt:
+                fx.nbt[k] = nbt
+        if fx.blocks:
+            fx.connect = lambda: None                       # Zustände stehen schon fertig drin
+            print(fx.name, fx.save(), 'blocks')
+            entries.append('fix_1_%s@%s' % (p.name, STAGE_OF.get(p.name, p.name)))
+    return entries
+
+
 def bbox(p, pred=lambda n: True):
     xs = [k[0] for k, v in p.blocks.items() if pred(v[0]) and not v[0].endswith(':air')]
     zs = [k[2] for k, v in p.blocks.items() if pred(v[0]) and not v[0].endswith(':air')]
@@ -759,9 +850,12 @@ def main():
     cram = aa('defense_cram_1', CRAM_SITE, 2)
     sam = aa('defense_sam_1', SAM_SITE, 0)
     pieces = [gr, per, hq, bar1, bar2, af, m1, m2, he, med, dep, ws2, kit, cram, sam]
+    sp = spots()
+    lamps = light(pieces, sp)
+    print('Licht: %d Laternen, %d Flutlichtmasten, %d Deckenleuchten' % lamps)
     for pc in pieces:
         print(pc.name, pc.save(), 'blocks')
-    sp = spots()
+    fix1 = retrofit(pieces)
     stages = {
         'found': ['k_ground', 'k_perimeter', 'k_hq', 'k_barracks'],
         'barracks_1': [], 'defense_mg_1': [],
@@ -769,6 +863,7 @@ def main():
         'airfield_1': ['airfield_1'], 'motor_pool_1': ['motor_pool_1'], 'motor_pool_2': ['motor_pool_2'],
         'helipads_1': ['helipads_1'], 'medical_1': ['medical_1'], 'depot_1': ['depot_1'], 'depot_2': ['depot_2'], 'kitchen_1': ['kitchen_1'],
         'defense_cram_1': ['defense_cram_1'], 'defense_sam_1': ['defense_sam_1'],
+        'fix_1': fix1,
     }
     hw, he_ = HANGAR_W, HANGAR_E
     motor_area = T_MOTOR.rect(*MOTOR_BOX)
@@ -805,7 +900,7 @@ def main():
                   'barracks': T_BARRACKS.rect(*BARRACKS_BOX), 'motor_pool': motor_area, 'helipads': heli_area,
                   'depot': list(YARD)},
         'stages': stages, 'buildings': BUILDINGS, 'spots': sp,
-        'with_found': ['barracks_1', 'defense_mg_1'], 'fixes': [], 'services': services, 'posts': posts,
+        'with_found': ['barracks_1', 'defense_mg_1', 'fix_1'], 'fixes': ['fix_1'], 'services': services, 'posts': posts,
         'ecp': {'gate': [GATE[1] + 1, 0, FENCE['z0']], 'watch': 32}, 'life': life(bar1, bar2, [('motor_pool_1', m1),
                                                                                                ('motor_pool_2', m2)]),
         'alarm': {'siren': siren, 'lights': [[GATE[1] + 1, 3, FENCE['z0']]], 'stations': stations},

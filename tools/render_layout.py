@@ -18,7 +18,7 @@ import zipfile
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources')
-FOB = os.path.join(ROOT, 'data', 'masbw', 'fob')
+FOB = os.path.join(ROOT, 'data', 'masbw', os.environ.get('FOB_DIR', 'fob'))
 LANG = json.load(open(os.path.join(ROOT, 'assets', 'masbw', 'lang', 'de_de.json'), encoding='utf-8'))
 
 MC_JAR, SBW_JAR, OUT = sys.argv[1], sys.argv[2], sys.argv[3]

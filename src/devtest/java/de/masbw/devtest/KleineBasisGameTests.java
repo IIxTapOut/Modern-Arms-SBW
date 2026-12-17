@@ -53,6 +53,20 @@ public class KleineBasisGameTests {
         long corner = plan.defenses.stream().filter(d -> d.id().startsWith("eck") && d.arc() > 0).count();
         h.assertTrue(crams == 1 && sams == 1 && corner == 4, "Verteidigung: " + crams + " C-RAM, " + sams + " Flugabwehr, " + corner + " Eckbunker");
         h.assertTrue(plan.workshopStage != null && !plan.workshopChests.isEmpty(), "keine Werkstatt");
+        // über den Kisten der Werkstatt steht nichts Festes (sonst gehen sie nicht auf, 17.12.)
+        for (var pair : java.util.List.of(java.util.Map.entry("depot_1", plan.workshopChests), java.util.Map.entry("depot_2", plan.workshopChests2))) {
+            FobPiece p = FobPiece.get(server, pair.getKey());
+            java.util.Map<Long, net.minecraft.world.level.block.state.BlockState> at = new java.util.HashMap<>();
+            for (int i = 0; i < p.size(); i++)
+                at.put(net.minecraft.core.BlockPos.asLong(p.blocks[i * 4], p.blocks[i * 4 + 1], p.blocks[i * 4 + 2]), p.palette[p.blocks[i * 4 + 3]]);
+            for (int[] c : pair.getValue()) {
+                var above = at.get(net.minecraft.core.BlockPos.asLong(c[0], c[1] + 1, c[2]));
+                h.assertTrue(above == null || above.isAir(), "über der Kiste " + java.util.Arrays.toString(c) + " in " + pair.getKey() + " steht " + above);
+            }
+        }
+        // Nachbesserung 1 für schon gebaute kleine Basen
+        h.assertTrue(plan.fixes.contains("fix_1") && plan.withFound.contains("fix_1") && !plan.stages.get("fix_1").isEmpty(),
+                "Nachbesserung 1 fehlt");
         h.succeed();
     }
 
@@ -83,7 +97,7 @@ public class KleineBasisGameTests {
                 h.assertTrue(FobPlan.KLEIN.equals(plan.layout), "Grundriss nicht umgestellt");
                 for (var e : plan.stages.entrySet())
                     for (String piece : e.getValue()) {
-                        FobPiece p = FobPiece.get(sl.getServer(), piece);
+                        FobPiece p = FobPiece.get(sl.getServer(), piece.contains("@") ? piece.substring(0, piece.indexOf('@')) : piece);
                         h.assertTrue(p.size() > 0 && p.bad == 0, "Stück " + piece + ": " + p.size() + " Blöcke, " + p.bad + " unlesbar");
                     }
                 FobManager.testFoundComplete(sl, FobManager.world(sl, plan.gateX, 0, plan.standZ - 2).atY(at.getY() + 6));
@@ -106,7 +120,7 @@ public class KleineBasisGameTests {
                     boolean found = false;
                     for (String st : f.stages())
                         for (String piece : plan.stages.getOrDefault(st, java.util.List.of())) {
-                            FobPiece p = FobPiece.get(sl.getServer(), piece);
+                            FobPiece p = FobPiece.get(sl.getServer(), piece.contains("@") ? piece.substring(0, piece.indexOf('@')) : piece);
                             for (int b = 0; b < p.blocks.length; b += 4)
                                 if (p.palette[p.blocks[b + 3]].is(de.masbw.registry.ModBlocks.VEHICLE_TERMINAL.get())
                                         && f.contains(p.blocks[b], p.blocks[b + 2])) found = true;
