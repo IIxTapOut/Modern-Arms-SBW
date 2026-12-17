@@ -56,7 +56,7 @@ public final class Settings {
                 Config.BASE_DIESEL, Config.BASE_AMMO, Config.OUTPOSTS, Config.OUTPOST_DEFENSE, Config.OUTPOST_SUPPLY,
                 Config.PARKED_VEHICLES, Config.VEHICLE_ONCE);
         add(Tab.MAP, Config.CITY_MAP, Config.MAP_DISCOVERY, Config.RECON, Config.XAERO_WAYPOINTS);
-        add(Tab.RESOURCES, Config.BUILD_COST, Config.MISSION_REWARD, Config.CHEAP_AMMO, Config.CITY_LOOT, Config.CITY_LOOT_CHANCE,
+        add(Tab.RESOURCES, Config.BUILD_COST, Config.MISSION_REWARD, Config.UNIFIED_GUNS, Config.CHEAP_AMMO, Config.CITY_LOOT, Config.CITY_LOOT_CHANCE,
                 Config.ZOMBIE_LOOT, Config.ZOMBIE_LOOT_CHANCE);
         add(Tab.SKILLS, Config.SKILLS, Config.SKILL_XP, Config.SKILL_MAX_LEVEL, Config.SKILL_POINTS, Config.SKILL_FREE_RESET);
     }

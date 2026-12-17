@@ -1245,5 +1245,13 @@
   "message.masbw.runway.ok": "%s is ready for take-off at the start of the runway.",
   "message.masbw.runway.none": "The base has no runway yet.",
   "message.masbw.runway.busy": "Someone is already sitting in %s.",
-  "message.masbw.runway.blocked": "A vehicle is already standing at the start of the runway."
+  "message.masbw.runway.blocked": "A vehicle is already standing at the start of the runway.",
+  "item.masbw.gun_steel": "Gun steel",
+  "item.masbw.gun_mechanism": "Gun mechanism",
+  "item.masbw.precision_part": "Precision part",
+  "item.masbw.gun_steel.tip": "Gun part: barrel and receiver of every firearm (gunsmith table)",
+  "item.masbw.gun_mechanism.tip": "Gun part: bolt, trigger, feed (gunsmith table)",
+  "item.masbw.precision_part.tip": "Gun part: for marksman and sniper rifles and launchers (gunsmith table)",
+  "masbw.configuration.unifiedGuns": "Unified gun crafting",
+  "masbw.configuration.unifiedGuns.tooltip": "Every firearm (TaCZ and Warzone) at the TaCZ gunsmith table from gun steel, gun mechanisms and precision parts; no Warzone buy station. Takes effect after a restart or /reload."
 }

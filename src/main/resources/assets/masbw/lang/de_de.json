@@ -1245,5 +1245,13 @@
   "message.masbw.runway.ok": "%s steht startbereit am Anfang der Startbahn.",
   "message.masbw.runway.none": "Die Basis hat noch keine Startbahn.",
   "message.masbw.runway.busy": "In %s sitzt schon jemand.",
-  "message.masbw.runway.blocked": "Am Anfang der Startbahn steht schon ein Fahrzeug."
+  "message.masbw.runway.blocked": "Am Anfang der Startbahn steht schon ein Fahrzeug.",
+  "item.masbw.gun_steel": "Waffenstahl",
+  "item.masbw.gun_mechanism": "Waffenmechanik",
+  "item.masbw.precision_part": "Präzisionsteil",
+  "item.masbw.gun_steel.tip": "Waffenteil: Lauf und Gehäuse jeder Schusswaffe (Waffentisch)",
+  "item.masbw.gun_mechanism.tip": "Waffenteil: Verschluss, Abzug, Zuführung (Waffentisch)",
+  "item.masbw.precision_part.tip": "Waffenteil: für Präzisions-, Scharfschützengewehre und Werfer (Waffentisch)",
+  "masbw.configuration.unifiedGuns": "Einheitliches Waffen-Crafting",
+  "masbw.configuration.unifiedGuns.tooltip": "Jede Schusswaffe (TaCZ und Warzone) am TaCZ-Waffentisch aus Waffenstahl, Waffenmechanik und Präzisionsteilen; ohne Warzone-Kaufstation. Wirkt nach Neustart oder /reload."
 }

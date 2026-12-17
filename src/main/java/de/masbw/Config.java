@@ -83,6 +83,9 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue CHEAP_AMMO = B
             .comment("Günstige Rezepte für SBW-Munition (Eisen, Kupfer, Schwarzpulver, TNT statt Stahl, Wolfram und Gefechtsköpfen). Wirkt nach einem Neustart oder /reload.")
             .define("cheapAmmo", true);
+    public static final ForgeConfigSpec.BooleanValue UNIFIED_GUNS = B
+            .comment("Einheitliches Waffen-Crafting: Jede Schusswaffe (TaCZ und Warzone) entsteht am TaCZ-Waffentisch aus drei Waffenteilen (Waffenstahl, Mechanik, Präzisionsteil); die Warzone-Kaufstation fällt weg. Aus = die Rezepte der Waffenpakete. Wirkt nach Neustart oder /reload.")
+            .define("unifiedGuns", true);
     public static final ForgeConfigSpec.BooleanValue CITY_LOOT = B
             .comment("Kisten und Fässer in einer Sperrzone (/masbw sperrzone) bekommen beim ersten Öffnen Stadtbeute: Patronen, Essen, Material, selten Waffen.")
             .define("cityLoot", true);
