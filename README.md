@@ -100,7 +100,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.27.1)
+## Was drin ist (Stand 0.27.2)
 
 ### Soldaten
 
@@ -206,8 +206,9 @@ Scharfschützengewehre, Flinten, Pistolen und Werfer aus Warzone, Black Ops 6/7 
   Bezahlt wird mit **COD-Punkten**, die dort selbst entstehen (10 Kupfer, 5 Eisen, 1 Gold → 10 Punkte). Eine Waffe
   kostet zum Beispiel 60 Punkte, 60 Schuss 5,56 mm 12 Punkte. Aufsätze gibt es dort auch.
 * **Bei uns eingebaut:** Soldaten, Großmächte (West: M4, M13B, XM4, MCW, Holger …; Ost: Kastov, AEK-973, SVA 545 …;
-  Volksrepublik: CR-56, BAL-27, Chimera), Banditen, Stadtbeute und Händler führen bzw. haben auch Warzone-Waffen, etwa
-  die Hälfte ihrer Waffen kommt dann aus dem Paket (51 Waffen sind zugeordnet, ohne die übermächtigen JAK-Umbauten und
+  Volksrepublik: CR-56, BAL-27, Chimera), Banditen, Plünderer, Händler und die Beute in Stadtkisten, auch die seltenen
+  starken Funde (M13B, MK35, Holger 26, TR2, Hawker HX, VEL 46, Feng82) in Stadtkisten und Versorgungsabwürfen, führen
+  bzw. haben auch Warzone-Waffen, etwa die Hälfte ihrer Waffen kommt dann aus dem Paket (58 Waffen sind zugeordnet, ohne die übermächtigen JAK-Umbauten und
   ohne Waffen, die auf Distanz auf 1 Schaden fallen). Ohne Paket bleibt alles bei den
   TaCZ-Waffen.
 * **Munition:** Munitionskisten der Basis geben für jede Waffe im Inventar Magazine ihrer eigenen Munition, also auch
