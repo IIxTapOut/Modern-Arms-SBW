@@ -40,8 +40,8 @@ wie sie sind. Wer will, trägt es in der Modrinth App beim Profil unter *Einstel
 (`Update.bat leise`), dann läuft es vor jedem Start (nicht ausprobiert). Für ein Profil aus einem älteren Paket ohne
 `Update.bat`: die Datei einmal aus `tools/karte` hier im Repo in den Profilordner legen.
 
-**Warzone-Waffen (nicht mehr dabei):** Bis 0.28.1 lud `Update.bat` das TaCZ-Waffenpaket „Call of Duty Warzone“.
-Seit 0.28.2 nicht mehr, und `Update.bat` löscht `tacz/Warzone-Ver1.1.8B.zip` wieder: Modelle und Texturen des Pakets
+**Warzone-Waffen (entfernt):** 0.28.0 und 0.28.1 luden das TaCZ-Waffenpaket „Call of Duty Warzone“ mit. Seit 0.28.2
+löscht `Update.bat` `tacz/Warzone-Ver1.1.8B.zip` wieder, seit 0.28.3 ist auch der Code dafür weg: Modelle und Texturen des Pakets
 liegen verschlüsselt darin und brauchen den Zusatzmod TaCZ:Arcana, ohne ihn ist jede Waffe ein lila-schwarzer Würfel.
 
 | Im Modrinth-Paket | |
@@ -98,7 +98,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.28.2)
+## Was drin ist (Stand 0.28.3)
 
 ### Soldaten
 
@@ -195,28 +195,9 @@ Ju 87, Mle 1934 und Type 63 bleiben.
   alles, was sie, dich oder ihre Kameraden angreift, und auf das, was du triffst. Die Panzerabwehr schießt dann nur
   auf befohlene Ziele. Gut zum Schleichen, denn Schüsse locken Zombies an.
 
-### Waffen aus dem Warzone-Paket
-
-**Seit 0.28.2 nicht mehr im Paket** (siehe Ein-Klick-Update: ohne den Mod TaCZ:Arcana fehlen alle Modelle und
-Texturen). Der Code bleibt: Legt man das Paket samt Arcana selbst dazu, gilt das Folgende. Mit dem Paket gibt es 151 Waffen mehr: Sturmgewehre, MPs, MGs,
-Scharfschützengewehre, Flinten, Pistolen und Werfer aus Warzone, Black Ops 6/7 und Modern Warfare 2/3.
-
-* **Bauen:** Waffen, Munition und Aufsätze entstehen wie alle anderen am TaCZ-Waffentisch (siehe „Waffen bauen“):
-  Waffen und Aufsätze aus den drei Waffenteilen, Munition aus Kupfer und Schwarzpulver. Die COD-Punkte und die
-  Kaufstation des Pakets gibt es nicht mehr.
-* **Bei uns eingebaut:** Soldaten, Großmächte (West: M4, M13B, XM4, MCW, Holger …; Ost: Kastov, AEK-973, SVA 545 …;
-  Volksrepublik: CR-56, BAL-27, Chimera), Banditen, Plünderer, Händler und die Beute in Stadtkisten, auch die seltenen
-  starken Funde (M13B, MK35, Holger 26, TR2, Hawker HX, VEL 46, Feng82) in Stadtkisten und Versorgungsabwürfen, führen
-  bzw. haben auch Warzone-Waffen, etwa die Hälfte ihrer Waffen kommt dann aus dem Paket (58 Waffen sind zugeordnet, ohne die übermächtigen JAK-Umbauten und
-  ohne Waffen, die auf Distanz auf 1 Schaden fallen). Ohne Paket bleibt alles bei den
-  TaCZ-Waffen.
-* **Munition:** Munitionskisten der Basis geben für jede Waffe im Inventar Magazine ihrer eigenen Munition, also auch
-  für die Warzone-Waffen.
-* Laut den Autoren ist das Paket auf PvP abgestimmt; manche Waffen treffen härter als die TaCZ-Waffen.
-
 ### Waffen bauen
 
-Jede Schusswaffe, aus TaCZ wie aus dem Warzone-Paket, baut der **TaCZ-Waffentisch aus drei Waffenteilen** statt aus
+Jede Schusswaffe baut der **TaCZ-Waffentisch aus drei Waffenteilen** statt aus
 den 28 verschiedenen Zutaten der Pakete. Die Teile entstehen an der normalen Werkbank:
 
 | Teil | Rezept (formlos) | Wofür |
@@ -230,14 +211,14 @@ Sekunde gegenüber dem Üblichen der Art):
 
 | Art | Stahl | Mechanik | Präzision | Beispiel |
 |---|---|---|---|---|
-| Pistole | 3 | 1 | 0 | Glock 17 (Hand Cannon: 16 / 8 / 4) |
-| Maschinenpistole | 4 | 2 | 0 | VEL 46, AMR9 Ettin 5 / 2 |
-| Sturmgewehr | 6 | 3 | 0 | M4, AK; BAS-M 7 / 3 |
-| Kampf- und Präzisionsgewehr | 6 | 3 | 2 | TR2, SCAR-H; Deathmarch 12 / 6 / 4 |
-| Flinte | 5 | 2 | 0 | SPAS-12; Marine SP 8 / 3 |
-| Maschinengewehr | 10 | 5 | 0 | M249; Minigun 11 / 5 |
+| Pistole | 3 | 1 | 0 | Glock 17, M1911 |
+| Maschinenpistole | 4 | 2 | 0 | UMP45, MP5 |
+| Sturmgewehr | 6 | 3 | 0 | M4A1, AK-47 |
+| Kampf- und Präzisionsgewehr | 6 | 3 | 2 | MK14, SCAR MK20 |
+| Flinte | 5 | 2 | 0 | M870, AA-12 |
+| Maschinengewehr | 10 | 5 | 0 | M249, PKM |
 | Scharfschützengewehr | 8 | 3 | 3 | AWM; Antimaterial (ab 60 Schaden) 12 / 4 / 4 |
-| Werfer | 8 | 4 | 2 | RPG-7; Grim Reaper 16 / 8 / 4 |
+| Werfer | 8 | 4 | 2 | RPG-7 |
 
 Ein Sturmgewehr kostet so etwa 15 Eisen, 6 Kohle, 3 Kupfer und 6 Redstone.
 
@@ -263,7 +244,7 @@ Kaliber, also danach, welche Waffen sie verschießen; der Tisch macht so viele S
 | Laser, Lampe | 0 | 1 | 1 |
 | Erweitertes Magazin | 2 je Stufe | 1 je Stufe | 0 |
 
-Munition, die keine Waffe verschießt (die COD-Punkte des Warzone-Pakets), fällt weg. Einstellung *Einheitliches
+Munition, die keine Waffe verschießt, fällt weg. Einstellung *Einheitliches
 Waffen-Crafting* (Reiter Rohstoffe, an); aus gelten wieder die Rezepte der Pakete (nach /reload).
 
 ### Banditen (früher Söldner)

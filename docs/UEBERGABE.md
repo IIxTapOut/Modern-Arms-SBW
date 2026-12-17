@@ -708,3 +708,8 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
     (`dummy` braucht `mc.level`), im Spiel ansehen lassen.
   * Tests `HpjGameTests` (Batch `hpj`: HPJ ohne Geländeschaden, explosionsfeste Basis, Soldat tauscht fehlende Waffe),
     `KleineBasisGameTests.hpjTowersSeeOverFence` (Batch `kleine_basis_turm`).
+* [x] **0.28.3: Warzone-Code ganz entfernt** (Wunsch des Besitzers): `Warzone.java`, `WarzoneGameTests` gelöscht, alle
+  Listen (SoldierRole, Nation, MercenaryEntity, MercTrades, CityLoot) wieder reine TaCZ-Listen, `GunCrafting` ohne
+  Kaufstation. Der Crafting-Test heißt jetzt `GunCraftingGameTests.gunsUseThreeParts` (Batch `waffen_bau`; 70 Waffen,
+  23 Munition, 104 Aufsätze). Bleibt: `TaczGuns.missing/present` und der Tausch in `aiStep` für Welten, in denen noch
+  Warzone-Waffen liegen. Turmbilder: `/home/claude/skripte/turmbild.py` (isometrisch aus den json.gz, nicht im Repo).

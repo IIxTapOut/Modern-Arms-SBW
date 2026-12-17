@@ -1,5 +1,5 @@
 {
- "version": "0.28.2",
+ "version": "0.28.3",
  "files": [
   {
    "path": "mods/superbwarfare-0.8.9-final-mc1.20.1-6effe4385-all.jar",
@@ -296,10 +296,10 @@
    "size": 1578052
   },
   {
-   "path": "mods/masbw-0.28.2.jar",
-   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/mods/masbw-0.28.2.jar",
-   "sha1": "c556493351bcfc82a87ee27f30c8ee18f78b7d95",
-   "size": 3899240
+   "path": "mods/masbw-0.28.3.jar",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/mods/masbw-0.28.3.jar",
+   "sha1": "fc92ded74f41bfe7185776375f1eb143552cdf73",
+   "size": 3896407
   },
   {
    "path": "Mosslorn-holen.bat",
@@ -382,6 +382,7 @@
   "mods/masbw-0.27.2.jar",
   "mods/masbw-0.28.0.jar",
   "mods/masbw-0.28.1.jar",
+  "mods/masbw-0.28.2.jar",
   "tacz/Warzone-Ver1.1.8B.zip"
  ]
 }
