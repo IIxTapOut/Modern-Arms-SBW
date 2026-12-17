@@ -106,7 +106,8 @@ public final class CityLoot {
         return it == Items.AIR ? new ItemStack(Items.BREAD, n) : new ItemStack(it, n);
     }
 
-    static final String[] STRONG_GUNS = {"hk416d", "scar_l", "g36k", "m249", "pkm", "mk14", "scar_mk20", "ai_awp"};
+    static final String[] STRONG_GUNS = de.masbw.combat.Warzone.with(new String[]{"hk416d", "scar_l", "g36k", "m249", "pkm", "mk14",
+            "scar_mk20", "ai_awp"}, de.masbw.combat.Warzone.LOOT_STRONG);
 
     static ItemStack scrap(RandomSource r) {
         return switch (r.nextInt(6)) {
@@ -126,7 +127,7 @@ public final class CityLoot {
         if (pick < 6) return sbw("tungsten_ingot", 3 + r.nextInt(4));
         if (pick < 8) return sbw("cemented_carbide_ingot", 2 + r.nextInt(3));
         if (pick < 10) return sbw(pick == 9 && r.nextInt(3) == 0 ? "rare_blueprint_data_chip" : "common_blueprint_data_chip", 1);
-        ItemStack g = TaczGuns.forDrop(TaczGuns.create(STRONG_GUNS[r.nextInt(STRONG_GUNS.length)], 1f));
+        ItemStack g = TaczGuns.forDrop(TaczGuns.pick(java.util.List.of(STRONG_GUNS), r, 1f));
         IGun ig = IGun.getIGunOrNull(g);
         if (ig == null) return new ItemStack(Items.DIAMOND, 2);
         ig.setCurrentAmmoCount(g, TaczGuns.magazine(g));

@@ -37,6 +37,10 @@ public final class Warzone {
     public static final List<String> LOOT_LONG = List.of("nmw2:m4", "nmw2:kastov762", "nmw2:vaznev9k", "nmw3:amr9",
             "bo6:marine_sp", "bo7:akita", "nmw3:stg44", "nmw3:kar98k", "nmw2:m16", "nmw2:vel46");
 
+    /** Seltene starke Funde (Schatz in Stadtkisten, Versorgungsabwürfe). */
+    public static final List<String> LOOT_STRONG = List.of("nmw2:m13b", "bo7:mk35_isr", "nmw3:holger26", "bo6:tr2",
+            "bo7:hawker_hx", "nmw2:vel46", "bo6:feng82");
+
     /** Die TaCZ-Liste mit den Warzone-Waffen dahinter (neue Liste). */
     @SafeVarargs
     public static List<String> with(List<String> base, List<String>... extra) {

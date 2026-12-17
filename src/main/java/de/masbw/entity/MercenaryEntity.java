@@ -74,7 +74,8 @@ public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.
     /** Für welche Rufstufe die Angebote des Quartiermeisters einer Nation gemacht sind (-1: noch keine). */
     private int offersTier = -1;
     /** Waffen der Plünderer: Pistolen, billige MPs, alte Gewehre, keine Schrotflinten. */
-    public static final List<String> LOOTER_GUNS = List.of("glock_17", "m1911", "cz75", "uzi", "tec_9", "sks_tactical", "kar98");
+    public static final List<String> LOOTER_GUNS = de.masbw.combat.Warzone.with(List.of("glock_17", "m1911", "cz75", "uzi", "tec_9",
+            "sks_tactical", "kar98"), de.masbw.combat.Warzone.PISTOLS);
     /** Schaden der Plünderer gegenüber Söldnern, und ihr Leben. */
     public static final float LOOTER_DAMAGE = 0.75f, LOOTER_HEALTH = 18f;
     private boolean roleFixed;

@@ -58,7 +58,22 @@ public class WarzoneGameTests {
             if (!id.getNamespace().equals(TaczGuns.TACZ)) wz++;
         }
         h.assertTrue(wz > 40, "Schützen mit Warzone-Waffe: " + wz + " von 200");
-        MaSbw.LOG.info("Warzone: {} Waffen gefunden, Schützen mit Warzone-Waffe {} von 200", n, wz);
+        // Stadtkisten (auch die seltenen starken Funde) enthalten Warzone-Waffen
+        de.masbw.world.CityLoot.testChance = 1.0;
+        int loot = 0, guns = 0;
+        try {
+            for (int i = 0; i < 3000; i++)
+                for (var st : de.masbw.world.CityLoot.roll(r, "military")) {
+                    var ig = com.tacz.guns.api.item.IGun.getIGunOrNull(st);
+                    if (ig == null) continue;
+                    guns++;
+                    if (!ig.getGunId(st).getNamespace().equals(TaczGuns.TACZ)) loot++;
+                }
+        } finally {
+            de.masbw.world.CityLoot.testChance = null;
+        }
+        h.assertTrue(loot > 0 && loot < guns, "Warzone-Waffen in der Stadtbeute: " + loot + " von " + guns);
+        MaSbw.LOG.info("Warzone: {} Waffen gefunden, Schützen mit Warzone-Waffe {} von 200, Beute {} von {} Waffen", n, wz, loot, guns);
         h.succeed();
     }
 }
