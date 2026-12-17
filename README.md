@@ -40,6 +40,12 @@ wie sie sind. Wer will, trägt es in der Modrinth App beim Profil unter *Einstel
 (`Update.bat leise`), dann läuft es vor jedem Start (nicht ausprobiert). Für ein Profil aus einem älteren Paket ohne
 `Update.bat`: die Datei einmal aus `tools/karte` hier im Repo in den Profilordner legen.
 
+**Warzone-Waffen:** `Update.bat` lädt außerdem das TaCZ-Waffenpaket „Call of Duty Warzone“ (TuziBeier, Fassung 1.1.8B)
+direkt von CurseForge in den Ordner `tacz` des Profils und prüft die Prüfsumme. Im Paket und hier im Repo liegt es
+nicht (Lizenz des Autors, und eine Modrinth-Datei darf nicht von CurseForge laden): Beim Import aus der `.mrpack` fehlt
+es also, bis `Update.bat` einmal gelaufen ist. Klappt der Download nicht, nennt `Update.bat` die Seite zum Selbstladen;
+die Zip ungeöffnet in `tacz` legen. Liegt sie dort schon unter anderem Namen, lädt es nichts.
+
 | Im Modrinth-Paket | |
 |---|---|
 | Pflicht | Superb Warfare, Vintage Vehicle Pack, AshVehicle, TaCZ, Kotlin for Forge, Curios, GeckoLib, SnAssets Particles, Xaero's World Map |
@@ -94,7 +100,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.26.4)
+## Was drin ist (Stand 0.27.0)
 
 ### Soldaten
 
@@ -190,6 +196,22 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 * **Feuerdisziplin:** Bei *Nur erwidern* suchen sich Soldaten selbst keine Ziele weiter als 8 Blöcke, schießen aber auf
   alles, was sie, dich oder ihre Kameraden angreift, und auf das, was du triffst. Die Panzerabwehr schießt dann nur
   auf befohlene Ziele. Gut zum Schleichen, denn Schüsse locken Zombies an.
+
+### Waffen aus dem Warzone-Paket
+
+Ist das Warzone-Paket installiert (siehe Ein-Klick-Update), gibt es 151 Waffen mehr: Sturmgewehre, MPs, MGs,
+Scharfschützengewehre, Flinten, Pistolen und Werfer aus Warzone, Black Ops 6/7 und Modern Warfare 2/3.
+
+* **Bauen:** Wie im Paket vorgesehen an der **Kaufstation** (Werkbank: 4 Eisenblöcke, 4 Kupferblöcke, 1 Goldbarren).
+  Bezahlt wird mit **COD-Punkten**, die dort selbst entstehen (10 Kupfer, 5 Eisen, 1 Gold → 10 Punkte). Eine Waffe
+  kostet zum Beispiel 60 Punkte, 60 Schuss 5,56 mm 12 Punkte. Aufsätze gibt es dort auch.
+* **Bei uns eingebaut:** Soldaten, Großmächte (West: M4, M13B, XM4, MCW, Holger …; Ost: Kastov, AEK-973, SVA 545 …;
+  Volksrepublik: CR-56, BAL-27, Chimera), Banditen, Stadtbeute und Händler führen bzw. haben auch Warzone-Waffen, etwa
+  die Hälfte ihrer Waffen kommt dann aus dem Paket (52 Waffen sind zugeordnet). Ohne Paket bleibt alles bei den
+  TaCZ-Waffen.
+* **Munition:** Munitionskisten der Basis geben für jede Waffe im Inventar Magazine ihrer eigenen Munition, also auch
+  für die Warzone-Waffen.
+* Laut den Autoren ist das Paket auf PvP abgestimmt; manche Waffen treffen härter als die TaCZ-Waffen.
 
 ### Banditen (früher Söldner)
 

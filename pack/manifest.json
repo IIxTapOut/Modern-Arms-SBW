@@ -1,5 +1,5 @@
 {
- "version": "0.26.4",
+ "version": "0.27.0",
  "files": [
   {
    "path": "mods/superbwarfare-0.8.9-final-mc1.20.1-6effe4385-all.jar",
@@ -296,10 +296,10 @@
    "size": 1578052
   },
   {
-   "path": "mods/masbw-0.26.4.jar",
-   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/mods/masbw-0.26.4.jar",
-   "sha1": "8e0dd8abb1d3c77ea59305062ade681d2d12093a",
-   "size": 3866013
+   "path": "mods/masbw-0.27.0.jar",
+   "url": "https://raw.githubusercontent.com/IIxTapOut/Modern-Arms-SBW/main/pack/dateien/mods/masbw-0.27.0.jar",
+   "sha1": "25d53cf6f38b19fbcd0072d037789a3377da0915",
+   "size": 3868816
   },
   {
    "path": "Mosslorn-holen.bat",
@@ -340,6 +340,18 @@
    "sha1": "3b2b101d874e651d91f8ebfe97ffda222994db76",
    "size": 267,
    "nurWennUnveraendert": []
+  },
+  {
+   "path": "tacz/Warzone-Ver1.1.8B.zip",
+   "url": "https://www.curseforge.com/api/v1/mods/1196617/files/8811574/download",
+   "urls": [
+    "https://www.curseforge.com/api/v1/mods/1196617/files/8811574/download",
+    "https://mediafilez.forgecdn.net/files/8811/574/%5BTaCZ%26Arcana%5DWarzone%20Ver1.1.8B.zip"
+   ],
+   "sha1": "f8ffa31c4ae7f9562beaeb3282d5d7d6d50cb4f3",
+   "size": 59274876,
+   "extern": true,
+   "seite": "https://www.curseforge.com/minecraft/customization/tacz-call-of-duty-warzone-gunpack/files/8811574"
   }
  ],
  "remove": [
@@ -375,6 +387,7 @@
   "mods/masbw-0.26.0.jar",
   "mods/masbw-0.26.1.jar",
   "mods/masbw-0.26.2.jar",
-  "mods/masbw-0.26.3.jar"
+  "mods/masbw-0.26.3.jar",
+  "mods/masbw-0.26.4.jar"
  ]
 }

@@ -663,7 +663,11 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] **0.26.4:** Aufmunitionieren viermal so viel (Wunsch: lange Erkundung): MG 3200/1600, Maschinenkanone 800,
   Kanone 160 verteilt (min. 48), Flugkörper 48, `ARM_MAGS` 16. Der Laderaum begrenzt (SBW-Bradley: 24 TOW, je 384
   Kanonenschuss, 1664 Schuss MG).
-* [ ] **Warzone-Gunpack** (TuziBeier, CurseForge): nicht ins Paket oder Repo — „All Rights Reserved“ und nicht auf
-  Modrinth (eine `.mrpack` darf nur von Modrinth/GitHub laden). Der Besitzer legt die Zip selbst in den `tacz`-Ordner.
-  Angeboten: seine Waffen bei Soldaten, Beute und Quartiermeister einbinden, wenn installiert (Waffen-IDs aus der Zip
-  des Besitzers lesen, nichts davon einchecken).
+* [x] **Warzone-Gunpack (0.27.0)** (TuziBeier, CurseForge 1196617/8811574, 1.1.8B): nie ins Paket oder Repo
+  („All Rights Reserved“, Repo ist öffentlich). `tools/modpack.py` `EXTERN` schreibt einen Eintrag mit `extern: true`
+  ins Manifest, `Update.ps1` lädt ihn beim Besitzer von CurseForge (zwei Adressen, SHA-1-Prüfung, nichts, wenn dieselbe
+  Datei schon da ist; sonst Hinweis mit Link). `combat/Warzone.java`: 52 Waffen-IDs, an die Listen von `SoldierRole`,
+  `Nation`, `MercenaryEntity`, `CityLoot`, `MercTrades` angehängt; `TaczGuns.pick` überspringt sie ohne Paket. Test
+  `WarzoneGameTests` (prüft die IDs nur, wenn das Paket da ist: lokal in `run-gametest/tacz/`, git-ignoriert; die Zip
+  gibt es nur beim Besitzer). Ob der CurseForge-Download aus PowerShell klappt, konnte ich nicht prüfen (CurseForge ist
+  von hier gesperrt): beim Besitzer nachfragen.
