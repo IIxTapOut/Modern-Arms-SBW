@@ -40,11 +40,9 @@ wie sie sind. Wer will, trägt es in der Modrinth App beim Profil unter *Einstel
 (`Update.bat leise`), dann läuft es vor jedem Start (nicht ausprobiert). Für ein Profil aus einem älteren Paket ohne
 `Update.bat`: die Datei einmal aus `tools/karte` hier im Repo in den Profilordner legen.
 
-**Warzone-Waffen:** `Update.bat` lädt außerdem das TaCZ-Waffenpaket „Call of Duty Warzone“ (TuziBeier, Fassung 1.1.8B)
-direkt von CurseForge in den Ordner `tacz` des Profils und prüft die Prüfsumme. Im Paket und hier im Repo liegt es
-nicht (Lizenz des Autors, und eine Modrinth-Datei darf nicht von CurseForge laden): Beim Import aus der `.mrpack` fehlt
-es also, bis `Update.bat` einmal gelaufen ist. Klappt der Download nicht, nennt `Update.bat` die Seite zum Selbstladen;
-die Zip ungeöffnet in `tacz` legen. Liegt sie dort schon unter anderem Namen, lädt es nichts.
+**Warzone-Waffen (nicht mehr dabei):** Bis 0.28.1 lud `Update.bat` das TaCZ-Waffenpaket „Call of Duty Warzone“.
+Seit 0.28.2 nicht mehr, und `Update.bat` löscht `tacz/Warzone-Ver1.1.8B.zip` wieder: Modelle und Texturen des Pakets
+liegen verschlüsselt darin und brauchen den Zusatzmod TaCZ:Arcana, ohne ihn ist jede Waffe ein lila-schwarzer Würfel.
 
 | Im Modrinth-Paket | |
 |---|---|
@@ -100,7 +98,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.28.1)
+## Was drin ist (Stand 0.28.2)
 
 ### Soldaten
 
@@ -199,7 +197,8 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 
 ### Waffen aus dem Warzone-Paket
 
-Ist das Warzone-Paket installiert (siehe Ein-Klick-Update), gibt es 151 Waffen mehr: Sturmgewehre, MPs, MGs,
+**Seit 0.28.2 nicht mehr im Paket** (siehe Ein-Klick-Update: ohne den Mod TaCZ:Arcana fehlen alle Modelle und
+Texturen). Der Code bleibt: Legt man das Paket samt Arcana selbst dazu, gilt das Folgende. Mit dem Paket gibt es 151 Waffen mehr: Sturmgewehre, MPs, MGs,
 Scharfschützengewehre, Flinten, Pistolen und Werfer aus Warzone, Black Ops 6/7 und Modern Warfare 2/3.
 
 * **Bauen:** Waffen, Munition und Aufsätze entstehen wie alle anderen am TaCZ-Waffentisch (siehe „Waffen bauen“):
@@ -484,7 +483,10 @@ Laden und Aufmunitionieren auf den Plätzen funktionieren genauso.
   vorn, Gefechtsstand (Lagetisch: Einsatz, Bauen) und Unterkunft mit Rekrutierung (+4 Soldaten).
 * **Ausbau:** Hangars (2, je 24 × 32 innen, 9 hoch, je ein Terminal), Fahrzeughalle (3 Hallen, Stufe 2: 5),
   Hubschrauberlandeplätze (2), Sanitätsstation, Versorgungshof, Unterkunft Stufe 2 (+4), Nahbereichsschutz (eine HPJ-11
-  vorn links) und Flugabwehr (eine HPJ-11 hinten rechts, beide brauchen den Versorgungshof). Kein Silo, kein
+  vorn links) und Flugabwehr (eine HPJ-11 hinten rechts, beide brauchen den Versorgungshof). Jedes HPJ-11 steht dort
+  auf einem **Geschützturm** (5 × 5, 4 Blöcke hoch, Leiter zur Basis hin, oben ohne Brüstung): gerade hoch genug, um
+  über den Zaun auf Gegner ab etwa 5 bis 8 Blöcken vor dem Zaun zu schießen, rundum frei; Laternen stehen erst 13
+  Blöcke weiter. Schon gebaute Stellungen bekommen den Turm als Nachbesserung, das Geschütz wird hinaufgestellt. Kein Silo, kein
   Schießstand, keine Raffinerie und Fabrik, kein Fahrzeugpark; C-130, B-2 und B-52 passen nur in die große Basis.
 * **Versorgungshof:** Lagerhalle mit Werkstatt (breites Tor in der Nordwand, zur Basis hin; ein Plattenweg führt durch
   den Hof zum Platz), Munitionsbunker, zwei Generatoren und Tankstelle. Die Werkstatt legt
@@ -581,6 +583,14 @@ Stellungen entstehen.
   er **ohne Munitionsgrenze**: Die Basis legt ihm jede Viertelsekunde 64 Schuss 30 mm in den Laderaum, umsonst. Er
   feuert in Stößen, bis das Rohr heiß ist (gut 100 Schuss in 10 Sekunden). Ohne Strom lädt er nur langsam aus dem
   Munitionsvorrat nach.
+* **Kein Geländeschaden:** Die 30-mm-Granaten des HPJ-11 explodieren mit Flächenwirkung gegen Gegner, Fahrzeuge und
+  Flugkörper, brechen aber keinen Block, weder beim Einschlag noch in der Explosion (überall, nicht nur in der Basis;
+  auch wenn du selbst darin sitzt).
+* **Explosionsfeste Basis:** In der Basis (Zaun plus 12 Blöcke) zerstören Explosionen keine Blöcke mehr: Granaten der
+  Soldaten, Creeper, TNT, SBW-Granaten, Raketen und Bomben. Lebewesen und Fahrzeuge nehmen weiter Schaden. Bricht ein
+  Geschoss beim Einschlag selbst Blöcke (SBW-Kanonen), steht im Umkreis von 3 Blöcken am Ende desselben Ticks alles
+  wieder da, mit Inhalt, und es fällt nichts heraus. Von Hand abbauen geht wie immer. Einstellung *Basis explosionsfest*
+  (Reiter Basis, an). Löcher von vorher flickt „Erneuern“ am Lagetisch oder die Pioniere.
 * **Kornet (Torbunker):** Die Feuerleitung sucht ein Ziel in Sichtlinie (18 bis 160 Blöcke, darunter kann der Javelin nicht
   mehr einschwenken) und schießt alle 8 Sekunden
   einen Flugkörper. Ab 40 Blöcken greift er von oben an. Jeder Schuss kostet 2 Munitionspunkte und 0,6 MFE. Die

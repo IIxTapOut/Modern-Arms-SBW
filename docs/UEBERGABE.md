@@ -685,3 +685,26 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] **Update.ps1 repariert:** doppeltes BOM (Zeile 1 wurde Befehl, `param` scheiterte) und `$ordner` im Warzone-Teil
   überschrieb `$Ordner` (PowerShell-Variablen kennen keine Groß-/Kleinschreibung), danach suchte es in `tacz\mods`.
   `modpack.py` prüft jetzt das BOM. Bei Variablennamen in Update.ps1 auf solche Doppelungen achten.
+* [x] **0.28.2: Warzone raus, Basis explosionsfest, HPJ-11-Türme:**
+  * Warzone-Paket: Modelle/Texturen liegen verschlüsselt in `recursion/taczpack.dat`, brauchen den Mod TaCZ:Arcana
+    (verschlüsselter Code, greift tief in TaCZ ein, TaCZ-1.2.0-Tauglichkeit unklar). Ohne ihn lila-schwarze Würfel.
+    `EXTERN` in `modpack.py` leer, dadurch steht die Zip unter `remove` und Update.bat löscht sie. Code (`Warzone.java`,
+    Rezeptteil von `GunCrafting`) bleibt, greift nur mit Paket. NPCs tauschen Waffen ohne Index
+    (`TaczGuns.missing`) in `aiStep` gegen vorhandene; `TaczGuns.present` filtert Listen (NationTrades). Lokale Kopie
+    des Pakets nicht mehr in `run-gametest/tacz` (Warzone-Tests überspringen sich). Waffenvergleich-Doc ist damit veraltet.
+  * `combat/GentleShells`: SBW-`small_cannon_shell` mit HPJ-11 in 5 Blöcken bekommt Tag `masbw_ohne_gelaende`;
+    Blocktreffer per `ProjectileImpactEvent` abgefangen (SBWs `onHitBlock` bricht Blöcke mit `destroyBlock`, kein
+    Forge-Ereignis), stattdessen privates `causeExplode(vec, true)` per Reflection; aus der Explosion Blöcke raus.
+  * `fob/FobBlastProof` (`Config.BASE_BLAST_PROOF`): `ExplosionEvent.Detonate` nimmt Blöcke in `FobPeace.inBase` raus;
+    Einschläge in der Basis: Würfel ±3 gemerkt, am Tickende zurückgesetzt (mit Blockentity-NBT), Drops im Würfel im
+    selben Tick verworfen. SBW bricht Blöcke direkt in: SmallCannonShell, CannonShell, AerialBomb, MediumRocket, C4,
+    Tm62, MelonBomb, FastThrowableProjectile; Fahrzeuge (VehicleMotionUtils, Annihilator) nicht abgedeckt.
+  * Kleine Basis: `gun_tower()` in `gen_fob_klein.aa`, `TOWER_H = 4`, Stellungen `pos` y = 4, Laternen-Sperrkreis 12
+    um die HPJ-11, Radarmast gekürzt. Nachbesserung 3 (`tools/fob_klein_alt3` = Stand 0.28.1). `FobDefense.lift` stellt
+    ein altes Geschütz unten hinauf; `standing` zählt nur Geschütze auf Stellungshöhe (±1,5), `retire` lässt sie stehen.
+    Große Basis unverändert (HPJ-11 am Boden hinter Sandsäcken).
+  * Werkstatt-Vorschau: `Preview3D.bounds` misst das Modell (Puffer, der nur Eckpunkte mitschreibt), passt es in den
+    Rahmen (Diagonale und Höhe samt Kippen), Schnitt endet über den Bausätzen. Im Fotoclient ohne Welt nicht prüfbar
+    (`dummy` braucht `mc.level`), im Spiel ansehen lassen.
+  * Tests `HpjGameTests` (Batch `hpj`: HPJ ohne Geländeschaden, explosionsfeste Basis, Soldat tauscht fehlende Waffe),
+    `KleineBasisGameTests.hpjTowersSeeOverFence` (Batch `kleine_basis_turm`).
