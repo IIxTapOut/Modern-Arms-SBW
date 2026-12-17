@@ -650,3 +650,13 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] `FobManager.renewable`: Werkstatt Stufe 2 (`plan.workshopStage2`, kleine Basis) sperrt das Erneuern der
   Lagerhalle nicht mehr (`beside`). Loch oben in der Wand der Werkstatt 2 beim Besitzer: Ursache unklar (Pläne sind
   ganz), vermutlich ein SBW-Fahrzeug oder eine Explosion; Abhilfe „Erneuern“.
+* [x] **0.26.3 Aufmunitionieren:** `FobServices.loads(v)` bestimmt je Munitionssorte die volle Menge nach Kaliber
+  (`rounds(id)`: MG 800/400, Maschinenkanone 200, Kanone 40 verteilt, Flugkörper 12, sonst 4 Magazine) und kürzt
+  gleichmäßig auf den Laderaum. Vorher `mag * 4`, und SBW-Fahrzeugwaffen ohne `Magazine` haben 1 → 4 Schuss.
+  Test in `serviceArmsEveryGun` (Bradley).
+* [x] **Werkstatt-Menü:** Nachrüstsätze eine Zeile (19 hoch) mit Kosten rechtsbündig vor dem Knopf, Name gekürzt,
+  Beschreibung als Tooltip; Werte in der rechten Spalte umbrochen, Energie in MFE, „Schaden: −x %“. Teileliste
+  4 Spalten. Foto `menu-motor-fahrzeug` (neu in `Bilder`).
+* [x] **Auf die Startbahn:** Plan-Schlüssel `runway` (Stufe + Rechteck, beide Generatoren), `VehicleWorkshop.toRunway`
+  (Aktion 5, Knopf im Reiter Fahrzeuge für Flugzeuge), setzt den Spieler auf den Pilotensitz. Test `jetGoesToRunway`.
+  Im Spiel noch nicht geprüft: ob SBW/AshVehicle-Jets in der gesetzten Richtung stehen (Modell-Vorne = Yaw?).

@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.26.2)
+## Was drin ist (Stand 0.26.3)
 
 ### Soldaten
 
@@ -469,9 +469,13 @@ SBW-Fahrzeuge und -Geschütze laufen mit Energie (FE), Diesel gibt es nicht mehr
 * **Automatisch versorgt:** Ein Fahrzeug, das still auf einem Platz steht (Hallenbucht, Fahrzeugpark, Abstellplatz,
   Landeplatz, Hangar), wird alle 2 Sekunden **repariert** (10 % der Hülle), **geladen** (25 % der Energie) und
   **aufmunitioniert**: Für **jede Munitionssorte jeder Waffe** (beim M1A2 also Wuchtgeschoss, Sprenggranate und
-  MG-Munition) liegen bis zu 4 Magazine im Laderaum, 35 % pro Runde. MGs, die SBW-Gewehr- oder schwere Munition
-  verschießen, bekommen sie als Munitionsstücke in den Laderaum. Fahrzeuge mit Banditenbesatzung werden nicht
-  versorgt.
+  MG-Munition) kommt je Runde gut ein Drittel der vollen Ladung in den Laderaum, voll ist es nach etwa 6 Sekunden.
+  Voll heißt, nach Kaliber: **MG 7,62 mm 800 Schuss, MG 12,7 mm 400, Maschinenkanone (20–40 mm) 200 je Sorte,
+  Kanone 40 Granaten auf alle Sorten verteilt** (mindestens 12 je Sorte), **Lenkflugkörper 12**, Raketen und Bomben
+  4 Magazine. Passt das nicht in den Laderaum, bekommt jede Sorte gleichmäßig weniger. MGs, die SBW-Gewehr- oder
+  schwere Munition verschießen, bekommen sie als Munitionsstücke in den Laderaum. Fahrzeuge mit Banditenbesatzung
+  werden nicht versorgt. (Bis 0.26.2 waren es 4 Magazine je Sorte, und weil die meisten Fahrzeugwaffen gar kein
+  Magazin haben, nur 4 Schuss.)
 
 #### Verteidigung
 
@@ -545,6 +549,10 @@ SBW-Montagetisch lassen sie sich weiter bauen.
 * **Fahrzeuge** listet die Fahrzeuge dieser Art (Boden, Hubschrauber, Flugzeug): auf den Plätzen der Anlage (dort
   Bausätze einbauen), sonst irgendwo auf dem Gelände der Basis („Gelände“) und die eigenen, die draußen in der Welt
   stehen („Unterwegs“, mit Entfernung).
+* **Auf die Startbahn** (nur Flugzeuge, sobald die Basis eine Startbahn hat: große Basis mit Flugfeld, kleine Basis
+  von Anfang an): Das Flugzeug steht sofort am Anfang der Startbahn, 16 Blöcke vom näheren Ende, die Nase die ganze
+  Bahn entlang, und du sitzt im Cockpit. Steht dort schon ein Fahrzeug, geht es nicht.
+* **Nachrüstsätze:** je eine Zeile mit Name, Kosten und Knopf; die Beschreibung zeigt der Tooltip über der Zeile.
 * **Einlagern** geht für jedes Fahrzeug in der Basis, in dem niemand sitzt: Es verschwindet aus der Welt und bleibt
   ganz erhalten, mit Hülle, Strom, Munition und Bausätzen. Draußen in der Welt geht es nicht.
 * **Zurückrufen** holt ein eigenes Fahrzeug von „Unterwegs“ (zu weit weg, festgefahren, in einer anderen Dimension) auf
