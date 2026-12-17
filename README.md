@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.26.1)
+## Was drin ist (Stand 0.26.2)
 
 ### Soldaten
 
@@ -427,14 +427,17 @@ Laden und Aufmunitionieren auf den Plätzen funktionieren genauso.
   Werkstatt in ihre Kisten legt, zählt beim Bauen als Lagerbestand.
 * **Eckbunker:** Der Schütze schießt nach vorn und zu beiden Seiten (110° links und rechts der Ecke), nie in die Basis.
 * **Licht:** Die Basis ist nachts überall wenigstens schwach beleuchtet (Blocklicht 4 draußen, 8 in den Räumen), auch
-  ohne Strom. Draußen stehen 45 Laternen am Rand der Wege und am Gang (alle 8 Blöcke) und 7 Flutlichtmasten auf freien
-  Rasenflächen (sie leuchten immer, anders als die 5 Masten der Stromversorgung). In dunklen Räumen sitzen 26 Leuchten
+  ohne Strom. Draußen stehen 45 Laternen am Rand der Wege und am Gang (alle 8 Blöcke, nicht vor den Toren der Hangars
+  und den Buchten der Fahrzeughalle) und 7 Flutlichtmasten auf freien
+  Rasenflächen (sie leuchten immer, anders als die 5 Masten der Stromversorgung). In dunklen Räumen sitzen 27 Leuchten
   mehr in der Decke. Nichts davon steht auf Wegen, Straßen, Fahrzeug- oder Landeplätzen oder vor Türen. Freie Flächen
   im Zaun sind Rasen statt Waldboden.
 * **Nachbesserung (0.26.1):** Eine schon gebaute kleine Basis bekommt das alles von selbst, sobald du in der Nähe bist:
   Lagertor nach Norden (die Kisten der Nordwand wandern an die Ostwand, ihr Inhalt kommt mit), keine Fässer mehr über
   den Kisten, das Schild der Werkstatt Stufe 2 über dem Tor statt in der Luft, das Zaunstück vor dem Hof weg, Rasen,
-  Laternen, Masten und Deckenleuchten.
+  Laternen, Masten und Deckenleuchten. Mit 0.26.2 kommen die Laternen vor den Buchten der Fahrzeughalle weg.
+* **Erneuern:** Die Lagerhalle lässt sich am Lagetisch erneuern (halbe Kosten, baut fehlende Blöcke nach), auch wenn
+  die Werkstatt Stufe 2 steht. Die steht als eigenes Gebäude daneben, deshalb sperrt sie die Lagerhalle nicht mehr.
 
 #### Strom und Munition
 

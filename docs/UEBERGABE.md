@@ -644,3 +644,9 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [ ] `fenceAndSignsAreMended` (große Basis) jetzt auch allein rot (10 bzw. 16 fehlende Stacheldrahtstücke nach `found`,
   jedes Mal andere). Hat mit 0.26.1 nichts zu tun (nur die kleine Basis und Außenposten geändert), sieht nach Resten in
   der bleibenden Testwelt an derselben Stelle aus. Übrige Tests im vollen Lauf grün.
+* [x] **0.26.2:** Laternen am Gang nicht vor den Buchten der Fahrzeughalle (`MOTOR_FRONT`). Weil 0.26.1 schon draußen
+  war: `retrofit(pieces, stage, alt)` macht jetzt `fix_1` (gegen `tools/fob_klein_alt`, Stand 0.26.0) und `fix_2`
+  (gegen `tools/fob_klein_alt2`, Stand 0.26.1). Nächste Nachbesserung: Stand nach `fob_klein_alt3` kopieren, `fix_3`.
+* [x] `FobManager.renewable`: Werkstatt Stufe 2 (`plan.workshopStage2`, kleine Basis) sperrt das Erneuern der
+  Lagerhalle nicht mehr (`beside`). Loch oben in der Wand der Werkstatt 2 beim Besitzer: Ursache unklar (Pläne sind
+  ganz), vermutlich ein SBW-Fahrzeug oder eine Explosion; Abhilfe „Erneuern“.
