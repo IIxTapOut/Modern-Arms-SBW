@@ -23,19 +23,37 @@ import java.util.List;
 @PrefixGameTestTemplate(false)
 public class WarzoneGameTests {
 
-    /** Einheitliches Waffen-Crafting: jede Waffe am Waffentisch nur aus den drei Waffenteilen, Munition wie gehabt, keine Kaufstation. */
+    /** Einheitliches Waffen-Crafting: Waffen und Aufsätze nur aus den drei Waffenteilen, Munition aus Kupfer, Schwarzpulver, Eisen; keine Kaufstation. */
     @GameTest(template = "range", batch = "warzone")
     public static void gunsUseThreeParts(GameTestHelper h) {
         var server = h.getLevel().getServer();
         de.masbw.combat.GunCrafting.apply(server);
         var parts = java.util.Set.of(de.masbw.registry.ModItems.GUN_STEEL.get(), de.masbw.registry.ModItems.GUN_MECHANISM.get(),
                 de.masbw.registry.ModItems.PRECISION_PART.get());
-        int guns = 0, other = 0, wz = 0;
+        int guns = 0, other = 0, wz = 0, rounds = 0, atts = 0;
         List<String> bad = new ArrayList<>();
         StringBuilder sample = new StringBuilder();
+        var raw = java.util.Set.of(net.minecraft.world.item.Items.COPPER_INGOT, net.minecraft.world.item.Items.GUNPOWDER,
+                net.minecraft.world.item.Items.IRON_INGOT);
         for (var r : server.getRecipeManager().getRecipes()) {
             if (!(r instanceof com.tacz.guns.crafting.GunSmithTableRecipe g)) continue;
             var out = g.getOutput();
+            boolean ammo = com.tacz.guns.api.item.IAmmo.getIAmmoOrNull(out) != null;
+            boolean att = com.tacz.guns.api.item.IAttachment.getIAttachmentOrNull(out) != null;
+            if (ammo || att) {
+                if (ammo) rounds++;
+                else atts++;
+                for (var in : g.getInputs()) {
+                    var items = in.getIngredient().getItems();
+                    boolean ok = items.length > 0 && java.util.Arrays.stream(items).anyMatch(st -> (ammo ? raw : parts).contains(st.getItem()));
+                    if (!ok) bad.add(r.getId() + ":" + (items.length > 0 ? items[0] : "leer"));
+                }
+                if (r.getId().getPath().endsWith("556nato") || r.getId().getPath().endsWith("9mm") || r.getId().getPath().endsWith("rpg_rocket")) {
+                    sample.append(r.getId()).append('(').append(out.getCount()).append(")=");
+                    for (var in : g.getInputs()) sample.append(in.getCount()).append(' ').append(in.getIngredient().getItems()[0].getItem()).append(", ");
+                }
+                continue;
+            }
             if (com.tacz.guns.api.item.IGun.getIGunOrNull(out) == null) {
                 other++;
                 continue;
@@ -51,10 +69,74 @@ public class WarzoneGameTests {
             }
         }
         h.assertTrue(bad.isEmpty(), "andere Zutaten in Waffenrezepten: " + bad.subList(0, Math.min(5, bad.size())));
-        h.assertTrue(guns >= 60 && other > 0, "Waffenrezepte " + guns + ", andere " + other);
+        h.assertTrue(guns >= 60 && rounds >= 10 && atts >= 20, "Waffen " + guns + ", Munition " + rounds + ", Aufsätze " + atts);
         h.assertTrue(server.getRecipeManager().byKey(de.masbw.combat.GunCrafting.BUY_STATION).isEmpty(), "die Kaufstation ist noch baubar");
-        MaSbw.LOG.info("Waffen-Crafting: {} Waffenrezepte ({} aus Warzone), {} andere bleiben; {}", guns, wz, other, sample);
+        MaSbw.LOG.info("Waffen-Crafting: {} Waffen ({} aus Warzone), {} Munition, {} Aufsätze, {} andere; {}", guns, wz, rounds, atts, other, sample);
         h.succeed();
+    }
+
+    /** Jede Warzone-Waffe, die Soldaten und Gegner bekommen (Fundgut ausgenommen), schießt in ihrer Hand und trifft (vier Bahnen nebeneinander). */
+    @GameTest(template = "range", timeoutTicks = 3000, batch = "warzone_schuss")
+    public static void npcWarzoneGunsFire(GameTestHelper h) {
+        var sl = h.getLevel();
+        List<String> ids = new ArrayList<>();
+        for (Field f : Warzone.class.getFields()) {
+            if (!List.class.isAssignableFrom(f.getType()) || f.getName().startsWith("LOOT")) continue;
+            try {
+                for (Object o : (List<?>) f.get(null)) if (!ids.contains(o) && TaczGuns.exists((String) o)) ids.add((String) o);
+            } catch (IllegalAccessException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        if (ids.isEmpty()) {
+            h.succeed();
+            return;
+        }
+        int lanes = 4;
+        de.masbw.entity.SoldierEntity[] sol = new de.masbw.entity.SoldierEntity[lanes];
+        net.minecraft.world.entity.monster.Husk[] hus = new net.minecraft.world.entity.monster.Husk[lanes];
+        String[] gun = new String[lanes];
+        int[] since = new int[lanes];
+        int[] next = {0};
+        List<String> silent = new ArrayList<>();
+        h.onEachTick(() -> {
+            for (int l = 0; l < lanes; l++) {
+                boolean busy = sol[l] != null;
+                if (busy) {
+                    since[l]++;
+                    boolean hit = !hus[l].isAlive() || hus[l].getHealth() < hus[l].getMaxHealth();
+                    if (hit || since[l] > 200) {
+                        if (!hit) silent.add(gun[l]);
+                        sol[l].discard();
+                        hus[l].discard();
+                        sol[l] = null;
+                        busy = false;
+                    }
+                }
+                if (!busy && next[0] < ids.size()) {
+                    gun[l] = ids.get(next[0]++);
+                    var s = de.masbw.entity.SoldierEntity.create(sl, de.masbw.entity.SoldierRole.RIFLEMAN, CombatGameTests.at(h, 1 + 2 * l, 1), java.util.UUID.randomUUID());
+                    s.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, TaczGuns.create(gun[l], 1f));
+                    var z = net.minecraft.world.entity.EntityType.HUSK.create(sl);
+                    var p = CombatGameTests.at(h, 1 + 2 * l, 11);
+                    z.moveTo(p.x, p.y, p.z, 180f, 0f);
+                    z.setPersistenceRequired();
+                    z.setNoAi(true);
+                    sl.addFreshEntity(z);
+                    s.setTarget(z);
+                    sol[l] = s;
+                    hus[l] = z;
+                    since[l] = 0;
+                }
+            }
+        });
+        h.succeedWhen(() -> {
+            boolean done = next[0] >= ids.size();
+            for (int l = 0; l < lanes; l++) done &= sol[l] == null;
+            h.assertTrue(done, "noch nicht durch: " + next[0] + " von " + ids.size());
+            MaSbw.LOG.info("Warzone-Waffen in NPC-Hand: {} geprüft, ohne Treffer: {}", ids.size(), silent);
+            h.assertTrue(silent.isEmpty(), "schießen oder treffen in NPC-Hand nicht: " + silent);
+        });
     }
 
     @GameTest(template = "range", batch = "warzone")
