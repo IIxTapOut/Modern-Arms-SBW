@@ -100,7 +100,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.28.0)
+## Was drin ist (Stand 0.28.1)
 
 ### Soldaten
 
@@ -202,10 +202,9 @@ Ju 87, Mle 1934 und Type 63 bleiben.
 Ist das Warzone-Paket installiert (siehe Ein-Klick-Update), gibt es 151 Waffen mehr: Sturmgewehre, MPs, MGs,
 Scharfschützengewehre, Flinten, Pistolen und Werfer aus Warzone, Black Ops 6/7 und Modern Warfare 2/3.
 
-* **Bauen:** Die Waffen entstehen wie alle anderen am TaCZ-Waffentisch aus den drei Waffenteilen (siehe „Waffen bauen“).
-  Munition und Aufsätze bleiben, wie das Paket sie vorsieht: Sie kosten **COD-Punkte**, die am Waffentisch entstehen
-  (10 Kupfer, 5 Eisen, 1 Gold → 10 Punkte; 60 Schuss 5,56 mm kosten 12 Punkte). Die Kaufstation des Pakets gibt es nicht
-  mehr, der Waffentisch zeigt alles.
+* **Bauen:** Waffen, Munition und Aufsätze entstehen wie alle anderen am TaCZ-Waffentisch (siehe „Waffen bauen“):
+  Waffen und Aufsätze aus den drei Waffenteilen, Munition aus Kupfer und Schwarzpulver. Die COD-Punkte und die
+  Kaufstation des Pakets gibt es nicht mehr.
 * **Bei uns eingebaut:** Soldaten, Großmächte (West: M4, M13B, XM4, MCW, Holger …; Ost: Kastov, AEK-973, SVA 545 …;
   Volksrepublik: CR-56, BAL-27, Chimera), Banditen, Plünderer, Händler und die Beute in Stadtkisten, auch die seltenen
   starken Funde (M13B, MK35, Holger 26, TR2, Hawker HX, VEL 46, Feng82) in Stadtkisten und Versorgungsabwürfen, führen
@@ -241,9 +240,32 @@ Sekunde gegenüber dem Üblichen der Art):
 | Scharfschützengewehr | 8 | 3 | 3 | AWM; Antimaterial (ab 60 Schaden) 12 / 4 / 4 |
 | Werfer | 8 | 4 | 2 | RPG-7; Grim Reaper 16 / 8 / 4 |
 
-Ein Sturmgewehr kostet so etwa 15 Eisen, 6 Kohle, 3 Kupfer und 6 Redstone. Munition und Aufsätze bleiben bei den
-Rezepten der Pakete. Einstellung *Einheitliches Waffen-Crafting* (Reiter Rohstoffe, an); aus gelten wieder die Rezepte
-der Pakete (nach /reload).
+Ein Sturmgewehr kostet so etwa 15 Eisen, 6 Kohle, 3 Kupfer und 6 Redstone.
+
+**Munition** braucht nur Kupfer und Schwarzpulver, schwere Munition dazu Eisen. Die Menge richtet sich nach dem
+Kaliber, also danach, welche Waffen sie verschießen; der Tisch macht so viele Schuss wie im Rezept des Pakets:
+
+| Kaliber | je | Kupfer | Schwarzpulver | Eisen | Beispiel |
+|---|---|---|---|---|---|
+| Pistole/MP (9 mm, .45 …) | 30 Schuss | 1 | 1 | 0 | 50 × 9 mm: 2 Kupfer, 2 Pulver |
+| Gewehr (5,56, 7,62 …) | 30 Schuss | 2 | 1 | 0 | 60 × 5,56 mm: 4 Kupfer, 2 Pulver |
+| Schrot | 12 Patronen | 1 | 1 | 0 | |
+| Schwer (ab 24 Schaden, .50, .338 …) | 10 Schuss | 2 | 1 | 1 | |
+| Raketen und Granaten | 1 Stück | 0 | 2 | 1 | 3 RPG-Raketen: 6 Pulver, 3 Eisen |
+
+**Aufsätze** entstehen aus den Waffenteilen, je nach Art:
+
+| Aufsatz | Stahl | Mechanik | Präzision |
+|---|---|---|---|
+| Visier, Zielfernrohr | 1 | 0 | 2 |
+| Mündung (Schalldämpfer, Kompensator) | 2 | 1 | 0 |
+| Schaft | 2 | 0 | 0 |
+| Griff | 2 | 0 | 0 |
+| Laser, Lampe | 0 | 1 | 1 |
+| Erweitertes Magazin | 2 je Stufe | 1 je Stufe | 0 |
+
+Munition, die keine Waffe verschießt (die COD-Punkte des Warzone-Pakets), fällt weg. Einstellung *Einheitliches
+Waffen-Crafting* (Reiter Rohstoffe, an); aus gelten wieder die Rezepte der Pakete (nach /reload).
 
 ### Banditen (früher Söldner)
 

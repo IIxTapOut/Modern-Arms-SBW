@@ -675,3 +675,10 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   (`ServerStartedEvent`, `TagsUpdatedEvent` SERVER_DATA_LOAD) in der `RecipeManager` jedes `GunSmithTableRecipe`, das eine
   Waffe macht, durch eines aus `masbw:gun_steel`/`gun_mechanism`/`precision_part` (Kosten `BASE` × Stärke 1–2) und
   entfernt `wz:buy_station`. Munition/Aufsätze unverändert. `Config.UNIFIED_GUNS`. Test `gunsUseThreeParts`.
+* [x] **Munition und Aufsätze vereinheitlicht (0.28.1):** `GunCrafting` ersetzt auch Munitionsrezepte (Kupfer/Pulver/Eisen
+  über Tags `forge:ingots/copper`, `forge:gunpowder`, `forge:ingots/iron`, Menge nach `AmmoClass`, die `ammoClasses()`
+  aus den Waffen ableitet) und Aufsatzrezepte (`ATTACHMENT` je `AttachmentType`, Magazine × Stufe). Munition, die keine
+  Waffe nutzt und kein Rezept mehr verlangt (`wz:cod_points`), fällt weg. 220 Waffen, 51 Munition, 184 Aufsätze.
+  Neuer Test `npcWarzoneGunsFire` (Batch `warzone_schuss`, ~2 min): jede Warzone-NPC-Waffe muss einen Husk auf 10 Blöcke
+  treffen. static_hv, vaznev9k, akita, kv_broadside taten es nicht und sind aus den NPC-Listen raus (Fundgut bleibt).
+  `fenceAndSignsAreMended` wackelt im Gesamtlauf weiter (alleine grün), Ursache offen.
