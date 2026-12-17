@@ -30,6 +30,8 @@ import java.util.Locale;
  */
 public class WorkshopScreen extends Screen {
     private static final int ROW = 21;
+    /** Die Nachrüstsätze rechts unter dem Bild: eine Zeile je Satz (Name, Kosten, Knopf), die Beschreibung im Tooltip. */
+    private static final int KITS_TOP = 92, KIT_ROW = 19;
     /** Gewählte Gruppe der Bauliste („all“ oder eine aus {@link #group}); bleibt beim Auffrischen erhalten. */
     public static String lastGroup = "all";
     private final BlockPos pos;
@@ -228,13 +230,22 @@ public class WorkshopScreen extends Screen {
             store.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
                     r.getBoolean("busy") ? "screen.masbw.workshop.store.busy" : "screen.masbw.workshop.store.tip")));
             addRenderableWidget(store);
+            if (r.getBoolean("runway")) {
+                Button rw = Button.builder(Component.translatable("screen.masbw.workshop.runway"),
+                        x -> de.masbw.net.Net.sendToServer(new VehicleWorkshop.Action(pos, 5, r.getString("type"), r.getInt("eid"))))
+                        .bounds(l + W - 248, tp + H - 24, 120, 20).build();
+                rw.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.masbw.workshop.runway.tip")));
+                addRenderableWidget(rw);
+            }
             ListTag kits = "spot".equals(r.getString("where")) || !r.contains("where") ? r.getList("kits", Tag.TAG_COMPOUND) : new ListTag();
             for (int i = 0; i < kits.size(); i++) {
                 CompoundTag k = kits.getCompound(i);
                 if (k.getBoolean("has")) continue;
                 Button b = Button.builder(Component.translatable("screen.masbw.workshop.fit"),
                         x -> de.masbw.net.Net.sendToServer(new VehicleWorkshop.Action(pos, 1, k.getString("id"), r.getInt("eid"))))
-                        .bounds(l + W - 64, tp + 92 + i * 24, 60, 20).build();
+                        .bounds(l + W - 64, tp + KITS_TOP + i * KIT_ROW, 60, 20).build();
+                b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("kit.masbw." + k.getString("id"))
+                        .append("\n").append(Component.translatable("kit.masbw." + k.getString("id") + ".desc"))));
                 b.active = creative() || affordable(k.getList("cost", Tag.TAG_COMPOUND));
                 addRenderableWidget(b);
             }
@@ -331,7 +342,10 @@ public class WorkshopScreen extends Screen {
         if (tab == 0) renderBuild(g, r, px + 156, ny + 2);
         else if (tab == 2) renderStored(g, r, px + 156, ny + 2);
         else if ("away".equals(r.getString("where"))) renderAway(g, r, px + 156, ny + 2);
-        else renderKits(g, r, px, py);
+        else {
+            renderKits(g, r, px, py);
+            kitTooltip(g, r, mx, my);
+        }
     }
 
     /** Wo rechts Bild und Werte beginnen (unter der Gruppen-Reihe). */
@@ -354,7 +368,7 @@ public class WorkshopScreen extends Screen {
         lines.add(Component.translatable("screen.masbw.workshop.size", fmt(r.getFloat("len")), fmt(r.getFloat("wid")), fmt(r.getFloat("hgt"))));
         if (r.getFloat("rotor") > 0) lines.add(Component.translatable("screen.masbw.workshop.rotor", fmt(r.getFloat("rotor"))));
         lines.add(Component.translatable("screen.masbw.workshop.hull", Math.round(r.getFloat("hull"))));
-        if (r.getInt("energy") > 0) lines.add(Component.translatable("screen.masbw.workshop.energy", r.getInt("energy") / 1000));
+        if (r.getInt("energy") > 0) lines.add(Component.translatable("screen.masbw.workshop.energy", mfe(r.getInt("energy"))));
         lines.add(Component.translatable("screen.masbw.workshop.crew", r.getInt("seats")));
         for (Component c : lines) y = wrap(g, c, x, y, room, 0xFFCCCCCC);
         y += 2;
@@ -378,11 +392,11 @@ public class WorkshopScreen extends Screen {
             if (items.isEmpty()) continue;
             Item shown = items.get((int) (System.currentTimeMillis() / 1000 % items.size()));
             int n = c.getInt("n"), have = have(items);
-            int ix = cx + col * 82, iy = cy;
+            int ix = cx + col * 62, iy = cy;
             g.renderItem(new ItemStack(shown), ix, iy);
             g.drawString(font, (have >= n || creative() ? "§a" : "§c") + Math.min(have, 999) + "/" + n, ix + 18, iy + 4, 0xFFFFFFFF);
             col++;
-            if (col == 3) {
+            if (col == 4) {
                 col = 0;
                 cy += 18;
             }
@@ -398,7 +412,7 @@ public class WorkshopScreen extends Screen {
         lines.add(Component.translatable("screen.masbw.workshop.hull_now", Math.round(r.getFloat("health")), Math.round(max))
                 .withStyle(pct >= 75 ? ChatFormatting.GREEN : pct >= 35 ? ChatFormatting.YELLOW : ChatFormatting.RED));
         if (r.getInt("maxEnergy") > 0)
-            lines.add(Component.translatable("screen.masbw.workshop.energy_now", r.getInt("energy") / 1000, r.getInt("maxEnergy") / 1000));
+            lines.add(Component.translatable("screen.masbw.workshop.energy_now", mfe(r.getInt("energy")), mfe(r.getInt("maxEnergy"))));
         var lv = Minecraft.getInstance().level;
         if (lv != null) {
             long days = Math.max(0, (lv.getGameTime() - r.getLong("when")) / 24000);
@@ -433,39 +447,72 @@ public class WorkshopScreen extends Screen {
     private void renderKits(GuiGraphics g, CompoundTag r, int px, int py) {
         int W = w();
         CompoundTag st = r.getCompound("stats");
-        int x = px + 156, y = py + 12;
-        g.drawString(font, Component.translatable("screen.masbw.workshop.hull_now", Math.round(r.getFloat("health")), Math.round(st.getFloat("hull"))), x, y, 0xFFCCCCCC);
-        g.drawString(font, Component.translatable("screen.masbw.workshop.armor_now", Math.round((1 - st.getFloat("armor")) * 100)), x, y + 10, 0xFFCCCCCC);
+        int x = px + 156, y = py + 12, room = left() + W - x - 4;
+        y = wrap(g, Component.translatable("screen.masbw.workshop.hull_now", Math.round(r.getFloat("health")), Math.round(st.getFloat("hull"))), x, y, room, 0xFFCCCCCC);
+        y = wrap(g, Component.translatable("screen.masbw.workshop.armor_now", Math.round((1 - st.getFloat("armor")) * 100)), x, y, room, 0xFFCCCCCC);
         if (st.getInt("energy") > 0)
-            g.drawString(font, Component.translatable("screen.masbw.workshop.energy", st.getInt("energy") / 1000), x, y + 20, 0xFFCCCCCC);
-        g.drawString(font, Component.translatable(st.getBoolean("decoy") ? "screen.masbw.workshop.decoy_yes" : "screen.masbw.workshop.decoy_no"), x, y + 30, 0xFFCCCCCC);
+            y = wrap(g, Component.translatable("screen.masbw.workshop.energy", mfe(st.getInt("energy"))), x, y, room, 0xFFCCCCCC);
+        wrap(g, Component.translatable(st.getBoolean("decoy") ? "screen.masbw.workshop.decoy_yes" : "screen.masbw.workshop.decoy_no"), x, y, room, 0xFFCCCCCC);
         if ("base".equals(r.getString("where"))) {
-            g.drawWordWrap(font, Component.translatable("screen.masbw.workshop.base_hint"), px, top() + 92, W - (px - left()) - 4, 0xFFAAAAAA);
+            g.drawWordWrap(font, Component.translatable("screen.masbw.workshop.base_hint"), px, top() + KITS_TOP, W - (px - left()) - 4, 0xFFAAAAAA);
             return;
         }
         ListTag kits = r.getList("kits", Tag.TAG_COMPOUND);
-        int ky = top() + 92;
+        int ky = top() + KITS_TOP, button = left() + W - 64;
         for (int i = 0; i < kits.size(); i++) {
             CompoundTag k = kits.getCompound(i);
-            int yy = ky + i * 24;
+            int yy = ky + i * KIT_ROW;
             String id = k.getString("id");
-            g.drawString(font, Component.translatable("kit.masbw." + id).withStyle(k.getBoolean("has") ? ChatFormatting.GREEN : ChatFormatting.WHITE), px, yy, 0xFFFFFFFF);
-            g.drawString(font, Component.translatable("kit.masbw." + id + ".desc"), px, yy + 10, 0xFF999999);
-            if (k.getBoolean("has")) {
-                g.drawString(font, Component.translatable("screen.masbw.workshop.fitted"), left() + W - 60, yy + 6, 0xFF7FDF7F);
-                continue;
+            // Kosten rechtsbündig vor dem Knopf, der Name links davor (gekürzt, wenn es eng wird)
+            int end = button - 4;
+            List<Object[]> costs = new ArrayList<>();
+            if (!k.getBoolean("has"))
+                for (Tag t : k.getList("cost", Tag.TAG_COMPOUND)) {
+                    CompoundTag c = (CompoundTag) t;
+                    List<Item> items = items(c);
+                    if (items.isEmpty()) continue;
+                    String n = String.valueOf(c.getInt("n"));
+                    costs.add(new Object[]{items, c.getInt("n"), 18 + font.width(n) + 4});
+                }
+            int cw = 0;
+            for (Object[] c : costs) cw += (int) c[2];
+            int cx = end - cw;
+            for (Object[] c : costs) {
+                @SuppressWarnings("unchecked") List<Item> items = (List<Item>) c[0];
+                int n = (int) c[1];
+                g.renderItem(new ItemStack(items.get(0)), cx, yy + 2);
+                g.drawString(font, (have(items) >= n || creative() ? "§a" : "§c") + n, cx + 17, yy + 7, 0xFFFFFFFF);
+                cx += (int) c[2];
             }
-            int cx = px + 150;
-            for (Tag t : k.getList("cost", Tag.TAG_COMPOUND)) {
-                CompoundTag c = (CompoundTag) t;
-                List<Item> items = items(c);
-                if (items.isEmpty()) continue;
-                int n = c.getInt("n"), have = have(items);
-                g.renderItem(new ItemStack(items.get(0)), cx, yy + 1);
-                g.drawString(font, (have >= n || creative() ? "§a" : "§c") + n, cx + 17, yy + 6, 0xFFFFFFFF);
-                cx += 34;
+            Component name = Component.translatable("kit.masbw." + id);
+            int nameRoom = (k.getBoolean("has") ? button : end - cw) - px - 4;
+            String shown = name.getString();
+            if (font.width(shown) > nameRoom) shown = font.plainSubstrByWidth(shown, Math.max(10, nameRoom - 6)) + "…";
+            g.drawString(font, Component.literal(shown).withStyle(k.getBoolean("has") ? ChatFormatting.GREEN : ChatFormatting.WHITE), px, yy + 6, 0xFFFFFFFF);
+            if (k.getBoolean("has"))
+                g.drawString(font, Component.translatable("screen.masbw.workshop.fitted"), button, yy + 6, 0xFF7FDF7F);
+        }
+    }
+
+    /** Die Beschreibung eines Nachrüstsatzes, wenn die Maus über seiner Zeile steht. */
+    private void kitTooltip(GuiGraphics g, CompoundTag r, int mx, int my) {
+        if (tab != 1 || "base".equals(r.getString("where")) || "away".equals(r.getString("where"))) return;
+        ListTag kits = r.getList("kits", Tag.TAG_COMPOUND);
+        int px = left() + 166, ky = top() + KITS_TOP, button = left() + w() - 64;
+        for (int i = 0; i < kits.size(); i++) {
+            int yy = ky + i * KIT_ROW;
+            if (mx >= px && mx < button - 4 && my >= yy && my < yy + KIT_ROW - 2) {
+                String id = kits.getCompound(i).getString("id");
+                g.renderComponentTooltip(font, List.of(Component.translatable("kit.masbw." + id),
+                        Component.translatable("kit.masbw." + id + ".desc").withStyle(ChatFormatting.GRAY)), mx, my);
             }
         }
+    }
+
+    /** Energie in MFE (Millionen FE, wie der Strom der Basis): kurz, damit die Werte in die schmale Spalte passen. */
+    private static String mfe(int fe) {
+        double m = fe / 1e6;
+        return m >= 10 ? String.valueOf(Math.round(m)) : String.format(Locale.ROOT, "%.1f", m);
     }
 
     private static String fmt(float f) {

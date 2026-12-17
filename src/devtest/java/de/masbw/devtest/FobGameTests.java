@@ -730,6 +730,19 @@ public class FobGameTests {
                 }
                 h.assertTrue(mg >= 2, "MGs mit Gewehr- oder schwerer Munition gefunden: " + mg);
                 h.assertTrue(empty.isEmpty(), "ohne Munition geblieben: " + empty);
+                // voll heißt: nach Kaliber deutlich mehr als 4 Schuss (Bradley: Kanone, MG, TOW)
+                VehicleEntity br = vs.get(2);
+                for (int i = 0; i < 20; i++) FobServices.service(br, List.of("arm"));
+                StringBuilder seen = new StringBuilder();
+                for (var l : FobServices.loads(br)) {
+                    int have = l.perItem() == 1 ? FobServices.count(br, l.ammo()) : l.consumer().count(l.gun(), br);
+                    String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(l.ammo().getItem()).getPath();
+                    seen.append(id).append('=').append(have).append('/').append(l.want()).append(' ');
+                    h.assertTrue(have >= l.want(), "nicht voll: " + seen);
+                    if (id.contains("missile")) h.assertTrue(have >= 8, "zu wenig Flugkörper: " + seen);
+                    else h.assertTrue(have >= 40, "zu wenig Schuss: " + seen);
+                }
+                com.mojang.logging.LogUtils.getLogger().info("Bradley aufmunitioniert: {}", seen);
             } finally {
                 de.masbw.fob.FobAmmo.set(sl, old);
             }

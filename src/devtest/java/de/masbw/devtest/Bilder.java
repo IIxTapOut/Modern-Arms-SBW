@@ -116,6 +116,7 @@ public final class Bilder {
                 CompoundTagHolder.make(data.getCompound("ws_motor"));
                 out.add(new Shot("motor-depot", scale, () -> new de.masbw.client.WorkshopScreen(table, CompoundTagHolder.depot, 2, 0, 0)));
                 out.add(new Shot("motor-gebaut", scale, () -> new de.masbw.client.WorkshopScreen(table, CompoundTagHolder.depot, 0, 0, 0)));
+                out.add(new Shot("motor-fahrzeug", scale, () -> new de.masbw.client.WorkshopScreen(table, CompoundTagHolder.depot, 1, 0, 0)));
             }
             if (data.contains("radio"))
                 out.add(new Shot("funk", scale, () -> new de.masbw.client.RadioScreen(table, data.getCompound("radio"))));
@@ -210,6 +211,49 @@ public final class Bilder {
                 if (i == 0) dep.add(e);
             }
             depot.put("depot", dep);
+            // der Reiter Fahrzeuge: ein Panzer auf seinem Platz mit allen Nachrüstsätzen (Zeilen dürfen nicht überlappen)
+            if (!build.isEmpty()) {
+                var v = new net.minecraft.nbt.CompoundTag();
+                v.putString("where", "spot");
+                v.putInt("eid", -1);
+                v.putString("type", build.getCompound(0).getString("type"));
+                v.putInt("bay", 1);
+                v.putInt("kind", 1);
+                v.putFloat("health", 450);
+                var st = new net.minecraft.nbt.CompoundTag();
+                st.putFloat("hull", 450);
+                st.putFloat("armor", 1);
+                st.putInt("energy", 20000000);
+                st.putBoolean("decoy", true);
+                v.put("stats", st);
+                var kits = new net.minecraft.nbt.ListTag();
+                Object[][] ks = {{"applique", false, new Object[]{"minecraft:iron_ingot", 24, "minecraft:iron_block", 3}},
+                        {"era", false, new Object[]{"minecraft:iron_ingot", 16, "minecraft:tnt", 8, "minecraft:redstone", 8}},
+                        {"smoke", true, new Object[]{"minecraft:iron_ingot", 8}},
+                        {"field_repair", false, new Object[]{"minecraft:iron_ingot", 8, "minecraft:anvil", 1, "minecraft:redstone", 16}},
+                        {"battery", false, new Object[]{"minecraft:redstone_block", 2, "minecraft:copper_ingot", 16}}};
+                for (Object[] k : ks) {
+                    var kt = new net.minecraft.nbt.CompoundTag();
+                    kt.putString("id", (String) k[0]);
+                    kt.putBoolean("has", (Boolean) k[1]);
+                    var cost = new net.minecraft.nbt.ListTag();
+                    Object[] c = (Object[]) k[2];
+                    for (int j = 0; j < c.length; j += 2) {
+                        var ct = new net.minecraft.nbt.CompoundTag();
+                        var items = new net.minecraft.nbt.ListTag();
+                        items.add(net.minecraft.nbt.StringTag.valueOf((String) c[j]));
+                        ct.put("items", items);
+                        ct.putInt("n", (Integer) c[j + 1]);
+                        cost.add(ct);
+                    }
+                    kt.put("cost", cost);
+                    kits.add(kt);
+                }
+                v.put("kits", kits);
+                var veh = new net.minecraft.nbt.ListTag();
+                veh.add(v);
+                depot.put("veh", veh);
+            }
         }
     }
 

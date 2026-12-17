@@ -911,6 +911,7 @@ def main():
         'fuel': {'stage': 'depot_1', 'feeds': [], 'flares': []},
         'factory': {'stage': 'depot_1', 'feeds': chests[:4], 'stack': stack},
         'kitchen': {'stage': 'kitchen_1', 'chests': kchests},
+        'runway': {'stage': 'found', 'rect': list(RUNWAY)},
         'workshop': {'stage': 'depot_1', 'chests': chests[4:], 'stage2': 'depot_2', 'chests2': chests2},
         'defenses': defenses_list(),
         'power': {'stage': 'depot_1', 'generators': [list(x) for x in gens],

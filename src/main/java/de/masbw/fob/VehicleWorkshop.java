@@ -569,6 +569,7 @@ public final class VehicleWorkshop {
         if (home != null && home.kind() == 4 && build.isEmpty())
             p.displayClientMessage(Component.translatable("message.masbw.workshop.no_big_aircraft").withStyle(ChatFormatting.YELLOW), false);
         ListTag veh = new ListTag();
+        FobPlan runwayPlan = FobPlan.get(level.getServer());
         List<Spot> spots = spots(level, f);
         List<VehicleEntity> onSpots = vehiclesAt(level, f);
         for (VehicleEntity v : inBase(level, f)) {
@@ -592,6 +593,8 @@ public final class VehicleWorkshop {
             }
             e.put("kits", kits);
             e.putBoolean("busy", v.isVehicle());
+            e.putBoolean("runway", f.kind().equals("fixed") && runwayPlan != null && runwayPlan.runway != null
+                    && FobManager.stages(level).contains(runwayPlan.runwayStage));
             veh.add(e);
         }
         // die eigenen Fahrzeuge dieser Art außerhalb der Basis: zurückrufen
@@ -767,8 +770,59 @@ public final class VehicleWorkshop {
             if (type == null || !kindOf(type).equals(f.kind())) return;
             VehicleDepot.Recall r = VehicleDepot.recall(p, f, a.pos(), a.id());
             p.displayClientMessage(VehicleDepot.message(r, a.id()), false);
+        } else if (a.action() == 5) {
+            // auf die Startbahn: ein Flugzeug der Basis an den Anfang der Bahn, Nase zur Bahn, der Spieler ins Cockpit
+            VehicleEntity v = null;
+            for (VehicleEntity x : inBase(level, f)) if (x.getId() == a.entity()) v = x;
+            if (v == null || !"fixed".equals(kindOf(v.getType()))) return;
+            String r = toRunway(level, v, p);
+            p.displayClientMessage(Component.translatable("message.masbw.runway." + r, v.getType().getDescription())
+                    .withStyle(r.equals("ok") ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+            if (r.equals("ok")) {
+                p.closeContainer();
+                return;
+            }
         }
         open(p, a.pos());
+    }
+
+    /** Wie weit vom Ende der Startbahn das Flugzeug hingestellt wird (Blöcke). */
+    public static final int RUNWAY_START = 16;
+
+    /**
+     * Stellt ein Flugzeug an den Anfang der Startbahn, an das Ende, das ihm näher ist, mit der Nase die ganze Bahn
+     * entlang; der Spieler (wenn einer mitgegeben ist) steigt auf den Pilotensitz. Gibt einen Schlüssel zurück: ok,
+     * none (keine Startbahn), busy (jemand sitzt drin), blocked (auf der Bahn steht schon ein Fahrzeug).
+     */
+    public static String toRunway(ServerLevel level, VehicleEntity v, @Nullable ServerPlayer p) {
+        FobPlan plan = FobPlan.get(level.getServer());
+        if (plan.runway == null || !FobManager.stages(level).contains(plan.runwayStage)) return "none";
+        if (v.getPassengers().stream().anyMatch(x -> x != p)) return "busy";
+        int[] r = plan.runway;
+        boolean alongX = r[2] - r[0] >= r[3] - r[1];
+        int cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2;
+        int[] a = alongX ? new int[]{r[0] + RUNWAY_START, cz, 1, 0} : new int[]{cx, r[1] + RUNWAY_START, 0, 1};
+        int[] b = alongX ? new int[]{r[2] - RUNWAY_START, cz, -1, 0} : new int[]{cx, r[3] - RUNWAY_START, 0, -1};
+        BlockPos wa = FobManager.world(level, a[0], 0, a[1]), wb = FobManager.world(level, b[0], 0, b[1]);
+        int[] end = v.position().distanceToSqr(Vec3.atBottomCenterOf(wa)) <= v.position().distanceToSqr(Vec3.atBottomCenterOf(wb)) ? a : b;
+        BlockPos at = FobManager.world(level, end[0], 0, end[1]), ahead = FobManager.world(level, end[0] + end[2], 0, end[1] + end[3]);
+        Vec3 nose = new Vec3(ahead.getX() - at.getX(), 0, ahead.getZ() - at.getZ()).normalize();
+        float yaw = (float) Math.toDegrees(Math.atan2(-nose.x, nose.z));
+        Vec3 pos = Vec3.atBottomCenterOf(at);
+        AABB box = new AABB(pos, pos).inflate(10, 4, 10);
+        for (VehicleEntity o : level.getEntitiesOfClass(VehicleEntity.class, box, x -> x != v && x.isAlive() && !x.isPassenger()))
+            return "blocked";
+        v.setDeltaMovement(Vec3.ZERO);
+        v.moveTo(pos.x, pos.y, pos.z, yaw, 0f);
+        v.setYHeadRot(yaw);
+        v.yRotO = yaw;
+        level.playSound(null, at, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.8f, 0.8f);
+        if (p != null && p.getVehicle() != v) {
+            p.stopRiding();
+            p.teleportTo(level, pos.x, pos.y + 1, pos.z, yaw, 0f);
+            p.startRiding(v, true);
+        }
+        return "ok";
     }
 
     /** Die Fahrzeuge dieser Art in der Basis (auf den Plätzen und sonst auf dem Gelände), ohne die Geschütze der Basis. */

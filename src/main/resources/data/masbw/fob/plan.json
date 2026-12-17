@@ -2511,6 +2511,15 @@
    ]
   ]
  },
+ "runway": {
+  "stage": "airfield_1",
+  "rect": [
+   8,
+   134,
+   182,
+   148
+  ]
+ },
  "fuel": {
   "stage": "refinery_1",
   "feeds": [

@@ -30,6 +30,9 @@ public final class FobPlan {
     public final List<int[]> kitchenChests = new ArrayList<>();
     /** Werkstatt Stufe 2 (zweite Werkhalle): ihre Stufe und Kisten; steht sie, ist jede Lieferung doppelt so groß. */
     public String workshopStage2;
+    /** Die Startbahn (Plan-Rechteck x0, z0, x1, z1) und die Stufe, mit der sie steht; null ohne. */
+    public int[] runway;
+    public String runwayStage;
     public final List<int[]> workshopChests2 = new ArrayList<>();
 
     public int width = 190, depth = 165, blend = 25, gateX = 95;
@@ -153,6 +156,11 @@ public final class FobPlan {
                 p.depth = o.getAsJsonArray("size").get(1).getAsInt();
                 p.blend = o.get("blend").getAsInt();
                 if (o.has("stand")) p.standZ = o.get("stand").getAsInt();
+                if (o.has("runway")) {
+                    var rw = o.getAsJsonObject("runway");
+                    p.runwayStage = rw.get("stage").getAsString();
+                    p.runway = ints(rw.getAsJsonArray("rect"));
+                }
                 if (o.has("kitchen")) {
                     JsonObject k = o.getAsJsonObject("kitchen");
                     p.kitchenStage = k.get("stage").getAsString();

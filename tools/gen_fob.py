@@ -3912,6 +3912,7 @@ def plan():
                      'lights': [[GATE_X + 6, 3, FENCE['z0']], [GATE_X + 6, 3, FENCE['z1']],
                                 [FENCE['x0'], 3, PARK_GATE[1] + 1], [FENCE['x1'], 3, EAST_GATE[1] + 1]],
                      'stations': STATIONS},
+           'runway': {'stage': 'airfield_1', 'rect': list(AIRFIELD_PLAN['runway'])},
            'fuel': {'stage': 'refinery_1', 'feeds': [list(f) for f in FEEDS], 'flares': [[FLARE[0], FLARE_H, FLARE[1]]]},
            'defenses': [{'id': i, 'stage': st, 'type': t, 'pos': [x, h, z], 'out': [ox, oz]}
                         for (i, st, t, (x, z), (ox, oz), h, form) in DEFENSES],

@@ -41,8 +41,14 @@ public final class FobServices {
     public static final double LITRES_PER_CHARGE = 1e7 / FobPower.FE_PER_UNIT;
     /** Punkte aus dem Munitionsvorrat für eine volle Ladung einer Fahrzeugwaffe (eine Munitionssorte). */
     public static final double POINTS_PER_LOAD = 3;
-    /** Wie viele Schuss je Waffe im Laderaum liegen sollen (ein Vielfaches ihres Magazins). */
+    /** Mindestens so viele Magazine je Waffe im Laderaum (Raketenwerfer, Bomben: ein Vielfaches ihres Magazins). */
     public static final int ARM_MAGS = 4;
+    /**
+     * Wie viel Schuss je Munitionssorte im Laderaum liegen sollen, nach Kaliber (0.26.3; vorher 4 Magazine, und die
+     * meisten Fahrzeugwaffen haben kein Magazin, also 4 Schuss): MG 7,62 mm 800, MG 12,7 mm 400, Maschinenkanone
+     * (20-40 mm) 200 je Sorte, Kanone 40 auf alle Sorten verteilt (mindestens 12 je Sorte), Lenkflugkörper 12.
+     */
+    public static final int RIFLE = 800, HEAVY = 400, AUTOCANNON = 200, SHELLS = 40, SHELLS_MIN = 12, MISSILES = 12;
 
     private FobServices() {}
 
@@ -126,34 +132,17 @@ public final class FobServices {
         if (does.contains("arm")) {
             boolean armed = false;
             ServerLevel sl = v.level() instanceof ServerLevel s ? s : null;
-            for (var d : v.getGunDataMap().values()) {
-                int mag = Math.max(1, d.get(com.atsuishio.superbwarfare.data.gun.GunProp.MAGAZINE));
-                var consumers = d.get(com.atsuishio.superbwarfare.data.gun.GunProp.AMMO_CONSUMER);
-                if (consumers == null) continue;
-                // jede Munitionssorte der Waffe (Spreng-, Hohlladungs-, Phosphorgranaten ...), nicht nur die gewählte
-                for (var c : consumers) {
-                    var ammo = c.stack();
-                    // MGs mit "@RifleAmmo"/"@HeavyAmmo": SBW zieht die Patronen aus Gewehr- oder schwerer Munition im
-                    // Laderaum (ein Stück sind mehrere Schuss)
-                    int perItem = 1;
-                    if (c.getType() == com.atsuishio.superbwarfare.data.gun.AmmoConsumer.AmmoConsumeType.PLAYER_AMMO
-                            && c.getPlayerAmmoType() != null) {
-                        var sup = c.getPlayerAmmoType().getItem();
-                        ammo = new net.minecraft.world.item.ItemStack(sup);
-                        perItem = Math.max(1, sup.getAmmoToAdd());
-                    }
-                    if (ammo == null || ammo.isEmpty()) continue;   // Energiewaffen, oder ohne Munition
-                    if (de.masbw.compat.Hidden.item(ammo.getItem())) continue;   // ausgeblendet (Atombombe)
-                    int want = mag * ARM_MAGS, have = perItem == 1 ? count(v, ammo) : c.count(d, v);
-                    if (have >= want) continue;
-                    int add = Math.min(want - have, Math.max(1, Math.round(want * ARM)));
-                    if (sl != null && FobAmmo.needed() && !FobAmmo.take(sl, add / (double) want * POINTS_PER_LOAD)) {
-                        noAmmo = true;
-                        continue;
-                    }
-                    int items = (add + perItem - 1) / perItem;
-                    if (insert(v, ammo.copyWithCount(items)) < items) armed = true;
+            List<Load> loads = loads(v);
+            for (Load l : loads) {
+                int have = l.perItem == 1 ? count(v, l.ammo) : l.consumer.count(l.gun, v);
+                if (have >= l.want) continue;
+                int add = Math.min(l.want - have, Math.max(1, Math.round(l.want * ARM)));
+                if (sl != null && FobAmmo.needed() && !FobAmmo.take(sl, add / (double) l.want * POINTS_PER_LOAD)) {
+                    noAmmo = true;
+                    continue;
                 }
+                int items = (add + l.perItem - 1) / l.perItem;
+                if (insert(v, l.ammo.copyWithCount(items)) < items) armed = true;
             }
             if (armed) {
                 done.add("arm");
@@ -171,6 +160,82 @@ public final class FobServices {
                 Math.round(100 * v.getHealth() / max), maxE > 0 ? Math.round(100f * v.getEnergy() / maxE) : 100);
         for (var pass : v.getPassengers())
             if (pass instanceof Player p) p.displayClientMessage(what.copy().withStyle(ChatFormatting.AQUA), true);
+    }
+
+    /** Eine Munitionssorte einer Fahrzeugwaffe: was in den Laderaum kommt, wie viel Schuss ein Stück sind, wie viel Schuss sollen. */
+    public record Load(com.atsuishio.superbwarfare.data.gun.GunData gun, com.atsuishio.superbwarfare.data.gun.AmmoConsumer consumer,
+                       net.minecraft.world.item.ItemStack ammo, int perItem, int want) {}
+
+    /**
+     * Was ein Fahrzeug voll aufmunitioniert im Laderaum haben soll: jede Munitionssorte jeder Waffe (nicht nur die
+     * gewählte), die Menge nach Kaliber. Passt das nicht in den Laderaum, wird alles gleichmäßig gekürzt, so dass jede
+     * Sorte ihren Teil bekommt. Öffentlich für die Tests.
+     */
+    public static List<Load> loads(VehicleEntity v) {
+        List<Load> out = new ArrayList<>();
+        java.util.Set<net.minecraft.world.item.Item> seen = new java.util.HashSet<>();
+        for (var d : v.getGunDataMap().values()) {
+            int mag = Math.max(1, d.get(com.atsuishio.superbwarfare.data.gun.GunProp.MAGAZINE));
+            var consumers = d.get(com.atsuishio.superbwarfare.data.gun.GunProp.AMMO_CONSUMER);
+            if (consumers == null) continue;
+            int types = 0;
+            for (var c : consumers) if (c.stack() != null && !c.stack().isEmpty()) types++;
+            for (var c : consumers) {
+                var ammo = c.stack();
+                // MGs mit "@RifleAmmo"/"@HeavyAmmo": SBW zieht die Patronen aus Gewehr- oder schwerer Munition im
+                // Laderaum (ein Stück sind mehrere Schuss)
+                int perItem = 1;
+                if (c.getType() == com.atsuishio.superbwarfare.data.gun.AmmoConsumer.AmmoConsumeType.PLAYER_AMMO
+                        && c.getPlayerAmmoType() != null) {
+                    var sup = c.getPlayerAmmoType().getItem();
+                    ammo = new net.minecraft.world.item.ItemStack(sup);
+                    perItem = Math.max(1, sup.getAmmoToAdd());
+                }
+                if (ammo == null || ammo.isEmpty()) continue;   // Energiewaffen, oder ohne Munition
+                if (de.masbw.compat.Hidden.item(ammo.getItem())) continue;   // ausgeblendet (Atombombe)
+                if (!seen.add(ammo.getItem())) continue;        // zwei Waffen mit derselben Munition: einmal
+                String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ammo.getItem()).toString();
+                out.add(new Load(d, c, ammo, perItem, Math.max(mag * ARM_MAGS, rounds(id, Math.max(1, types)))));
+            }
+        }
+        // in den Laderaum passen: was schon anderes drin liegt, bleibt; der Rest wird geteilt
+        int slots = 0;
+        for (int i = 0; i < v.getContainerSize(); i++) {
+            var it = v.getItem(i);
+            if (it.isEmpty()) continue;
+            boolean ours = false;
+            for (Load l : out) ours |= net.minecraft.world.item.ItemStack.isSameItem(it, l.ammo);
+            if (!ours) slots++;
+        }
+        int free = Math.max(0, v.getContainerSize() - slots), need = 0;
+        for (Load l : out) need += stacks(l, l.want);
+        if (need > free && need > 0) {
+            double f = free / (double) need;
+            List<Load> cut = new ArrayList<>();
+            for (Load l : out) {
+                int max = (int) Math.floor(stacks(l, l.want) * f) * l.perItem * Math.max(1, l.ammo.getMaxStackSize());
+                cut.add(new Load(l.gun, l.consumer, l.ammo, l.perItem, Math.max(Math.min(l.want, l.perItem), Math.min(l.want, max))));
+            }
+            out = cut;
+        }
+        return out;
+    }
+
+    private static int stacks(Load l, int rounds) {
+        int items = (rounds + l.perItem - 1) / l.perItem;
+        return (items + Math.max(1, l.ammo.getMaxStackSize()) - 1) / Math.max(1, l.ammo.getMaxStackSize());
+    }
+
+    /** Schuss einer Munitionssorte nach Kaliber (types = Munitionssorten derselben Waffe). */
+    static int rounds(String id, int types) {
+        String n = id.substring(id.indexOf(':') + 1);
+        if (n.contains("missile") || n.equals("agm") || n.startsWith("gmlrs")) return MISSILES;
+        if (n.equals("rifle_ammo") || n.contains("7_62") || n.contains("5_56")) return RIFLE;
+        if (n.equals("heavy_ammo") || n.contains("12_7") || n.contains("14_5")) return HEAVY;
+        if (n.startsWith("small_shell") || n.contains("30mm") || n.contains("40_mm") || n.contains("25mm") || n.contains("20mm"))
+            return AUTOCANNON;
+        if (n.contains("shell")) return Math.max(SHELLS_MIN, SHELLS / types);
+        return 0;                                           // Raketen, Bomben, Drohnen: nach Magazin
     }
 
     /** Wie viel von diesem Gegenstand im Laderaum des Fahrzeugs liegt. */

@@ -214,6 +214,60 @@ public class KleineBasisGameTests {
         }).thenSucceed();
     }
 
+    /**
+     * Hangar-Befehl „Auf die Startbahn“: ein Jet steht danach am näheren Ende der Bahn, die Nase die Bahn entlang;
+     * ein zweiter kommt nicht dazu, solange der erste dort steht.
+     */
+    @GameTest(template = "range", timeoutTicks = 200, batch = "kleine_basis_bahn")
+    public static void jetGoesToRunway(GameTestHelper h) {
+        var sl = h.getLevel();
+        BlockPos home = new BlockPos(74000, h.absolutePos(BlockPos.ZERO).getY() + 1, 60000);
+        var forced = SiloGameTests.forceChunks(h, Vec3.atCenterOf(home.offset(30, 0, 14)), 4);
+        forced.addAll(SiloGameTests.forceChunks(h, Vec3.atCenterOf(home.offset(150, 0, 14)), 3));
+        h.startSequence().thenIdle(10).thenExecute(() -> {
+            String layoutBefore = FobManager.data(sl).layout;
+            int ground = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, home.getX(), home.getZ());
+            BlockPos at = new BlockPos(home.getX(), ground, home.getZ());
+            Object[] old = FobManager.pretendBase(sl, at, at.getY() - 1);
+            var stagesBefore = new ArrayList<>(FobManager.testStages(sl));
+            for (String st : stagesBefore) FobManager.pretendStage(sl, st, false);
+            FobManager.setLayout(sl, FobPlan.KLEIN);
+            var made = new ArrayList<com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity>();
+            try {
+                FobPlan plan = FobPlan.get(sl.getServer());
+                h.assertTrue(plan.runway != null && "found".equals(plan.runwayStage), "keine Startbahn im Plan");
+                var jet = (com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity) de.masbw.fob.SbwVehicles.type("superbwarfare:a_10a").create(sl);
+                BlockPos hangar = FobManager.world(sl, 50, 0, 55);
+                jet.moveTo(hangar.getX() + 0.5, hangar.getY(), hangar.getZ() + 0.5, 0, 0);
+                sl.addFreshEntity(jet);
+                made.add(jet);
+                h.assertTrue("none".equals(de.masbw.fob.VehicleWorkshop.toRunway(sl, jet, null)), "ohne Gründung gibt es keine Bahn");
+                FobManager.pretendStage(sl, "found", true);
+                String r = de.masbw.fob.VehicleWorkshop.toRunway(sl, jet, null);
+                h.assertTrue("ok".equals(r), "nicht auf die Bahn gestellt: " + r);
+                int[] rw = plan.runway;
+                BlockPos start = FobManager.world(sl, rw[0] + de.masbw.fob.VehicleWorkshop.RUNWAY_START, 0, (rw[1] + rw[3]) / 2);
+                h.assertTrue(jet.blockPosition().distManhattan(start) <= 1, "steht bei " + jet.blockPosition() + " statt " + start);
+                BlockPos ahead = FobManager.world(sl, rw[0] + de.masbw.fob.VehicleWorkshop.RUNWAY_START + 10, 0, (rw[1] + rw[3]) / 2);
+                Vec3 nose = Vec3.directionFromRotation(0, jet.getYRot());
+                Vec3 want = new Vec3(ahead.getX() - start.getX(), 0, ahead.getZ() - start.getZ()).normalize();
+                h.assertTrue(nose.dot(want) > 0.99, "Nase zeigt nicht die Bahn entlang: " + jet.getYRot());
+                var second = (com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity) de.masbw.fob.SbwVehicles.type("superbwarfare:a_10a").create(sl);
+                second.moveTo(hangar.getX() + 0.5, hangar.getY(), hangar.getZ() + 0.5, 0, 0);
+                sl.addFreshEntity(second);
+                made.add(second);
+                h.assertTrue("blocked".equals(de.masbw.fob.VehicleWorkshop.toRunway(sl, second, null)), "Bahn trotz Jet frei");
+            } finally {
+                for (var v : made) v.discard();
+                for (String st : new ArrayList<>(FobManager.testStages(sl))) FobManager.pretendStage(sl, st, false);
+                for (String st : stagesBefore) FobManager.pretendStage(sl, st, true);
+                FobManager.setLayout(sl, layoutBefore);
+                FobManager.restoreBase(sl, old);
+                SiloGameTests.unforce(h, forced);
+            }
+        }).thenSucceed();
+    }
+
     /** Ein Eckbunker-Schütze (Sektor nach außen) nimmt einen Gegner hinter sich, in der Basis, nicht ins Visier. */
     @GameTest(template = "range", timeoutTicks = 200, batch = "kleine_basis_sektor")
     public static void cornerGunnerKeepsToHisSector(GameTestHelper h) {
