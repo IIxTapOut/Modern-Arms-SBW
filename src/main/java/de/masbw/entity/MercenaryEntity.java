@@ -56,10 +56,10 @@ import java.util.List;
  * zielt aber schlechter, und seine Waffe macht weniger Schaden (einstellbar) – gefährlich, aber schlagbar.
  */
 public class MercenaryEntity extends Monster implements ArmedMob, net.minecraft.world.item.trading.Merchant {
-    private static final List<String> PISTOLS = List.of("glock_17", "m1911", "cz75", "m9a4");
-    private static final List<String> SMGS = List.of("uzi", "ump45", "hk_mp5a5", "tec_9");
-    private static final List<String> RIFLES = List.of("ak47", "ak74m", "sks_tactical", "type_81", "qbz_95");
-    private static final List<String> SHOTGUNS = List.of("m870", "db_short", "m1897");
+    private static final List<String> PISTOLS = de.masbw.combat.Warzone.with(List.of("glock_17", "m1911", "cz75", "m9a4"), de.masbw.combat.Warzone.PISTOLS);
+    private static final List<String> SMGS = de.masbw.combat.Warzone.with(List.of("uzi", "ump45", "hk_mp5a5", "tec_9"), de.masbw.combat.Warzone.SMGS_EAST);
+    private static final List<String> RIFLES = de.masbw.combat.Warzone.with(List.of("ak47", "ak74m", "sks_tactical", "type_81", "qbz_95"), de.masbw.combat.Warzone.RIFLES_EAST);
+    private static final List<String> SHOTGUNS = de.masbw.combat.Warzone.with(List.of("m870", "db_short", "m1897"), de.masbw.combat.Warzone.SHOTGUNS);
     /** Söldner-Schrotflinten: zusätzlicher Schadensfaktor zum Söldnerschaden (Spielgefühl casual). */
     public static final float SHOTGUN_DAMAGE = 0.25f;
 

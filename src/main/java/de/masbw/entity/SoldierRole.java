@@ -17,13 +17,13 @@ import java.util.Locale;
  * </ul>
  */
 public enum SoldierRole {
-    RIFLEMAN(8, List.of("m4a1", "hk416d", "scar_l", "g36k"), 30, 0.30, 1.6f),
-    MACHINE_GUNNER(14, List.of("m249", "pkm"), 40, 0.27, 2.2f),
-    MARKSMAN(14, List.of("ai_awp", "mk14", "scar_mk20"), 26, 0.30, 0.4f),
-    MEDIC(10, List.of("hk_mp5a5", "vector45"), 30, 0.32, 2.0f),
-    ANTI_TANK(16, List.of("m4a1", "hk416d"), 32, 0.29, 1.7f),
-    ENGINEER(12, List.of("m870", "aa12", "m1014"), 32, 0.30, 2.0f),
-    RADIO(15, List.of("m4a1", "hk416d", "scar_l"), 30, 0.30, 1.6f);
+    RIFLEMAN(8, de.masbw.combat.Warzone.with(List.of("m4a1", "hk416d", "scar_l", "g36k"), de.masbw.combat.Warzone.RIFLES_WEST), 30, 0.30, 1.6f),
+    MACHINE_GUNNER(14, de.masbw.combat.Warzone.with(List.of("m249", "pkm"), de.masbw.combat.Warzone.MG_WEST), 40, 0.27, 2.2f),
+    MARKSMAN(14, de.masbw.combat.Warzone.with(List.of("ai_awp", "mk14", "scar_mk20"), de.masbw.combat.Warzone.SNIPERS, de.masbw.combat.Warzone.MARKSMAN_WEST), 26, 0.30, 0.4f),
+    MEDIC(10, de.masbw.combat.Warzone.with(List.of("hk_mp5a5", "vector45"), de.masbw.combat.Warzone.SMGS_WEST), 30, 0.32, 2.0f),
+    ANTI_TANK(16, de.masbw.combat.Warzone.with(List.of("m4a1", "hk416d"), de.masbw.combat.Warzone.RIFLES_WEST), 32, 0.29, 1.7f),
+    ENGINEER(12, de.masbw.combat.Warzone.with(List.of("m870", "aa12", "m1014"), de.masbw.combat.Warzone.SHOTGUNS), 32, 0.30, 2.0f),
+    RADIO(15, de.masbw.combat.Warzone.with(List.of("m4a1", "hk416d", "scar_l"), de.masbw.combat.Warzone.RIFLES_WEST), 30, 0.30, 1.6f);
 
     public final int cost;
     public final List<String> guns;
