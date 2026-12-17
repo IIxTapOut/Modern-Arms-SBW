@@ -68,6 +68,9 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue BASE_REPAIR = B
             .comment("Pioniere setzen zerstörte Blöcke der Basis wieder ein (Material aus dem Nachschublager).")
             .define("baseRepair", true);
+    public static final ForgeConfigSpec.BooleanValue BASE_BLAST_PROOF = B
+            .comment("Die Basis ist explosionsfest: Explosionen und Granaten zerstören keine Blöcke in der Basis (Schaden an Lebewesen und Fahrzeugen bleibt). Von Hand abbauen geht weiter.")
+            .define("baseBlastProof", true);
     public static final ForgeConfigSpec.BooleanValue BASE_LIFE = B
             .comment("Leben in der Basis: Soldaten ohne Auftrag haben einen Tagesablauf (Wecken, Antreten, Schießstand, Freizeit).")
             .define("baseLife", true);

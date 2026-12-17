@@ -706,6 +706,8 @@
   "masbw.configuration.noMonstersInBase": "No monsters in the base",
   "masbw.configuration.baseDiesel": "Base needs power",
   "masbw.configuration.baseAmmo": "Base counts ammunition",
+  "masbw.configuration.baseBlastProof": "Blast-proof base",
+  "masbw.configuration.baseBlastProof.tooltip": "Explosions, grenades and shellfire break no blocks inside the base; creatures and vehicles still take damage. Mining by hand still works.",
   "masbw.configuration.baseRepair": "Engineers mend the base",
   "masbw.configuration.difficultyPreset": "Difficulty preset",
   "masbw.configuration.recon": "Reconnaissance",
@@ -1253,5 +1255,5 @@
   "item.masbw.gun_mechanism.tip": "Gun part: bolt, trigger, feed (gunsmith table)",
   "item.masbw.precision_part.tip": "Gun part: for marksman and sniper rifles and launchers (gunsmith table)",
   "masbw.configuration.unifiedGuns": "Unified gun crafting",
-  "masbw.configuration.unifiedGuns.tooltip": "Every firearm (TaCZ and Warzone) at the TaCZ gunsmith table from gun steel, gun mechanisms and precision parts; no Warzone buy station. Takes effect after a restart or /reload."
+  "masbw.configuration.unifiedGuns.tooltip": "Every firearm at the TaCZ gunsmith table from gun steel, gun mechanisms and precision parts; no Warzone buy station. Takes effect after a restart or /reload."
 }

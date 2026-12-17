@@ -719,6 +719,8 @@
   "masbw.configuration.baseDiesel.tooltip": "Ladestationen, Fahrzeugplätze, Geschütze, Flutlicht, Fabrik und Silo verbrauchen den Strom der Basis (von der Raffinerie). Aus = alles kostenlos.",
   "masbw.configuration.baseAmmo": "Basis zählt Munition",
   "masbw.configuration.baseAmmo.tooltip": "Das Munitionslager hat einen Vorrat: Aufmunitionieren nimmt daraus, die Munitionsfabrik macht Nachschub. Aus = Aufmunitionieren kostenlos.",
+  "masbw.configuration.baseBlastProof": "Basis explosionsfest",
+  "masbw.configuration.baseBlastProof.tooltip": "Explosionen, Granaten und Beschuss zerstören keine Blöcke in der Basis; Lebewesen und Fahrzeuge nehmen weiter Schaden. Von Hand abbauen geht weiter.",
   "masbw.configuration.baseRepair": "Pioniere reparieren die Basis",
   "masbw.configuration.baseRepair.tooltip": "Pioniere im Stützpunkt bauen wieder auf, was Explosionen und Beschuss zerstört haben – mit Material aus dem Depot.",
   "masbw.configuration.difficultyPreset": "Schwierigkeit (Voreinstellung)",
@@ -1253,5 +1255,5 @@
   "item.masbw.gun_mechanism.tip": "Waffenteil: Verschluss, Abzug, Zuführung (Waffentisch)",
   "item.masbw.precision_part.tip": "Waffenteil: für Präzisions-, Scharfschützengewehre und Werfer (Waffentisch)",
   "masbw.configuration.unifiedGuns": "Einheitliches Waffen-Crafting",
-  "masbw.configuration.unifiedGuns.tooltip": "Jede Schusswaffe (TaCZ und Warzone) am TaCZ-Waffentisch aus Waffenstahl, Waffenmechanik und Präzisionsteilen; ohne Warzone-Kaufstation. Wirkt nach Neustart oder /reload."
+  "masbw.configuration.unifiedGuns.tooltip": "Jede Schusswaffe am TaCZ-Waffentisch aus Waffenstahl, Waffenmechanik und Präzisionsteilen; ohne Warzone-Kaufstation. Wirkt nach Neustart oder /reload."
 }

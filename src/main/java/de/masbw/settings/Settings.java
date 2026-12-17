@@ -52,7 +52,7 @@ public final class Settings {
         add(Tab.ENEMIES, Config.MERCENARY_SPAWNS, Config.MERCENARY_RAIDS, Config.RAID_CHANCE, Config.LOOTERS, Config.MERC_POSTS,
                 Config.BASE_ATTACKS, Config.BASE_ATTACK_DAYS, Config.BASE_ATTACK_STRENGTH, Config.NATIONS, Config.NATION_PATROLS,
                 Config.NATION_PATROL_RATE, Config.NATION_REP_LOSS);
-        add(Tab.BASE, Config.BASE_NO_MONSTERS, Config.BASE_REPAIR, Config.BASE_LIFE, Config.BASE_RADIO, Config.RADIO_CALLS,
+        add(Tab.BASE, Config.BASE_NO_MONSTERS, Config.BASE_BLAST_PROOF, Config.BASE_REPAIR, Config.BASE_LIFE, Config.BASE_RADIO, Config.RADIO_CALLS,
                 Config.BASE_DIESEL, Config.BASE_AMMO, Config.OUTPOSTS, Config.OUTPOST_DEFENSE, Config.OUTPOST_SUPPLY,
                 Config.PARKED_VEHICLES, Config.VEHICLE_ONCE);
         add(Tab.MAP, Config.CITY_MAP, Config.MAP_DISCOVERY, Config.RECON, Config.XAERO_WAYPOINTS);
