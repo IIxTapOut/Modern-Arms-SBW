@@ -335,8 +335,9 @@ public class WorkshopScreen extends Screen {
         float span = Math.max(r.getFloat("len"), Math.max(r.getFloat("wid"), r.getFloat("rotor")));
         if (span <= 0 && show != null) span = Math.max(3f, show.getBbWidth() * 2.5f);
         float hgt = r.contains("hgt") ? r.getFloat("hgt") : show == null ? 2 : show.getBbHeight();
-        g.enableScissor(px, py, px + 150, py + 96);
-        Preview3D.vehicle(g, show, px + 75, py + 52, 120, spinYaw, spinPitch, span, hgt);
+        int pb = Math.min(py + 96, top() + KITS_TOP - 2);        // nicht in die Bausätze darunter
+        g.enableScissor(px, py, px + 150, pb);
+        Preview3D.vehicle(g, show, px, py, px + 150, pb, spinYaw, spinPitch, span, hgt);
         g.disableScissor();
         int ny = wrap(g, name(r), px + 156, py, l + w() - px - 160, 0xFFFFFFFF);
         if (tab == 0) renderBuild(g, r, px + 156, ny + 2);
