@@ -660,3 +660,10 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
 * [x] **Auf die Startbahn:** Plan-Schlüssel `runway` (Stufe + Rechteck, beide Generatoren), `VehicleWorkshop.toRunway`
   (Aktion 5, Knopf im Reiter Fahrzeuge für Flugzeuge), setzt den Spieler auf den Pilotensitz. Test `jetGoesToRunway`.
   Im Spiel noch nicht geprüft: ob SBW/AshVehicle-Jets in der gesetzten Richtung stehen (Modell-Vorne = Yaw?).
+* [x] **0.26.4:** Aufmunitionieren viermal so viel (Wunsch: lange Erkundung): MG 3200/1600, Maschinenkanone 800,
+  Kanone 160 verteilt (min. 48), Flugkörper 48, `ARM_MAGS` 16. Der Laderaum begrenzt (SBW-Bradley: 24 TOW, je 384
+  Kanonenschuss, 1664 Schuss MG).
+* [ ] **Warzone-Gunpack** (TuziBeier, CurseForge): nicht ins Paket oder Repo — „All Rights Reserved“ und nicht auf
+  Modrinth (eine `.mrpack` darf nur von Modrinth/GitHub laden). Der Besitzer legt die Zip selbst in den `tacz`-Ordner.
+  Angeboten: seine Waffen bei Soldaten, Beute und Quartiermeister einbinden, wenn installiert (Waffen-IDs aus der Zip
+  des Besitzers lesen, nichts davon einchecken).

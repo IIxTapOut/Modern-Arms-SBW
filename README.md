@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.26.3)
+## Was drin ist (Stand 0.26.4)
 
 ### Soldaten
 
@@ -470,9 +470,9 @@ SBW-Fahrzeuge und -Geschütze laufen mit Energie (FE), Diesel gibt es nicht mehr
   Landeplatz, Hangar), wird alle 2 Sekunden **repariert** (10 % der Hülle), **geladen** (25 % der Energie) und
   **aufmunitioniert**: Für **jede Munitionssorte jeder Waffe** (beim M1A2 also Wuchtgeschoss, Sprenggranate und
   MG-Munition) kommt je Runde gut ein Drittel der vollen Ladung in den Laderaum, voll ist es nach etwa 6 Sekunden.
-  Voll heißt, nach Kaliber: **MG 7,62 mm 800 Schuss, MG 12,7 mm 400, Maschinenkanone (20–40 mm) 200 je Sorte,
-  Kanone 40 Granaten auf alle Sorten verteilt** (mindestens 12 je Sorte), **Lenkflugkörper 12**, Raketen und Bomben
-  4 Magazine. Passt das nicht in den Laderaum, bekommt jede Sorte gleichmäßig weniger. MGs, die SBW-Gewehr- oder
+  Voll heißt, nach Kaliber: **MG 7,62 mm 3200 Schuss, MG 12,7 mm 1600, Maschinenkanone (20–40 mm) 800 je Sorte,
+  Kanone 160 Granaten auf alle Sorten verteilt** (mindestens 48 je Sorte), **Lenkflugkörper 48**, Raketen und Bomben
+  16 Magazine. Der Laderaum ist die Grenze: Passt das nicht hinein, bekommt jede Sorte gleichmäßig weniger. MGs, die SBW-Gewehr- oder
   schwere Munition verschießen, bekommen sie als Munitionsstücke in den Laderaum. Fahrzeuge mit Banditenbesatzung
   werden nicht versorgt. (Bis 0.26.2 waren es 4 Magazine je Sorte, und weil die meisten Fahrzeugwaffen gar kein
   Magazin haben, nur 4 Schuss.)
