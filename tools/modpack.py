@@ -62,6 +62,22 @@ AURORA_CONDITION=0
 ENTITY_SHADOW=-1
 """
 
+# Dateien, die nicht ins Paket dürfen (Lizenz des Autors), aber auf dem eigenen Rechner gebraucht werden: Update.bat
+# lädt sie selbst von der Seite des Autors und prüft die Prüfsumme. Nicht in der .mrpack (Modrinth erlaubt dort nur
+# Modrinth und GitHub als Quelle). Liegt dieselbe Datei schon unter anderem Namen im Ordner, lädt Update.bat nichts.
+EXTERN = [
+    {
+        # TaCZ-Waffenpaket „Call of Duty Warzone“ von TuziBeier (CurseForge, Projekt 1196617, Datei 8811574, Fassung
+        # 1.1.8B vom 5.9.2026): 151 Waffen, Kaufstation, COD-Punkte als Währung
+        "path": "tacz/Warzone-Ver1.1.8B.zip",
+        "urls": ["https://www.curseforge.com/api/v1/mods/1196617/files/8811574/download",
+                 "https://mediafilez.forgecdn.net/files/8811/574/%5BTaCZ%26Arcana%5DWarzone%20Ver1.1.8B.zip"],
+        "sha1": "f8ffa31c4ae7f9562beaeb3282d5d7d6d50cb4f3",
+        "size": 59274876,
+        "seite": "https://www.curseforge.com/minecraft/customization/tacz-call-of-duty-warzone-gunpack/files/8811574",
+    },
+]
+
 BOTH = {"client": "required", "server": "required"}
 CLIENT = {"client": "required", "server": "unsupported"}
 CLIENT_OPT = {"client": "optional", "server": "unsupported"}
@@ -169,6 +185,9 @@ def write_manifest(path, version, files, jar, karte):
             f.write(text)
         entries.append({"path": rel, "url": f"https://raw.githubusercontent.com/{REPO}/main/pack/dateien/{rel}",
                         "sha1": sha1(dst), "size": os.path.getsize(dst), "nurWennUnveraendert": olds})
+    for e in EXTERN:
+        entries.append({"path": e["path"], "url": e["urls"][0], "urls": e["urls"], "sha1": e["sha1"], "size": e["size"],
+                        "extern": True, "seite": e["seite"]})
     remove = set()
     if os.path.exists(path):
         old = json.load(open(path, encoding="utf-8"))

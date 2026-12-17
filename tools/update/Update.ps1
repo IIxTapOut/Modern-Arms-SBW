@@ -1,4 +1,4 @@
-﻿# Modern Arms SBW: Ein-Klick-Update (gestartet von Update.bat im Profilordner).
+﻿﻿# Modern Arms SBW: Ein-Klick-Update (gestartet von Update.bat im Profilordner).
 # Liest pack/manifest.json aus dem GitHub-Repo, lädt fehlende oder geänderte Dateien (mit SHA-1-Prüfung) und löscht,
 # was eine frühere Fassung mitgebracht hat und jetzt nicht mehr dazugehört. Eigene Mods, Welten, Einstellungen und
 # Shader-Einstellungen bleiben unangetastet.
@@ -26,10 +26,41 @@ try {
     exit 1
 }
 
-$neu = 0; $weg = 0; $fehler = 0
+$neu = 0; $weg = 0; $fehler = 0; $hinweis = @()
 foreach ($f in $m.files) {
     $ziel = Pfad $f.path
     if ((Test-Path -LiteralPath $ziel) -and ((Sha1 $ziel) -eq $f.sha1)) { continue }
+    if ($f.extern) {
+        # von der Seite des Autors (nicht in unserem Paket): liegt dieselbe Datei schon unter anderem Namen da, nichts tun
+        $ordner = Split-Path $ziel
+        $schon = $false
+        if (Test-Path -LiteralPath $ordner) {
+            foreach ($d in Get-ChildItem -LiteralPath $ordner -File) {
+                if ($d.Length -eq $f.size -and (Sha1 $d.FullName) -eq $f.sha1) { $schon = $true; break }
+            }
+        }
+        if ($schon) { continue }
+        Write-Host "  lade $($f.path) (von CurseForge)"
+        New-Item -ItemType Directory -Force -Path $ordner | Out-Null
+        $tmp = "$ziel.laden"
+        $ok = $false
+        foreach ($u in @($f.urls)) {
+            try {
+                Invoke-WebRequest -UseBasicParsing -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' $u -OutFile $tmp
+                if ((Sha1 $tmp) -eq $f.sha1) { $ok = $true; break }
+                Remove-Item -LiteralPath $tmp
+            } catch {
+                if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp }
+            }
+        }
+        if ($ok) {
+            Move-Item -Force -LiteralPath $tmp -Destination $ziel
+            $neu++
+        } else {
+            $hinweis += "$($f.path): Download ging nicht. Bitte selbst laden: $($f.seite) und die Zip-Datei in den Ordner $ordner legen."
+        }
+        continue
+    }
     # Voreinstellungen (Shader): nur ersetzen, wenn sie noch eine frühere Voreinstellung sind, nie eigene Änderungen
     if (($null -ne $f.nurWennUnveraendert) -and (Test-Path -LiteralPath $ziel) -and -not (@($f.nurWennUnveraendert) -contains (Sha1 $ziel))) { continue }
     Write-Host "  lade $($f.path)"
@@ -66,6 +97,7 @@ foreach ($z in $alt) {
     }
 }
 
+foreach ($h in $hinweis) { Write-Host "  HINWEIS: $h" }
 if ($fehler -gt 0) {
     Write-Host "Nicht fertig: $fehler Fehler. Spiel schliessen und Update.bat noch einmal starten."
     exit 2
