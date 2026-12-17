@@ -117,6 +117,11 @@ public class TruppScreen extends Screen {
             b.active = !rows.isEmpty() && (c != TruppMenu.Cmd.MOUNT || true);
             addRenderableWidget(b);
         }
+        // Hubschrauber-Taxi, oben rechts
+        Button taxi = Button.builder(Component.translatable("screen.masbw.trupp.taxi"), x -> send(TruppMenu.TAXI, ""))
+                .bounds(l + W - 4 - 110, t + 2, 110, 16).build();
+        taxi.setTooltip(Tooltip.create(Component.translatable("screen.masbw.trupp.taxi.tip")));
+        addRenderableWidget(taxi);
         // Blättern in der Liste
         int pages = Math.max(1, (rows.size() + perPage() - 1) / perPage());
         first = Math.min(first, (pages - 1) * perPage());

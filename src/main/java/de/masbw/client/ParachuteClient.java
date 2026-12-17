@@ -53,7 +53,7 @@ public final class ParachuteClient {
             de.masbw.net.Net.sendToServer(new Parachutes.Deploy());
         jumpWas = jump;
         if (open && (p.onGround() || p.isInWater())) OPEN.remove(p.getId());
-        if (open && !p.onGround()) {
+        if (open && !p.onGround() && !p.getAbilities().flying) {
             // Sinken bremsen, in Blickrichtung gleiten (die Bewegungstasten lenken wie sonst in der Luft)
             Vec3 v = p.getDeltaMovement();
             double vy = Math.max(v.y * 0.8, -Parachutes.SINK);
@@ -91,8 +91,9 @@ public final class ParachuteClient {
         pose.translate(x - cam.x, y - cam.y, z - cam.z);
         pose.mulPose(Axis.YP.rotationDegrees(-p.getViewYRot(pt)));
         var buffers = mc.renderBuffers().bufferSource();
-        Parachute.render(pose, buffers, net.minecraft.client.renderer.LevelRenderer.getLightColor(p.level(), p.blockPosition().above(4)),
-                3.6f, 4.2f, Blocks.GREEN_WOOL.defaultBlockState(), Blocks.BROWN_WOOL.defaultBlockState());
+        // in der Ich-Sicht höher und größer, damit die Kappe über dem Kopf steht und nicht die Sicht verdeckt
+        Parachute.render(pose, buffers, net.minecraft.client.renderer.LevelRenderer.getLightColor(p.level(), p.blockPosition().above(5)),
+                5.4f, 5.2f, Blocks.GREEN_WOOL.defaultBlockState(), Blocks.BROWN_WOOL.defaultBlockState());
         buffers.endBatch();
         pose.popPose();
     }

@@ -65,7 +65,10 @@ public final class BasisBilder {
             new View("k-eckbunker", 8, 8, 18, 24, 1, 34),
             new View("k-hinten", 88, 40, 190, 88, 0, 120),
             new View("k-kueche", 66, 22, 60, 40, 0, 100),
-            new View("k-werkstatt2", 112, 14, 140, 139, 2, 115));
+            new View("k-werkstatt2", 112, 14, 140, 139, 2, 115),
+            new View("k-abwurf", 88, 4, 0, 88, 10, 14),
+            new View("k-taxi", 60, 6, 0, 88, 1, 12),
+            new View("k-schirm", 88, 30, 0, 88, 60, 2));
 
     private static boolean klein() {
         return "klein".equals(System.getProperty("masbw.basislayout"));
@@ -161,8 +164,22 @@ public final class BasisBilder {
             float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
             float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
             String cmd = String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", cam.x, cam.y - 1.62, cam.z, yaw, pitch);
+            if (v.name().equals("k-schirm")) de.masbw.client.ParachuteClient.state(mc.player.getId(), true);
+            else de.masbw.client.ParachuteClient.state(mc.player.getId(), false);
             server.execute(() -> {
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), cmd);
+                if (v.name().equals("k-abwurf")) {
+                    var drop = de.masbw.registry.ModEntities.SUPPLY_DROP.get().create(sl);
+                    drop.getPersistentData().putBoolean("masbw_hover", true);
+                    drop.moveTo(tgt.x, tgt.y - 2, tgt.z);
+                    sl.addFreshEntity(drop);
+                }
+                if (v.name().equals("k-taxi"))
+                    for (var sp : server.getPlayerList().getPlayers()) {
+                        sp.teleportTo(tgt.x, tgt.y, tgt.z);
+                        MaSbw.LOG.info("Basisbilder: Taxi {}", de.masbw.fob.HeliTaxi.call(sp));
+                        sp.teleportTo(cam.x, cam.y - 1.62, cam.z);
+                    }
                 for (var sp : server.getPlayerList().getPlayers()) {
                     sp.getAbilities().flying = true;               // schweben, nicht fallen
                     sp.onUpdateAbilities();

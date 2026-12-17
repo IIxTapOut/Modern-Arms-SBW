@@ -1227,5 +1227,17 @@
   "message.masbw.travel.same": "You are already there.",
   "message.masbw.travel.gone": "That destination no longer exists.",
   "message.masbw.travel.vehicle": "Get out first.",
-  "message.masbw.travel.no_power": "Not enough power at the base."
+  "message.masbw.travel.no_power": "Not enough power at the base.",
+  "screen.masbw.trupp.taxi": "Call helicopter",
+  "screen.masbw.trupp.taxi.tip": "A base pilot picks you up in an AH-6 and flies you (and your squad) to the base helipad. Costs power, needs the helipads.",
+  "entity.masbw.taxi_pilot": "Pilot",
+  "message.masbw.taxi.called": "Radio: a helicopter is on its way to you (%s MFE).",
+  "message.masbw.taxi.busy": "Your helicopter is already on its way.",
+  "message.masbw.taxi.no_pad": "The base needs helipads for that.",
+  "message.masbw.taxi.no_power": "Not enough power at the base (%s MFE).",
+  "message.masbw.taxi.dimension": "The helicopter only flies in the Overworld.",
+  "message.masbw.taxi.failed": "No helicopter available.",
+  "message.masbw.taxi.landed": "The helicopter has landed: get in (not the pilot's seat), your squad comes along.",
+  "message.masbw.taxi.off": "Taking off for the base.",
+  "message.masbw.taxi.arrived": "Landed at the base. Get out and the helicopter flies back."
 }

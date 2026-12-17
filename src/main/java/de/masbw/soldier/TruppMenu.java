@@ -102,7 +102,17 @@ public final class TruppMenu {
         de.masbw.net.Net.sendToPlayer(p, new Open(data(p)));
     }
 
+    /** Befehlsnummer: Hubschrauber-Taxi rufen. */
+    public static final int TAXI = 100;
+
     public static void handle(ServerPlayer p, Action a) {
+        if (a.cmd() == TAXI) {
+            String r = de.masbw.fob.HeliTaxi.call(p);
+            p.displayClientMessage(Component.translatable("message.masbw.taxi." + r, (int) de.masbw.fob.HeliTaxi.COST)
+                    .withStyle(r.equals("called") ? net.minecraft.ChatFormatting.GOLD : net.minecraft.ChatFormatting.RED), false);
+            open(p);
+            return;
+        }
         if (a.cmd() < 0 || a.cmd() >= Cmd.values().length) {
             open(p);
             return;

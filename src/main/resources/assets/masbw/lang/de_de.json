@@ -1227,5 +1227,17 @@
   "message.masbw.travel.same": "Da bist du schon.",
   "message.masbw.travel.gone": "Das Ziel gibt es nicht mehr.",
   "message.masbw.travel.vehicle": "Erst aussteigen.",
-  "message.masbw.travel.no_power": "Zu wenig Strom in der Basis."
+  "message.masbw.travel.no_power": "Zu wenig Strom in der Basis.",
+  "screen.masbw.trupp.taxi": "Hubschrauber rufen",
+  "screen.masbw.trupp.taxi.tip": "Ein Pilot der Basis holt dich mit einer AH-6 ab und fliegt dich (und deinen Trupp) zum Landeplatz der Basis. Kostet Strom, braucht die Hubschrauberlandeplätze.",
+  "entity.masbw.taxi_pilot": "Pilot",
+  "message.masbw.taxi.called": "Funk: Hubschrauber ist unterwegs zu dir (%s MFE).",
+  "message.masbw.taxi.busy": "Dein Hubschrauber ist schon unterwegs.",
+  "message.masbw.taxi.no_pad": "Dafür braucht die Basis Hubschrauberlandeplätze.",
+  "message.masbw.taxi.no_power": "Zu wenig Strom in der Basis (%s MFE).",
+  "message.masbw.taxi.dimension": "Der Hubschrauber fliegt nur in der Oberwelt.",
+  "message.masbw.taxi.failed": "Kein Hubschrauber verfügbar.",
+  "message.masbw.taxi.landed": "Der Hubschrauber ist gelandet: einsteigen (nicht auf den Pilotensitz), dein Trupp kommt mit.",
+  "message.masbw.taxi.off": "Abflug zur Basis.",
+  "message.masbw.taxi.arrived": "Gelandet an der Basis. Steig aus, der Hubschrauber fliegt dann zurück."
 }
