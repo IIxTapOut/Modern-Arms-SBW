@@ -42,13 +42,14 @@ public final class FobServices {
     /** Punkte aus dem Munitionsvorrat für eine volle Ladung einer Fahrzeugwaffe (eine Munitionssorte). */
     public static final double POINTS_PER_LOAD = 3;
     /** Mindestens so viele Magazine je Waffe im Laderaum (Raketenwerfer, Bomben: ein Vielfaches ihres Magazins). */
-    public static final int ARM_MAGS = 4;
+    public static final int ARM_MAGS = 16;
     /**
-     * Wie viel Schuss je Munitionssorte im Laderaum liegen sollen, nach Kaliber (0.26.3; vorher 4 Magazine, und die
-     * meisten Fahrzeugwaffen haben kein Magazin, also 4 Schuss): MG 7,62 mm 800, MG 12,7 mm 400, Maschinenkanone
-     * (20-40 mm) 200 je Sorte, Kanone 40 auf alle Sorten verteilt (mindestens 12 je Sorte), Lenkflugkörper 12.
+     * Wie viel Schuss je Munitionssorte im Laderaum liegen sollen, nach Kaliber (0.26.4, viermal so viel wie in 0.26.3,
+     * damit es auf Erkundung lange hält): MG 7,62 mm 3200, MG 12,7 mm 1600, Maschinenkanone (20-40 mm) 800 je Sorte,
+     * Kanone 160 auf alle Sorten verteilt (mindestens 48 je Sorte), Lenkflugkörper 48, Raketen und Bomben 16 Magazine.
+     * Der Laderaum begrenzt: passt es nicht, bekommt jede Sorte gleichmäßig weniger.
      */
-    public static final int RIFLE = 800, HEAVY = 400, AUTOCANNON = 200, SHELLS = 40, SHELLS_MIN = 12, MISSILES = 12;
+    public static final int RIFLE = 3200, HEAVY = 1600, AUTOCANNON = 800, SHELLS = 160, SHELLS_MIN = 48, MISSILES = 48;
 
     private FobServices() {}
 
