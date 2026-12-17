@@ -620,3 +620,27 @@ jetzt Banditen, Namen Westallianz/Ostblock/Volksrepublik, Handel als ausgewogene
   nach dem Tick, `setPower` für den Rotor), Knopf im Truppenmenü (`TruppMenu.TAXI`). Test `TaxiGameTests`. Im Spiel
   noch nicht geflogen: ob der Flug auf dem Client ruckelt, beim Besitzer nachfragen.
 * Fotos: `-Pbasisbilder -Pbasislayout=klein` hat jetzt `k-abwurf`, `k-taxi`, `k-schirm`. Voller Lauf 129/129.
+
+## 17.12. Vormittag: Rückmeldungen aus dem Spiel (0.26.1)
+
+* [x] **Erz schwebte nach dem Ebnen:** `FobManager.natural` kennt `Tags.Blocks.ORES`, `FobRelevel.grown` dazu Kalzit,
+  Tropfstein, Amethyst, (bemooster) Bruchstein, Eis; `FobRelevel.VERSION = 2` räumt bestehende Basen noch einmal nach.
+* [x] **Kleine Basis** (`gen_fob_klein`): Lagertor in der Nordwand (`WAREHOUSE_GATE`), Kistenregal an der Ostwand,
+  keine Fässer über Kisten (Test in `smallPlanIsConsistent`), Schild der Werkstatt 2 über dem Tor (`door_sign` mit
+  Tür-y 1), Zaunstummel am Hofeingang weg, Plattenweg Tor → Hof → Platz, freie Flächen Rasen.
+* [x] **Licht** `tools/klein_licht.py`: rechnet Blocklicht der voll ausgebauten Basis, stellt Laternen (Rand von
+  Wegen), Flutlichtmasten (immer an: `masbw:floodlight[lit=true]` + `minecraft:light` 3 Blöcke davor, freie Rasenflächen)
+  und Deckenleuchten (Seelaterne statt `smooth_stone` der Decke, jedes Stockwerk). Sperrflächen in `gen_fob_klein.light`.
+* [x] **Nachbesserung 1 der kleinen Basis:** `retrofit()` vergleicht mit `tools/fob_klein_alt/` (Stand 0.26.0) und
+  schreibt `fix_1_<stück>@<stufe>`; ein Feld, das auch ein anderes Stück setzt, bleibt aus. Für eine spätere
+  Nachbesserung 2: den dann aktuellen Stand nach `tools/fob_klein_alt2/` kopieren und `retrofit` verallgemeinern.
+* [x] **Außenposten wie die Basis:** Höhe = Boden am Standpunkt (`Outposts.height`), `BLEND` 15 statt 8, `terraform`
+  wie bei der Basis (Bäume fällen, Boden der Gegend, Fels an steilen Stellen, Höhlen verfüllen). Ein Außenposten, der
+  noch mit dem alten Rand vermessen ist, überspringt das Ebnen. Laternen an den Rand (`OUTPOST_LAMPS` /
+  `Outposts.LAMPS`), alte werden über `Outpost.lamps` + `moveLamps` umgestellt. Test in `outpostWorks`.
+* Chunks luden beim Fliegen langsam: F3 zeigte 7 ms Server-Tick, es ist die Weltgenerierung (Lost Cities). Chunky ist
+  im Paket; dem Besitzer `/chunky radius 3000` + `/chunky start` an der Basis empfohlen.
+* `tools/render_layout.py` nimmt mit `FOB_DIR=fob_klein` die kleine Basis.
+* [ ] `fenceAndSignsAreMended` (große Basis) jetzt auch allein rot (10 bzw. 16 fehlende Stacheldrahtstücke nach `found`,
+  jedes Mal andere). Hat mit 0.26.1 nichts zu tun (nur die kleine Basis und Außenposten geändert), sieht nach Resten in
+  der bleibenden Testwelt an derselben Stelle aus. Übrige Tests im vollen Lauf grün.

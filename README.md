@@ -94,7 +94,7 @@ Datei löschen heißt beim nächsten Start noch einmal prüfen. Danach bleibt, w
 
 Ju 87, Mle 1934 und Type 63 bleiben.
 
-## Was drin ist (Stand 0.26.0)
+## Was drin ist (Stand 0.26.1)
 
 ### Soldaten
 
@@ -322,8 +322,9 @@ SBW-Geschütze.
 * **Nachplanieren:** Bis 0.23.1 vermaß der Planer Chunks außerhalb der Simulationsweite falsch; dort blieben Hügel,
   Bäume und schwebendes Laub stehen. Jetzt lädt er jeden Chunk zum Vermessen. Eine schon stehende Basis wird einmal
   Chunk für Chunk nachgearbeitet (sobald er geladen ist, drei Chunks pro Sekunde): Auf dem eingeebneten Gelände kommt
-  alles Gewachsene über der Basishöhe weg (Erde, Stein, Bäume, Laub, Pflanzen), in der Böschung alles, was steiler als
-  45 Grad ist. Was die Basis gebaut hat, bleibt. Achtung: Auch selbst gepflanzte Bäume oder aufgeschüttete Erde auf dem
+  alles Gewachsene über der Basishöhe weg (Erde, Stein, Erze, Felsbrocken, Tropfstein, Bäume, Laub, Pflanzen), in der
+  Böschung alles, was steiler als 45 Grad ist. Seit 0.26.1 wird jede Basis noch einmal so nachgeräumt, weil vorher
+  Erze schwebend stehen blieben. Was die Basis gebaut hat, bleibt. Achtung: Auch selbst gepflanzte Bäume oder aufgeschüttete Erde auf dem
   Gelände der Basis verschwinden dabei.
 * **Gründung:** Zaun mit Stacheldraht und HESCO-Wand, Wachtürme, Torwache mit Schranke, Straßen und Gefechtsstand mit
   Lagetisch. Die Gebäudeschilder hängen über der Eingangstür.
@@ -409,11 +410,12 @@ Laden und Aufmunitionieren auf den Plätzen funktionieren genauso.
   Hubschrauberlandeplätze (2), Sanitätsstation, Versorgungshof, Unterkunft Stufe 2 (+4), Nahbereichsschutz (eine HPJ-11
   vorn links) und Flugabwehr (eine HPJ-11 hinten rechts, beide brauchen den Versorgungshof). Kein Silo, kein
   Schießstand, keine Raffinerie und Fabrik, kein Fahrzeugpark; C-130, B-2 und B-52 passen nur in die große Basis.
-* **Versorgungshof:** Lagerhalle mit Werkstatt, Munitionsbunker, zwei Generatoren und Tankstelle. Die Werkstatt legt
+* **Versorgungshof:** Lagerhalle mit Werkstatt (breites Tor in der Nordwand, zur Basis hin; ein Plattenweg führt durch
+  den Hof zum Platz), Munitionsbunker, zwei Generatoren und Tankstelle. Die Werkstatt legt
   alle 5 Minuten eine Lieferung in ihre Kisten (32 Bruchstein, 6 Eisen, 4 Kupfer, 4 Redstone, 6 Kohle, 4 Schwarzpulver,
   4 Glas, 8 Bretter, 8 Sand), solange Platz ist. Das Kraftwerk macht wie die Raffinerie 36 MFE Strom pro Minute, die
-  Munition füllt sich wie mit der Fabrik nach (72 Punkte pro Minute, mehr mit Schwarzpulver und Metall in den vier
-  Kisten an der Nordwand).
+  Munition füllt sich wie mit der Fabrik nach (72 Punkte pro Minute, mehr mit Schwarzpulver und Metall in den ersten
+  vier Kisten an der Ostwand). Über keiner Kiste steht etwas, sie gehen alle auf.
 * **Werkstatt Stufe 2** (Ausbau, braucht den Versorgungshof): eine zweite Werkhalle hinter den Landeplätzen mit Öfen,
   Amboss und 13 weiteren Kisten. Jede Lieferung der Werkstatt ist dann doppelt so groß (alle 5 Minuten 152 statt
   76 Teile). Ihre Kisten zählen beim Bauen und beim Quartiermeister zum Lager.
@@ -424,6 +426,15 @@ Laden und Aufmunitionieren auf den Plätzen funktionieren genauso.
 * **Quartiermeister:** Er steht in der Lagerhalle des Versorgungshofs und handelt dort wie in der großen Basis. Was die
   Werkstatt in ihre Kisten legt, zählt beim Bauen als Lagerbestand.
 * **Eckbunker:** Der Schütze schießt nach vorn und zu beiden Seiten (110° links und rechts der Ecke), nie in die Basis.
+* **Licht:** Die Basis ist nachts überall wenigstens schwach beleuchtet (Blocklicht 4 draußen, 8 in den Räumen), auch
+  ohne Strom. Draußen stehen 45 Laternen am Rand der Wege und am Gang (alle 8 Blöcke) und 7 Flutlichtmasten auf freien
+  Rasenflächen (sie leuchten immer, anders als die 5 Masten der Stromversorgung). In dunklen Räumen sitzen 26 Leuchten
+  mehr in der Decke. Nichts davon steht auf Wegen, Straßen, Fahrzeug- oder Landeplätzen oder vor Türen. Freie Flächen
+  im Zaun sind Rasen statt Waldboden.
+* **Nachbesserung (0.26.1):** Eine schon gebaute kleine Basis bekommt das alles von selbst, sobald du in der Nähe bist:
+  Lagertor nach Norden (die Kisten der Nordwand wandern an die Ostwand, ihr Inhalt kommt mit), keine Fässer mehr über
+  den Kisten, das Schild der Werkstatt Stufe 2 über dem Tor statt in der Luft, das Zaunstück vor dem Hof weg, Rasen,
+  Laternen, Masten und Deckenleuchten.
 
 #### Strom und Munition
 
@@ -611,7 +622,12 @@ aufmunitioniert.
   der Basis. Er muss mindestens 300 und höchstens 4000 Blöcke von der Basis entfernt sein und 200 Blöcke von anderen
   Außenposten. Du kannst bis zu 4 Außenposten haben (einstellbar).
 * **Aufbau:** HESCO-Ring mit Wachturm, **zwei Fahrzeughallen** (14 x 11 innen, Tore 5 hoch, für jeden SBW-Panzer),
-  ein **Landeplatz**, eine Unterkunft mit dem **Funkgerät** und ein Nachschubhof.
+  ein **Landeplatz**, eine Unterkunft mit dem **Funkgerät** und ein Nachschubhof. Neun Laternen stehen am Rand (innen
+  am Wall, zwischen den Hallen, an den Ecken des Vorfelds, hinten), keine auf der Fahrfläche; ältere Außenposten
+  werden beim nächsten Besuch so umgestellt.
+* **Höhe und Gelände wie bei der Basis:** Der Außenposten liegt auf dem Boden, auf dem du beim Vermessen stehst (vor
+  der Einfahrt). Hügel werden abgetragen, Senken aufgefüllt, der Rand läuft über 15 Blöcke ins Gelände aus (bis 0.26.0:
+  mittlere Höhe des Platzes, 8 Blöcke, oft ein Sockel). Steile Böschungen zeigen Fels, Bäume fallen ganz.
 * **Versorgung wie in der Basis:** In den Hallen und auf dem Landeplatz liegt je eine SBW-Ladestation im Boden. Fahrzeuge
   dort werden repariert, geladen und aufmunitioniert, und zwar aus dem Strom und der Munition der Basis.
 * **Nachschub:** Alle 5 Minuten schickt jeder arbeitende Außenposten Strom und Munition an die Basis. Ausgewogen sind
