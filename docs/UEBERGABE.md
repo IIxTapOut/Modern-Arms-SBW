@@ -256,6 +256,11 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
 * Karte Tideworn (CurseForge, 8 km², Vanilla): Der Besitzer schickt die Datei. Dann Fassung für 1.20 nehmen, Wasser
   und Stadtgrenzen vermessen wie bei Mosslorn, Sperrzone automatisch erkennen; die Welt nie ins Paket.
 * Nicht gewollt: Aufträge in der Stadt, Infektion für Soldaten, Fahrzeugwracks in der Stadt.
+* **Grafikfehler nach dem TaCZ-Waffentisch (gemeldet 18.12., noch nicht untersucht):** Manchmal nach Benutzung des
+  TaCZ-Waffentischs: ein waagerechter Streifen auf fester Höhe rund um den Spieler, durch den die Welt durch Blöcke
+  durchscheint, dazu ein Artefakt im Himmel. Bleibt bis Welt speichern und neu laden. Spieler hat Complementary-Shader.
+  Verdacht: Render-Zustand (Tiefe/Schablone/Framebuffer) aus der 3D-Waffenvorschau des Tischs, im Zusammenspiel mit
+  Shadern; erst klären, ob es ohne Shader auch passiert. Unser Code greift nur in die Rezepte ein (`GunCrafting`).
 
 ## Nachtrag 14.12. (zweiter Account)
 
