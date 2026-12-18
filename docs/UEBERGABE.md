@@ -263,6 +263,7 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   Shadern; erst klären, ob es ohne Shader auch passiert. Unser Code greift nur in die Rezepte ein (`GunCrafting`).
 * **Munition aller Fahrzeuge einzeln prüfen (gemeldet 18.12., noch nicht untersucht):** Der Ajax (Schützenpanzer) hatte
   nach dem Aufmunitionieren in der Basis nur etwa 40 Schuss 40 mm und 64 Schuss 7,62 mm, viel zu wenig fürs MG.
+  Beim BMP Terminator genauso, also womöglich bei allen Schützenpanzern (oder einzelne Fahrzeuge vergessen).
   `FobServices.loads()` will Gewehrmunition 3200, Maschinenkanone 800 und skaliert gleichmäßig auf den Laderaum
   herunter: prüfen, ob der Laderaum des Ajax so klein ist, ob seine Munitionsart falsch eingeordnet wird, oder ob ein
   anderes Limit greift. Danach **jedes Fahrzeug** (SBW, Vintage Vehicle Pack, AshVehicle) einzeln mit allen Waffen
