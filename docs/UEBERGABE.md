@@ -261,6 +261,12 @@ Die offenen Aufgaben sind in Blöcke geteilt, die verschiedene Dateien anfassen.
   durchscheint, dazu ein Artefakt im Himmel. Bleibt bis Welt speichern und neu laden. Spieler hat Complementary-Shader.
   Verdacht: Render-Zustand (Tiefe/Schablone/Framebuffer) aus der 3D-Waffenvorschau des Tischs, im Zusammenspiel mit
   Shadern; erst klären, ob es ohne Shader auch passiert. Unser Code greift nur in die Rezepte ein (`GunCrafting`).
+* **Munition aller Fahrzeuge einzeln prüfen (gemeldet 18.12., noch nicht untersucht):** Der Ajax (Schützenpanzer) hatte
+  nach dem Aufmunitionieren in der Basis nur etwa 40 Schuss 40 mm und 64 Schuss 7,62 mm, viel zu wenig fürs MG.
+  `FobServices.loads()` will Gewehrmunition 3200, Maschinenkanone 800 und skaliert gleichmäßig auf den Laderaum
+  herunter: prüfen, ob der Laderaum des Ajax so klein ist, ob seine Munitionsart falsch eingeordnet wird, oder ob ein
+  anderes Limit greift. Danach **jedes Fahrzeug** (SBW, Vintage Vehicle Pack, AshVehicle) einzeln mit allen Waffen
+  durchgehen, als GameTest über alle Fahrzeugtypen mit Mindestmengen je Waffe, und eine Tabelle ins README.
 
 ## Nachtrag 14.12. (zweiter Account)
 
